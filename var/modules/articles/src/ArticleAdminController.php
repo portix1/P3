@@ -215,6 +215,11 @@ final class ArticleAdminController
                         ? (string) $_POST['navigation_mode']
                         : ''
                 );
+                $this->articles->saveDisplaySettings(
+                    isset($_POST['show_author']),
+                    isset($_POST['show_published']),
+                    isset($_POST['show_updated'])
+                );
                 $message = $this->translator->text('articles_menu_saved');
             } catch (RuntimeException $error) {
                 if ($error->getMessage() === 'security_access_denied') { http_response_code(403); }
@@ -226,6 +231,10 @@ final class ArticleAdminController
         $template->set('articles_menu_message', $message);
         $template->set('articles_menu_header_checked', $settings['header_enabled'] ? 'checked' : '');
         $template->set('articles_menu_articles_checked', $settings['show_articles'] ? 'checked' : '');
+        $display = $this->articles->displaySettings();
+        foreach (['show_author', 'show_published', 'show_updated'] as $key) {
+            $template->set('articles_display_' . $key . '_checked', $display[$key] ? 'checked' : '');
+        }
         foreach (['off', 'category', 'book'] as $mode) {
             $template->set(
                 'articles_menu_navigation_' . $mode . '_selected',
@@ -388,6 +397,12 @@ final class ArticleAdminController
                 if ($existing !== null) {
                     $this->articles->saveReviewNote($id, null);
                 }
+                // Readers see "Mis à jour le" only when the editor signals it on an
+                // article that was already published before this save.
+                if ($existing !== null && $status === 'published' && ($existing['status'] ?? '') === 'published'
+                    && (string) ($existing['published_at'] ?? '') !== '' && isset($_POST['signal_update'])) {
+                    $this->articles->markContentUpdated($id, $now);
+                }
                 if($saveReading)$this->articles->editorial()->saveReading($id,$tocEnabled,$relatedIds);
                 });
                 // Saving the article replaces its private recovery copy.
@@ -461,6 +476,7 @@ final class ArticleAdminController
             'checked'=>isset($selectedPositions[(int)$target['id']])?'checked':'', 'position'=>(string)$i,
         ]);
         $template->set('articles_author_value', (string) ($draft['author_name'] ?? ''));
+        $template->set('articles_signal_update_visible', (($existing['status'] ?? '') === 'published') ? '1' : '0');
         $template->set('articles_featured_image_value', (string) ($draft['featured_image'] ?? ''));
         $template->set('articles_summary_value', (string) ($draft['summary'] ?? ''));
         $template->set('articles_field_summary', $this->translator->text('articles_field_summary'));

@@ -1,0 +1,18 @@
+/* Auteur et dates sous le titre d'un article (Articles 1.5.0).
+   Discret, hérite des couleurs et de la police du thème. */
+.article-reading > .article-byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15rem .9rem;
+    margin: -.35rem 0 1.1rem;
+    font-size: .88em;
+    line-height: 1.45;
+    opacity: .78;
+}
+.article-reading > .article-byline > span { white-space: nowrap; }
+.article-reading > .article-byline > span + span::before {
+    content: "·";
+    margin-right: .9rem;
+    margin-left: -.45rem;
+}
+@media print { .article-reading > .article-byline { opacity: 1; } }

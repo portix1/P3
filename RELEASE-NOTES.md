@@ -1,3 +1,21 @@
+# P3 1.0.2 — signalements de bêta-test et auteur et dates des articles
+
+Correctif de la 1.0.1. Une colonne est ajoutée automatiquement à la table des articles ; aucune donnée existante n'est modifiée.
+
+- Écran « Connexion requise » ([#68](https://github.com/portix1/P3/issues/68)) : sans menu latéral, la page passe sur une seule colonne ; la carte n'est plus comprimée.
+- Titres d'onglets du back-office ([#70](https://github.com/portix1/P3/issues/70)) : chaque page porte son nom (Tableau de bord, Rédaction, Administration, Configuration, page ouverte), suivi du nom du site.
+- Articles 1.5.0 :
+  - liste des articles ([#69](https://github.com/portix1/P3/issues/69)) : les actions passent sous le titre, toutes visibles ; les titres gardent toute la largeur ;
+  - auteur, date de publication et date de mise à jour affichés sous le titre, chacun réglable dans Configuration › Menu et affichage des articles ; repli sur l'auteur par défaut du référencement puis sur le nom du site ;
+  - case « Signaler cette mise à jour aux lecteurs », cochée par défaut sur un article publié ; la date de mise à jour visible et la date transmise aux moteurs (dateModified) suivent ce signalement, plus la date technique de chaque enregistrement.
+- Diagnostics : les comptes encore au format MD5 sont nommés, avec la marche à suivre.
+
+Signalements #68 à #70 : merci au bêta-testeur qui les a reproduits sur la 1.0.0.
+
+Limites : les articles existants n'ont pas encore de date de mise à jour signalée ; seule leur date de publication s'affiche jusqu'à leur prochaine mise à jour signalée. Retour arrière : réinstaller la 1.0.1 ; la colonne ajoutée est ignorée.
+
+**Publication conditionnée à l'accord de Marc, à la signature hors dépôt du ZIP final et à la vérification de sa provenance.**
+
 # P3 1.0.1 — correctifs Windows / XAMPP et lien vers le tableau de bord, Statistiques 2.1.0
 
 Correctif de la 1.0.0, sans migration de données.

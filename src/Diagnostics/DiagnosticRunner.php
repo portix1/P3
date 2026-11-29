@@ -64,8 +64,7 @@ final class DiagnosticRunner
         $this->checkThemes($rows);
 
         if ($mode === 'full') {
-            $this->checkTemplates($rows);
-            $this->checkServerRules($rows);
+            $this->checkTemplates($rows);            $this->checkServerRules($rows);
             $this->checkStaticAssets($rows);
         }
 
