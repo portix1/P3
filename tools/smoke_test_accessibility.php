@@ -265,7 +265,7 @@ try {
         'les limites visuelles des champs administratifs doivent rester suffisamment contrastées'
     );
     accessibilityAssert(
-        str_contains($adminShell, 'class="admin-layout"')
+        str_contains($adminShell, 'class="admin-layout{% if can_access_admin != "1" %} admin-layout-single{% endif %}"')
             && str_contains($adminShell, 'id="admin-sidebar"')
             && str_contains($adminShell, 'aria-controls="admin-sidebar"')
             && str_contains($adminShell, 'aria-expanded="false"'),

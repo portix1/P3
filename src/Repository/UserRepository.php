@@ -129,6 +129,17 @@ final class UserRepository
         )->fetchColumn();
     }
 
+    /** @return list<string> Pseudos of accounts still stored with a legacy MD5 hash. */
+    public function legacyPasswordAccounts(int $limit = 20): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT pseudo FROM users WHERE length(password_hash) = 32 AND password_hash NOT GLOB '*[^0-9a-fA-F]*' ORDER BY pseudo LIMIT :limit"
+        );
+        $statement->bindValue('limit', max(1, $limit), \PDO::PARAM_INT);
+        $statement->execute();
+        return array_map('strval', $statement->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
     public function countAdmins(): int
     {
         return (int) $this->pdo->query('SELECT COUNT(*) FROM users WHERE is_admin = 1')->fetchColumn();

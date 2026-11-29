@@ -33,9 +33,9 @@
     <p class="field-help" role="status">{{ articles_filter_count }} {{ articles_filter_result_label }}</p>
 </section>
 
-<section class="admin-section news-admin-list">
+<section class="admin-section news-admin-list article-admin-list">
     <div class="news-admin-header" aria-hidden="true">
-        <span>{{ articles_admin_title }}</span><span>{{ ui_state }}</span><span>{{ ui_actions }}</span>
+        <span>{{ articles_admin_title }}</span><span>{{ ui_state }}</span>
     </div>
     {% for articlerow in articlerow %}
     <article class="news-admin-row {{ articlerow.row_class }}">

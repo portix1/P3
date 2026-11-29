@@ -138,6 +138,8 @@ function permissionRun(): void {
     $diagnosticRows = [];
     $check->invokeArgs($runner, [&$diagnosticRows]);
     permissionAssert($diagnosticRows[0]['status'] === 'fail' && !str_contains(json_encode($diagnosticRows), md5('legacy-fixture-secret')), 'legacy diagnostic exposes no hash');
+    permissionAssert(str_contains($diagnosticRows[0]['detail'], 'legacy-fixture') && $repo->legacyPasswordAccounts() === ['legacy-fixture'],
+        'legacy diagnostic names the accounts to upgrade');
     $repo->updatePassword('legacy-fixture', password_hash('legacy-fixture-secret', PASSWORD_DEFAULT));
     $legacyUser = $repo->find('legacy-fixture');
     permissionAssert(!$legacyUser->hasLegacyPasswordHash() && $legacyUser->verifyPassword('legacy-fixture-secret'), 'legacy password upgraded');
