@@ -1,3 +1,15 @@
+# P3 1.0.1 — correctif Windows / XAMPP et Statistiques 2.1.0
+
+Correctif de la 1.0.0, sans migration de données.
+
+- Sauvegardes et points de restauration : le verrou de mise à jour `var/sys/core-update.lock` n'est plus copié. Sous Windows (constaté sur XAMPP avec une installation 0.9.11), ce fichier reste ouvert par le moteur et sa copie faisait échouer l'opération avec le message « Point de restauration incomplet ». Le verrou lui-même reste en place ; la restauration l'ignorait déjà.
+- Statistiques 2.1.0 : les robots et les IA consultant une page pour un utilisateur ne sont plus comptés comme lecteurs ; ils sont comptés à part, par type et par page. Provenance des visiteurs classée, utm_source, export CSV détaillé.
+- Tests : la sauvegarde automatique et le point de restauration manuel sont vérifiés avec ce verrou ouvert. Les contrôles de distribution acceptent désormais toute version stable à partir de 1.0.0, et plus seulement 1.0.0.
+
+Limites : les tests automatisés tournent sous Linux, où un fichier ouvert reste copiable ; ils vérifient l'exclusion du fichier, pas le refus de Windows lui-même. L'essai sous XAMPP Windows reste à faire par Marc. Modules intégrés : Articles 1.4.12, Accueil 1.1.2 et Téléchargements 1.0.1, inchangés ; Statistiques passe de 2.0.4 à 2.1.0 (provenance classée, passages des robots et des IA comptés à part, voir docs/statistiques-2-1.md), déjà installé sur Univers Guitare le 27 novembre. Retour arrière : réinstaller les fichiers 1.0.0 ; aucune migration n'est à annuler.
+
+**Publication conditionnée à l'accord de Marc, à la signature hors dépôt du ZIP final et à la vérification de sa provenance.**
+
 # P3 1.0.0 — première version stable, publication après signature
 
 Version construite à partir de la candidate 0.9.11 validée. Les corrections suivantes sont incluses :
