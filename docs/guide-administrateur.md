@@ -57,6 +57,10 @@ et le publier directement sur la page Téléchargements. Choisissez
 **Sans catégorie** dans le formulaire pour l’afficher sur cette page.
 Un fichier associé à une catégorie apparaît sur la page de cette catégorie.
 
+## Auteur et dates sous le titre des articles
+
+Dans Configuration, ouvrir **Menu et affichage des articles**, rubrique **Auteur et dates sous le titre**. Trois cases règlent séparément l’affichage de l’auteur, de la date de publication et de la date de mise à jour. Si le champ Auteur d’un article est vide, P3 affiche l’auteur par défaut de Configuration › Référencement et partages, ou à défaut le nom du site. La date de mise à jour n’apparaît que si un rédacteur l’a signalée en enregistrant un article déjà publié ; les corrections ordinaires ne la changent pas si la case est décochée.
+
 ## Gestion des articles
 
 Dans Administration, ouvrir **Gestion des articles**. Cette page-menu donne accès aux catégories, aux séries et à l’ordre des articles. Le menu latéral conserve une seule entrée pour ces fonctions ; le fil d’Ariane permet de revenir à leur page-menu. Les anciennes adresses restent utilisables. La rédaction et la relecture restent accessibles depuis Rédaction selon les droits existants.

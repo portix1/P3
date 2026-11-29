@@ -115,6 +115,20 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
     assert.equal(methods.status(), 405);
     await page.locator('[data-home-slot] h3 a').first().click();
     await page.waitForURL(url => url.pathname !== '/');
+    // #68 : sans menu latéral, la carte « Connexion requise » occupe une largeur lisible.
+    for (const width of [1280, 320]) {
+      await page.setViewportSize({width, height: 800});
+      assert.equal((await page.goto(base + '/Admin-home.html')).status(), 403);
+      const card = await page.locator('.login-required').evaluate(node => {
+        const heading = node.querySelector('h1');
+        return {width: node.getBoundingClientRect().width, headingFits: heading.scrollWidth <= heading.clientWidth + 1,
+          headingLines: Math.round(heading.getBoundingClientRect().height / parseFloat(getComputedStyle(heading).lineHeight))};
+      });
+      assert(card.width >= Math.min(560, width - 40), 'Login card width at ' + width + ': ' + JSON.stringify(card));
+      assert(card.headingFits && card.headingLines <= 2, 'Login heading readable at ' + width + ': ' + JSON.stringify(card));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Login page fits at ' + width);
+      assert(/^Connexion requise — /.test(await page.title()), 'Login page title: ' + await page.title());
+    }
     const denied = await context.request.get(base + '/Admin-home.html');
     assert([200,403].includes(denied.status()));
     assert(!(await denied.text()).includes('home_action'), 'Anonymous sees no composition controls');
@@ -132,6 +146,11 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       for (const url of pages) {
         assert.equal((await tab.goto(base + url)).status(), 200);
         assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url + ' fits at 320 px');
+        // #70 : chaque espace a son propre titre d'onglet.
+        const expectedTitle = {'/Admin.html': 'Tableau de bord', '/Admin-writing.html': 'Rédaction',
+          '/Admin-management.html': 'Administration', '/Admin-configuration.html': 'Configuration'}[url];
+        const pageTitle = await tab.title();
+        assert(pageTitle.startsWith(expectedTitle + ' — '), url + ' title: ' + pageTitle);
         const toggle = tab.locator('.admin-nav-toggle');
         await toggle.press('Enter');
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true');

@@ -7,7 +7,7 @@ Le menu et le tableau de bord utilisent un inventaire commun. Les fonctions sont
 | Composant | Rédaction | Administration | Configuration |
 | --- | --- | --- | --- |
 | Moteur | — | Comptes et droits | Identité, gestion des modules, diagnostics, référencement, messagerie, apparence |
-| Articles | Brouillons, demande de publication et édition autorisée | Validation et retour pour correction, catégories, séries et ordre (administrateurs) | Navigation des articles |
+| Articles | Brouillons, demande de publication et édition autorisée | Validation et retour pour correction, catégories, séries et ordre (administrateurs) | Menu et affichage des articles |
 | Actualités | Brouillons autorisés selon les droits ; publication directe uniquement si autorisée | Publication des brouillons par un administrateur, suppression et épinglage | — |
 | Médiathèque | Fichiers, images, insertion et gestion des médias | — | — |
 | Menu principal | — | — | Organisation des liens |

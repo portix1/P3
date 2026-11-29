@@ -8,6 +8,7 @@
 
 {% for showarticle in showarticle %}
 <link rel="stylesheet" href="var/modules/articles/reading-mobile-lot2.css?v=20261112b" media="screen">
+<link rel="stylesheet" href="var/modules/articles/article-byline.css?v=1.5.0">
 <article class="news-detail article-reading">
     <header class="p3-article-edit-heading"><h1>{{ showarticle.title }}</h1>
         {% for articleeditlink in articleeditlink %}
@@ -16,6 +17,7 @@
         </a>
         {% endfor %}
     </header>
+    {% if showarticle.byline_visible == "1" %}<p class="article-byline">{% if showarticle.byline_author %}<span class="article-byline-author">{{ articles_byline_by }} {{ showarticle.byline_author }}</span>{% endif %}{% if showarticle.byline_published %}<span class="article-byline-date">{{ articles_byline_published }} <time datetime="{{ showarticle.byline_published_iso }}">{{ showarticle.byline_published }}</time></span>{% endif %}{% if showarticle.byline_updated %}<span class="article-byline-date">{{ articles_byline_updated }} <time datetime="{{ showarticle.byline_updated_iso }}">{{ showarticle.byline_updated }}</time></span>{% endif %}</p>{% endif %}
     {% if article_series_visible == "1" %}
     <aside class="article-series">
         <details id="p3-series-parts">

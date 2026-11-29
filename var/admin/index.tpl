@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light" />
 <base href="{{ base_url }}/" />
-<title>{{ ui_admin }} — {{ title }}</title>
+<title>{% if can_access_admin != "1" %}{{ admin_login_required }}{% else %}{% if ux_breadcrumb_leaf %}{{ ux_breadcrumb_leaf }}{% else %}{% if ux_active_label %}{{ ux_active_label }}{% else %}{{ ui_dashboard }}{% endif %}{% endif %}{% endif %} — {{ title }}</title>
 <link rel="stylesheet" href="var/admin/style.css?v={{ asset_version }}" media="screen" />
 <link rel="stylesheet" href="var/admin/icons.css?v={{ asset_version }}&amp;icons=2" media="screen" />
 <script src="var/modules/articles/article-autosave.js?v={{ asset_version }}" defer></script>
@@ -155,7 +155,7 @@
     </nav>
 </header>
 
-<div class="admin-layout">
+<div class="admin-layout{% if can_access_admin != "1" %} admin-layout-single{% endif %}">
     {% if can_access_admin == "1" %}
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="{{ ui_admin_navigation }}">
         <nav>

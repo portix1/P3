@@ -30,6 +30,22 @@
             <small>{{ articles_menu_navigation_help }}</small>
         </label>
     </fieldset>
+    <fieldset class="settings-group">
+        <legend>{{ articles_display_title }}</legend>
+        <p class="field-help">{{ articles_display_help }}</p>
+        <label class="checkbox-label">
+            <input type="checkbox" name="show_author" value="1" {{ articles_display_show_author_checked }} />
+            <span><strong>{{ articles_display_show_author }}</strong><small>{{ articles_display_show_author_help }}</small></span>
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" name="show_published" value="1" {{ articles_display_show_published_checked }} />
+            <span><strong>{{ articles_display_show_published }}</strong></span>
+        </label>
+        <label class="checkbox-label">
+            <input type="checkbox" name="show_updated" value="1" {{ articles_display_show_updated_checked }} />
+            <span><strong>{{ articles_display_show_updated }}</strong><small>{{ articles_display_show_updated_help }}</small></span>
+        </label>
+    </fieldset>
     <div class="form-actions news-form-actions">
         <button type="submit">{{ ui_save }}</button>
         <a class="button button-quiet" href="Admin-articles-order.html">{{ articles_manage_order }}</a>

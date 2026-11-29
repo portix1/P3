@@ -1,7 +1,7 @@
 # P3 — CMS PHP modulaire
 
-**Dernière version publiée :** `1.0.0` (20 novembre 2026)\
-**Correctif préparé :** `1.0.1` (fusion, signature et publication en attente)\
+**Dernière version publiée :** `1.0.1` (29 novembre 2026)\
+**Correctif préparé :** `1.0.2` (essai, signature et publication en attente)\
 **Dernière candidate de la série 0.8 :** `0.8.4-rc4`  
 **Licence :** `GPL-3.0-or-later`
 
@@ -9,11 +9,11 @@ P3 est un CMS PHP modulaire avec des espaces distincts pour la Rédaction, l'Adm
 
 ## Distribution de la version 1.0
 
-La 1.0.0, publiée le 20 novembre 2026, regroupe les correctifs validés après 0.9.9. Elle contient le moteur, les modules et les thèmes, avec Articles 1.4.12, Accueil 1.1.2 et Téléchargements 1.0.1. La 1.0.1 corrige uniquement la création des sauvegardes et points de restauration sous Windows (voir RELEASE-NOTES.md). Une distribution ne doit être annoncée comme publiée qu'après vérification de son archive et de sa signature.
+La 1.0.0, publiée le 20 novembre 2026, regroupe les correctifs validés après 0.9.9. Elle contient le moteur, les modules et les thèmes, avec Articles 1.4.12, Accueil 1.1.2 et Téléchargements 1.0.1. La 1.0.1 corrige les sauvegardes sous Windows et apporte Statistiques 2.1.0 ; la 1.0.2 traite les signalements de bêta-test et ajoute l'auteur et les dates sous le titre des articles (Articles 1.5.0). Voir RELEASE-NOTES.md. Une distribution ne doit être annoncée comme publiée qu'après vérification de son archive et de sa signature.
 
 Pour une installation neuve, extraire le dossier P3 dans le répertoire Web local et ouvrir install.php. Le ZIP inclut les fichiers cachés de protection et de routage, dont le .htaccess corrigé. Pour tester une installation existante, travailler sur une copie sauvegardée et suivre le guide de maintenance, en conservant configuration, base, médias et personnalisations.
 
-Les correctifs regroupés proviennent de la consolidation 0.9.10 (PR #52 à #57), des améliorations du back-office (PR #58) et de la validation 0.9.11 (PR #59). Le module Articles 1.4.12 est fourni avec le moteur ; le catalogue autonome figé continue de proposer Articles 1.4.9, jusqu'à une publication séparée du catalogue. La réécriture complète de Téléchargements, le MCP et les autres pistes futures restent dans la roadmap.
+Les correctifs regroupés proviennent de la consolidation 0.9.10 (PR #52 à #57), des améliorations du back-office (PR #58) et de la validation 0.9.11 (PR #59). Le module Articles (1.5.0 depuis P3 1.0.2) est fourni avec le moteur ; le catalogue autonome figé continue de proposer Articles 1.4.9, jusqu'à une publication séparée du catalogue. La réécriture complète de Téléchargements, le MCP et les autres pistes futures restent dans la roadmap.
 
 ## Documentation
 

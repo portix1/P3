@@ -86,9 +86,17 @@ final class DiagnosticRunner
     private function checkLegacyPasswords(array &$rows): void
     {
         try {
-            $count = (new \Portix\Repository\UserRepository($this->pdo))->countLegacyPasswordHashes();
-            $this->add($rows, 'legacy-passwords', 'Anciens mots de passe', $count === 0,
-                $count === 0 ? 'Aucun compte utilisant MD5' : $count . ' compte(s) à mettre à niveau : connexion ou réinitialisation du mot de passe.');
+            $users = new \Portix\Repository\UserRepository($this->pdo);
+            $count = $users->countLegacyPasswordHashes();
+            if ($count === 0) {
+                $this->add($rows, 'legacy-passwords', 'Anciens mots de passe', true, 'Aucun compte utilisant MD5');
+            } else {
+                $names = $users->legacyPasswordAccounts(10);
+                $list = implode(', ', $names) . ($count > count($names) ? ' (et ' . ($count - count($names)) . ' autre(s))' : '');
+                $this->add($rows, 'legacy-passwords', 'Anciens mots de passe', false,
+                    $count . ' compte(s) à mettre à niveau : ' . $list . '. Chacun est converti à sa prochaine connexion ;'
+                    . ' sinon, définissez-lui un nouveau mot de passe dans Administration › Utilisateurs.');
+            }
         } catch (Throwable) {
             $this->add($rows, 'legacy-passwords', 'Anciens mots de passe', false, 'Contrôle impossible.');
         }

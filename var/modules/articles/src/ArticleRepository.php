@@ -194,6 +194,38 @@ final class ArticleRepository
         return $settings;
     }
 
+    /** @return array{show_author:bool,show_published:bool,show_updated:bool} */
+    public function displaySettings(): array
+    {
+        $settings = ['show_author' => true, 'show_published' => true, 'show_updated' => true];
+        $statement = $this->pdo->prepare(
+            'SELECT setting_key, setting_value FROM article_settings '
+            . 'WHERE setting_key IN (:show_author, :show_published, :show_updated)'
+        );
+        $statement->execute(['show_author' => 'show_author', 'show_published' => 'show_published', 'show_updated' => 'show_updated']);
+        foreach ($statement->fetchAll() as $row) {
+            $settings[(string) $row['setting_key']] = (string) $row['setting_value'] === '1';
+        }
+        return $settings;
+    }
+
+    public function saveDisplaySettings(bool $showAuthor, bool $showPublished, bool $showUpdated): void
+    {
+        $statement = $this->pdo->prepare(
+            'INSERT INTO article_settings (setting_key, setting_value) VALUES (:key, :value) '
+            . 'ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value'
+        );
+        foreach (['show_author' => $showAuthor, 'show_published' => $showPublished, 'show_updated' => $showUpdated] as $key => $value) {
+            $statement->execute(['key' => $key, 'value' => $value ? '1' : '0']);
+        }
+    }
+
+    /** Records an update meant for readers (distinct from the technical updated_at). */
+    public function markContentUpdated(int $id, string $at): void
+    {
+        $this->pdo->prepare('UPDATE articles SET content_updated_at = :at WHERE id = :id')->execute(['at' => $at, 'id' => $id]);
+    }
+
     public function saveMenuSettings(bool $headerEnabled, bool $showArticles, string $navigationMode): void
     {
         if (!in_array($navigationMode, ['off', 'category', 'book'], true)) {

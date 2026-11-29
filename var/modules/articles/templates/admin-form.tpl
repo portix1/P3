@@ -98,6 +98,10 @@
 
     </details>
 
+    {% if articles_signal_update_visible == "1" %}<label class="checkbox-label article-signal-update">
+        <input type="checkbox" name="signal_update" value="1" checked />
+        <span><strong>{{ articles_signal_update }}</strong><small>{{ articles_signal_update_help }}</small></span>
+    </label>{% endif %}
     <div class="form-actions news-form-actions">
         <button type="submit">{% if review_required == "1" %}{{ articles_save_draft }}{% else %}{{ ui_save }}{% endif %}</button>
         {% if review_required == "1" %}<button type="submit" name="submit_review" value="1">{{ articles_review_request }}</button>{% endif %}

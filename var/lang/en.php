@@ -49,7 +49,6 @@ $_LANG = array_merge($_LANG, array(
     'ui_save' => 'Save',
     'ui_manage_content' => 'Content management',
     'ui_configure' => 'Configure',
-    'ui_dashboard' => 'Dashboard',
     'ui_login' => 'Log in',
     'ui_my_account' => 'My account',
     'ui_auxiliary_navigation' => 'Supplementary navigation',
@@ -647,7 +646,7 @@ $_LANG['ux_install_theme'] = 'Install theme';
 $_LANG['ux_use_theme'] = 'Use this theme';
 $_LANG['ux_settings_theme_help'] = 'Choose the theme used by the public site.';
 
-$_LANG['ux_settings_articles'] = 'Article navigation';
+$_LANG['ux_settings_articles'] = 'Article menu and display';
 
 $_LANG['ux_active_theme'] = 'Active theme';
 

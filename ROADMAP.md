@@ -6,18 +6,21 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
-- [ ] 1.0.1 ([#63](https://github.com/portix1/P3/pull/63)) : sauvegardes et points de restauration sous Windows/XAMPP, verrou de mise à jour exclu. Accord de Marc pour une 1.0.1 (26 novembre) ; essai XAMPP, fusion, signature et publication à son feu vert.
+- [x] 1.0.1 publiée le 29 novembre 2026 (#63, #65, #67) et installée sur Univers Guitare : correctif Windows/XAMPP, Statistiques 2.1.0, lien unique « Tableau de bord », texte à gauche sur téléphone.
 - [x] Statistiques 2.1.0 ([#65](https://github.com/portix1/P3/pull/65)) : provenance classée et passages des robots et des IA. [Cadrage](docs/statistiques-2-1.md). Essai local et installation sur Univers Guitare par Marc le 27 novembre ; fusion le 29 novembre.
 - [x] Classement de l'accueil aligné sur le code 1.0.0 : Composer et Résultats en Administration, Réglages en Configuration (arbitrage délégué par Marc le 26 novembre). Documentation corrigée le 27 novembre.
 - [x] Téléchargements et Affiliation classés en Administration dans la 1.0.0 ; mentions « classement à corriger » retirées.
 - [ ] Propositions ouvertes dépassées à fermer par Marc : #45, #54, #56, #57, #58 (contenu dans `main`) ; #7, #46, #48 (remplacées par des versions ultérieures). #42 (README anglais, campagne de bêta-test, modèles de signalement) : à reprendre ou fermer.
-- [ ] Catalogue autonome : il propose Articles 1.4.9 alors que le moteur intègre 1.4.12. Choisir entre une archive autonome 1.4.12 vérifiée et une livraison avec le moteur seulement.
+- [ ] Catalogue autonome : retirer Articles, livré avec le moteur seulement jusqu'à la distribution découplée (décision du 29 novembre).
+- [x] Diagnostics : comptes encore au format MD5 nommés, réinitialisation manuelle par l'administrateur s'ils ne se reconnectent pas (décision du 29 novembre ; 1.0.2).
+- [ ] 1.0.2 : signalements #68 (écran de connexion), #69 (liste des articles), #70 (titres d'onglets) et Articles 1.5.0 (auteur et dates sous le titre, réglables ; case « Signaler cette mise à jour aux lecteurs » cochée par défaut ; décisions de Marc du 29 novembre). Essai de Marc, signature et publication à venir.
+- [x] Univers Guitare : pas de reprise des anciennes dates de mise à jour. Les sauvegardes disponibles s'arrêtent au 1er novembre et leurs dates mêlent imports et corrections en lot ; chaque article affiche sa date de publication jusqu'à sa prochaine mise à jour signalée (décision de Marc du 29 novembre).
 
 ### Chantiers décidés, développement à cadrer
 
 - Distribution découplée, catalogue GitHub et installeur autonome (décision du 20 novembre ; [#64](https://github.com/portix1/P3/pull/64)).
-- Contrat d'extension 1.1.0 (MOD-00 à MOD-11). Premier cas d'usage retenu pour les contributions SEO structurées : balisage FAQPage (27 novembre), sans développement dans le moteur à ce stade.
-- Téléchargements 2.0 ([#62](https://github.com/portix1/P3/pull/62)) : nouveau cadrage confirmé par Marc le 26 novembre, à rattacher au référentiel avant validation.
+- Contrat d'extension 1.1.0 (MOD-00 à MOD-11). Premier lot cadré et validé par Marc le 29 novembre : MOD-00 (règle écrite et vérifiée), MOD-01 (emplacements partagés), MOD-09 (cycle de vie complet), éprouvés avec Partage social 1.0.0. [Spécification](docs/contrat-extension-1-1.md). Plan technique à présenter avant implémentation. Premier cas d'usage retenu pour les contributions SEO structurées (lot ultérieur) : balisage FAQPage (27 novembre).
+- Téléchargements 2.0 ([#62](https://github.com/portix1/P3/pull/62)) : nouveau cadrage confirmé par Marc le 26 novembre, à rattacher au référentiel. En pause jusqu'à la fin du premier lot du contrat 1.1, puis construit dessus (décision du 29 novembre).
 - Tests de charge et de capacité sur mutualisé ([#61](https://github.com/portix1/P3/pull/61)).
 - Documentation exhaustive module par module avec captures annotées.
 - Pistes sans développement engagé : MCP P3, installation mutualisée, balises Open Graph et cartes X (ci-dessous), image d'affiliation, références Plausible/Matomo.

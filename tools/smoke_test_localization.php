@@ -150,6 +150,7 @@ try {
         'insights_period_7_selected', 'insights_period_30_selected',
         'insights_period_90_selected', 'insights_period_365_selected',
         'insights_robots_checked', 'insights_has_robots',
+        'articles_display_show_author_checked', 'articles_display_show_published_checked', 'articles_display_show_updated_checked', 'articles_signal_update_visible',
     );
     $templateDirectories = array(
         $root . '/var/admin',

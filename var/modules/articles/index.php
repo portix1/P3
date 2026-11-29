@@ -11,6 +11,23 @@ if (isset($user) && $user instanceof \Portix\Domain\UserAccount) {
 }
 
 $articleRepository = new \PortixModule\Articles\ArticleRepository($database->connection());
+require_once __DIR__ . '/src/ArticleByline.php';
+$articleBylineRow = static function (array $data) use ($articleRepository, $CONFIG): array {
+    $byline = \PortixModule\Articles\ArticleByline::build(
+        $data,
+        $articleRepository->displaySettings(),
+        (string) (($CONFIG['seo_default_author'] ?? '') ?: ($CONFIG['title'] ?? '')),
+        basename((string) ($CONFIG['lang'] ?? 'fr'))
+    );
+    return [
+        'byline_visible' => $byline['visible'],
+        'byline_author' => $byline['author'],
+        'byline_published' => $byline['published'],
+        'byline_published_iso' => $byline['published_iso'],
+        'byline_updated' => $byline['updated'],
+        'byline_updated_iso' => $byline['updated_iso'],
+    ];
+};
 $template->setSlot('main', './var/modules/articles/templates/index.tpl');
 $template->set('articles_listing', '0');
 $template->set('content_preview', '0');
@@ -46,7 +63,7 @@ if ($articleAction === 'preview') {
         'category' => (string) ($category['name'] ?? ''),
         'category_slug' => (string) ($category['slug'] ?? ''),
         'body' => \Portix\View\Html::trusted($previewRendered['body']),
-    ]);
+    ] + $articleBylineRow($preview));
     $template->set('articles_has_navigation', '0');
     $template->set('content_preview', '1');
     $pageMetadata->define(
@@ -103,7 +120,7 @@ if ($articleAction === 'page') {
         'category' => (string) ($article['category_name'] ?? ''),
         'category_slug' => (string) ($article['category_slug'] ?? ''),
         'body' => \Portix\View\Html::trusted($rendered['body']),
-    ]);
+    ] + $articleBylineRow($article));
     $trail = $article['category_id'] === null
         ? []
         : $articleRepository->categoryTrail((int) $article['category_id']);
@@ -119,7 +136,7 @@ if ($articleAction === 'page') {
         (string) $article['slug'] . '.html',
         'article',
         (string) ($article['published_at'] ?? ''),
-        (string) ($article['updated_at'] ?? ''),
+        \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
         (string) ($article['author_name'] ?? ''),
         (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])),
         'TechArticle'

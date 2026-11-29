@@ -322,6 +322,48 @@ try {
     PortixSettings::write('insights', ['mode' => 'daily'], $fixture);
     $slug = $db->connection()->query("SELECT slug FROM articles WHERE status = 'published' ORDER BY id LIMIT 1")->fetchColumn();
     $articleUrl = '/' . $slug . '.html';
+    // Articles 1.5.0: author and dates under the title, then hidden by the display settings.
+    $publicArticle = $request($articleUrl . '?ug_audit=1');
+    $check($publicArticle[0] === 200 && str_contains($publicArticle[1], 'class="article-byline"') && str_contains($publicArticle[1], 'Publié le <time datetime="'),
+        'Public article shows the byline under its title');
+    $db->connection()->exec("INSERT INTO article_settings (setting_key, setting_value) VALUES ('show_author','0'),('show_published','0'),('show_updated','0') ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value");
+    $check(!str_contains($request($articleUrl . '?ug_audit=1')[1], 'class="article-byline"'), 'Byline hidden when every part is disabled');
+    $db->connection()->exec("DELETE FROM article_settings WHERE setting_key IN ('show_author','show_published','show_updated')");
+    // Saving a published article: the "signal update" box is offered ticked; unticked, the
+    // reader-facing date stays empty; ticked, it is recorded apart from updated_at.
+    $articleId = (int) $db->connection()->query("SELECT id FROM articles WHERE slug = " . $db->connection()->quote((string) $slug))->fetchColumn();
+    $formFields = static function (string $html): array {
+        $dom = new DOMDocument();
+        @$dom->loadHTML('<?xml encoding="UTF-8">' . $html);
+        $fields = [];
+        foreach ((new DOMXPath($dom))->query('//form[.//input[@name="signal_update"]]//*[@name]') as $node) {
+            $name = $node->getAttribute('name');
+            if ($node->nodeName === 'input' && in_array($node->getAttribute('type'), ['checkbox', 'radio'], true)) {
+                if ($node->hasAttribute('checked')) { $fields[] = [$name, $node->getAttribute('value')]; }
+            } elseif ($node->nodeName === 'select') {
+                foreach ($node->getElementsByTagName('option') as $option) { if ($option->hasAttribute('selected')) { $fields[] = [$name, $option->getAttribute('value')]; } }
+            } elseif ($node->nodeName === 'textarea') {
+                $fields[] = [$name, $node->textContent];
+            } elseif ($node->nodeName === 'input' && !in_array($node->getAttribute('type'), ['submit', 'button', 'file'], true)) {
+                $fields[] = [$name, $node->getAttribute('value')];
+            }
+        }
+        return $fields;
+    };
+    $encode = static fn (array $fields): string => implode('&', array_map(static fn (array $f): string => rawurlencode($f[0]) . '=' . rawurlencode($f[1]), $fields));
+    $editPage = $request('/Admin-articles-edit-' . $articleId . '.html', 'GET', '', $auth);
+    $check($editPage[0] === 200 && preg_match('/name="signal_update" value="1" checked/', $editPage[1]) === 1, 'Published article form offers the ticked update box');
+    $fields = array_values(array_filter($formFields($editPage[1]), static fn (array $f): bool => $f[0] !== 'signal_update' && $f[0] !== 'submit_review'));
+    $request('/Admin-articles-edit-' . $articleId . '.html', 'POST', $encode($fields), array_merge($auth, ['Content-Type: application/x-www-form-urlencoded']));
+    $check($db->connection()->query('SELECT content_updated_at FROM articles WHERE id = ' . $articleId)->fetchColumn() === null, 'Unticked save records no reader-facing update');
+    $editPage = $request('/Admin-articles-edit-' . $articleId . '.html', 'GET', '', $auth);
+    $request('/Admin-articles-edit-' . $articleId . '.html', 'POST', $encode($formFields($editPage[1])), array_merge($auth, ['Content-Type: application/x-www-form-urlencoded']));
+    $check((string) $db->connection()->query('SELECT content_updated_at FROM articles WHERE id = ' . $articleId)->fetchColumn() !== '', 'Ticked save records the reader-facing update');
+    $db->connection()->exec('UPDATE articles SET content_updated_at = NULL WHERE id = ' . $articleId);
+    $menuPage = $request('/Admin-articles-menu.html', 'GET', '', $auth);
+    $check($menuPage[0] === 200 && str_contains($menuPage[1], 'name="show_author" value="1" checked'), 'Display settings shown in Configuration');
+    $db->connection()->exec('DELETE FROM analytics_v2_counts');
+    $db->connection()->exec('DELETE FROM analytics_v2_daily');
     $visitor = ['User-Agent: Firefox test visitor', 'Referer: https://example.test/path?private=1'];
     $restartServer = static function () use (&$server, $address, $fixture, $request, $check): void {
         if (is_resource($server)) {

@@ -19,6 +19,10 @@ Au clavier, Tab passe du contenu à la description. Si vous êtes dans un tablea
 
 Si vous modifiez un article qui attend une relecture, **Enregistrer le brouillon** le remet en brouillon ; **Demander la publication** soumet immédiatement la version corrigée. La modification d’un article déjà publié dépend des droits de votre compte.
 
+## Signaler une mise à jour aux lecteurs
+
+Sous le titre d’un article publié, les lecteurs peuvent voir l’auteur, la date de publication et, le cas échéant, « Mis à jour le ». Quand vous modifiez un article déjà publié, la case **Signaler cette mise à jour aux lecteurs** est cochée : en enregistrant, la date de mise à jour devient celle du jour. Décochez-la pour une petite correction (faute de frappe, lien, image) qui ne change pas le fond de l’article. Le nom affiché est celui du champ **Auteur**, dans les informations complémentaires.
+
 ## Retrouver un article
 
 Dans **Articles**, recherchez par titre, catégorie ou adresse et utilisez **État de l’article** pour filtrer la liste. Si un article ou une catégorie attendue manque, vérifiez les filtres ou demandez à l’administrateur de contrôler vos droits.

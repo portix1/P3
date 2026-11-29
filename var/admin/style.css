@@ -106,6 +106,9 @@ a:hover { text-decoration-thickness: 2px; }
     align-items: start;
     min-height: calc(100vh - 118px);
 }
+/* Sans menu latéral (visiteur non connecté) : une seule colonne. */
+.admin-layout-single { grid-template-columns: minmax(0, 1fr); }
+.admin-layout-single .login-required { width: min(42rem, 100%); margin: clamp(1rem, 6vh, 4rem) auto 0; }
 
 .admin-sidebar {
     position: sticky;
@@ -477,6 +480,21 @@ input[type="submit"]:hover,
     justify-content: end;
 }
 .article-action-slot { display: flex; min-width: 0; justify-content: stretch; }
+/* Liste des articles (#69) : le titre garde toute la largeur ; les actions
+   passent sous le titre, toutes visibles, alignées à gauche. */
+.article-admin-list .news-admin-header,
+.article-admin-list .news-admin-row { grid-template-columns: minmax(0, 1fr) 8rem; row-gap: .6rem; }
+.article-admin-list .article-row-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: .45rem;
+}
+.article-admin-list .article-action-slot:empty { display: none; }
+.article-admin-list .article-action-slot > .button,
+.article-admin-list .article-action-slot > form,
+.article-admin-list .article-action-slot > form > button { width: auto; }
 .article-action-slot > .button,
 .article-action-slot > form,
 .article-action-slot > form > button { width: 100%; }
@@ -829,6 +847,7 @@ input[type="submit"]:hover,
     .news-admin-row { grid-template-columns: 1fr; }
     .news-row-actions { justify-content: flex-start; }
     .article-row-actions { grid-template-columns: repeat(2, minmax(8rem, 1fr)); width: 100%; }
+    .article-admin-list .news-admin-row { grid-template-columns: 1fr; }
     .article-order-heading { display: block; }
     .article-order-row { grid-template-columns: auto 1.7rem minmax(0, 1fr); }
     .article-order-row > .button,
