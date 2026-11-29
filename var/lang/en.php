@@ -49,6 +49,7 @@ $_LANG = array_merge($_LANG, array(
     'ui_save' => 'Save',
     'ui_manage_content' => 'Content management',
     'ui_configure' => 'Configure',
+    'ui_dashboard' => 'Dashboard',
     'ui_login' => 'Log in',
     'ui_my_account' => 'My account',
     'ui_auxiliary_navigation' => 'Supplementary navigation',

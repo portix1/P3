@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "modern",
     "name": "Modern",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.1",
@@ -13,7 +13,7 @@
     ],
     "variant_of": null,
     "files": {
-        "index.tpl": "d2e31380c982e1c417648bef20e0a72ea4d16e782293bbc1542d84ebd27b4108",
+        "index.tpl": "5d2ccd7b3fbff7977cb69fb437f87756c01df00f60041076370b4fb15639a459",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
         "style.css": "1782716935647947f42269d88579923e7052d0886bdf6fb2db62266d3f56f7c5",

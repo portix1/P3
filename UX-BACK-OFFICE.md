@@ -42,7 +42,7 @@ Ouvrir Admin.html après connexion puis examiner les trois espaces. Tester l’e
 
 La documentation initiale de l’installateur est actualisée. Les articles documentaires déjà enregistrés dans une installation existante conservent leur contenu.
 
-Les trois boutons de l’en-tête ouvrent trois pages distinctes. Rédaction utilise le bleu, Administration l’orange et Configuration le violet. Le bloc de comptage éditorial est retiré du haut du tableau de bord.
+Sur le site public, le personnel connecté dispose d’un lien unique « Tableau de bord » vers `Admin.html` (depuis 1.0.1). Les trois boutons de l’en-tête ouvrent trois pages distinctes. Rédaction utilise le bleu, Administration l’orange et Configuration le violet. Le bloc de comptage éditorial est retiré du haut du tableau de bord.
 
 ## Règle permanente
 

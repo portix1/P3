@@ -32,12 +32,18 @@
   }
 }
 
-/* L’alignement enregistré dans Quill prime sur les réglages de lecture. */
-body.theme-six-cordes.theme-six-cordes-clair .article-reading > .news-rich-text.ql-align-justify,
-body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p, div, li).ql-align-justify,
-body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p, div, li)[style*="text-align: justify"],
-body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p, div, li)[style*="text-align:justify"] {
-  text-align: justify !important;
-  -webkit-hyphens: none;
-  hyphens: none;
+/* L’alignement enregistré dans Quill prime sur les réglages de lecture,
+   à partir de la tablette. Sur téléphone (640 px et moins), la règle de
+   reading-mobile-lot2.css aligne à gauche : sans césure, une colonne
+   étroite justifiée étire les espaces entre les mots (décision de Marc
+   du 29 novembre 2026 : texte adapté au support). */
+@media screen and (min-width: 641px) {
+  body.theme-six-cordes.theme-six-cordes-clair .article-reading > .news-rich-text.ql-align-justify,
+  body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p, div, li).ql-align-justify,
+  body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p, div, li)[style*="text-align: justify"],
+  body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p, div, li)[style*="text-align:justify"] {
+    text-align: justify !important;
+    -webkit-hyphens: none;
+    hyphens: none;
+  }
 }

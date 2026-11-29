@@ -189,8 +189,9 @@ try {
         accessibilityAssert(
             str_contains($shell, 'href="login.html"')
                 && !str_contains($shell, '{% slot users %}')
-                && str_contains($shell, 'Admin.html#content-management')
-                && str_contains($shell, 'Admin.html#administration'),
+                && str_contains($shell, 'href="Admin.html">')
+                && str_contains($shell, '{{ ui_dashboard }}')
+                && !str_contains($shell, 'Admin.html#'),
             'thème ' . $themeName . ' : connexion discrète ou accès de rôle incomplets'
         );
         accessibilityAssert(
