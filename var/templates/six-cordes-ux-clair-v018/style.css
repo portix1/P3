@@ -1516,3 +1516,15 @@ body.theme-six-cordes.theme-six-cordes-clair :is(.six-cordes-left .six-cordes-ca
 
 /* Angles du header, du menu principal et des panneaux lateraux. */
 body.theme-six-cordes.theme-six-cordes-clair .site-header.six-cordes-masthead,body.theme-six-cordes.theme-six-cordes-clair .main-navigation.six-cordes-top-navigation{border-radius:0!important}body.theme-six-cordes.theme-six-cordes-clair :is(.six-cordes-left .six-cordes-category-panel,.six-cordes-left .side-panel,.six-cordes-sidebar .auxiliary-panel,.six-cordes-left .article-heading-toc,.six-cordes-content .article-reading > .article-heading-toc){border-top-right-radius:0!important;border-bottom-right-radius:0!important}
+
+/* 0.1.15 — Lecture sur téléphone : alignement à gauche (décision de Marc du
+   29 novembre 2026 : justifié sur ordinateur et tablette, le plus lisible sur
+   téléphone). Sans césure, une colonne étroite justifiée étire les espaces
+   entre les mots. Prime sur la règle de justification injectée par P3 1.0.0 ;
+   P3 1.0.1 applique la même limite dans var/editor/reading-desktop-p2.css. */
+@media screen and (max-width:640px){
+html body.theme-six-cordes.theme-six-cordes-clair .article-reading > .news-rich-text.ql-align-justify,
+html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p,div,li).ql-align-justify,
+html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p,div,li)[style*="text-align: justify"],
+html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p,div,li)[style*="text-align:justify"]{text-align:start!important;-webkit-hyphens:manual;hyphens:manual}
+}

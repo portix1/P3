@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "six-cordes-ux-clair-v018",
   "name": "Six Cordes UX Clair — 0.1.13",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "kind": "theme",
   "contract": "1",
   "p3_min": "0.8.0",
@@ -25,7 +25,7 @@
     "index.tpl": "9040e4dfee433cfa839e2156bad1a83c87ebc1ec652200d1b253b23c5aea18e3",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "style.css": "722b7d003e96bf354b7eb8d554e2d22ec884343edd5a892e0100cc5449429f9e",
-    "style.min.css": "53fb42bb1427d63f29d8ba629154ece3f76003bf70a31c5df75203068afa7f1c"
+    "style.css": "311c2b445a006c142e93fcdf3c760d64c4e193ed2f62831b70f77679d3272a21",
+    "style.min.css": "bd01de17cca3579dbd1bed80f836171c4cdbf11147561e243e7ec98f18a49fec"
   }
 }

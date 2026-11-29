@@ -73,7 +73,12 @@ try {
       if (measured.scroll > width + 2) {
         throw new Error('Horizontal overflow at ' + width + 'px: ' + measured.scroll);
       }
-      if (measured.textAlign !== 'justify' || measured.inlineAlign !== 'justify' || measured.justifiedHyphens !== 'none') {
+      if (width <= 640) {
+        // Phones: saved justification gives way to start alignment (no stretched word gaps).
+        if (!['start', 'left'].includes(measured.textAlign) || !['start', 'left'].includes(measured.inlineAlign)) {
+          throw new Error('Justified text on phone at ' + width + ': ' + JSON.stringify(measured));
+        }
+      } else if (measured.textAlign !== 'justify' || measured.inlineAlign !== 'justify' || measured.justifiedHyphens !== 'none') {
         throw new Error('Saved justification or hyphenation at ' + width + ': ' + JSON.stringify(measured));
       }
       if (width <= 640) {
