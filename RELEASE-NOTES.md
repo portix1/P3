@@ -8,6 +8,8 @@ Correctif de la 1.0.0, sans migration de données.
 - Statistiques 2.1.0 : les robots et les IA consultant une page pour un utilisateur ne sont plus comptés comme lecteurs ; ils sont comptés à part, par type et par page. Provenance des visiteurs classée, utm_source, export CSV détaillé.
 - Tests : la sauvegarde automatique et le point de restauration manuel sont vérifiés avec ce verrou ouvert. Les contrôles de distribution acceptent désormais toute version stable à partir de 1.0.0, et plus seulement 1.0.0.
 
+Mise à jour depuis 1.0.0 sous Windows (XAMPP) : pendant la mise à jour, c'est encore le code 1.0.0 qui crée la sauvegarde, avec le défaut corrigé ici ; le bouton de mise à jour risque donc d'échouer. Installer la 1.0.1 à la main sur ces postes (copie des fichiers en conservant base de données, médias, configuration et thèmes personnalisés). Sous Linux, dont LWS, la mise à jour par le bouton fonctionne normalement.
+
 Limites : les tests automatisés tournent sous Linux, où un fichier ouvert reste copiable ; ils vérifient l'exclusion du fichier, pas le refus de Windows lui-même. L'essai sous XAMPP Windows reste à faire par Marc. Modules intégrés : Articles 1.4.12, Accueil 1.1.2 et Téléchargements 1.0.1, inchangés ; Statistiques passe de 2.0.4 à 2.1.0 (provenance classée, passages des robots et des IA comptés à part, voir docs/statistiques-2-1.md), déjà installé sur Univers Guitare le 27 novembre. Retour arrière : réinstaller les fichiers 1.0.0 ; aucune migration n'est à annuler.
 
 **Publication conditionnée à l'accord de Marc, à la signature hors dépôt du ZIP final et à la vérification de sa provenance.**
