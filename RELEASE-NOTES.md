@@ -1,8 +1,9 @@
-# P3 1.0.1 — correctif Windows / XAMPP et Statistiques 2.1.0
+# P3 1.0.1 — correctifs Windows / XAMPP et lien vers le tableau de bord, Statistiques 2.1.0
 
 Correctif de la 1.0.0, sans migration de données.
 
 - Sauvegardes et points de restauration : le verrou de mise à jour `var/sys/core-update.lock` n'est plus copié. Sous Windows (constaté sur XAMPP avec une installation 0.9.11), ce fichier reste ouvert par le moteur et sa copie faisait échouer l'opération avec le message « Point de restauration incomplet ». Le verrou lui-même reste en place ; la restauration l'ignorait déjà.
+- Site public : pour le personnel connecté, les deux liens « Gestion de contenu » et « Configurer », qui ouvraient tous deux le tableau de bord, sont remplacés par un lien unique « Tableau de bord » dans les 15 thèmes fournis (versions de correctif, empreintes à jour). Les libellés anciens restent disponibles pour les thèmes tiers. Demande de Marc du 29 novembre.
 - Statistiques 2.1.0 : les robots et les IA consultant une page pour un utilisateur ne sont plus comptés comme lecteurs ; ils sont comptés à part, par type et par page. Provenance des visiteurs classée, utm_source, export CSV détaillé.
 - Tests : la sauvegarde automatique et le point de restauration manuel sont vérifiés avec ce verrou ouvert. Les contrôles de distribution acceptent désormais toute version stable à partir de 1.0.0, et plus seulement 1.0.0.
 

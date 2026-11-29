@@ -299,8 +299,8 @@ try {
         assertSameValue(false, str_contains($publicTemplate, 'news_scroll'), $themeName . ' : ancien bloc NewsScroll retiré');
         assertSameValue(true, str_contains($publicTemplate, 'href="login.html"'), $themeName . ' : connexion publique discrète dans le footer');
         assertSameValue(false, str_contains($publicTemplate, '{% slot users %}'), $themeName . ' : formulaire de connexion retiré de la page publique');
-        assertSameValue(true, str_contains($publicTemplate, 'Admin.html#content-management'), $themeName . ' : accès public à la gestion de contenu');
-        assertSameValue(true, str_contains($publicTemplate, 'Admin.html#administration'), $themeName . ' : accès public à la configuration');
+        assertSameValue(true, str_contains($publicTemplate, '{% if can_access_admin == "1" %}<a class="site-role-action action-content" href="Admin.html">'), $themeName . ' : lien unique vers le tableau de bord pour le personnel connecté');
+        assertSameValue(false, str_contains($publicTemplate, 'Admin.html#'), $themeName . ' : plus d’ancre vers une section inexistante du tableau de bord');
         $publicThemeCount++;
     }
     assertSameValue(true, $publicThemeCount >= 4, 'au moins quatre thèmes publics distribués');

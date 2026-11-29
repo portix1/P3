@@ -41,8 +41,7 @@
             </div>
             <div class="site-header-actions">
                 {% if is_authenticated == "1" %}<a class="site-user-name" href="personnal.html">{{ username }}</a>{% endif %}
-                {% if can_access_admin == "1" %}<a class="site-role-action action-content" href="Admin.html#content-management">{{ ui_manage_content }}</a>{% endif %}
-                {% if is_admin == "1" %}<a class="site-role-action action-admin" href="Admin.html#administration">{{ ui_configure }}</a>{% endif %}
+                {% if can_access_admin == "1" %}<a class="site-role-action action-content" href="Admin.html">{{ ui_dashboard }}</a>{% endif %}
                 {% if is_authenticated == "1" %}<form method="post" action="disconnect.html" class="site-logout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button type="submit" class="site-logout-button">{{ ui_logout }}</button></form>{% endif %}
                 <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-navigation"><span aria-hidden="true">☰</span> {{ ui_menu }}</button>
             </div>

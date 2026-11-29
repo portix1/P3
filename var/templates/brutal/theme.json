@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "brutal",
     "name": "Brutal",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.1",
@@ -13,7 +13,7 @@
     ],
     "variant_of": null,
     "files": {
-        "index.tpl": "ee1214b1d83bb5f39b99e61fbdae2609a9d18160a43d60f7b5022e92fc8cac20",
+        "index.tpl": "22bfa91c18f162ade432d813ab94ce4b6cbd959748865e6f2287a16d8790aca8",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
         "style.css": "ed6288063739b49be63cec022a75b3cbfa5624b233d67ec68fc56e0f03f244c9",

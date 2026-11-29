@@ -35,12 +35,13 @@ try {
     foreach (['var/admin/templates', 'var/lang', 'var/templates/six-cordes', 'var/templates/shared'] as $path) { themeAdminCopy($source . '/' . $path, $temp . '/' . $path); }
     chdir($temp); $_SESSION = ['csrf_token' => 'fixture-token'];
     $version = trim((string) file_get_contents($source . '/VERSION'));$manager = new Portix\Theme\ThemePackageManager($temp, $version);
-    $manifest = json_decode((string) file_get_contents($temp . '/var/templates/six-cordes/theme.json'), true, 512, JSON_THROW_ON_ERROR);$manifest['version'] = '0.1.2';
+    $manifest = json_decode((string) file_get_contents($temp . '/var/templates/six-cordes/theme.json'), true, 512, JSON_THROW_ON_ERROR);$installedThemeVersion = (string) $manifest['version'];
+    [$themeMajor, $themeMinor, $themePatch] = array_map('intval', explode('.', $installedThemeVersion));$manifest['version'] = $themeMajor . '.' . $themeMinor . '.' . ($themePatch + 1);
     $zipPath = $temp . '/theme.zip';$zip = new ZipArchive();$zip->open($zipPath, ZipArchive::CREATE);
     $zip->addFromString('six-cordes/theme.json', json_encode($manifest, JSON_THROW_ON_ERROR));
     foreach ($manifest['files'] as $path => $_) { $zip->addFile($source . '/var/templates/six-cordes/' . $path, 'six-cordes/' . $path); }$zip->close();
     $rendered = ['inventory' => themeAdminRender($temp, [], 'GET')];
-    themeAdminAssert(str_contains($rendered['inventory'], '0.1.1'), 'Version dans le sélecteur');
+    themeAdminAssert(str_contains($rendered['inventory'], $installedThemeVersion), 'Version dans le sélecteur');
     themeAdminAssert(!str_contains($rendered['inventory'], '<option value="shared"'), 'Shared non sélectionnable');
     $plan = $manager->stage($zipPath);$_SESSION['theme_package_token'] = $plan['token'];$rendered['plan'] = themeAdminRender($temp, [], 'GET');
     $post = ['themes_action' => 'install', 'theme_token' => $plan['token'], 'themes_confirm' => 'yes', 'csrf_token' => 'fixture-token'];
@@ -50,7 +51,7 @@ try {
     $badToken = $post;$badToken['theme_token'] = str_repeat('a',32);$html = themeAdminRender($temp, $badToken);themeAdminAssert(str_contains($html, 'non rattachée'), 'Jeton lié à la session');
     $noConfirm = $post;unset($noConfirm['themes_confirm']);$html = themeAdminRender($temp, $noConfirm);themeAdminAssert(str_contains($html, 'confirmation de cette opération'), 'Confirmation obligatoire');
     $refused = false;try { themeAdminRender($temp, $post, 'POST', false); } catch (RuntimeException $error) { $refused = $error->getMessage() === 'Accès refusé.'; }themeAdminAssert($refused, 'Administrateur requis');
-    themeAdminAssert((new Portix\Theme\ThemeCatalog($temp, $version))->inspect('six-cordes')['version'] === '0.1.1', 'Refus sans écriture de thème');
+    themeAdminAssert((new Portix\Theme\ThemeCatalog($temp, $version))->inspect('six-cordes')['version'] === $installedThemeVersion, 'Refus sans écriture de thème');
     $html = themeAdminRender($temp, $post);themeAdminAssert(str_contains($html, 'Thème installé'), 'Installation confirmée');
     themeAdminAssert(!isset($_SESSION['theme_package_token']), 'Analyse consommée');
     $rendered['backups'] = themeAdminRender($temp, [], 'GET');$receipt = $manager->backups()[0];
