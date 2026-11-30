@@ -20,6 +20,7 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 ### Chantiers décidés, développement à cadrer
 
 - Distribution découplée, catalogue GitHub et installeur autonome (décision du 20 novembre ; [#64](https://github.com/portix1/P3/pull/64)).
+- [x] Contrat d'extension 1.1, lot MOD-00 + MOD-09 réalisé sur la branche `feature/contrat-extension-1.1` (conformité automatique, cycle de vie complet, Articles retiré du catalogue autonome) : en attente des essais de Marc (local, puis Univers Guitare) et de sa validation avant toute fusion. Reste du contrat (MOD-02 à MOD-08, MOD-10, MOD-11) : lots ultérieurs.
 - Contrat d'extension 1.1.0 (MOD-00 à MOD-11). Premier lot cadré et validé par Marc le 29 novembre : MOD-00 (règle écrite et vérifiée), MOD-01 (emplacements partagés), MOD-09 (cycle de vie complet), éprouvés avec Partage social 1.0.0. [Spécification](docs/contrat-extension-1-1.md). Plan technique à présenter avant implémentation. Premier cas d'usage retenu pour les contributions SEO structurées (lot ultérieur) : balisage FAQPage (27 novembre).
 - Téléchargements 2.0 ([#62](https://github.com/portix1/P3/pull/62)) : nouveau cadrage confirmé par Marc le 26 novembre, à rattacher au référentiel. En pause jusqu'à la fin du premier lot du contrat 1.1, puis construit dessus (décision du 29 novembre).
 - Tests de charge et de capacité sur mutualisé ([#61](https://github.com/portix1/P3/pull/61)).

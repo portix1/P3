@@ -99,3 +99,7 @@ AdminNavigation::sections conserve l’inventaire des fonctions. Chaque entrée 
 ## Administration : gestion des articles — 20 novembre 2026
 
 Administration et son menu latéral présentent une entrée « Gestion des articles ». Elle ouvre une page-menu donnant accès aux catégories, aux séries et à l’ordre des articles. Les adresses et les fonctions existantes sont conservées. Le fil d’Ariane permet de revenir à cette page-menu et son entrée reste sélectionnée dans chaque fonction. Le regroupement partage le mécanisme de Configuration ; une fonction unique reste directe. Les permissions administrateur restent contrôlées côté serveur. Aucun changement de données ni de version propre au module Articles : ce parcours est fourni par le moteur candidat 0.9.10.
+
+## Gestion des modules — contrat 1.1
+
+L'écran liste chaque module avec son état. Le bouton d'installation contrôle d'abord le ZIP : les refus citent le fichier fautif, les avertissements s'affichent après l'installation. « Désinstaller » conserve les données ; « Supprimer les données… » mène à un écran de confirmation (inventaire, saisie du nom du module, copie de sauvegarde). Les modules livrés avec le moteur n'offrent que l'activation et la désactivation. Les données conservées d'un module désinstallé restent visibles dans une section dédiée de la même page.

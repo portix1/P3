@@ -64,3 +64,15 @@ Dans Configuration, ouvrir **Menu et affichage des articles**, rubrique **Auteur
 ## Gestion des articles
 
 Dans Administration, ouvrir **Gestion des articles**. Cette page-menu donne accès aux catégories, aux séries et à l’ordre des articles. Le menu latéral conserve une seule entrée pour ces fonctions ; le fil d’Ariane permet de revenir à leur page-menu. Les anciennes adresses restent utilisables. La rédaction et la relecture restent accessibles depuis Rédaction selon les droits existants.
+
+## Gérer les modules
+
+**Configuration → Gestion des modules** liste les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
+
+- **Installer** : importez le ZIP du module (ou choisissez-le au catalogue). Avant toute installation, P3 contrôle automatiquement le module. Les fautes graves (manifeste invalide, fichier exécutable interdit, erreur de syntaxe PHP, table du moteur réutilisée, etc.) le **refusent**, avec le nom du fichier en cause ; les points douteux (appel risqué, écriture hors du dossier du module, texte non traduit…) sont **signalés** sans bloquer l'installation. Les mêmes règles valent pour un ZIP manuel et pour le catalogue.
+- **Mettre à jour** : réimportez le ZIP d'une version plus récente ; la version ne peut pas reculer et le contrôle de conformité s'applique de la même façon.
+- **Désactiver** : l'interrupteur de la liste. Réversible à tout moment.
+- **Désinstaller** : retire les fichiers du module mais **conserve ses données** (tables et réglages). Elles apparaissent alors dans « Données conservées » : une réinstallation les retrouve.
+- **Supprimer les données** : uniquement pour un module désactivé ou désinstallé. P3 affiche d'abord ce qui sera effacé (tables avec leur nombre de lignes, réglages), demande de saisir le nom du module, fait une copie de la base dans `var/private/module-data/`, puis supprime. Refusé si d'autres tables en dépendent.
+
+Les modules livrés avec le moteur (Articles, Accueil, Recherche, Menu) se désactivent mais ne se désinstallent pas. Les journaux d'audit et d'application appartiennent au moteur : aucun module ne les supprime. Voir le [contrat des modules](contrat-modules.md).
