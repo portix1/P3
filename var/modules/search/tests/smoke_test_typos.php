@@ -5,6 +5,8 @@ use PortixModule\Search\SearchRepository;
 function typoCheck(bool $ok, string $message): void { if (!$ok) { throw new RuntimeException($message); } echo 'PASS ' . $message . PHP_EOL; }
 $source = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $source->exec('CREATE TABLE article_categories (id INTEGER PRIMARY KEY,name TEXT)');
+$source->exec('CREATE TABLE modules (prefix TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0)');
+$source->exec("INSERT INTO modules (prefix, enabled) VALUES ('articles', 1), ('news', 1)");
 $source->exec('CREATE TABLE articles (id INTEGER PRIMARY KEY,category_id INTEGER,title TEXT,slug TEXT,summary TEXT,body TEXT,status TEXT,updated_at TEXT)');
 $source->exec('CREATE TABLE news (id INTEGER PRIMARY KEY,title TEXT,slug TEXT,intro TEXT,body TEXT,status TEXT,updated_at TEXT)');
 $source->exec("INSERT INTO article_categories VALUES (1,'Guitares')");

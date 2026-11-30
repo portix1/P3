@@ -9,7 +9,57 @@ use RuntimeException;
 final class ModuleManifest
 {
     public const EXTENSION_CONTRACT = 1;
-    /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string} */
+    /** Modules shipped with the engine: they may be disabled but never uninstalled. The engine is the authority, not desc.xml. */
+    public const BUNDLED_PREFIXES = ['articles', 'home', 'search', 'menu'];
+
+    /** Tables created at run time by modules shipped with the engine, whose desc.xml files stay untouched. */
+    public const BUNDLED_OWNED_TABLES = [
+        'articles' => ['article_autosaves'],
+        'search' => ['search_meta', 'search_fts'],
+    ];
+
+    /** Internal modules protected by an AUTH file (login, account, password reset). */
+    public const AUTH_MODULES = ['UserZone'];
+
+    /**
+     * Tables a module creates at run time: its own OwnedTables declaration plus, for the modules
+     * shipped with the engine, the list the engine keeps (their desc.xml files stay untouched).
+     *
+     * @param array<string, mixed> $manifest
+     * @return list<string>
+     */
+    public static function ownedTables(array $manifest): array
+    {
+        $bundled = self::BUNDLED_OWNED_TABLES[strtolower((string) ($manifest['prefix'] ?? ''))] ?? [];
+        return array_values(array_unique(array_merge((array) ($manifest['owned_tables'] ?? []), $bundled)));
+    }
+
+    /** Settings files (var/sys/*.json) owned by modules shipped before the Settings declaration existed. */
+    public const KNOWN_SETTINGS = ['safety' => ['content_safety']];
+
+    /**
+     * Settings files a module owns: its own declaration, the file named after its prefix, and the
+     * historical names of modules shipped with the engine.
+     *
+     * @param array<string, mixed> $manifest
+     * @return list<string>
+     */
+    public static function settingsFiles(array $manifest): array
+    {
+        $prefix = strtolower((string) ($manifest['prefix'] ?? ''));
+        $files = array_merge((array) ($manifest['settings'] ?? []), self::KNOWN_SETTINGS[$prefix] ?? []);
+        if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/D', $prefix) === 1) {
+            $files[] = $prefix;
+        }
+        return array_values(array_unique($files));
+    }
+
+    public static function isBundled(string $prefix): bool
+    {
+        return in_array(strtolower($prefix), self::BUNDLED_PREFIXES, true);
+    }
+
+    /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string,minimum_p3:string,admin_navigation:array,sessionless_post_actions:array,extension_contract:int,bundled:bool,owned_tables:list<string>,settings:list<string>} */
     public static function fromXml(string $file, string $expectedPath): array
     {
         $contents = file_get_contents($file);
@@ -51,6 +101,10 @@ final class ModuleManifest
             'minimum_p3' => $value('MinimumP3'),
             'admin_navigation' => self::navigation($document),
             'sessionless_post_actions' => self::sessionlessActions($value('SessionlessPostActions')),
+            'extension_contract' => self::contractVersion($value('ExtensionContract')),
+            'bundled' => in_array(strtolower($value('Bundled')), ['1', 'true', 'yes'], true),
+            'owned_tables' => self::identifierList($value('OwnedTables'), '/^[a-z][a-z0-9_]{0,62}$/D'),
+            'settings' => self::identifierList($value('Settings'), '/^[a-z][a-z0-9_-]{0,63}$/D'),
         ];
 
         if ($manifest['name'] === ''
@@ -84,6 +138,9 @@ final class ModuleManifest
     /** Version requirements are checked before installation mutates files or tables. */
     public static function assertCompatible(array $manifest, string $version): void
     {
+        if ((int) ($manifest['extension_contract'] ?? 1) > self::EXTENSION_CONTRACT) {
+            throw new RuntimeException('modules_contract_unsupported');
+        }
         if (($manifest['minimum_p3'] ?? '') !== '' && version_compare($version, $manifest['minimum_p3'], '<')) {
             throw new RuntimeException('P3 >= ' . $manifest['minimum_p3'] . ' requis pour ce module.');
         }
@@ -103,6 +160,26 @@ final class ModuleManifest
             throw new RuntimeException('modules_downgrade_denied');
         }
         // An equal version is allowed for a repair/reinstall of the same module.
+    }
+
+    /** An absent declaration means the first contract; zero, negative or textual values are invalid. */
+    private static function contractVersion(string $value): int
+    {
+        if ($value === '') { return 1; }
+        if (preg_match('/^[1-9][0-9]{0,2}$/D', $value) !== 1) { throw new RuntimeException('modules_manifest_invalid'); }
+        return (int) $value;
+    }
+
+    /** @return list<string> Comma-separated identifiers, at most 32, without duplicates. */
+    private static function identifierList(string $value, string $pattern): array
+    {
+        if ($value === '') { return []; }
+        $items = array_map('trim', explode(',', $value));
+        if (count($items) > 32) { throw new RuntimeException('modules_manifest_invalid'); }
+        foreach ($items as $item) {
+            if (preg_match($pattern, $item) !== 1) { throw new RuntimeException('modules_manifest_invalid'); }
+        }
+        return array_values(array_unique($items));
     }
 
     private static function sessionlessActions(string $value): array

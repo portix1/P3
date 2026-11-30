@@ -139,7 +139,9 @@ final class Application
             && !in_array(strtolower($firstArgument), array_map('strtolower', $modulePrefixes), true)
             && !in_array(strtolower($firstArgument), $knownStandaloneRoutes, true)
             && strcasecmp($firstArgument, 'Admin') !== 0) {
-            $news = $repositories->news()->findPublishedBySlug($firstArgument);
+            // Un module désactivé ne sert plus ses pages : sans module Actualités actif, aucun slug n'est résolu comme actualité.
+            $newsActive = in_array('news', array_map('strtolower', $modulePrefixes), true);
+            $news = $newsActive ? $repositories->news()->findPublishedBySlug($firstArgument) : null;
             if ($news !== null) {
                 $requestedArguments = ['news', 'slug', $firstArgument];
             } else {

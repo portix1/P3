@@ -1,0 +1,2 @@
+note_key; text; notnull; ; unique; index; ; ;
+note_value; text; notnull; ; ; ; ; ;

@@ -22,6 +22,34 @@
 </form>
 </section>
 
+{% if uninstall_view == "1" %}
+<section class="admin-section data-removal" id="data-removal" aria-labelledby="data-removal-title">
+<h2 id="data-removal-title">{{ modules_uninstall_title }} : {{ uninstall_name }}</h2>
+{% if uninstall_has_data == "1" %}
+<p>{{ modules_uninstall_question }} ({{ uninstall_summary }})</p>
+<form action="Admin-config-modules.html" method="post" class="inline-action">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<input type="hidden" name="module_action" value="uninstall_confirm" />
+<input type="hidden" name="prefix" value="{{ uninstall_prefix }}" />
+<button type="submit" name="data" value="keep" class="button">{{ modules_uninstall_keep }}</button>
+<button type="submit" name="data" value="erase" class="button-danger">{{ modules_uninstall_erase }}</button>
+<a href="Admin-config-modules.html">{{ modules_data_cancel }}</a>
+</form>
+<p><small>{{ modules_uninstall_keep_help }} {{ modules_uninstall_erase_help }}</small></p>
+{% endif %}
+{% if uninstall_has_data == "0" %}
+<p>{{ modules_uninstall_nodata }}</p>
+<form action="Admin-config-modules.html" method="post" class="inline-action">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<input type="hidden" name="module_action" value="uninstall_confirm" />
+<input type="hidden" name="prefix" value="{{ uninstall_prefix }}" />
+<button type="submit" name="data" value="keep" class="button-danger">{{ modules_uninstall }}</button>
+<a href="Admin-config-modules.html">{{ modules_data_cancel }}</a>
+</form>
+{% endif %}
+</section>
+{% endif %}
+
 <section class="admin-section">
 <h2>{{ modules_installed }}</h2>
 <div class="module-list" id="module-list">
@@ -54,7 +82,7 @@
 </div>
 <div class="module-action-slot module-action-uninstall">
 {% if checkmod.uninstallable == "1" %}
-<form action="Admin-config-modules.html" method="post" class="inline-action" data-confirm-message="{{ modules_uninstall_confirm }}">
+<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="uninstall" />
 <input type="hidden" name="prefix" value="{{ checkmod.prefix }}" />
@@ -67,3 +95,4 @@
 {% endfor %}
 </div>
 </section>
+

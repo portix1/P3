@@ -1,5 +1,8 @@
 <?php
+use Portix\Module\ModuleConformity;
+use Portix\Module\ModuleConformityError;
 use Portix\Module\ModuleInstaller;
+use Portix\Module\ModuleLifecycle;
 use Portix\Module\ModuleManifest;
 
 if (!$isAdmin) {
@@ -7,6 +10,8 @@ if (!$isAdmin) {
 }
 
 $modulesDatabase = $repositories->modules();
+$lifecycle = new ModuleLifecycle($database, $modulesDatabase, dirname(__DIR__));
+$uninstallView = null;
 $message = '';
 $removeModuleTree = static function (string $directory): void {
     if (is_link($directory)) {
@@ -48,34 +53,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $modulesDatabase->setEnabled($prefix, $action === 'enable');
             $message = $translator->text('modules_state_updated');
-        } elseif ($action === 'uninstall') {
+        } elseif ($action === 'uninstall' || $action === 'uninstall_confirm') {
             $prefix = trim((string) ($_POST['prefix'] ?? ''));
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
                 throw new RuntimeException($translator->text('modules_invalid_prefix'));
             }
-            $module = $modulesDatabase->findByPrefix($prefix);
-            if (!is_array($module) || (string) ($module['type'] ?? '') !== 'plugin') {
-                throw new RuntimeException($translator->text('modules_uninstall_unavailable'));
-            }
-            $modulePath = (string) ($module['path'] ?? '');
-            $moduleFolder = basename($modulePath);
-            $moduleDirectory = './var/modules/' . $moduleFolder;
-            if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/', $modulePath)
-                || $moduleFolder !== $modulePath
-                || is_file($moduleDirectory . '/AUTH')) {
-                throw new RuntimeException($translator->text('modules_uninstall_unavailable'));
-            }
-            if (is_file($moduleDirectory . '/desc.xml')) {
-                $manifest = ModuleManifest::fromXml($moduleDirectory . '/desc.xml', $moduleFolder);
-                if (strcasecmp((string) $manifest['prefix'], $prefix) !== 0
-                    || $manifest['type'] !== 'plugin') {
-                    throw new RuntimeException($translator->text('modules_uninstall_unavailable'));
+            if ($action === 'uninstall') {
+                // Étape 1 : un seul écran de confirmation, avec le choix du sort des données.
+                $uninstallView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix, false);
+            } else {
+                $erase = ($_POST['data'] ?? '') === 'erase';
+                $lifecycle->uninstall($prefix);
+                $message = $translator->text('modules_uninstalled_data_kept');
+                if ($erase) {
+                    try {
+                        $plan = $lifecycle->dataPlan($prefix);
+                        if ($plan['tables'] !== [] || $plan['settings'] !== []) {
+                            $report = $lifecycle->purgeData($prefix, $plan['name']);
+                            $message = $translator->text('modules_data_deleted') . ' ' . $report['backup'];
+                        }
+                    } catch (RuntimeException $dataError) {
+                        $message = $translator->text('modules_uninstalled_data_not_deleted') . ' ' . $translator->exception($dataError);
+                    }
                 }
             }
-            $modulesDatabase->setEnabled($prefix, false);
-            $removeModuleTree($moduleDirectory);
-            $modulesDatabase->deleteByPrefix($prefix);
-            $message = $translator->text('modules_uninstalled_data_kept');
         } elseif ($action === 'upload') {
             if (!isset($_FILES['userfile']) || $_FILES['userfile']['error'] !== UPLOAD_ERR_OK) {
                 throw new RuntimeException($translator->text('modules_upload_failed'));
@@ -94,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $catalogueVerified = false;
+            $conformityWarnings = [];
             $stagingDirectory = './tmp/module-stage-' . bin2hex(random_bytes(12));
             $backupDirectory = '';
             $moduleDirectory = '';
@@ -112,6 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $stagedManifest = ModuleManifest::fromXml($descriptionFile, $rootFolder);
                 ModuleManifest::assertCompatible($stagedManifest, trim((string) file_get_contents('./VERSION')));
+                // Same rule for catalogue and manual archives: refused here, before anything is replaced.
+                $conformityWarnings = (new ModuleInstaller($database, $modulesDatabase))->conformity($stagedModule);
                 $moduleDirectory = './var/modules/' . $rootFolder;
                 if (is_link($moduleDirectory)) {
                     throw new RuntimeException('modules_unsafe_target');
@@ -151,6 +155,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $message = $translator->text('modules_installed_success') . ' '
                     . $translator->text($catalogueVerified
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');
+                if ($conformityWarnings !== []) {
+                    $message .= ' ' . $translator->text('conformity_warnings_title') . ' '
+                        . implode(' ', array_map(
+                            static fn (array $finding): string => ModuleConformity::message($finding, $translator),
+                            $conformityWarnings
+                        ));
+                }
             } finally {
                 if (is_file($temporaryArchive)) {
                     unlink($temporaryArchive);
@@ -160,6 +171,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
+    } catch (ModuleConformityError $error) {
+        $message = $translator->text('conformity_refused_title') . ' '
+            . implode(' ', array_map(
+                static fn (array $finding): string => ModuleConformity::message($finding, $translator),
+                array_values(array_filter($error->findings, static fn (array $f): bool => $f['level'] === ModuleConformity::REFUSE))
+            ));
     } catch (Throwable $error) {
         $message = $translator->exception($error);
     }
@@ -168,6 +185,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $template->setSlot('main', './var/admin/templates/modmgr.tpl');
 $template->set('extension_updates_download', $translator->text('extension_updates_download'));
 $template->set('modmgr_message', $message);
+if ($uninstallView !== null) {
+    $template->set('uninstall_view', '1');
+    $template->set('uninstall_name', $uninstallView['name']);
+    $template->set('uninstall_prefix', $uninstallView['prefix']);
+    $template->set('uninstall_has_data', ($uninstallView['tables'] !== [] || $uninstallView['settings'] !== []) ? '1' : '0');
+    $template->set('uninstall_summary', sprintf($translator->text('modules_retained_summary'), count($uninstallView['tables']), count($uninstallView['settings'])));
+}
 
 $installedModules = $modulesDatabase->allOrdered();
 $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
@@ -201,7 +225,7 @@ foreach ($installedModules as $description) {
                 !empty($description['enabled']) ? 'modules_disable' : 'modules_enable'
             ),
             'action_class' => !empty($description['enabled']) ? 'button-disable' : 'button-enable',
-            'uninstallable' => (strtolower((string) ($description['type'] ?? '')) === 'plugin' && !is_file($moduleDirectory . '/AUTH')) ? '1' : '0',
+            'uninstallable' => $lifecycle->canUninstall($description) ? '1' : '0',
         ));
     }
 }

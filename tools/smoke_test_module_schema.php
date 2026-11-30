@@ -60,9 +60,9 @@ try {
     assertSameValue(['contact_conversations', 'contact_messages'], $contactResult['tables'], 'schéma de la messagerie Contact');
     $insightsResult = $installer->installDirectory($root . '/var/modules/insights');
     assertSameValue(
-        ['analytics_audience_daily', 'analytics_collection_daily', 'analytics_confirmed_daily', 'analytics_confirmed_visitors', 'analytics_daily', 'analytics_devices', 'analytics_pages', 'analytics_referrers', 'analytics_unique_visitors', 'analytics_v2_counts', 'analytics_v2_daily', 'analytics_v2_seen', 'analytics_visitor_days', 'analytics_visitors', 'application_logs', 'audit_logs'],
+        ['analytics_audience_daily', 'analytics_collection_daily', 'analytics_confirmed_daily', 'analytics_confirmed_visitors', 'analytics_daily', 'analytics_devices', 'analytics_pages', 'analytics_referrers', 'analytics_unique_visitors', 'analytics_v2_counts', 'analytics_v2_daily', 'analytics_v2_seen', 'analytics_visitor_days', 'analytics_visitors'],
         $insightsResult['tables'],
-        'schéma des statistiques et journaux'
+        'schéma des statistiques (les journaux appartiennent au moteur)'
     );
 
     $result = $installer->installDirectory($root . '/var/modules/articles');
@@ -360,6 +360,14 @@ try {
     try {
         $installer->installDirectory($evil);
         throw new RuntimeException('Une redéfinition de la table users a été acceptée.');
+    } catch (\Portix\Module\ModuleConformityError $error) {
+        // Le contrôle de conformité refuse avant toute écriture une table appartenant au moteur.
+        assertSameValue(true, in_array('table_engine', array_column($error->findings, 'code'), true), 'refus de conformité sur le noyau');
+    }
+    try {
+        // Le garde-fou du schéma reste actif si le contrôle de conformité est contourné.
+        (new \Portix\Module\ModuleSchemaInstaller($database))->install('evil', $evil . '/database');
+        throw new RuntimeException('Une redéfinition de la table users a été acceptée par le schéma.');
     } catch (RuntimeException $error) {
         assertSameValue('modules_schema_table_conflict', $error->getMessage(), 'collision avec le noyau');
     }

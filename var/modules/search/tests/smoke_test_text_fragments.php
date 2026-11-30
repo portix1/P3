@@ -22,6 +22,8 @@ $source = new class('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ER
     }
 };
 $source->exec('CREATE TABLE article_categories (id INTEGER PRIMARY KEY, name TEXT)');
+$source->exec('CREATE TABLE modules (prefix TEXT PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0)');
+$source->exec("INSERT INTO modules (prefix, enabled) VALUES ('articles', 1), ('news', 1)");
 $source->exec('CREATE TABLE articles ('
     . 'id INTEGER PRIMARY KEY, category_id INTEGER, title TEXT, slug TEXT, '
     . 'summary TEXT, body TEXT, status TEXT, updated_at TEXT)');

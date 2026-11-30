@@ -42,7 +42,7 @@ jobs:
       - name: Verify distribution boundaries
         run: python3 tools/test_distribution.py
 
-      - name: Verify reproducible official Articles package
+      - name: Verify the official catalogue and archives
         env:
           P3_DEVELOPMENT_VALIDATION: ${{ github.event_name == 'pull_request' && '1' || '0' }}
         run: python3 tools/test_catalogue_distribution.py

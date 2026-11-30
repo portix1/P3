@@ -12,17 +12,29 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def build(module):
+def check_conformity(folder):
+    """Refuse to build a package that the engine would refuse to install (docs/contrat-modules.md)."""
+    command = ['php', str(ROOT / 'tools/check_module.php')]
+    if (folder / 'AUTH').exists():
+        command.append('--engine')
+    result = subprocess.run(command + [str(folder)], capture_output=True, text=True)
+    print(result.stdout, end='')
+    if result.returncode != 0:
+        raise ValueError('Module does not follow the extension contract')
+
+
+def build(module, base='var/modules'):
     if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,62}', module):
         raise ValueError('Invalid module directory')
-    folder = ROOT / 'var/modules' / module
+    folder = ROOT / base / module
+    check_conformity(folder)
     manifest = ET.parse(folder / 'desc.xml').getroot()
     version = (manifest.findtext('Version') or '').strip()
     if not re.fullmatch(r'\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?', version):
         raise ValueError('Invalid module version')
     if (folder / 'MODULE-VERSION').read_text().strip() != version:
         raise ValueError('Inconsistent MODULE-VERSION')
-    prefix = 'var/modules/' + module + '/'
+    prefix = base + '/' + module + '/'
     tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', prefix], cwd=ROOT).decode().split('\0')
     paths = sorted(p for p in tracked if p.startswith(prefix))
     if prefix + 'desc.xml' not in paths:
@@ -55,4 +67,6 @@ def build(module):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('module')
-    build(parser.parse_args().module)
+    parser.add_argument('--fixture', action='store_true', help='build a module from tools/fixtures/modules')
+    arguments = parser.parse_args()
+    build(arguments.module, 'tools/fixtures/modules' if arguments.fixture else 'var/modules')

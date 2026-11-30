@@ -421,14 +421,15 @@ final class SearchRepository
     {
         $documents = [];
 
-        $articleStatement = $this->sourcePdo->query(
+        // Un module désactivé ou désinstallé ne contribue pas à la recherche.
+        $articleStatement = !$this->sourceEnabled('articles') ? null : $this->sourcePdo->query(
             "SELECT a.id, a.title, a.slug, a.summary, a.body, COALESCE(c.name, '') AS category "
             . 'FROM articles a '
             . 'LEFT JOIN article_categories c ON c.id = a.category_id '
             . "WHERE a.status = 'published' "
             . 'ORDER BY a.id'
         );
-        foreach ($articleStatement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        foreach ($articleStatement === null ? [] : $articleStatement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = trim((string) $row['slug']);
             if ($slug === '') {
                 continue;
@@ -445,11 +446,11 @@ final class SearchRepository
             ];
         }
 
-        $newsStatement = $this->sourcePdo->query(
+        $newsStatement = !$this->sourceEnabled('news') ? null : $this->sourcePdo->query(
             "SELECT id, title, slug, intro, body FROM news "
             . "WHERE status = 'published' ORDER BY id"
         );
-        foreach ($newsStatement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        foreach ($newsStatement === null ? [] : $newsStatement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $slug = trim((string) $row['slug']);
             if ($slug === '') {
                 continue;
@@ -469,6 +470,18 @@ final class SearchRepository
         return $documents;
     }
 
+    /** Le module source est installé et activé (le préfixe porte le nom de sa table principale). */
+    private function sourceEnabled(string $prefix): bool
+    {
+        try {
+            $statement = $this->sourcePdo->prepare('SELECT enabled FROM modules WHERE prefix = :prefix');
+            $statement->execute([':prefix' => $prefix]);
+            return (int) $statement->fetchColumn() === 1;
+        } catch (PDOException) {
+            return false;
+        }
+    }
+
     /** @return array{fingerprint:string,articles:int,news:int} */
     private function sourceState(): array
     {
@@ -477,6 +490,11 @@ final class SearchRepository
         $parts = ['text_format' => 'block-text-1'];
         $counts = [];
         foreach (['articles', 'news'] as $table) {
+            $parts[$table . '_enabled'] = $this->sourceEnabled($table);
+            if (!$parts[$table . '_enabled']) {
+                $counts[$table] = 0;
+                continue;
+            }
             $statement = $this->sourcePdo->query(
                 'SELECT COUNT(*) AS item_count, COALESCE(MAX(id), 0) AS max_id, '
                 . "COALESCE(MAX(updated_at), '') AS max_updated, "

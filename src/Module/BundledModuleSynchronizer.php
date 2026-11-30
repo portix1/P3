@@ -46,6 +46,10 @@ final class BundledModuleSynchronizer
                     $moduleDirectory . '/database'
                 );
             }
+            (new ModuleSchemaInstaller($this->database))->registerOwned(
+                (string) $manifest['prefix'],
+                ModuleManifest::ownedTables($manifest)
+            );
             $modules->synchronizeDefinition($manifest);
             // Les modules internes protégés par AUTH font partie du noyau fonctionnel.
             // Leur désactivation casserait notamment les routes login/personnal/disconnect.
