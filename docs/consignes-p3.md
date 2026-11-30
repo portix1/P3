@@ -8,10 +8,10 @@ Avant une intervention, lire AGENTS.md, le présent document, ROADMAP.md et les 
 
 | Source | Contenu |
 | --- | --- |
-| [Index du référentiel](https://docs.google.com/document/d/1pnVf37YLFqc33iqIuoS5fAoWoqErHurkrYKMPVJestc/edit) | Statuts des décisions et protocole de reprise |
-| [Architecture et fonctions](https://docs.google.com/document/d/1SDUenmTk7G2oFu70MxD6sDLATWSWJAZ1xlsEY-7znPQ/edit) | Architecture, données, thèmes et distribution |
-| [WYSIWYG et UX](https://docs.google.com/document/d/1nWT5XN-Ldc_ic6F3Z4GMsdJoWzOhXIs9g64su-SnYxI/edit) | Exigences d’édition et de lecture |
-| [Roadmap et anomalies](https://docs.google.com/document/d/1sDjN_Deyid4oSVxJOnSA_78DdjjtayevhGm04psqwes/edit) | Décisions datées, incidents et travaux futurs |
+| [Index du référentiel](https://docs.google.com/document/d/1_eHNsunb1wRNv_g1qP3mFdAGUQ4gbc5G8ThuqELh4FE/edit) | Statuts des décisions et protocole de reprise |
+| [Architecture et fonctions](https://docs.google.com/document/d/1IX7MmKSJJTeDcRDOCJbktiLDflZkdS05kiw6NAcllEk/edit) | Architecture, données, thèmes et distribution |
+| [WYSIWYG et UX](https://docs.google.com/document/d/1mxpSvE6zW85kVg1TFRUxx6WQVid0MweZLcPN61ZlGZE/edit) | Exigences d’édition et de lecture |
+| [Roadmap et anomalies](https://docs.google.com/document/d/1suZS5DtAJafhRvfNLlEHOmbCgylSE-tz699Q_IG96aQ/edit) | Décisions datées, incidents et travaux futurs |
 | [AGENTS.md](../AGENTS.md) et [UX-BACK-OFFICE.md](../UX-BACK-OFFICE.md) | Règles du dépôt et parcours administratifs |
 | [SIGNED-RELEASES.md](../SIGNED-RELEASES.md) et [distribution/TRUST.md](../distribution/TRUST.md) | Signature du moteur et confiance dans les extensions |
 
