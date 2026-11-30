@@ -51,6 +51,13 @@
             ['path', { d:'M22 21v-2a4 4 0 0 0-3-3.87' }],
             ['path', { d:'M16 3.13a4 4 0 0 1 0 7.75' }]
         ],
+        'share-2': [
+            ['circle', { cx:'18', cy:'5', r:'3' }],
+            ['circle', { cx:'6', cy:'12', r:'3' }],
+            ['circle', { cx:'18', cy:'19', r:'3' }],
+            ['line', { x1:'8.59', y1:'13.51', x2:'15.42', y2:'17.49' }],
+            ['line', { x1:'15.41', y1:'6.51', x2:'8.59', y2:'10.49' }]
+        ],
         'boxes': [
             ['path', { d:'M12 2 2 7l10 5 10-5-10-5Z' }],
             ['path', { d:'m2 17 10 5 10-5' }],
@@ -181,6 +188,7 @@
         if (value.includes('admin-insights')) return 'chart-bar';
         if (value.includes('admin-safety')) return 'triangle-alert';
         if (value.includes('admin-footer')) return 'panel-bottom';
+        if (value.includes('admin-share')) return 'share-2';
         if (value.includes('admin-search')) return 'search';
         if (value.includes('admin-usr')) return 'key-round';
         if (value.includes('-new')) return 'plus';

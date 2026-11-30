@@ -14,6 +14,7 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 - [ ] Catalogue autonome : retirer Articles, livré avec le moteur seulement jusqu'à la distribution découplée (décision du 29 novembre).
 - [x] Diagnostics : comptes encore au format MD5 nommés, réinitialisation manuelle par l'administrateur s'ils ne se reconnectent pas (décision du 29 novembre ; 1.0.2).
 - [ ] 1.0.2 : signalements #68 (écran de connexion), #69 (liste des articles), #70 (titres d'onglets) et Articles 1.5.0 (auteur et dates sous le titre, réglables ; case « Signaler cette mise à jour aux lecteurs » cochée par défaut ; décisions de Marc du 29 novembre). Essai de Marc, signature et publication à venir.
+- [ ] 1.0.3 (candidate) : emplacements partagés (`addSlot`), point d'accroche `PublicPageHook`, Articles 1.5.1, Actualités 1.0.2 et module Partage social 1.0.0 (premier lot du contrat 1.1). Essai de Marc sur sa copie locale à faire ; signature et publication à sa main.
 - [x] Univers Guitare : pas de reprise des anciennes dates de mise à jour. Les sauvegardes disponibles s'arrêtent au 1er novembre et leurs dates mêlent imports et corrections en lot ; chaque article affiche sa date de publication jusqu'à sa prochaine mise à jour signalée (décision de Marc du 29 novembre).
 
 ### Chantiers décidés, développement à cadrer

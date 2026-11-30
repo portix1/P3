@@ -236,6 +236,22 @@ final class Application
         $template->set('meta_robots', $pageMetadata->robots());
         $template->set('meta_json_ld', \Portix\View\Html::trusted($pageMetadata->jsonLd()));
         $template->set('meta_has_json_ld', $pageMetadata->jsonLd() !== '' ? '1' : '0');
+        if (!$isAdministrationRequest) {
+            // Les métadonnées de la page sont définitives : les modules qui déclarent un
+            // point d'accroche (PublicPageHook) peuvent s'appuyer sur l'URL canonique, le titre,
+            // l'image et la consigne d'indexation sans les recalculer.
+            $this->runPublicPageHooks($modules, [
+                'template' => $template,
+                'pageMetadata' => $pageMetadata,
+                'CONFIG' => $CONFIG,
+                '_LANG' => $_LANG,
+                'database' => $database,
+                'request' => $request,
+                'route' => $route,
+                'argument' => $argument,
+                'user' => $user,
+            ]);
+        }
         if (!headers_sent()) {
             if ($privateResponse || !empty($isAuthenticated) || session_status() === PHP_SESSION_ACTIVE) {
                 header('Cache-Control: private, no-store, max-age=0');
@@ -249,6 +265,58 @@ final class Application
         }
         if (!headers_sent()) { header('Content-Type: text/html; charset=UTF-8'); }
         echo \Portix\Media\MediaBridge::versionHtml($template->render());
+    }
+
+    /**
+     * Run the PublicPageHook file declared by each enabled module, after the page metadata
+     * is final and before the template is rendered. A failing hook never breaks the page.
+     *
+     * @param list<array<string, mixed>> $modules
+     * @param array<string, mixed> $context
+     */
+    private function runPublicPageHooks(array $modules, array $context): void
+    {
+        foreach ($modules as $module) {
+            if (empty($module['enabled'])) {
+                continue;
+            }
+            $path = basename((string) $module['path']);
+            $directory = $this->root . '/var/modules/' . $path;
+            try {
+                if (!is_file($directory . '/desc.xml')) {
+                    continue;
+                }
+                $manifest = \Portix\Module\ModuleManifest::fromXml($directory . '/desc.xml', $path);
+                $hookName = (string) $manifest['public_page_hook'];
+                if ($hookName === '') {
+                    continue;
+                }
+                $hookFile = $directory . '/' . $hookName;
+                if (!is_file($hookFile) || is_link($hookFile)) {
+                    continue;
+                }
+                $language = basename((string) ($context['CONFIG']['lang'] ?? 'fr'));
+                $defaultLanguage = basename((string) $manifest['default_language']);
+                (static function (string $__hook, string $__directory, string $__language, string $__default, array $__context, array $__manifest): void {
+                    $_LANG = $__context['_LANG'];
+                    foreach ([$__language, $__default] as $__code) {
+                        $__langFile = $__directory . '/lang/' . $__code . '.php';
+                        if (is_file($__langFile) && !is_link($__langFile)) {
+                            include $__langFile;
+                            break;
+                        }
+                    }
+                    $translator = new \Portix\Support\Translator($_LANG);
+                    $moduleManifest = $__manifest;
+                    $moduleDirectory = $__directory;
+                    unset($__context['_LANG']);
+                    extract($__context, EXTR_SKIP);
+                    include $__hook;
+                })($hookFile, $directory, $language, $defaultLanguage, $context, $manifest);
+            } catch (\Throwable $error) {
+                error_log('PublicPageHook ' . $path . ' : ' . $error->getMessage());
+            }
+        }
     }
 
     private function hasResponseHeader(string $name): bool
