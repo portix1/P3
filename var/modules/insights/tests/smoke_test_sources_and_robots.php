@@ -63,6 +63,8 @@ foreach ([null, '', ['x'], '<script>', str_repeat('a', 65), 'a b'] as $invalid) 
 
 // 3. Robots are counted apart and never as readers or Home popularity.
 $database = new \Portix\Infrastructure\Database(':memory:');
+// Les journaux appartiennent au moteur : le schéma natif les crée.
+(new \Portix\Infrastructure\Migrator($database))->migrate();
 (new \Portix\Module\ModuleSchemaInstaller($database))->install('insights', dirname(__DIR__) . '/database');
 $audience = new \Portix\Insights\DailyAudience($database);
 $pdo = $database->connection();

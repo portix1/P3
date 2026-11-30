@@ -41,6 +41,10 @@ final class ModuleInstaller
                 (string) $manifest['prefix'],
                 $schemaDirectory
             );
+            (new ModuleSchemaInstaller($this->database))->registerOwned(
+                (string) $manifest['prefix'],
+                ModuleManifest::ownedTables($manifest)
+            );
             $existing = $this->modules->findByPrefix((string) $manifest['prefix']);
             if ($existing !== null) { $manifest['enabled'] = (bool) $existing['enabled']; }
             $this->modules->upsert($manifest);

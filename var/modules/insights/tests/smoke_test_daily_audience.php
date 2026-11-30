@@ -8,6 +8,8 @@ require dirname(__DIR__, 4) . '/bootstrap/autoload.php';
 require dirname(__DIR__) . '/src/DailyAudience.php';
 
 $database = new \Portix\Infrastructure\Database(':memory:');
+// Les journaux d'application et d'audit appartiennent au moteur : le schéma natif les crée.
+(new \Portix\Infrastructure\Migrator($database))->migrate();
 (new \Portix\Module\ModuleSchemaInstaller($database))->install('insights', dirname(__DIR__) . '/database');
 $audience = new \Portix\Insights\DailyAudience($database);
 $pdo = $database->connection();

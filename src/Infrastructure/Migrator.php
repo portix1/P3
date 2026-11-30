@@ -9,9 +9,9 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 10;
+    private const VERSION = 11;
 
-    public function __construct(private readonly Database $database)
+    public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
     }
 
@@ -54,6 +54,7 @@ final class Migrator
             }
             $this->createMigrationTable($pdo);
             $this->createCurrentSchema($pdo);
+            $this->createEventLogSchema($pdo);
             $this->recordVersion($pdo, self::VERSION);
             return;
         }
@@ -75,6 +76,7 @@ final class Migrator
                     break;
                 case 9: $this->addArticleReviewNote($pdo); break;
                 case 10: $this->createCurrentSchema($pdo); break;
+                case 11: $this->moveEventLogsToEngine($pdo); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -132,6 +134,36 @@ final class Migrator
         $this->addUserAuthenticationVersion($pdo);
         $this->createRateLimitSchema($pdo);
         $this->createContentSafetySchema($pdo);
+    }
+
+    /**
+     * The application and audit journals belong to the site, not to the Statistics module:
+     * they must survive its removal and any deletion of its data (extension contract 1.1).
+     */
+    private function moveEventLogsToEngine(PDO $pdo): void
+    {
+        if ($this->tableExists($pdo, 'module_schema_tables')) {
+            $pdo->exec(
+                "UPDATE module_schema_tables SET module_prefix = 'core' "
+                . "WHERE table_name IN ('audit_logs', 'application_logs')"
+            );
+        }
+        $this->createEventLogSchema($pdo);
+        // The core updater only copies files: the retired Statistics descriptors would otherwise
+        // stay behind and claim tables the engine now owns. Best effort, never fatal.
+        $root = $this->root ?? dirname(__DIR__, 2);
+        foreach (['audit_logs', 'application_logs'] as $table) {
+            $directory = $root . '/var/modules/insights/database/' . $table;
+            if (is_file($directory . '/desc.csv') && !is_link($directory . '/desc.csv')) {
+                @unlink($directory . '/desc.csv');
+                @rmdir($directory);
+            }
+        }
+    }
+
+    private function createEventLogSchema(PDO $pdo): void
+    {
+        (new \Portix\Module\ModuleSchemaInstaller($this->database))->installInOpenTransaction($pdo, 'core', __DIR__ . '/schema');
     }
 
 

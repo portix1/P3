@@ -181,7 +181,7 @@ final class ModuleConformity
     /** @return list<string> */
     private function declaredTables(array $manifest, string $directory): array
     {
-        $tables = (array) $manifest['owned_tables'];
+        $tables = ModuleManifest::ownedTables($manifest);
         $schema = $directory . '/database';
         if (is_dir($schema)) {
             foreach (new FilesystemIterator($schema, FilesystemIterator::SKIP_DOTS) as $entry) {
@@ -189,9 +189,6 @@ final class ModuleConformity
                     $tables[] = $entry->getFilename();
                 }
             }
-        }
-        foreach (ModuleManifest::BUNDLED_OWNED_TABLES[strtolower((string) $manifest['prefix'])] ?? [] as $table) {
-            $tables[] = $table;
         }
         return array_values(array_unique($tables));
     }
@@ -214,8 +211,7 @@ final class ModuleConformity
 
     private function isEngineTable(string $prefix, string $table): bool
     {
-        return in_array($table, self::ENGINE_TABLES, true)
-            && !(in_array($table, ['audit_logs', 'application_logs'], true) && strcasecmp($prefix, 'insights') === 0);
+        return in_array($table, self::ENGINE_TABLES, true);
     }
 
     /**

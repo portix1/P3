@@ -21,6 +21,19 @@ final class ModuleManifest
     /** Internal modules protected by an AUTH file (login, account, password reset). */
     public const AUTH_MODULES = ['UserZone'];
 
+    /**
+     * Tables a module creates at run time: its own OwnedTables declaration plus, for the modules
+     * shipped with the engine, the list the engine keeps (their desc.xml files stay untouched).
+     *
+     * @param array<string, mixed> $manifest
+     * @return list<string>
+     */
+    public static function ownedTables(array $manifest): array
+    {
+        $bundled = self::BUNDLED_OWNED_TABLES[strtolower((string) ($manifest['prefix'] ?? ''))] ?? [];
+        return array_values(array_unique(array_merge((array) ($manifest['owned_tables'] ?? []), $bundled)));
+    }
+
     public static function isBundled(string $prefix): bool
     {
         return in_array(strtolower($prefix), self::BUNDLED_PREFIXES, true);
@@ -70,7 +83,7 @@ final class ModuleManifest
             'sessionless_post_actions' => self::sessionlessActions($value('SessionlessPostActions')),
             'extension_contract' => self::contractVersion($value('ExtensionContract')),
             'bundled' => in_array(strtolower($value('Bundled')), ['1', 'true', 'yes'], true),
-            'owned_tables' => self::identifierList($value('OwnedTables'), '/^[A-Za-z][A-Za-z0-9_]{0,63}$/D'),
+            'owned_tables' => self::identifierList($value('OwnedTables'), '/^[a-z][a-z0-9_]{0,62}$/D'),
             'settings' => self::identifierList($value('Settings'), '/^[a-z][a-z0-9_-]{0,63}$/D'),
         ];
 

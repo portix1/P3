@@ -162,6 +162,46 @@ try {
     $again = $installer->installDirectory($example);
     conformityCheck($again['warnings'] === [], 'Réinstallation du module d\'exemple');
 
+    // 9. Migration 11 : les journaux passent au moteur et les anciens descripteurs de Statistiques disparaissent.
+    $upgradeRoot = $work . '/mise-a-jour';
+    foreach (['audit_logs', 'application_logs'] as $table) {
+        mkdir($upgradeRoot . '/var/modules/insights/database/' . $table, 0770, true);
+        copy($root . '/src/Infrastructure/schema/' . $table . '/desc.csv', $upgradeRoot . '/var/modules/insights/database/' . $table . '/desc.csv');
+    }
+    $old = new \Portix\Infrastructure\Database(':memory:');
+    (new \Portix\Infrastructure\Migrator($old))->migrate();
+    $oldPdo = $old->connection();
+    $oldPdo->exec("UPDATE module_schema_tables SET module_prefix = 'insights' WHERE table_name IN ('audit_logs', 'application_logs')");
+    $oldPdo->exec("INSERT INTO audit_logs (created_at, actor, action, target, context_json, request_id) VALUES ('2026-11-01 10:00:00', 'a', 'x', 't', '{}', 'r')");
+    $oldPdo->exec('DELETE FROM schema_migrations');
+    $oldPdo->exec("INSERT INTO schema_migrations VALUES (10, '2026-11-01')");
+    (new \Portix\Infrastructure\Migrator($old, $upgradeRoot))->migrate();
+    $owners = $oldPdo->query("SELECT table_name, module_prefix FROM module_schema_tables WHERE table_name IN ('audit_logs', 'application_logs') ORDER BY table_name")->fetchAll(PDO::FETCH_KEY_PAIR);
+    conformityCheck($owners === ['application_logs' => 'core', 'audit_logs' => 'core'], 'Les journaux appartiennent au moteur');
+    conformityCheck((int) $oldPdo->query('SELECT COUNT(*) FROM audit_logs')->fetchColumn() === 1, 'Les journaux existants sont conservés');
+    conformityCheck(!is_dir($upgradeRoot . '/var/modules/insights/database/audit_logs')
+        && !is_dir($upgradeRoot . '/var/modules/insights/database/application_logs'), 'Anciens descripteurs de Statistiques retirés');
+    conformityCheck(!is_file($root . '/var/modules/insights/database/audit_logs/desc.csv'), 'Statistiques ne décrit plus les journaux');
+
+    // 10. Les tables créées à l'exécution entrent au registre de propriété ; un autre module ne peut pas les prendre.
+    $runtime = new \Portix\Infrastructure\Database(':memory:');
+    (new \Portix\Infrastructure\Migrator($runtime))->migrate();
+    $runtimePdo = $runtime->connection();
+    $runtimePdo->exec('CREATE TABLE article_autosaves (id INTEGER PRIMARY KEY)');
+    $schemaInstaller = new \Portix\Module\ModuleSchemaInstaller($runtime);
+    $schemaInstaller->registerOwned('articles', ['article_autosaves', 'pas_encore_creee']);
+    $registered = $runtimePdo->query("SELECT module_prefix FROM module_schema_tables WHERE table_name = 'article_autosaves'")->fetchColumn();
+    conformityCheck($registered === 'articles', 'Table créée à l\'exécution inscrite au registre');
+    conformityCheck($runtimePdo->query("SELECT COUNT(*) FROM module_schema_tables WHERE table_name = 'pas_encore_creee'")->fetchColumn() == 0, 'Table pas encore créée ignorée');
+    $schemaInstaller->registerOwned('articles', ['article_autosaves']);
+    try {
+        $schemaInstaller->registerOwned('autre', ['article_autosaves']);
+        throw new RuntimeException('Une table déjà possédée a été revendiquée par un autre module.');
+    } catch (RuntimeException $error) {
+        conformityCheck($error->getMessage() === 'modules_schema_table_owned', 'Revendication refusée');
+    }
+    conformityCheck(\Portix\Module\ModuleManifest::ownedTables(['prefix' => 'search', 'owned_tables' => ['x_cache']]) === ['x_cache', 'search_meta', 'search_fts'], 'Tables propres des modules livrés');
+
     echo "Conformité des modules : exemple valide, 14 refus, avertissements, faux positifs écartés et modules livrés acceptés : OK\n";
 } finally {
     conformityRemove($work);

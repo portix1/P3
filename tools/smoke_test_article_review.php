@@ -97,9 +97,9 @@ $pdo = $db->connection();
 $columns = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
 reviewAssert(in_array('article_permissions', $columns, true), 'Permissions conservées lors de la migration');
 $version = (int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn();
-reviewAssert($version === 10, 'La base neuve est en version 10');
+reviewAssert($version === 11, 'La base neuve est en version 11');
 (new Portix\Infrastructure\Migrator($db))->migrate();
-reviewAssert((int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 10,
+reviewAssert((int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 11,
     'Migration sans effet à la seconde ouverture');
 $oldDb = new Portix\Infrastructure\Database(':memory:');
 $oldPdo = $oldDb->connection();
@@ -112,9 +112,9 @@ $names = array_column($oldPdo->query('PRAGMA table_info(articles)')->fetchAll(PD
 reviewAssert(in_array('review_note', $names, true), 'Migration depuis 8 ajoute le commentaire sans reconstruire la table');
 reviewAssert($oldPdo->query('SELECT title FROM articles WHERE id = 42')->fetchColumn() === 'Contenu préservé',
     'La migration conserve les données des articles');
-reviewAssert((int) $oldPdo->query('PRAGMA user_version')->fetchColumn() === 10,
-    'Migration existante vers version 10');
-echo "Relecture : permissions, transitions et migration 10 vérifiées.\n";
+reviewAssert((int) $oldPdo->query('PRAGMA user_version')->fetchColumn() === 11,
+    'Migration existante vers version 11');
+echo "Relecture : permissions, transitions et migration 11 vérifiées.\n";
 
 $article = ['id' => 1, 'body' => '<p>Original</p>', 'status' => 'pending', 'updated_at' => '2026-11-20 10:00:00'];
 $version = Review::version($article);

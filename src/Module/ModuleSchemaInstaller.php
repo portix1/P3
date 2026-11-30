@@ -18,39 +18,106 @@ final class ModuleSchemaInstaller
     /** @return list<string> */
     public function install(string $modulePrefix, string $schemaDirectory): array
     {
+        $descriptors = $this->descriptorsFor($modulePrefix, $schemaDirectory);
+        if ($descriptors === []) {
+            return [];
+        }
+
+        return $this->database->transaction(
+            fn (PDO $pdo): array => $this->installDescriptors($pdo, $modulePrefix, $descriptors)
+        );
+    }
+
+    /**
+     * Records in the ownership registry the tables a module creates at run time (OwnedTables).
+     * A table that does not exist yet is skipped: it is claimed when the module creates it and
+     * the data-removal action also works from the declared names.
+     *
+     * @param list<string> $tables
+     */
+    public function registerOwned(string $modulePrefix, array $tables): void
+    {
+        if (preg_match('/^[A-Za-z0-9_]+$/', $modulePrefix) !== 1) {
+            throw new RuntimeException('modules_schema_invalid_prefix');
+        }
+        if ($tables === []) {
+            return;
+        }
+        $this->database->transaction(function (PDO $pdo) use ($modulePrefix, $tables): void {
+            $this->ensureOwnershipTable($pdo);
+            $owner = $pdo->prepare('SELECT module_prefix FROM module_schema_tables WHERE table_name = :table_name');
+            $register = $pdo->prepare(
+                'INSERT OR IGNORE INTO module_schema_tables (module_prefix, table_name, installed_at) '
+                . 'VALUES (:module_prefix, :table_name, :installed_at)'
+            );
+            foreach ($tables as $table) {
+                $this->quoteIdentifier($table);
+                if (!$this->tableExists($pdo, $table)) {
+                    continue;
+                }
+                $owner->execute(['table_name' => $table]);
+                $current = $owner->fetchColumn();
+                if ($current !== false && strcasecmp((string) $current, $modulePrefix) !== 0) {
+                    throw new RuntimeException('modules_schema_table_owned');
+                }
+                $register->execute([
+                    'module_prefix' => $modulePrefix,
+                    'table_name' => $table,
+                    'installed_at' => gmdate('Y-m-d H:i:s'),
+                ]);
+            }
+        });
+    }
+
+    /**
+     * Same installation, inside a transaction the caller already opened by hand
+     * (the engine migrator uses BEGIN IMMEDIATE, which PDO does not track).
+     *
+     * @return list<string>
+     */
+    public function installInOpenTransaction(PDO $pdo, string $modulePrefix, string $schemaDirectory): array
+    {
+        $descriptors = $this->descriptorsFor($modulePrefix, $schemaDirectory);
+        return $descriptors === [] ? [] : $this->installDescriptors($pdo, $modulePrefix, $descriptors);
+    }
+
+    /** @return array<string, string> */
+    private function descriptorsFor(string $modulePrefix, string $schemaDirectory): array
+    {
         if (!is_dir($schemaDirectory)) {
             return [];
         }
         if (preg_match('/^[A-Za-z0-9_]+$/', $modulePrefix) !== 1) {
             throw new RuntimeException('modules_schema_invalid_prefix');
         }
+        return $this->discoverDescriptors($schemaDirectory);
+    }
 
-        $descriptors = $this->discoverDescriptors($schemaDirectory);
-        if ($descriptors === []) {
-            return [];
+    /**
+     * @param array<string, string> $descriptors
+     * @return list<string>
+     */
+    private function installDescriptors(PDO $pdo, string $modulePrefix, array $descriptors): array
+    {
+        $this->ensureOwnershipTable($pdo);
+        $knownTables = array_fill_keys(array_keys($descriptors), true);
+        $schema = [];
+        foreach ($descriptors as $table => $descriptor) {
+            $schema[$table] = $this->readDescriptor($descriptor, $knownTables);
+        }
+        $this->validateReferences($schema);
+        $installed = [];
+
+        foreach ($schema as $table => $columns) {
+            $this->installTable($pdo, $modulePrefix, $table, $columns);
+            $installed[] = $table;
         }
 
-        return $this->database->transaction(function (PDO $pdo) use ($modulePrefix, $descriptors): array {
-            $this->ensureOwnershipTable($pdo);
-            $knownTables = array_fill_keys(array_keys($descriptors), true);
-            $schema = [];
-            foreach ($descriptors as $table => $descriptor) {
-                $schema[$table] = $this->readDescriptor($descriptor, $knownTables);
-            }
-            $this->validateReferences($schema);
-            $installed = [];
-
-            foreach ($schema as $table => $columns) {
-                $this->installTable($pdo, $modulePrefix, $table, $columns);
-                $installed[] = $table;
-            }
-
-            $foreignKeyFailure = $pdo->query('PRAGMA foreign_key_check')->fetch();
-            if ($foreignKeyFailure !== false) {
-                throw new RuntimeException('modules_schema_foreign_key');
-            }
-            return $installed;
-        });
+        $foreignKeyFailure = $pdo->query('PRAGMA foreign_key_check')->fetch();
+        if ($foreignKeyFailure !== false) {
+            throw new RuntimeException('modules_schema_foreign_key');
+        }
+        return $installed;
     }
 
     /** @return array<string, string> */
