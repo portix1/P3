@@ -1,3 +1,19 @@
+# P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques
+
+Première étape du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md)), préparée pour accueillir le module Partage social 1.0.0. Aucune migration de données ; aucun module existant n'est modifié dans son comportement.
+
+- Gabarits : un emplacement peut désormais recevoir plusieurs contributions (`Template::addSlot()`), rendues l'une après l'autre. `setSlot()` garde son comportement. Nouveau `Template::get()` pour lire une valeur déjà définie.
+- Manifeste : nouveau champ facultatif `PublicPageHook`, un fichier PHP du module exécuté sur les pages publiques une fois le contenu et ses métadonnées prêts (URL canonique, robots, titre). Il est isolé : une erreur dans le module est journalisée et la page s'affiche quand même. Jamais appelé dans l'administration.
+- Articles 1.5.1 et Actualités 1.0.2 : trois emplacements sur la page d'un contenu, `heading_actions` (dans l'en-tête, à côté du titre et du lien d'édition), `content_before` et `content_after`. Sans module qui les utilise, la page est inchangée.
+- Partage social 1.0.0 (module, fourni désactivé) : voir `var/modules/share/README.md`.
+- Back-office : icône « partager » pour l'entrée de Configuration du module.
+
+Limites : emplacements ajoutés seulement sous le contenu des articles et des actualités ; pas encore de « colonne » latérale ni d'emplacement pour les 15 thèmes (les emplacements sont dans les gabarits des modules, pas dans les thèmes). Partage social n'a pas été validé visuellement sur les thèmes ni sur un vrai réseau. Retour arrière : réinstaller les fichiers 1.0.2.
+
+Essai de Marc en local, puis en production sur Univers Guitare le 30 novembre 2026.
+
+**Publication conditionnée à la signature hors dépôt du ZIP final par Marc et à la vérification de sa provenance.**
+
 # P3 1.0.2 — signalements de bêta-test et auteur et dates des articles
 
 Correctif de la 1.0.1. Une colonne est ajoutée automatiquement à la table des articles ; aucune donnée existante n'est modifiée.

@@ -75,3 +75,9 @@ PHP 8.2 ou plus, SQLite, hébergement mutualisé, aucune dépendance ni service 
 ## Suite
 
 Plan technique (fichiers touchés, ordre des étapes, choix pour les thèmes sans emplacement), présenté à Marc avant l'implémentation. Fusion, publication et installation en production selon la procédure habituelle.
+
+## Mise en œuvre dans la 1.0.3 (candidate)
+
+- MOD-01 : `Template::addSlot()` (plusieurs fichiers par emplacement), `Template::get()`, champ de manifeste `PublicPageHook` et `Application::runPublicPageHooks()`, appelé après les métadonnées et jamais dans l'administration. Le crochet reçoit `$template`, `$pageMetadata`, `$translator`, `$database`, `$route`, `$argument`, `$user`, `$request`, `$moduleDirectory` ; une exception est journalisée sans empêcher l'affichage.
+- Emplacements ajoutés : `heading_actions` (en-tête, à côté du titre), `content_before` et `content_after` dans Articles 1.5.1 et Actualités 1.0.2. Les emplacements `before_main`, `sidebar`, `head` et `footer` et le choix pour les thèmes sans `after_main` restent à faire.
+- Partage social 1.0.0 : bouton à côté du titre (par défaut), avant et/ou après le contenu ; l'emplacement « en colonne » prévu à la spécification n'est pas encore réalisé. MOD-00 (contrôle de conformité, module d'exemple) et MOD-09 (cycle de vie complet) ne font pas partie de cette étape.

@@ -16,8 +16,10 @@
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 3 5 5M4 15 16 3a2.8 2.8 0 0 1 5 5L9 20l-6 1zM4 15l5 5"/></svg>
         </a>
         {% endfor %}
+        {% slot heading_actions %}
     </header>
     {% if showarticle.byline_visible == "1" %}<p class="article-byline">{% if showarticle.byline_author %}<span class="article-byline-author">{{ articles_byline_by }} {{ showarticle.byline_author }}</span>{% endif %}{% if showarticle.byline_published %}<span class="article-byline-date">{{ articles_byline_published }} <time datetime="{{ showarticle.byline_published_iso }}">{{ showarticle.byline_published }}</time></span>{% endif %}{% if showarticle.byline_updated %}<span class="article-byline-date">{{ articles_byline_updated }} <time datetime="{{ showarticle.byline_updated_iso }}">{{ showarticle.byline_updated }}</time></span>{% endif %}</p>{% endif %}
+    {% slot content_before %}
     {% if article_series_visible == "1" %}
     <aside class="article-series">
         <details id="p3-series-parts">
@@ -29,6 +31,7 @@
     {% endif %}
     {{ article_heading_toc }}
     <div class="news-body news-rich-text">{{ showarticle.body }}</div>
+    {% slot content_after %}
     {% if articles_has_navigation == "1" %}
     <nav class="article-sequential-navigation" aria-label="{{ articles_menu_navigation_title }}">
         {% for articleprevious in articleprevious %}

@@ -10,7 +10,7 @@ final class Template
     /** @var array<string, mixed> */
     private array $data = [];
 
-    /** @var array<string, string> */
+    /** @var array<string, list<string>> */
     private array $slots = [];
 
     public function __construct(private readonly string $file)
@@ -37,11 +37,31 @@ final class Template
         $this->data[$collection][] = $row;
     }
 
+    /** Replace the content of a slot with a single file. */
     public function setSlot(string $name, string $file): void
     {
         $this->assertName($name);
         $this->assertTemplateFile($file);
-        $this->slots[$name] = $file;
+        $this->slots[$name] = [$file];
+    }
+
+    /**
+     * Add a file after those already present in a slot, so that several modules
+     * can contribute to the same place (for example content_before or content_after).
+     */
+    public function addSlot(string $name, string $file): void
+    {
+        $this->assertName($name);
+        $this->assertTemplateFile($file);
+        if (!in_array($file, $this->slots[$name] ?? [], true)) {
+            $this->slots[$name][] = $file;
+        }
+    }
+
+    /** Read a value previously given to set(), or the default when it is absent. */
+    public function get(string $name, mixed $default = null): mixed
+    {
+        return $this->data[$name] ?? $default;
     }
 
     /** @return list<array<string, mixed>> */
@@ -213,9 +233,8 @@ final class Template
                     }
                     break;
                 case 'slot':
-                    $slot = $this->slots[(string) $node['name']] ?? null;
-                    if ($slot !== null) {
-                        $output .= $this->renderFile($slot, $context, $depth + 1);
+                    foreach ($this->slots[(string) $node['name']] ?? [] as $slotFile) {
+                        $output .= $this->renderFile($slotFile, $context, $depth + 1);
                     }
                     break;
                 case 'include':

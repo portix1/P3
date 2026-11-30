@@ -5,11 +5,13 @@
 {% for shownews in shownews %}
 <article class="news-detail">
     <header>
-        <h1>{{ shownews.title }}</h1>
+        <div class="p3-share-heading-line"><h1>{{ shownews.title }}</h1>{% slot heading_actions %}</div>
         {% if shownews.show_date == "1" %}<time>{{ shownews.date }}</time>{% endif %}
     </header>
+    {% slot content_before %}
     <div class="news-intro news-rich-text">{{ shownews.intro }}</div>
     <div class="news-body news-rich-text">{{ shownews.content }}</div>
+    {% slot content_after %}
 </article>
 <p><a href="news.html">{{ backnews }}</a></p>
 {% endfor %}

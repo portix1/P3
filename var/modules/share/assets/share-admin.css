@@ -1,0 +1,6 @@
+.share-admin-choice { display: flex; align-items: center; gap: .5rem; margin: .35rem 0; }
+.share-admin-fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
+.share-admin-fieldset legend { font-weight: 600; padding: 0; margin-bottom: .25rem; }
+.share-admin-networks { border-collapse: collapse; width: 100%; max-width: 40rem; }
+.share-admin-networks th, .share-admin-networks td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid rgba(127, 127, 127, .3); vertical-align: top; }
+.share-admin-networks input[type="number"] { width: 4.5rem; }

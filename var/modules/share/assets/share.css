@@ -1,0 +1,98 @@
+/* P3 — Partage social 1.0.0. Aucune police ni image externe ; les couleurs héritent du thème. */
+.p3-share { margin: 1.5rem 0; font-size: 1rem; line-height: 1.4; }
+.p3-share [hidden] { display: none !important; }
+.p3-share-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.p3-share-list > li { margin: 0; padding: 0; list-style: none; min-width: 0; }
+.p3-share-list > li::before { content: none; }
+
+.p3-share-button,
+.p3-share-toggle {
+    display: inline-flex; align-items: center; gap: .5rem; box-sizing: border-box; max-width: 100%;
+    min-height: 2.75rem; padding: .4rem .85rem; border: 1px solid currentColor; border-radius: .5rem;
+    background: transparent; color: inherit; font: inherit; line-height: 1.2; text-decoration: none; cursor: pointer;
+}
+.p3-share-toggle { list-style: none; }
+.p3-share-toggle::-webkit-details-marker { display: none; }
+.p3-share-toggle::marker { content: ""; }
+.p3-share-button:hover, .p3-share-toggle:hover { background: rgba(127, 127, 127, .15); }
+.p3-share-button:focus-visible, .p3-share-toggle:focus-visible, .p3-share-instance input:focus-visible, .p3-share-fallback input:focus-visible {
+    outline: 3px solid currentColor; outline-offset: 2px;
+}
+.p3-share-menu[open] > .p3-share-toggle { background: rgba(127, 127, 127, .15); }
+.p3-share-menu[open] > .p3-share-list { margin-top: .75rem; }
+
+.p3-share-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.p3-share-icon svg { display: block; }
+.p3-share-icon-badge {
+    box-sizing: border-box; min-width: 1.5rem; height: 1.5rem; padding: 0 .25rem; border: 1px solid currentColor;
+    border-radius: .35rem; font: 700 .8rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.p3-share-sr, .p3-share-style-icons .p3-share-button .p3-share-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.p3-share-style-icons .p3-share-button { padding: .4rem; min-width: 2.75rem; justify-content: center; }
+
+/* Tailles */
+.p3-share-size-small .p3-share-button, .p3-share-size-small .p3-share-toggle { min-height: 2.25rem; padding-top: .2rem; padding-bottom: .2rem; font-size: .875rem; }
+.p3-share-size-small.p3-share-style-icons .p3-share-button { min-width: 2.25rem; }
+.p3-share-size-large .p3-share-button, .p3-share-size-large .p3-share-toggle { min-height: 3.25rem; font-size: 1.125rem; }
+.p3-share-size-large.p3-share-style-icons .p3-share-button { min-width: 3.25rem; }
+
+/* Couleurs : « theme » reprend la couleur du texte ; « mono » un gris neutre ; « official » colore les pastilles. */
+.p3-share-colors-mono .p3-share-button, .p3-share-colors-mono .p3-share-toggle { border-color: rgba(127, 127, 127, .7); background: rgba(127, 127, 127, .12); }
+.p3-share-colors-official .p3-share-icon-badge { border-color: transparent; background: var(--p3-share-bg, transparent); color: var(--p3-share-fg, inherit); }
+.p3-share-colors-official .p3-share-facebook { --p3-share-bg: #1877f2; --p3-share-fg: #000; }
+.p3-share-colors-official .p3-share-linkedin { --p3-share-bg: #0a66c2; --p3-share-fg: #fff; }
+.p3-share-colors-official .p3-share-x { --p3-share-bg: #000; --p3-share-fg: #fff; }
+.p3-share-colors-official .p3-share-bluesky { --p3-share-bg: #1185fe; --p3-share-fg: #000; }
+.p3-share-colors-official .p3-share-mastodon { --p3-share-bg: #6364ff; --p3-share-fg: #000; }
+.p3-share-colors-official .p3-share-whatsapp { --p3-share-bg: #25d366; --p3-share-fg: #000; }
+.p3-share-colors-official .p3-share-telegram { --p3-share-bg: #26a5e4; --p3-share-fg: #000; }
+
+/* Instance Mastodon, secours de copie et message d'état */
+.p3-share-instance { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin-top: .75rem; }
+.p3-share-instance label { display: block; flex: 1 1 14rem; min-width: 0; }
+.p3-share-instance input, .p3-share-fallback input {
+    display: block; box-sizing: border-box; width: 100%; max-width: 32rem; min-height: 2.75rem; margin-top: .25rem; padding: .3rem .6rem;
+    border: 1px solid currentColor; border-radius: .4rem; background: transparent; color: inherit; font: inherit;
+}
+.p3-share-help { flex: 1 1 100%; margin: 0; font-size: .875rem; opacity: .85; }
+.p3-share-fallback { margin-top: .75rem; }
+.p3-share-status { min-height: 1.4em; margin: .5rem 0 0; font-size: .9rem; }
+
+/* Emplacement « à côté du titre » : bouton compact, menu déployé en panneau sous le bouton. */
+:is(header, .p3-share-heading-line):has(> .p3-share-inline) { display: flex; flex-wrap: nowrap; align-items: flex-start; gap: .5rem; }
+:is(header, .p3-share-heading-line):has(> .p3-share-inline) > :is(h1, h2) { flex: 1 1 auto; min-width: 0; }
+.p3-share-heading-line { display: flex; flex: 1 1 auto; align-items: flex-start; gap: .5rem; min-width: 0; }
+.p3-share-heading-line > h1 { flex: 1 1 auto; min-width: 0; }
+.p3-share-inline { position: relative; flex: 0 0 auto; margin: 0; }
+.p3-share-inline .p3-share-toggle { min-height: 2.75rem; }
+.p3-share-inline .p3-share-menu[open] > .p3-share-list {
+    position: absolute; right: 0; z-index: 30; flex-direction: column; flex-wrap: nowrap; gap: .35rem; width: max-content;
+    min-width: 12rem; max-width: min(20rem, calc(100vw - 2rem)); margin-top: .35rem; padding: .5rem;
+    border: 1px solid rgba(127, 127, 127, .6); border-radius: .6rem; background: Canvas; color: CanvasText;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+}
+.p3-share-inline .p3-share-list .p3-share-button { width: 100%; justify-content: flex-start; }
+.p3-share-inline .p3-share-instance,
+.p3-share-inline .p3-share-fallback,
+.p3-share-inline .p3-share-status:not(:empty) {
+    position: absolute; right: 0; top: 100%; z-index: 31; box-sizing: border-box; width: min(22rem, calc(100vw - 2rem));
+    margin: .35rem 0 0; padding: .6rem .75rem; border: 1px solid rgba(127, 127, 127, .6); border-radius: .6rem;
+    background: Canvas; color: CanvasText; box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
+}
+.p3-share-inline .p3-share-status:empty { display: none; }
+@media (max-width: 30rem) {
+    .p3-share-inline .p3-share-toggle .p3-share-label {
+        position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+        clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    .p3-share-inline .p3-share-toggle { min-width: 2.75rem; justify-content: center; padding-left: .5rem; padding-right: .5rem; }
+}
+
+@media (max-width: 22.5rem) {
+    .p3-share-list { gap: .4rem; }
+    .p3-share-button, .p3-share-toggle { padding-left: .6rem; padding-right: .6rem; }
+}
+@media print { .p3-share { display: none; } }
