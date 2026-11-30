@@ -204,6 +204,7 @@ foreach ($lifecycle->retainedData() as $retained) {
         'name' => $retained['name'],
         'tables' => (string) $retained['tables'],
         'settings' => (string) $retained['settings'],
+        'summary' => sprintf($translator->text('modules_retained_summary'), $retained['tables'], $retained['settings']),
     ]);
 }
 

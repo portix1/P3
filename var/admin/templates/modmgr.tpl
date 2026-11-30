@@ -23,7 +23,7 @@
 </section>
 
 {% if data_plan == "1" %}
-<section class="admin-section data-removal" aria-labelledby="data-removal-title">
+<section class="admin-section data-removal" id="data-removal" aria-labelledby="data-removal-title">
 <h2 id="data-removal-title">{{ modules_data_title }} : {{ data_plan_name }}</h2>
 <p class="error-box" role="alert">{{ modules_data_warning }}</p>
 {% if data_plan_empty == "1" %}<p>{{ modules_data_none }}</p>{% endif %}
@@ -85,7 +85,7 @@
 </form>
 {% endif %}
 {% if checkmod.data_deletable == "1" %}
-<form action="Admin-config-modules.html" method="post" class="inline-action">
+<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="data_plan" />
 <input type="hidden" name="prefix" value="{{ checkmod.prefix }}" />
@@ -104,8 +104,8 @@
 <h2>{{ modules_retained_title }}</h2>
 <p>{{ modules_retained_help }}</p>
 <ul>{% for retained in retained_modules %}
-<li><strong>{{ retained.name }}</strong> ({{ retained.tables }} / {{ retained.settings }})
-<form action="Admin-config-modules.html" method="post" class="inline-action">
+<li><strong>{{ retained.name }}</strong> ({{ retained.summary }})
+<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="data_plan" />
 <input type="hidden" name="prefix" value="{{ retained.prefix }}" />

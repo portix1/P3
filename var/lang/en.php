@@ -667,6 +667,7 @@ $_LANG['modules_data_confirm_label'] = 'To confirm, type the module name:';
 $_LANG['modules_data_confirm_button'] = 'Delete the data permanently';
 $_LANG['modules_data_cancel'] = 'Cancel';
 $_LANG['modules_retained_title'] = 'Retained data of removed modules';
+$_LANG['modules_retained_summary'] = '%d table(s), %d settings file(s)';
 $_LANG['modules_retained_help'] = 'These modules are uninstalled but their data is still there (tables / settings). It comes back if you install the module again.';
 $_LANG['modules_data_confirmation'] = 'The module name you typed does not match. Nothing was deleted.';
 $_LANG['modules_data_unavailable'] = 'The data of this module cannot be deleted here.';

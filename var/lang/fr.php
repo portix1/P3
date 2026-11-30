@@ -667,6 +667,7 @@ $_LANG['modules_data_confirm_label'] = 'Pour confirmer, saisissez le nom du modu
 $_LANG['modules_data_confirm_button'] = 'Supprimer définitivement les données';
 $_LANG['modules_data_cancel'] = 'Annuler';
 $_LANG['modules_retained_title'] = 'Données conservées de modules retirés';
+$_LANG['modules_retained_summary'] = '%d table(s), %d fichier(s) de réglages';
 $_LANG['modules_retained_help'] = 'Ces modules sont désinstallés mais leurs données sont toujours là (tables / réglages). Elles reviennent si vous réinstallez le module.';
 $_LANG['modules_data_confirmation'] = 'Le nom du module saisi ne correspond pas. Rien n\'a été supprimé.';
 $_LANG['modules_data_unavailable'] = 'Les données de ce module ne peuvent pas être supprimées ici.';

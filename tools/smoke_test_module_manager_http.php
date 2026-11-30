@@ -157,7 +157,14 @@ try {
     $check($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() !== false, 'Données conservées après désinstallation.');
     $retained = $page();
     $check(str_contains($retained[1], 'value="data_plan"') && str_contains($retained[1], 'Données conservées'), 'Section des données conservées attendue.');
-    $post(['module_action' => 'data_plan', 'prefix' => 'example']);
+    $retainedForm = $page()[1];
+    $retainedPos = strpos($retainedForm, 'name="prefix" value="example"');
+    $check($retainedPos !== false, 'Formulaire des données conservées absent.');
+    $formStart = strrpos(substr($retainedForm, 0, $retainedPos), '<form');
+    $check(preg_match('/name="csrf_token" value="([^"]+)"/', substr($retainedForm, $formStart, $retainedPos - $formStart), $retainedToken) === 1, 'Jeton CSRF vide dans le formulaire des données conservées.');
+    $retiredPlan = $request('/Admin-config-modules.html', 'POST', http_build_query(['csrf_token' => $retainedToken[1], 'module_action' => 'data_plan', 'prefix' => 'example']), $auth);
+    file_put_contents('/tmp/retired_plan.html', $retiredPlan[1]);
+    $check(str_contains($retiredPlan[1], 'name="confirmation"') && str_contains($retiredPlan[1], 'example_notes'), 'Écran de confirmation absent pour un module désinstallé.');
     $deleted = $post(['module_action' => 'data_delete', 'prefix' => 'example', 'confirmation' => "Module d'exemple"]);
     $check($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() === false, 'Table non supprimée après confirmation.');
     $check(glob($fixture . '/var/private/module-data/*-example.sqlite') !== [], 'Copie de la base absente.');
