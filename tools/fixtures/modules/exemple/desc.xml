@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modules>
+    <Name>Module d'exemple</Name>
+    <Version>1.0.0</Version>
+    <Prefix>example</Prefix>
+    <Type>plugin</Type>
+    <Priority>50</Priority>
+    <DefLang>fr</DefLang>
+    <Path>exemple</Path>
+    <Enabled>0</Enabled>
+    <AdminAccess>admin</AdminAccess>
+    <MinimumP3>1.0.3</MinimumP3>
+    <ExtensionContract>1</ExtensionContract>
+    <SchemaFormat>desc-csv</SchemaFormat>
+    <PublicPageHook>hook.php</PublicPageHook>
+    <AdminNavigation>
+        <Item area="configuration" action="" role="admin" icon="settings" label="example_configuration" />
+    </AdminNavigation>
+</modules>

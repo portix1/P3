@@ -1,4 +1,6 @@
 <?php
+use Portix\Module\ModuleConformity;
+use Portix\Module\ModuleConformityError;
 use Portix\Module\ModuleInstaller;
 use Portix\Module\ModuleManifest;
 
@@ -94,6 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $catalogueVerified = false;
+            $conformityWarnings = [];
             $stagingDirectory = './tmp/module-stage-' . bin2hex(random_bytes(12));
             $backupDirectory = '';
             $moduleDirectory = '';
@@ -112,6 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
                 $stagedManifest = ModuleManifest::fromXml($descriptionFile, $rootFolder);
                 ModuleManifest::assertCompatible($stagedManifest, trim((string) file_get_contents('./VERSION')));
+                // Same rule for catalogue and manual archives: refused here, before anything is replaced.
+                $conformityWarnings = (new ModuleInstaller($database, $modulesDatabase))->conformity($stagedModule);
                 $moduleDirectory = './var/modules/' . $rootFolder;
                 if (is_link($moduleDirectory)) {
                     throw new RuntimeException('modules_unsafe_target');
@@ -151,6 +156,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $message = $translator->text('modules_installed_success') . ' '
                     . $translator->text($catalogueVerified
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');
+                if ($conformityWarnings !== []) {
+                    $message .= ' ' . $translator->text('conformity_warnings_title') . ' '
+                        . implode(' ', array_map(
+                            static fn (array $finding): string => ModuleConformity::message($finding, $translator),
+                            $conformityWarnings
+                        ));
+                }
             } finally {
                 if (is_file($temporaryArchive)) {
                     unlink($temporaryArchive);
@@ -160,6 +172,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
+    } catch (ModuleConformityError $error) {
+        $message = $translator->text('conformity_refused_title') . ' '
+            . implode(' ', array_map(
+                static fn (array $finding): string => ModuleConformity::message($finding, $translator),
+                array_values(array_filter($error->findings, static fn (array $f): bool => $f['level'] === ModuleConformity::REFUSE))
+            ));
     } catch (Throwable $error) {
         $message = $translator->exception($error);
     }

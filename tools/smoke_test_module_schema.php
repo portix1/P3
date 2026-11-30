@@ -360,6 +360,14 @@ try {
     try {
         $installer->installDirectory($evil);
         throw new RuntimeException('Une redéfinition de la table users a été acceptée.');
+    } catch (\Portix\Module\ModuleConformityError $error) {
+        // Le contrôle de conformité refuse avant toute écriture une table appartenant au moteur.
+        assertSameValue(true, in_array('table_engine', array_column($error->findings, 'code'), true), 'refus de conformité sur le noyau');
+    }
+    try {
+        // Le garde-fou du schéma reste actif si le contrôle de conformité est contourné.
+        (new \Portix\Module\ModuleSchemaInstaller($database))->install('evil', $evil . '/database');
+        throw new RuntimeException('Une redéfinition de la table users a été acceptée par le schéma.');
     } catch (RuntimeException $error) {
         assertSameValue('modules_schema_table_conflict', $error->getMessage(), 'collision avec le noyau');
     }

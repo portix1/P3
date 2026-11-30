@@ -16,7 +16,7 @@ final class ModuleInstaller
     ) {
     }
 
-    /** @return array{module:array<string, mixed>,tables:list<string>} */
+    /** @return array{module:array<string, mixed>,tables:list<string>,warnings:list<array{level:string,code:string,file:string,detail:string}>} */
     public function installDirectory(string $moduleDirectory): array
     {
         $moduleDirectory = rtrim($moduleDirectory, '/\\');
@@ -26,6 +26,7 @@ final class ModuleInstaller
             throw new RuntimeException('modules_manifest_missing');
         }
         $manifest = ModuleManifest::fromXml($manifestFile, $rootFolder);
+        $findings = $this->conformity($moduleDirectory);
         ModuleManifest::assertCompatible($manifest, trim((string) file_get_contents(dirname(__DIR__, 2) . '/VERSION')));
         $schemaDirectory = $moduleDirectory . '/database';
         if (is_dir($schemaDirectory) && $manifest['schema_format'] !== 'desc-csv') {
@@ -35,7 +36,7 @@ final class ModuleInstaller
             throw new RuntimeException('modules_schema_missing_directory');
         }
 
-        return $this->database->transaction(function (PDO $unused) use ($schemaDirectory, $manifest): array {
+        return $this->database->transaction(function (PDO $unused) use ($schemaDirectory, $manifest, $findings): array {
             $tables = (new ModuleSchemaInstaller($this->database))->install(
                 (string) $manifest['prefix'],
                 $schemaDirectory
@@ -43,7 +44,32 @@ final class ModuleInstaller
             $existing = $this->modules->findByPrefix((string) $manifest['prefix']);
             if ($existing !== null) { $manifest['enabled'] = (bool) $existing['enabled']; }
             $this->modules->upsert($manifest);
-            return ['module' => $manifest, 'tables' => $tables];
+            return ['module' => $manifest, 'tables' => $tables, 'warnings' => $findings];
         });
+    }
+
+    /**
+     * Refuses a module that breaks the extension contract before anything is written.
+     *
+     * @return list<array{level:string,code:string,file:string,detail:string}> Warnings only.
+     */
+    public function conformity(string $moduleDirectory): array
+    {
+        $findings = (new ModuleConformity($this->tableOwners(), false, dirname(__DIR__, 2)))->check($moduleDirectory);
+        if (ModuleConformity::hasRefusal($findings)) {
+            throw new ModuleConformityError($findings);
+        }
+        return $findings;
+    }
+
+    /** @return array<string, string> Table => owning module prefix, from the ownership registry. */
+    private function tableOwners(): array
+    {
+        $pdo = $this->database->connection();
+        $exists = $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'module_schema_tables'")->fetchColumn();
+        if ($exists === false) {
+            return [];
+        }
+        return $pdo->query('SELECT table_name, module_prefix FROM module_schema_tables')->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 }

@@ -12,6 +12,15 @@ final class ModuleManifest
     /** Modules shipped with the engine: they may be disabled but never uninstalled. The engine is the authority, not desc.xml. */
     public const BUNDLED_PREFIXES = ['articles', 'home', 'search', 'menu'];
 
+    /** Tables created at run time by modules shipped with the engine, whose desc.xml files stay untouched. */
+    public const BUNDLED_OWNED_TABLES = [
+        'articles' => ['article_autosaves'],
+        'search' => ['search_meta', 'search_fts'],
+    ];
+
+    /** Internal modules protected by an AUTH file (login, account, password reset). */
+    public const AUTH_MODULES = ['UserZone'];
+
     public static function isBundled(string $prefix): bool
     {
         return in_array(strtolower($prefix), self::BUNDLED_PREFIXES, true);
