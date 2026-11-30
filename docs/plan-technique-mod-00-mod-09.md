@@ -40,7 +40,7 @@ Nouveau `docs/contrat-modules.md`, lié depuis le guide de développement des mo
 Ajouts compatibles (le contrat reste en version 1) :
 
 - `<ExtensionContract>1</ExtensionContract>` : version du contrat visée. Absente = 1.
-- `<Bundled>1</Bundled>` : module livré avec le moteur, désactivable mais non désinstallable (arbitrage 1). Posé sur Articles, Accueil, Recherche, Menu. Le moteur garde aussi sa propre liste, pour qu'un ZIP ne puisse pas retirer cette protection.
+- `<Bundled>1</Bundled>` : module livré avec le moteur, désactivable mais non désinstallable (arbitrage 1). Le moteur fait foi : sa liste (`ModuleManifest::BUNDLED_PREFIXES` : Articles, Accueil, Recherche, Menu) décide de la protection ; les `desc.xml` livrés ne changent pas, ce qui laisse les archives publiées intactes. Un ZIP ne peut donc ni ajouter ni retirer cette protection.
 - `<OwnedTables>article_autosaves</OwnedTables>` : tables créées à l'exécution, hors `desc.csv`. Elles sont inscrites au registre à l'installation.
 - `<Settings>content_safety</Settings>` : fichiers `var/sys/*.json` appartenant au module. Absent = fichier portant le nom du préfixe s'il existe.
 

@@ -654,6 +654,7 @@ $_LANG['extension_updates_upload_help'] = 'P3 catalogue ZIPs are checked against
 $_LANG['extension_updates_verified'] = 'SHA-256 matches the catalogue.';
 $_LANG['extension_updates_manual_unverified'] = 'Manual import: archive not verified against the catalogue.';
 $_LANG['modules_downgrade_denied'] = 'The proposed version is older than the installed version. Replacement refused.';
+$_LANG['modules_contract_unsupported'] = 'This module requires a newer extension contract than this engine provides. Update P3 before installing it.';
 $_LANG['modules_identity_mismatch'] = 'The ZIP does not match the identity of the installed module.';
 $_LANG['modules_installed_manifest_missing'] = 'The installed module has no valid manifest: automatic replacement refused.';
 
