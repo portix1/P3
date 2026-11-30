@@ -74,9 +74,9 @@ final class ModuleLifecycle
      *
      * @return array{name:string,installed:bool,tables:list<array{name:string,rows:int}>,settings:list<string>}
      */
-    public function dataPlan(string $prefix): array
+    public function dataPlan(string $prefix, bool $requireDisabled = true): array
     {
-        $this->assertDeletable($prefix);
+        $this->assertDeletable($prefix, $requireDisabled);
         $module = $this->modules->findByPrefix($prefix);
         $retired = $this->retired->all()[$prefix] ?? null;
         $pdo = $this->database->connection();
@@ -154,7 +154,7 @@ final class ModuleLifecycle
     }
 
     /** A module may lose its data only once it has stopped working: disabled or uninstalled. */
-    private function assertDeletable(string $prefix): void
+    private function assertDeletable(string $prefix, bool $requireDisabled = true): void
     {
         if (preg_match('/^[A-Za-z0-9_]+$/', $prefix) !== 1 || strcasecmp($prefix, 'core') === 0) {
             throw new RuntimeException('modules_data_unavailable');
@@ -169,7 +169,7 @@ final class ModuleLifecycle
         if (!$this->canUninstall($module)) {
             throw new RuntimeException('modules_data_unavailable');
         }
-        if (!empty($module['enabled'])) {
+        if ($requireDisabled && !empty($module['enabled'])) {
             throw new RuntimeException('modules_data_enabled');
         }
     }

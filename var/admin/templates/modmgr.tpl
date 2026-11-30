@@ -22,23 +22,28 @@
 </form>
 </section>
 
-{% if data_plan == "1" %}
+{% if uninstall_view == "1" %}
 <section class="admin-section data-removal" id="data-removal" aria-labelledby="data-removal-title">
-<h2 id="data-removal-title">{{ modules_data_title }} : {{ data_plan_name }}</h2>
-<p class="error-box" role="alert">{{ modules_data_warning }}</p>
-{% if data_plan_empty == "1" %}<p>{{ modules_data_none }}</p>{% endif %}
-{% if data_plan_empty == "0" %}
-<h3>{{ modules_data_tables }}</h3>
-<ul>{% for table in data_plan_tables %}<li><code>{{ table.name }}</code> ({{ table.rows }})</li>{% endfor %}</ul>
-<h3>{{ modules_data_settings }}</h3>
-<ul>{% for file in data_plan_settings %}<li><code>{{ file.name }}</code></li>{% endfor %}</ul>
+<h2 id="data-removal-title">{{ modules_uninstall_title }} : {{ uninstall_name }}</h2>
+{% if uninstall_has_data == "1" %}
+<p>{{ modules_uninstall_question }} ({{ uninstall_summary }})</p>
 <form action="Admin-config-modules.html" method="post" class="inline-action">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="data_delete" />
-<input type="hidden" name="prefix" value="{{ data_plan_prefix }}" />
-<label><span>{{ modules_data_confirm_label }} <strong>{{ data_plan_name }}</strong></span>
-<input name="confirmation" type="text" autocomplete="off" required /></label>
-<button type="submit" class="button-danger">{{ modules_data_confirm_button }}</button>
+<input type="hidden" name="module_action" value="uninstall_confirm" />
+<input type="hidden" name="prefix" value="{{ uninstall_prefix }}" />
+<button type="submit" name="data" value="keep" class="button">{{ modules_uninstall_keep }}</button>
+<button type="submit" name="data" value="erase" class="button-danger">{{ modules_uninstall_erase }}</button>
+<a href="Admin-config-modules.html">{{ modules_data_cancel }}</a>
+</form>
+<p><small>{{ modules_uninstall_keep_help }} {{ modules_uninstall_erase_help }}</small></p>
+{% endif %}
+{% if uninstall_has_data == "0" %}
+<p>{{ modules_uninstall_nodata }}</p>
+<form action="Admin-config-modules.html" method="post" class="inline-action">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<input type="hidden" name="module_action" value="uninstall_confirm" />
+<input type="hidden" name="prefix" value="{{ uninstall_prefix }}" />
+<button type="submit" name="data" value="keep" class="button-danger">{{ modules_uninstall }}</button>
 <a href="Admin-config-modules.html">{{ modules_data_cancel }}</a>
 </form>
 {% endif %}
@@ -77,19 +82,11 @@
 </div>
 <div class="module-action-slot module-action-uninstall">
 {% if checkmod.uninstallable == "1" %}
-<form action="Admin-config-modules.html" method="post" class="inline-action" data-confirm-message="{{ modules_uninstall_confirm }}">
+<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="uninstall" />
 <input type="hidden" name="prefix" value="{{ checkmod.prefix }}" />
 <button type="submit" class="button-danger">{{ modules_uninstall }}</button>
-</form>
-{% endif %}
-{% if checkmod.data_deletable == "1" %}
-<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="data_plan" />
-<input type="hidden" name="prefix" value="{{ checkmod.prefix }}" />
-<button type="submit" class="button-quiet">{{ modules_data_delete }}</button>
 </form>
 {% endif %}
 </div>
@@ -99,18 +96,3 @@
 </div>
 </section>
 
-{% if retained_modules %}
-<section class="admin-section">
-<h2>{{ modules_retained_title }}</h2>
-<p>{{ modules_retained_help }}</p>
-<ul>{% for retained in retained_modules %}
-<li><strong>{{ retained.name }}</strong> ({{ retained.summary }})
-<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="data_plan" />
-<input type="hidden" name="prefix" value="{{ retained.prefix }}" />
-<button type="submit" class="button-quiet">{{ modules_data_delete }}</button>
-</form></li>
-{% endfor %}</ul>
-</section>
-{% endif %}

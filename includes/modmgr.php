@@ -11,7 +11,7 @@ if (!$isAdmin) {
 
 $modulesDatabase = $repositories->modules();
 $lifecycle = new ModuleLifecycle($database, $modulesDatabase, dirname(__DIR__));
-$dataPlanView = null;
+$uninstallView = null;
 $message = '';
 $removeModuleTree = static function (string $directory): void {
     if (is_link($directory)) {
@@ -53,28 +53,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $modulesDatabase->setEnabled($prefix, $action === 'enable');
             $message = $translator->text('modules_state_updated');
-        } elseif ($action === 'uninstall') {
+        } elseif ($action === 'uninstall' || $action === 'uninstall_confirm') {
             $prefix = trim((string) ($_POST['prefix'] ?? ''));
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
                 throw new RuntimeException($translator->text('modules_invalid_prefix'));
             }
-            $lifecycle->uninstall($prefix);
-            $message = $translator->text('modules_uninstalled_data_kept');
-        } elseif ($action === 'data_plan' || $action === 'data_delete') {
-            $prefix = trim((string) ($_POST['prefix'] ?? ''));
-            if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
-                throw new RuntimeException($translator->text('modules_invalid_prefix'));
-            }
-            if ($action === 'data_plan') {
-                $dataPlanView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix);
+            if ($action === 'uninstall') {
+                // Étape 1 : un seul écran de confirmation, avec le choix du sort des données.
+                $uninstallView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix, false);
             } else {
-                try {
-                    $report = $lifecycle->purgeData($prefix, (string) ($_POST['confirmation'] ?? ''));
-                    $message = $translator->text('modules_data_deleted') . ' ' . $report['backup'];
-                } catch (RuntimeException $dataError) {
-                    $message = $translator->exception($dataError);
-                    if ($dataError->getMessage() === 'modules_data_confirmation') {
-                        $dataPlanView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix);
+                $erase = ($_POST['data'] ?? '') === 'erase';
+                $lifecycle->uninstall($prefix);
+                $message = $translator->text('modules_uninstalled_data_kept');
+                if ($erase) {
+                    try {
+                        $plan = $lifecycle->dataPlan($prefix);
+                        if ($plan['tables'] !== [] || $plan['settings'] !== []) {
+                            $report = $lifecycle->purgeData($prefix, $plan['name']);
+                            $message = $translator->text('modules_data_deleted') . ' ' . $report['backup'];
+                        }
+                    } catch (RuntimeException $dataError) {
+                        $message = $translator->text('modules_uninstalled_data_not_deleted') . ' ' . $translator->exception($dataError);
                     }
                 }
             }
@@ -186,26 +185,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $template->setSlot('main', './var/admin/templates/modmgr.tpl');
 $template->set('extension_updates_download', $translator->text('extension_updates_download'));
 $template->set('modmgr_message', $message);
-if ($dataPlanView !== null) {
-    $template->set('data_plan', '1');
-    $template->set('data_plan_name', $dataPlanView['name']);
-    $template->set('data_plan_prefix', $dataPlanView['prefix']);
-    foreach ($dataPlanView['tables'] as $table) {
-        $template->addRow('data_plan_tables', ['name' => $table['name'], 'rows' => (string) $table['rows']]);
-    }
-    foreach ($dataPlanView['settings'] as $file) {
-        $template->addRow('data_plan_settings', ['name' => $file . '.json']);
-    }
-    $template->set('data_plan_empty', $dataPlanView['tables'] === [] && $dataPlanView['settings'] === [] ? '1' : '0');
-}
-foreach ($lifecycle->retainedData() as $retained) {
-    $template->addRow('retained_modules', [
-        'prefix' => $retained['prefix'],
-        'name' => $retained['name'],
-        'tables' => (string) $retained['tables'],
-        'settings' => (string) $retained['settings'],
-        'summary' => sprintf($translator->text('modules_retained_summary'), $retained['tables'], $retained['settings']),
-    ]);
+if ($uninstallView !== null) {
+    $template->set('uninstall_view', '1');
+    $template->set('uninstall_name', $uninstallView['name']);
+    $template->set('uninstall_prefix', $uninstallView['prefix']);
+    $template->set('uninstall_has_data', ($uninstallView['tables'] !== [] || $uninstallView['settings'] !== []) ? '1' : '0');
+    $template->set('uninstall_summary', sprintf($translator->text('modules_retained_summary'), count($uninstallView['tables']), count($uninstallView['settings'])));
 }
 
 $installedModules = $modulesDatabase->allOrdered();
@@ -241,7 +226,6 @@ foreach ($installedModules as $description) {
             ),
             'action_class' => !empty($description['enabled']) ? 'button-disable' : 'button-enable',
             'uninstallable' => $lifecycle->canUninstall($description) ? '1' : '0',
-            'data_deletable' => ($lifecycle->canUninstall($description) && empty($description['enabled'])) ? '1' : '0',
         ));
     }
 }

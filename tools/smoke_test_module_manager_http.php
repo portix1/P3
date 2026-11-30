@@ -124,50 +124,40 @@ try {
         return $archive;
     };
 
-    // 1. L'écran liste le module d'exemple (désactivé à l'installation) avec la suppression des données.
+    $tableExists = static fn (): bool => $pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() !== false;
+
+    // 1. L'écran liste le module d'exemple avec « Désinstaller », sans écran technique de suppression.
     $list = $page();
-    $check($list[0] === 200 && str_contains($list[1], 'Module d'), 'Écran des modules inaccessible (' . $list[0] . ').');
-    $check(str_contains($list[1], 'value="data_plan"'), 'Action « Supprimer les données » absente pour un module désactivé.');
+    $check($list[0] === 200 && str_contains($list[1], 'value="uninstall"'), 'Bouton « Désinstaller » absent.');
+    $check(!str_contains($list[1], 'data_plan') && !str_contains($list[1], 'name="confirmation"'), 'Ancien écran de suppression des données encore présent.');
 
     // 2. Un module livré avec le moteur ne se désinstalle pas, même par POST direct.
-    $post(['module_action' => 'uninstall', 'prefix' => 'articles']);
-    $check($repos->modules()->findByPrefix('articles') !== null && is_dir($fixture . '/var/modules/articles'), 'Articles a été désinstallé par POST direct.');
-    $post(['module_action' => 'uninstall', 'prefix' => 'search']);
-    $check($repos->modules()->findByPrefix('search') !== null, 'Recherche a été désinstallée par POST direct.');
+    foreach (['articles', 'search', 'home', 'menu'] as $bundled) {
+        $post(['module_action' => 'uninstall_confirm', 'prefix' => $bundled, 'data' => 'erase']);
+        $check($repos->modules()->findByPrefix($bundled) !== null && is_dir($fixture . '/var/modules/' . $bundled), 'Module livré « ' . $bundled . ' » désinstallé par POST direct.');
+    }
+    $check($tableExists(), 'Des données ont disparu après une tentative sur un module livré.');
+    $check(!str_contains($post(['module_action' => 'uninstall', 'prefix' => 'articles'])[1], 'name="data" value="erase"'), 'Écran de désinstallation proposé pour un module livré.');
 
-    // 3. Les données d'un module actif ne se suppriment pas.
-    $repos->modules()->setEnabled('example', true);
-    $refused = $post(['module_action' => 'data_plan', 'prefix' => 'example']);
-    $check(!str_contains($refused[1], 'name="confirmation"'), 'Écran de suppression des données ouvert pour un module actif.');
-    $repos->modules()->setEnabled('example', false);
+    // 3. Désinstaller : un seul écran de confirmation avec le choix du sort des données, sans rien toucher.
     $pdo->exec("INSERT INTO example_notes (note_key, note_value) VALUES ('message', 'Bonjour')");
+    $confirm = $post(['module_action' => 'uninstall', 'prefix' => 'example']);
+    $check(str_contains($confirm[1], 'name="data" value="keep"') && str_contains($confirm[1], 'name="data" value="erase"'), 'Écran de choix attendu (garder / tout supprimer).');
+    $check($repos->modules()->findByPrefix('example') !== null && $tableExists(), 'Module touché avant la confirmation.');
+    $request('/Admin-config-modules.html', 'POST', http_build_query(['csrf_token' => 'faux', 'module_action' => 'uninstall_confirm', 'prefix' => 'example', 'data' => 'erase']), $auth);
+    $check($repos->modules()->findByPrefix('example') !== null && $tableExists(), 'Désinstallation acceptée sans jeton CSRF valide.');
 
-    // 4. Écran de confirmation, mauvaise puis bonne confirmation.
-    $plan = $post(['module_action' => 'data_plan', 'prefix' => 'example']);
-    $check(str_contains($plan[1], 'example_notes') && str_contains($plan[1], 'name="confirmation"'), 'Écran de confirmation attendu.');
-    $wrong = $post(['module_action' => 'data_delete', 'prefix' => 'example', 'confirmation' => 'autre chose']);
-    $check($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() !== false, 'Données supprimées sans bonne confirmation.');
-    $check(str_contains($wrong[1], 'name="confirmation"'), 'Confirmation à nouveau demandée après une erreur.');
-    $without = $request('/Admin-config-modules.html', 'POST', http_build_query(['csrf_token' => 'faux', 'module_action' => 'data_delete', 'prefix' => 'example', 'confirmation' => "Module d'exemple"]), $auth);
-    $check($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() !== false, 'Données supprimées sans jeton CSRF valide.');
+    // 4. « Désinstaller et garder mes données » : fichiers retirés, données conservées.
+    $post(['module_action' => 'uninstall_confirm', 'prefix' => 'example', 'data' => 'keep']);
+    $check($repos->modules()->findByPrefix('example') === null && !is_dir($fixture . '/var/modules/exemple'), 'Module d\'exemple non désinstallé.');
+    $check($tableExists() && (int) $pdo->query('SELECT COUNT(*) FROM example_notes')->fetchColumn() === 1, 'Données non conservées.');
 
-    // 5. Désinstallation puis suppression depuis « Données conservées ».
-    $post(['module_action' => 'uninstall', 'prefix' => 'example']);
-    $check($repos->modules()->findByPrefix('example') === null && !is_dir($fixture . '/var/modules/exemple'), 'Désinstallation du module d\'exemple.');
-    $check($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() !== false, 'Données conservées après désinstallation.');
-    $retained = $page();
-    $check(str_contains($retained[1], 'value="data_plan"') && str_contains($retained[1], 'Données conservées'), 'Section des données conservées attendue.');
-    $retainedForm = $page()[1];
-    $retainedPos = strpos($retainedForm, 'name="prefix" value="example"');
-    $check($retainedPos !== false, 'Formulaire des données conservées absent.');
-    $formStart = strrpos(substr($retainedForm, 0, $retainedPos), '<form');
-    $check(preg_match('/name="csrf_token" value="([^"]+)"/', substr($retainedForm, $formStart, $retainedPos - $formStart), $retainedToken) === 1, 'Jeton CSRF vide dans le formulaire des données conservées.');
-    $retiredPlan = $request('/Admin-config-modules.html', 'POST', http_build_query(['csrf_token' => $retainedToken[1], 'module_action' => 'data_plan', 'prefix' => 'example']), $auth);
-    file_put_contents('/tmp/retired_plan.html', $retiredPlan[1]);
-    $check(str_contains($retiredPlan[1], 'name="confirmation"') && str_contains($retiredPlan[1], 'example_notes'), 'Écran de confirmation absent pour un module désinstallé.');
-    $deleted = $post(['module_action' => 'data_delete', 'prefix' => 'example', 'confirmation' => "Module d'exemple"]);
-    $check($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() === false, 'Table non supprimée après confirmation.');
-    $check(glob($fixture . '/var/private/module-data/*-example.sqlite') !== [], 'Copie de la base absente.');
+    // 5. Réinstallation : les données reviennent ; « tout supprimer » les efface avec une copie de sécurité.
+    $reinstall = $upload($makeZip('again', static function (string $module): void {}));
+    $check($repos->modules()->findByPrefix('example') !== null && (int) $pdo->query('SELECT COUNT(*) FROM example_notes')->fetchColumn() === 1, 'Les données conservées ne sont pas revenues à la réinstallation.');
+    $post(['module_action' => 'uninstall_confirm', 'prefix' => 'example', 'data' => 'erase']);
+    $check($repos->modules()->findByPrefix('example') === null && !$tableExists(), 'Données non supprimées après « tout supprimer ».');
+    $check(glob($fixture . '/var/private/module-data/*-example.sqlite') !== [], 'Copie de sécurité absente.');
     $check((int) $pdo->query('SELECT COUNT(*) FROM audit_logs')->fetchColumn() >= 0, 'Journaux du moteur intacts.');
 
     // 6. Installation par ZIP : un module fautif est refusé, un module à avertissements est installé.

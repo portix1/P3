@@ -102,4 +102,4 @@ Administration et son menu latéral présentent une entrée « Gestion des artic
 
 ## Gestion des modules — contrat 1.1
 
-L'écran liste chaque module avec son état. Le bouton d'installation contrôle d'abord le ZIP : les refus citent le fichier fautif, les avertissements s'affichent après l'installation. « Désinstaller » conserve les données ; « Supprimer les données… » mène à un écran de confirmation (inventaire, saisie du nom du module, copie de sauvegarde). Les modules livrés avec le moteur n'offrent que l'activation et la désactivation. Les données conservées d'un module désinstallé restent visibles dans une section dédiée de la même page.
+L'écran liste chaque module avec son état. Le bouton d'installation contrôle d'abord le ZIP : les refus citent le fichier fautif, les avertissements s'affichent après l'installation. « Désinstaller » ouvre un seul écran avec deux boutons : garder les données ou tout supprimer (copie de sécurité automatique, rien à saisir). Les modules livrés avec le moteur n'offrent que l'activation et la désactivation.
