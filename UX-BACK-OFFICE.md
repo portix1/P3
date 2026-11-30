@@ -17,6 +17,7 @@ Le menu et le tableau de bord utilisent un inventaire commun. Les fonctions sont
 | Contact | — | Messagerie pour les administrateurs | Destinataire, notifications, conservation de la corbeille |
 | Affiliation | — | Produits, offres et partenaires, accès administrateur uniquement | Paramètres de présentation |
 | Statistiques | — | Audience, provenance, passages des robots, journaux applicatifs, journal d’audit | Mode de mesure, comptage des robots et rétention |
+| Partage social (plugin, depuis 1.0.3) | — | — | Réseaux, ordre, emplacements, présentation, couleurs et taille (administrateurs) |
 | Protection des contenus | — | — | Corbeille, révisions, points de restauration et durées de conservation |
 | Recherche | — | État et reconstruction de l’index | — |
 | Authentification interne | — | Service interne sans entrée de menu | — |
