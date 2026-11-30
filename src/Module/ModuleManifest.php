@@ -34,6 +34,26 @@ final class ModuleManifest
         return array_values(array_unique(array_merge((array) ($manifest['owned_tables'] ?? []), $bundled)));
     }
 
+    /** Settings files (var/sys/*.json) owned by modules shipped before the Settings declaration existed. */
+    public const KNOWN_SETTINGS = ['safety' => ['content_safety']];
+
+    /**
+     * Settings files a module owns: its own declaration, the file named after its prefix, and the
+     * historical names of modules shipped with the engine.
+     *
+     * @param array<string, mixed> $manifest
+     * @return list<string>
+     */
+    public static function settingsFiles(array $manifest): array
+    {
+        $prefix = strtolower((string) ($manifest['prefix'] ?? ''));
+        $files = array_merge((array) ($manifest['settings'] ?? []), self::KNOWN_SETTINGS[$prefix] ?? []);
+        if (preg_match('/^[a-z][a-z0-9_-]{0,63}$/D', $prefix) === 1) {
+            $files[] = $prefix;
+        }
+        return array_values(array_unique($files));
+    }
+
     public static function isBundled(string $prefix): bool
     {
         return in_array(strtolower($prefix), self::BUNDLED_PREFIXES, true);

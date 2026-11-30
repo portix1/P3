@@ -12,7 +12,8 @@ final class ModuleInstaller
 {
     public function __construct(
         private readonly Database $database,
-        private readonly ModuleRepository $modules
+        private readonly ModuleRepository $modules,
+        private readonly ?string $root = null
     ) {
     }
 
@@ -48,6 +49,8 @@ final class ModuleInstaller
             $existing = $this->modules->findByPrefix((string) $manifest['prefix']);
             if ($existing !== null) { $manifest['enabled'] = (bool) $existing['enabled']; }
             $this->modules->upsert($manifest);
+            // The module is back: its data is no longer "retained", it is simply in use again.
+            (new RetiredModules($this->root ?? dirname(__DIR__, 2)))->forget((string) $manifest['prefix']);
             return ['module' => $manifest, 'tables' => $tables, 'warnings' => $findings];
         });
     }

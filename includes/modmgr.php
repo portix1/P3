@@ -2,6 +2,7 @@
 use Portix\Module\ModuleConformity;
 use Portix\Module\ModuleConformityError;
 use Portix\Module\ModuleInstaller;
+use Portix\Module\ModuleLifecycle;
 use Portix\Module\ModuleManifest;
 
 if (!$isAdmin) {
@@ -9,6 +10,8 @@ if (!$isAdmin) {
 }
 
 $modulesDatabase = $repositories->modules();
+$lifecycle = new ModuleLifecycle($database, $modulesDatabase, dirname(__DIR__));
+$dataPlanView = null;
 $message = '';
 $removeModuleTree = static function (string $directory): void {
     if (is_link($directory)) {
@@ -55,29 +58,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
                 throw new RuntimeException($translator->text('modules_invalid_prefix'));
             }
-            $module = $modulesDatabase->findByPrefix($prefix);
-            if (!is_array($module) || (string) ($module['type'] ?? '') !== 'plugin') {
-                throw new RuntimeException($translator->text('modules_uninstall_unavailable'));
+            $lifecycle->uninstall($prefix);
+            $message = $translator->text('modules_uninstalled_data_kept');
+        } elseif ($action === 'data_plan' || $action === 'data_delete') {
+            $prefix = trim((string) ($_POST['prefix'] ?? ''));
+            if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
+                throw new RuntimeException($translator->text('modules_invalid_prefix'));
             }
-            $modulePath = (string) ($module['path'] ?? '');
-            $moduleFolder = basename($modulePath);
-            $moduleDirectory = './var/modules/' . $moduleFolder;
-            if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/', $modulePath)
-                || $moduleFolder !== $modulePath
-                || is_file($moduleDirectory . '/AUTH')) {
-                throw new RuntimeException($translator->text('modules_uninstall_unavailable'));
-            }
-            if (is_file($moduleDirectory . '/desc.xml')) {
-                $manifest = ModuleManifest::fromXml($moduleDirectory . '/desc.xml', $moduleFolder);
-                if (strcasecmp((string) $manifest['prefix'], $prefix) !== 0
-                    || $manifest['type'] !== 'plugin') {
-                    throw new RuntimeException($translator->text('modules_uninstall_unavailable'));
+            if ($action === 'data_plan') {
+                $dataPlanView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix);
+            } else {
+                try {
+                    $report = $lifecycle->purgeData($prefix, (string) ($_POST['confirmation'] ?? ''));
+                    $message = $translator->text('modules_data_deleted') . ' ' . $report['backup'];
+                } catch (RuntimeException $dataError) {
+                    $message = $translator->exception($dataError);
+                    if ($dataError->getMessage() === 'modules_data_confirmation') {
+                        $dataPlanView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix);
+                    }
                 }
             }
-            $modulesDatabase->setEnabled($prefix, false);
-            $removeModuleTree($moduleDirectory);
-            $modulesDatabase->deleteByPrefix($prefix);
-            $message = $translator->text('modules_uninstalled_data_kept');
         } elseif ($action === 'upload') {
             if (!isset($_FILES['userfile']) || $_FILES['userfile']['error'] !== UPLOAD_ERR_OK) {
                 throw new RuntimeException($translator->text('modules_upload_failed'));
@@ -186,6 +186,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $template->setSlot('main', './var/admin/templates/modmgr.tpl');
 $template->set('extension_updates_download', $translator->text('extension_updates_download'));
 $template->set('modmgr_message', $message);
+if ($dataPlanView !== null) {
+    $template->set('data_plan', '1');
+    $template->set('data_plan_name', $dataPlanView['name']);
+    $template->set('data_plan_prefix', $dataPlanView['prefix']);
+    foreach ($dataPlanView['tables'] as $table) {
+        $template->addRow('data_plan_tables', ['name' => $table['name'], 'rows' => (string) $table['rows']]);
+    }
+    foreach ($dataPlanView['settings'] as $file) {
+        $template->addRow('data_plan_settings', ['name' => $file . '.json']);
+    }
+    $template->set('data_plan_empty', $dataPlanView['tables'] === [] && $dataPlanView['settings'] === [] ? '1' : '0');
+}
+foreach ($lifecycle->retainedData() as $retained) {
+    $template->addRow('retained_modules', [
+        'prefix' => $retained['prefix'],
+        'name' => $retained['name'],
+        'tables' => (string) $retained['tables'],
+        'settings' => (string) $retained['settings'],
+    ]);
+}
 
 $installedModules = $modulesDatabase->allOrdered();
 $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
@@ -219,7 +239,8 @@ foreach ($installedModules as $description) {
                 !empty($description['enabled']) ? 'modules_disable' : 'modules_enable'
             ),
             'action_class' => !empty($description['enabled']) ? 'button-disable' : 'button-enable',
-            'uninstallable' => (strtolower((string) ($description['type'] ?? '')) === 'plugin' && !is_file($moduleDirectory . '/AUTH')) ? '1' : '0',
+            'uninstallable' => $lifecycle->canUninstall($description) ? '1' : '0',
+            'data_deletable' => ($lifecycle->canUninstall($description) && empty($description['enabled'])) ? '1' : '0',
         ));
     }
 }

@@ -52,6 +52,8 @@ $tests = [
     'smoke_test_module_extensions.php',
     'smoke_test_module_contract.php',
     'smoke_test_module_conformity.php',
+    'smoke_test_module_lifecycle.php',
+    'smoke_test_module_manager_http.php',
     'smoke_test_html_sanitizer.php',
     'smoke_test_public_css.php',
     'smoke_test_template.php',
