@@ -133,51 +133,19 @@ try {
             'Contrôle du paquet officiel refusé : ' . $package['file']
         );
     }
-    // Keep the official Articles package aligned with the currently shipped source.
-    $articlesEntries = array_values(array_filter($manifest['packages'],
-        static fn (array $entry): bool => $entry['kind'] === 'module' && $entry['id'] === 'articles'
-    ));
-    integrityCheck(count($articlesEntries) === 1, 'Une seule version officielle du module Articles');
-    $articlesEntry = $articlesEntries[0];
+    // Articles est livré avec le moteur et ne se met à jour qu'avec lui : il ne figure plus au catalogue autonome.
+    foreach ($manifest['packages'] as $entry) {
+        integrityCheck(!($entry['kind'] === 'module' && $entry['id'] === 'articles'),
+            'Articles ne doit plus être proposé comme extension autonome');
+    }
+    integrityCheck(glob($root . '/distribution/P3-articles-*.zip') === [],
+        'Aucune archive autonome d\'Articles ne doit rester dans distribution/');
     $articlesRoot = $root . '/var/modules/articles';
     $articlesManifest = ModuleManifest::fromXml($articlesRoot . '/desc.xml', 'articles');
-    $workingVersion = (string) $articlesManifest['version'];
-    $moduleVersion = trim((string) file_get_contents($articlesRoot . '/MODULE-VERSION'));
-    integrityCheck($workingVersion === $moduleVersion, 'Manifeste et MODULE-VERSION désynchronisés');
-    $unreleasedVersion = $workingVersion !== $articlesEntry['version'];
-    // The independently published catalogue is immutable. The full 1.0.0
-    // distribution (and later stable cores) may include a newer bundled Articles module, but it must
-    // never be advertised as an independently verified catalogue ZIP.
-    if ($unreleasedVersion) {
-        $coreVersion = trim((string)file_get_contents($root . '/VERSION'));
-        $isBundledStable = preg_match('/^\d+\.\d+\.\d+$/D', $coreVersion) === 1
-            && version_compare($coreVersion, '1.0.0', '>=');
-        integrityCheck(
-            (getenv('P3_DEVELOPMENT_VALIDATION') === '1' || $isBundledStable)
-            && version_compare($workingVersion, (string)$articlesEntry['version'], '>'),
-            'Module Articles plus récent non répertorié sans validation explicite de la distribution');
-    }
-    integrityCheck($articlesEntry['p3_min'] === $articlesManifest['minimum_p3'],
-        'Version minimale P3 du catalogue incohérente');
-    ModuleManifest::assertCompatible($articlesManifest, trim((string)file_get_contents($root . '/VERSION')));
-    integrityRefuses(static fn () => ModuleManifest::assertCompatible($articlesManifest, '0.9.1'),
-        'Articles 1.4.9 exige P3 0.9.2 ou sa candidate');
-    $zip = new ZipArchive();
-    integrityCheck($zip->open($root . '/distribution/' . $articlesEntry['file']) === true,
-        'Archive officielle Articles illisible');
-    try {
-        foreach (['desc.xml', 'MODULE-VERSION', 'index.php', 'templates/index.tpl'] as $relative) {
-            integrityCheck($zip->getFromName('articles/' . $relative) !== false,
-                'Archive officielle Articles incomplète : ' . $relative);
-            if (!$unreleasedVersion) {
-                integrityCheck($zip->getFromName('articles/' . $relative) ===
-                    file_get_contents($articlesRoot . '/' . $relative),
-                    'Archive Articles différente des sources pour ' . $relative);
-            }
-        }
-    } finally {
-        $zip->close();
-    }
+    integrityCheck((string) $articlesManifest['version'] === trim((string) file_get_contents($articlesRoot . '/MODULE-VERSION')),
+        'Manifeste et MODULE-VERSION désynchronisés');
+    ModuleManifest::assertCompatible($articlesManifest, trim((string) file_get_contents($root . '/VERSION')));
+    integrityCheck(ModuleManifest::isBundled('articles'), 'Articles doit rester un module livré avec le moteur');
     $reflection = new ReflectionClass(ExtensionUpdates::class);
     $anchor = $reflection->getReflectionConstant('TRUSTED_REF');
     $trustedRef = $anchor !== false ? $anchor->getValue() : '';
@@ -187,7 +155,7 @@ try {
         'module' => ['articles' => ['version' => '1.4.0', 'name' => 'Articles']],
         'theme' => ['six-cordes-ux-clair' => ['version' => '0.1.0', 'name' => 'Six Cordes']],
     ]);
-    integrityCheck(count($official) === 2, 'Catalogue publié doit contenir deux mises à jour');
+    integrityCheck(count($official) === 1 && $official[0]['id'] === 'six-cordes-ux-clair', 'Seul le thème est proposé comme mise à jour autonome');
     foreach ($official as $row) {
         integrityCheck(
             str_contains($row['url'], '/' . $trustedRef . '/distribution/')
