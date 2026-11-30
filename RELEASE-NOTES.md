@@ -1,6 +1,6 @@
-# P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules (en préparation, non publiée)
+# P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules (30 novembre 2026)
 
-Branche `feature/contrat-extension-1.1`. Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).
+Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).
 
 - **Conformité (MOD-00)** : tout module est contrôlé avant installation, depuis le catalogue comme depuis un ZIP manuel. Fautes graves refusées (manifeste, fichiers interdits, syntaxe PHP, tables du moteur, etc.), le reste signalé. Outil en ligne de commande `php tools/check_module.php <dossier|zip>` ; module d'exemple complet dans `tools/fixtures/modules/exemple/`. Nouvelles balises facultatives de `desc.xml` : `ExtensionContract`, `Bundled`, `OwnedTables`, `Settings`.
 - **Cycle de vie (MOD-09)** : désinstallation en un seul écran (garder les données ou tout supprimer, copie de sécurité automatique, rien à saisir), registre de propriété des tables. Les modules livrés avec le moteur (Articles, Accueil, Recherche, Menu) se désactivent mais ne se désinstallent pas.
@@ -8,7 +8,7 @@ Branche `feature/contrat-extension-1.1`. Deuxième lot du contrat d'extension 1.
 - **Module désactivé = module muet** : la recherche n'indexe plus Articles ni Actualités désactivés, et une actualité n'est plus servie à son adresse quand son module est désactivé (deux fuites trouvées et corrigées). Test HTTP dédié.
 - **Catalogue** : Articles n'est plus proposé comme extension autonome (livré avec le moteur) ; ZIP et empreinte retirés, ancrage de confiance déplacé. À réancrer sur le commit de fusion à la publication.
 
-Pas de changement de `VERSION` dans cette branche : le passage à 1.1.0, la signature et la publication restent à la main de Marc.
+La signature et la publication restent à la main de Marc.
 
 # P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques (publiée)
 
