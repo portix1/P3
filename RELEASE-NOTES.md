@@ -1,4 +1,4 @@
-# P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques
+# P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques (publiée)
 
 Première étape du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md)), préparée pour accueillir le module Partage social 1.0.0. Aucune migration de données ; aucun module existant n'est modifié dans son comportement.
 
@@ -12,7 +12,7 @@ Limites : emplacements ajoutés seulement sous le contenu des articles et des ac
 
 Essai de Marc en local, puis en production sur Univers Guitare le 30 novembre 2026.
 
-**Publication conditionnée à la signature hors dépôt du ZIP final par Marc et à la vérification de sa provenance.**
+**Publiée le 30 novembre 2026** (release `v1.0.3`, commit `a2ac758`), archive signée par Marc ; signature et empreinte revérifiées après téléchargement depuis la release.
 
 # P3 1.0.2 — signalements de bêta-test et auteur et dates des articles
 
