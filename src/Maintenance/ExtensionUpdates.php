@@ -9,7 +9,7 @@ final class ExtensionUpdates
 {
     // Trust anchor: audited Git commit and SHA-256 of its complete catalogue.
     // Advance both together only when publishing a reviewed distribution.
-    private const TRUSTED_REF = '85a1f234c6c9f1a21f8b5b9634a0085ac867f74b';
+    private const TRUSTED_REF = '72d476e259e6809fdd990699aab8e43c54f34259';
     private const TRUSTED_CATALOGUE_SHA256 = '0cd29394684c09979294f7917d4f45e1b771b7d713e201ae65ce3a388c81a19e';
     private const BASE_URL = 'https://raw.githubusercontent.com/portix1/P3/' . self::TRUSTED_REF . '/distribution/';
     private const MAX_BYTES = 131072;
