@@ -51,6 +51,8 @@ try {
     coreTestWrite($site, 'robots.txt', 'local rules');
     coreTestWrite($site, 'var/uploads/images/local.webp', 'local image');
     coreTestWrite($site, 'var/private/sample.bin', 'private data');
+    // Les copies de sécurité des modules sont déjà des sauvegardes : elles n'entrent pas dans le point de restauration.
+    coreTestWrite($site, 'var/private/module-data/20261201-100000-share.sqlite', 'copie de module');
     if (!in_array('sqlite', PDO::getAvailableDrivers(), true)) {
         throw new RuntimeException('PDO_SQLITE est requis pour ce test');
     }
@@ -119,6 +121,8 @@ try {
     coreTestAssert($pdo->query('SELECT value FROM proof')->fetchColumn() === 'original', 'SQLite préservée');
     $pdo = null;
     coreTestAssert(is_file($site . '/var/private/update-backups/' . $point . '/manifest.json'), 'point de restauration créé');
+    coreTestAssert(!file_exists($site . '/var/private/update-backups/' . $point . '/var/private/module-data'), 'copies de modules exclues du point de restauration');
+    coreTestAssert(is_file($site . '/var/private/module-data/20261201-100000-share.sqlite'), 'copies de modules conservées sur le site');
     coreTestAssert(!is_file($site . '/var/sys/maintenance.lock'), 'maintenance désactivée');
     // Windows/XAMPP denies copying a file opened and locked by the updater.
     // The lock must remain in place but never be included in a snapshot.

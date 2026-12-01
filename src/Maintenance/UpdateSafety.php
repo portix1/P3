@@ -208,7 +208,7 @@ final class UpdateSafety
             self::copyTree(
                 $root . '/var/private',
                 $partial . '/var/private',
-                ['update-backups','core-update-staging']
+                ['update-backups','core-update-staging','module-data']
             );
             if (is_dir($root . '/download')) {
                 self::copyTree($root . '/download', $partial . '/download');
@@ -222,7 +222,7 @@ final class UpdateSafety
                     'database/portix2.sqlite',
                     'var/sys/',
                     'var/uploads/images/',
-                    'var/private/ (hors update-backups et core-update-staging)',
+                    'var/private/ (hors update-backups, core-update-staging et module-data)',
                     'download/ si présent',
                 ],
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -277,7 +277,7 @@ final class UpdateSafety
             self::snapshotDatabase($root.'/'.SiteConfiguration::load($root)->databasePath(),$partial.'/database/portix2.sqlite');
             self::copyTree($root.'/var/sys',$partial.'/var/sys',['maintenance.lock', 'core-update.lock']);
             self::copyTree($root.'/var/uploads/images',$partial.'/var/uploads/images');
-            self::copyTree($root.'/var/private',$partial.'/var/private',['update-backups','core-update-staging']);
+            self::copyTree($root.'/var/private',$partial.'/var/private',['update-backups','core-update-staging','module-data']);
             if(is_dir($root.'/download')) self::copyTree($root.'/download',$partial.'/download');
             $app=$partial.'/application'; if(!mkdir($app,0700,true)&&!is_dir($app)) throw new RuntimeException('Impossible de préparer la copie applicative.');
             foreach(['bootstrap','includes','src','tools'] as $dir) self::copyTree($root.'/'.$dir,$app.'/'.$dir);
@@ -359,7 +359,7 @@ final class UpdateSafety
             if(!copy($backupDatabase,$root.'/'.SiteConfiguration::load($root)->databasePath())) throw new RuntimeException('Impossible de restaurer la base SQLite.');
             self::replaceTree($source.'/var/sys',$root.'/var/sys',['maintenance.lock','core-update.lock','core-release-public.pem','.htaccess']);
             self::replaceTree($source.'/var/uploads/images',$root.'/var/uploads/images',['.htaccess']);
-            self::replaceTree($source.'/var/private',$root.'/var/private',['update-backups','core-update-staging','.htaccess']);
+            self::replaceTree($source.'/var/private',$root.'/var/private',['update-backups','core-update-staging','module-data','.htaccess']);
             if(is_dir($source.'/download')) self::replaceTree($source.'/download',$root.'/download');
             if ($version !== '') { self::markRelease($root, $version, 'restore'); }
         } catch (Throwable $error) {
@@ -491,7 +491,7 @@ final class UpdateSafety
         foreach ([
             [$root . '/var/sys', ['maintenance.lock', 'core-update.lock']],
             [$root . '/var/uploads/images', []],
-            [$root . '/var/private', ['update-backups','core-update-staging']],
+            [$root . '/var/private', ['update-backups','core-update-staging','module-data']],
             [$root . '/download', []],
         ] as [$path, $excluded]) {
             $total += self::treeBytes($path, $excluded);

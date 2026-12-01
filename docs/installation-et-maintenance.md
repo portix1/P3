@@ -24,7 +24,7 @@ Si les pages HTML échouent alors que `index.php` fonctionne, contrôlez les rè
 
 ## Mettre à jour un site existant
 
-Utilisez **Configuration → Mises à jour**. Avant l’opération, sauvegardez les fichiers et la base. Conservez une copie hors de l’hébergement. P3 vérifie l’archive signée avant de l’appliquer et crée un point de restauration. Après l’opération, vérifiez le numéro de version, l’accueil, un article et la connexion au back-office.
+Utilisez **Configuration → Mises à jour**. Avant l’opération, sauvegardez les fichiers et la base. Conservez une copie hors de l’hébergement. P3 vérifie l’archive signée avant de l’appliquer et crée un point de restauration. Ce point ne recopie pas les copies de sécurité de modules rangées dans `var/private/module-data`, qui sont déjà des sauvegardes et restent en place. Après l’opération, vérifiez le numéro de version, l’accueil, un article et la connexion au back-office.
 
 Pour une intervention manuelle, conservez les données SQLite, les médias, les thèmes personnalisés, la configuration et les règles HTTP locales. L’installateur est réservé à un site neuf. Évitez toute synchronisation FTP qui supprime les fichiers absents de l’archive.
 

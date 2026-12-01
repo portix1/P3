@@ -22,6 +22,9 @@ final class ModuleLifecycle
 {
     private const BACKUP_DIRECTORY = 'var/private/module-data';
 
+    /** Each copy is a whole database: only the most recent ones are kept (audit of 1 December 2026). */
+    public const KEPT_BACKUPS = 3;
+
     private readonly RetiredModules $retired;
 
     public function __construct(
@@ -347,7 +350,31 @@ final class ModuleLifecycle
             }
             @chmod($copy, 0600);
         }
+        $this->pruneBackups($directory);
         return substr($target, strlen($this->root) + 1);
+    }
+
+    /**
+     * Removes the oldest copies, with their settings files, beyond KEPT_BACKUPS. Names start with
+     * the UTC time, so the alphabetical order is the chronological one. Best effort: a copy that
+     * cannot be removed is left in place.
+     */
+    private function pruneBackups(string $directory): void
+    {
+        $copies = glob($directory . '/*.sqlite') ?: [];
+        sort($copies, SORT_STRING);
+        foreach (array_slice($copies, 0, max(0, count($copies) - self::KEPT_BACKUPS)) as $old) {
+            if (is_link($old)) {
+                continue;
+            }
+            $stem = substr($old, 0, -strlen('.sqlite'));
+            foreach (glob($stem . '-*.json') ?: [] as $settings) {
+                if (!is_link($settings)) {
+                    @unlink($settings);
+                }
+            }
+            @unlink($old);
+        }
     }
 
     /** @param array<string, mixed> $module @return list<string> */

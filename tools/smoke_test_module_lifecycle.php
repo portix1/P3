@@ -123,6 +123,12 @@ try {
     lifecycleRefuses(static fn () => $installer->conformity($root . '/var/modules/intrus'), 'modules_conformity_refused', 'Le contrôle refuse désormais un tel module');
     $plan = $lifecycle->dataPlan('intrus', false);
     lifecycleCheck($plan['tables'] === [] && $plan['settings'] === ['intrus'], 'L\'écran n\'annonce que les réglages du module : ' . json_encode($plan));
+    // Audit du 1er décembre 2026 : seules les dernières copies de sécurité sont gardées.
+    @mkdir($root . '/var/private/module-data', 0700, true);
+    foreach (['20200101-000001', '20200101-000002', '20200101-000003', '20200101-000004'] as $stamp) {
+        file_put_contents($root . '/var/private/module-data/' . $stamp . '-ancien.sqlite', 'x');
+        file_put_contents($root . '/var/private/module-data/' . $stamp . '-ancien-ancien.json', '{}');
+    }
     $lifecycle->uninstall('intrus');
     $plan = $lifecycle->dataPlan('intrus');
     $report = $lifecycle->purgeData('intrus', $plan['name']);
@@ -132,6 +138,11 @@ try {
         && (int) $pdo->query('SELECT COUNT(*) FROM news')->fetchColumn() === $newsBefore, 'Table des actualités intacte');
     lifecycleCheck(!is_file($root . '/var/sys/intrus.json'), 'Les réglages du module sont bien supprimés');
     lifecycleCheck(is_file($root . '/' . substr($report['backup'], 0, -strlen('.sqlite')) . '-intrus.json'), 'Les réglages supprimés sont copiés avec la base');
+    $kept = glob($root . '/var/private/module-data/*.sqlite') ?: [];
+    lifecycleCheck(count($kept) === ModuleLifecycle::KEPT_BACKUPS && in_array($root . '/' . $report['backup'], $kept, true),
+        'Seules les ' . ModuleLifecycle::KEPT_BACKUPS . ' dernières copies sont gardées, la nouvelle comprise : ' . json_encode(array_map('basename', $kept)));
+    lifecycleCheck(!is_file($root . '/var/private/module-data/20200101-000001-ancien-ancien.json')
+        && is_file($root . '/var/private/module-data/20200101-000004-ancien-ancien.json'), 'Les réglages des copies retirées partent avec elles');
 
     echo "Cycle de vie des modules : désinstallation, données conservées, réinstallation, suppression confirmée avec copie de la base : OK\n";
 } finally {
