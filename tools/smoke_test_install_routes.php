@@ -120,6 +120,34 @@ try {
             'Admin-configuration-site.html', 'Admin-configuration-module-safety.html'] as $route) {
             installRouteCheck($request('/' . $route)[0] === 200, 'Administrator can open ' . $route);
         }
+        // Audit du 1er décembre 2026 : changer l'adresse e-mail exige le mot de passe actuel.
+        $profile = static function (array $fields) use ($request): string {
+            $page = $request('/personnal.html');
+            preg_match('/name="csrf_token" value="([^"]+)"/', $page[1], $profileToken);
+            installRouteCheck(isset($profileToken[1]), 'Profile token is present.');
+            return $request('/personnal.html', ['csrf_token' => $profileToken[1], 'name' => 'Admin', 'firstname' => 'Site'] + $fields)[1];
+        };
+        $profileDatabase = static function () use ($site): PDO {
+            $config = json_decode((string) file_get_contents($site . '/var/sys/config.json'), true, 512, JSON_THROW_ON_ERROR);
+            return new PDO('sqlite:' . $site . '/database/' . $config['database_file']);
+        };
+        $storedEmail = static fn (): string => (string) $profileDatabase()->query("SELECT email FROM users WHERE pseudo = 'admin'")->fetchColumn();
+        $profile(['mail' => 'voleur@example.test']);
+        installRouteCheck($storedEmail() === 'admin@example.test', 'Email cannot change without the current password.');
+        sleep(2);
+        $profile(['mail' => 'voleur@example.test', 'oldpass' => 'mauvais-mot-de-passe']);
+        installRouteCheck($storedEmail() === 'admin@example.test', 'Email cannot change with a wrong password.');
+        sleep(3);
+        $profile(['mail' => 'nouvelle@example.test', 'oldpass' => 'test-install-password']);
+        installRouteCheck($storedEmail() === 'nouvelle@example.test', 'Email changes with the current password.');
+        installRouteCheck((int) $profileDatabase()->query("SELECT COUNT(*) FROM audit_logs WHERE action = 'user.email_changed' AND actor = 'admin'")->fetchColumn() === 1,
+            'An email change is written to the audit log.');
+        $profileDatabase()->exec("INSERT INTO users (pseudo, password_hash, email, last_name, first_name, is_admin, is_redactor) VALUES ('redac', '', 'redac@example.test', 'R', 'R', 0, 1)");
+        sleep(2);
+        $profile(['mail' => 'REDAC@example.test', 'oldpass' => 'test-install-password']);
+        installRouteCheck($storedEmail() === 'nouvelle@example.test', 'An email already used by another account is refused.');
+        $profileDatabase()->exec("DELETE FROM users WHERE pseudo = 'redac'");
+        $profileDatabase()->exec("UPDATE users SET email = 'admin@example.test' WHERE pseudo = 'admin'");
         $configuration = json_decode((string) file_get_contents($site . '/var/sys/config.json'), true, 512, JSON_THROW_ON_ERROR);
         $database = new Portix\Infrastructure\Database($site . '/database/' . $configuration['database_file']);
         $articles = new PortixModule\Articles\ArticleRepository($database->connection());

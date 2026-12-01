@@ -20,7 +20,7 @@ $_LANG['usradmin'] = "Administrator";
 $_LANG['usrredac'] = "Redactor";
 $_LANG['modify'] = "Modify";
 $_LANG['updateok'] = "Update succed";
-$_LANG['oldpass'] = 'Old password';
+$_LANG['oldpass'] = 'Current password';
 $_LANG['newpass'] = 'New password';
 $_LANG['emptyname'] = 'Lastname must be filled';
 $_LANG['emptyfirstname'] = 'Firstname must be filled';
@@ -28,7 +28,7 @@ $_LANG['badpass'] = 'Bad password';
 $_LANG['Numberofusers'] = 'users registred';
 $_LANG['profile_identity'] = 'Identity';
 $_LANG['profile_change_password'] = 'Change password';
-$_LANG['profile_password_optional'] = 'Leave these fields empty to keep the current password.';
+$_LANG['profile_password_optional'] = 'Leave these fields empty to keep the current password. The current password is also required to change the email address.';
 $_LANG['profile_confirm_password'] = 'Confirm the new password';
 
 $_LANG['login_title'] = 'Log in';

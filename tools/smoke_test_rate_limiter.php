@@ -68,6 +68,25 @@ try {
         'entrée ancienne réellement supprimée'
     );
 
+    // Audit du 1er décembre 2026 : des essais simultanés ne passent plus tous la vérification.
+    $now += 1000;
+    assertRateSame(0, $limiter->reserve(['login:parallel']), 'premier essai réservé');
+    assertRateSame(1, $limiter->reserve(['login:parallel']), 'essai simultané refusé tant que le premier est en cours');
+    $now++;
+    assertRateSame(0, $limiter->reserve(['login:parallel']), 'essai suivant accepté une seconde plus tard');
+    assertRateSame(1, $limiter->recordFailures(['login:parallel']), 'premier échec après réservation');
+    $now += 1;
+    assertRateSame(0, $limiter->reserve(['login:parallel']), 'réservation après le délai');
+    assertRateSame(2, $limiter->recordFailures(['login:parallel']), 'la réservation ne remet pas les échecs à zéro');
+    assertRateTrue($limiter->reserve(['login:parallel']) > 0, 'réservation refusée pendant le délai d’échec');
+    assertRateSame(0, $limiter->reserve(['reserve:free']), 'clé libre réservée');
+    assertRateTrue($limiter->reserve(['reserve:other', 'reserve:free']) > 0, 'réservation multiple refusée si une clé est tenue');
+    assertRateSame(
+        0,
+        (int) $pdo->query("SELECT COUNT(*) FROM rate_limits WHERE rate_key = 'reserve:other'")->fetchColumn(),
+        'aucune réservation partielle lors d’un refus'
+    );
+
     $now += 100;
     $reflection = new ReflectionClass(PortixSecurity::class);
     $rateLimiterProperty = $reflection->getProperty('rateLimiter');

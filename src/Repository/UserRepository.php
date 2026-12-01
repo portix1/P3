@@ -178,6 +178,16 @@ final class UserRepository
         ]);
     }
 
+    /** Whether another account already uses this address (password reset needs it to be unique). */
+    public function emailBelongsToAnother(string $email, string $pseudo): bool
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT 1 FROM users WHERE email COLLATE NOCASE = :email AND pseudo <> :pseudo LIMIT 1'
+        );
+        $statement->execute(['email' => trim($email), 'pseudo' => $pseudo]);
+        return $statement->fetchColumn() !== false;
+    }
+
     public function updateProfile(string $pseudo, string $lastName, string $firstName, string $email): void
     {
         $statement = $this->pdo->prepare(

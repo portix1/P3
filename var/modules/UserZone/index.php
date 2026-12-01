@@ -52,13 +52,17 @@ if (isset($_POST['pseudo'], $_POST['pass'])) {
     $candidatePseudo = trim((string) $_POST['pseudo']);
     if (!PortixSecurity::csrfIsValid()) {
         $template->set('login_message', $translator->text('login_form_expired'));
-    } elseif (($remaining = PortixSecurity::loginDelayRemaining($candidatePseudo)) > 0) {
+    } elseif (($remaining = PortixSecurity::reserveLoginAttempt($candidatePseudo)) > 0) {
         $template->set(
             'login_message',
             $translator->text('login_wait_prefix') . $remaining . $translator->text('login_wait_suffix')
         );
     } else {
         $candidate = $repositories->users()->find($candidatePseudo);
+        if ($candidate === null || $candidate->hasLegacyPasswordHash()) {
+            // Same cost whether the account exists or not.
+            PortixSecurity::equalizePasswordWork((string) $_POST['pass']);
+        }
         if ($candidate !== null && $candidate->verifyPassword((string) $_POST['pass'])) {
             if (!session_regenerate_id(true)) {
                 throw new RuntimeException('Impossible de renouveler la session.');

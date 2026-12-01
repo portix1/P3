@@ -18,15 +18,49 @@ if (!empty($_SESSION['authenticated']) && isset($user) && $user->pseudo() !== ''
             $firstName = $user->firstName();
         }
 
+        // The current password is checked at most once per request, with the same limits as the login.
+        $currentPasswordState = null;
+        $currentPasswordConfirmed = static function () use (&$currentPasswordState, $user, $template, $translator): bool {
+            if ($currentPasswordState !== null) {
+                return $currentPasswordState;
+            }
+            $remaining = PortixSecurity::reserveLoginAttempt($user->pseudo());
+            if ($remaining > 0) {
+                $template->addRow('warning', array('message' => $translator->text('login_wait_prefix')
+                    . $remaining . $translator->text('login_wait_suffix')));
+                return $currentPasswordState = false;
+            }
+            $currentPasswordState = isset($_POST['oldpass']) && $user->verifyPassword((string) $_POST['oldpass']);
+            if (!$currentPasswordState) {
+                PortixSecurity::recordLoginFailure($user->pseudo());
+            }
+            return $currentPasswordState;
+        };
+
         $email = trim((string) ($_POST['mail'] ?? ''));
+        $emailChanged = false;
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $template->addRow('warning', array('message' => $translator->text('profile_invalid_email')));
             $email = $user->email();
+        } elseif (strcasecmp($email, $user->email()) !== 0) {
+            // A stolen session must not be enough to take the account over through "forgotten password".
+            if (!$currentPasswordConfirmed()) {
+                $template->addRow('warning', array('message' => $translator->text('profile_email_password_required')));
+                $email = $user->email();
+            } elseif ($repositories->users()->emailBelongsToAnother($email, $user->pseudo())) {
+                $template->addRow('warning', array('message' => $translator->text('profile_email_taken')));
+                $email = $user->email();
+            } else {
+                $emailChanged = true;
+            }
         }
         $repositories->users()->updateProfile($user->pseudo(), $lastName, $firstName, $email);
+        if ($emailChanged) {
+            $portixEventLogger->audit($user->pseudo(), 'user.email_changed', 'account', [], $requestId);
+        }
 
         if (!empty($_POST['pass1']) || !empty($_POST['pass2'])) {
-            if (isset($_POST['oldpass']) && $user->verifyPassword((string) $_POST['oldpass'])) {
+            if ($currentPasswordConfirmed()) {
                 if (isset($_POST['pass1'], $_POST['pass2'])
                     && hash_equals((string) $_POST['pass1'], (string) $_POST['pass2'])
                     && strlen((string) $_POST['pass2']) >= 12) {
@@ -48,6 +82,7 @@ if (!empty($_SESSION['authenticated']) && isset($user) && $user->pseudo() !== ''
         $user = $repositories->users()->find($user->pseudo()) ?? $user;
         if ($passwordChanged) {
             session_regenerate_id(true);
+            $portixEventLogger->audit($user->pseudo(), 'user.password_changed', 'account', [], $requestId);
         }
         $_SESSION['auth_version'] = $user->authVersion();
         $template->set('usrmsg', $_LANG['updateok']);

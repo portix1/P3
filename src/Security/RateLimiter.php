@@ -94,6 +94,48 @@ final class RateLimiter
         });
     }
 
+    /**
+     * Atomically checks every key and, when none is blocked, holds them for a short moment.
+     * Simultaneous attempts are thus served one after another instead of all slipping past a
+     * check made before the first failure is recorded. Failure counts are left untouched.
+     * Returns zero when the attempt may proceed, otherwise the number of seconds to wait.
+     *
+     * @param list<string> $keys
+     */
+    public function reserve(array $keys, int $holdSeconds = 1): int
+    {
+        $keys = $this->validKeys($keys);
+        $holdSeconds = max(1, $holdSeconds);
+        $now = $this->now();
+
+        return $this->immediateTransaction(function () use ($keys, $holdSeconds, $now): int {
+            $select = $this->pdo->prepare(
+                'SELECT failures, blocked_until, updated_at FROM rate_limits WHERE rate_key = :rate_key'
+            );
+            $rows = [];
+            foreach ($keys as $key) {
+                $select->execute(['rate_key' => $key]);
+                $row = $select->fetch();
+                if ($row !== false && (int) $row['blocked_until'] > $now) {
+                    return (int) $row['blocked_until'] - $now;
+                }
+                $rows[$key] = $row;
+            }
+            foreach ($keys as $key) {
+                $row = $rows[$key];
+                $this->store(
+                    $key,
+                    $row === false ? 0 : (int) $row['failures'],
+                    $now + $holdSeconds,
+                    $row === false ? $now : (int) $row['updated_at'],
+                    $row !== false
+                );
+            }
+
+            return 0;
+        });
+    }
+
     public function clear(string $key): void
     {
         $statement = $this->pdo->prepare('DELETE FROM rate_limits WHERE rate_key = :rate_key');

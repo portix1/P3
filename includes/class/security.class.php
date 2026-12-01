@@ -93,12 +93,27 @@ final class PortixSecurity
         }
     }
 
-    public static function loginDelayRemaining($pseudo = '')
+    /**
+     * Checks the waiting time and, when there is none, reserves the attempt in the same transaction.
+     * Without the reservation, simultaneous requests all passed the check before the first failure
+     * was recorded. Returns the number of seconds to wait, zero when the attempt may proceed.
+     */
+    public static function reserveLoginAttempt($pseudo = '')
     {
-        return self::rateLimiter()->maxRemaining([
+        return self::rateLimiter()->reserve([
             self::rateKey('login-account', strtolower(trim((string) $pseudo))),
             self::rateKey('login-ip', self::clientIp()),
         ]);
+    }
+
+    /**
+     * Does the same work as checking a real password, so that the response time does not tell
+     * whether an account exists (or still has an old MD5 password). A random delay would be averaged
+     * away over repeated requests; equal work is not.
+     */
+    public static function equalizePasswordWork($password)
+    {
+        password_hash((string) $password, PASSWORD_DEFAULT);
     }
 
     public static function recordLoginFailure($pseudo = '')

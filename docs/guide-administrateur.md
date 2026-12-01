@@ -25,6 +25,8 @@ Une entrée comportant une seule fonction l’ouvre directement. Le fil d’Aria
 3. Enregistrez le compte, rouvrez sa fiche et repérez **Droits de rédaction des articles**.
 4. Choisissez **Relecture obligatoire** ou **Publication directe**, puis enregistrez les droits dans leur propre formulaire.
 
+Chaque utilisateur modifie ensuite ses propres informations depuis la page de son compte. Pour changer son adresse e-mail ou son mot de passe, il doit saisir son mot de passe actuel : quelqu’un qui utiliserait une session restée ouverte ne peut donc pas s’approprier le compte. Une adresse déjà utilisée par un autre compte est refusée, et chaque changement d’adresse ou de mot de passe est inscrit dans le journal d’audit.
+
 Avec la relecture obligatoire, le rédacteur peut demander la publication directement depuis le formulaire ou plus tard depuis la liste des brouillons. Avec la publication directe, il peut aussi corriger ses propres articles déjà publiés. Vérifiez les catégories accessibles et les autres droits accordés dans cette fiche.
 
 ## Relire un article

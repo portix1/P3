@@ -20,7 +20,7 @@ $_LANG['usradmin'] = "Administrateur";
 $_LANG['usrredac'] = "R&eacute;dacteur";
 $_LANG['modify'] = "Modifier";
 $_LANG['updateok'] = "Mise à jour réalisée avec succes";
-$_LANG['oldpass'] = 'Ancien mot de passe';
+$_LANG['oldpass'] = 'Mot de passe actuel';
 $_LANG['newpass'] = 'Nouveau mot de passe';
 $_LANG['emptyname'] = 'Le nom ne peut pas être vide';
 $_LANG['emptyfirstname'] = 'Le pr&eacute;nom ne peut pas être vide';
@@ -28,7 +28,7 @@ $_LANG['badpass'] = 'Mauvais mot de passe';
 $_LANG['Numberofusers'] = 'utilisateurs enregistr&eacute;s';
 $_LANG['profile_identity'] = 'Identité';
 $_LANG['profile_change_password'] = 'Changer le mot de passe';
-$_LANG['profile_password_optional'] = 'Laissez ces champs vides pour conserver le mot de passe actuel.';
+$_LANG['profile_password_optional'] = 'Laissez ces champs vides pour conserver le mot de passe actuel. Le mot de passe actuel est aussi demandé pour changer l’adresse e-mail.';
 $_LANG['profile_confirm_password'] = 'Confirmer le nouveau mot de passe';
 
 $_LANG['login_title'] = 'Connexion';

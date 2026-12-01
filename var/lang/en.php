@@ -359,6 +359,8 @@ $_LANG = array_merge($_LANG, array(
     'login_invalid_credentials' => 'Incorrect username or password.',
     'profile_invalid_email' => 'Invalid email address.',
     'profile_password_requirements' => 'The passwords must match and contain at least 12 characters.',
+    'profile_email_password_required' => 'To change the email address, enter your current password. The address was not changed.',
+    'profile_email_taken' => 'This email address is already used by another account. The address was not changed.',
 
     'contact_default_recipient' => 'Administrator',
     'contact_invalid_settings' => 'Invalid name or email address.',
