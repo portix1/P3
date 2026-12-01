@@ -392,11 +392,14 @@ final class PortixHtmlSanitizer
             return false;
         }
 
-        $scheme = parse_url($url, PHP_URL_SCHEME);
-        if ($scheme === null || $scheme === false || $scheme === '') {
-            return true;
+        // Read the scheme the way a browser does. parse_url() returns false for addresses such as
+        // javascript:///%0aalert(1), which used to be taken for relative links (audit of 1 December 2026).
+        if (preg_match('~^([a-z][a-z0-9+.-]*):~i', $url, $scheme) === 1) {
+            return in_array(strtolower($scheme[1]), array('http', 'https', 'mailto'), true);
         }
-        return in_array(strtolower($scheme), array('http', 'https', 'mailto'), true);
+        // A colon before any path, query or fragment would still be read as a scheme somewhere.
+        $beforePath = strcspn($url, '/?#');
+        return strpos(substr($url, 0, $beforePath), ':') === false;
     }
 
     private static function isAllowedVideo($provider, $videoId)

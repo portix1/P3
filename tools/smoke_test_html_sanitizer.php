@@ -204,4 +204,25 @@ if (strpos($uploadsHtaccess, '[a-f0-9]{8}\\.webp') === false) {
     exit(1);
 }
 
+// Audit du 1er décembre 2026 : liens dont parse_url() ne lit pas le schéma.
+$trapped = array(
+    'javascript:///%0aalert(document.cookie)', 'JaVaScRiPt:///%0Aalert(1)', 'data:///text/html;base64,PHNjcmlwdD4=',
+    'vbscript:///x', 'javascript&#58;alert(1)', ' javascript:alert(1)', 'jav&#x09;ascript:alert(1)', 'tel:+3200000000',
+);
+foreach ($trapped as $href) {
+    $clean = PortixHtmlSanitizer::clean('<p><a href="' . $href . '">piège</a></p>');
+    if (strpos($clean, 'href=') !== false) {
+        fwrite(STDERR, 'Lien dangereux conservé : ' . $href . ' -> ' . $clean . "\n");
+        exit(1);
+    }
+}
+$kept = array('https://example.org/a?b=c#d', 'http://example.org', 'mailto:contact@example.org', 'page.html', '/rubrique/page.html', '#ancre', '?q=x', 'dossier/page:1.html', 'Admin-articles.html?state=pending');
+foreach ($kept as $href) {
+    $clean = PortixHtmlSanitizer::clean('<p><a href="' . $href . '">lien</a></p>');
+    if (strpos($clean, 'href="' . htmlspecialchars($href, ENT_QUOTES | ENT_HTML5) . '"') === false && strpos($clean, 'href="' . $href . '"') === false) {
+        fwrite(STDERR, 'Lien légitime retiré : ' . $href . ' -> ' . $clean . "\n");
+        exit(1);
+    }
+}
+
 echo "Filtrage HTML WYSIWYG : OK\n";
