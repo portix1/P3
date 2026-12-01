@@ -12,7 +12,7 @@
 - **Module désactivé = module muet** : la recherche n'indexe plus Articles ni Actualités désactivés, et une actualité n'est plus servie à son adresse quand son module est désactivé (deux fuites trouvées et corrigées). Test HTTP dédié.
 - **Catalogue** : Articles n'est plus proposé comme extension autonome (livré avec le moteur) ; ZIP et empreinte retirés, ancrage de confiance déplacé sur le commit `72d476e`, qui fait partie de l'historique de `main` ; le catalogue n'a pas changé depuis, aucun réancrage n'est nécessaire.
 
-Versions des modules livrés : Statistiques 2.1.1, Recherche 1.0.7 (Articles et Actualités désactivés exclus de l'index). Installation sur Univers Guitare à confirmer.
+Versions des modules livrés : Statistiques 2.1.1, Recherche 1.0.7 (Articles et Actualités désactivés exclus de l'index). Installée sur Univers Guitare le 1er décembre 2026 (confirmation de Marc). Vérifié le même jour en production : en-têtes de sécurité présents (CSP sans `unsafe-inline` pour les scripts, `X-Frame-Options`, `nosniff`, HSTS) ; `var/sys/config.json`, `database/`, `var/private/` et `sessions/` refusés (403) ; `install.php` fermé.
 
 # P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques (publiée)
 
