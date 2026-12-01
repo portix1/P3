@@ -1,4 +1,6 @@
-# P3 1.1.1 — correctifs : date de mise à jour des articles, copies de sécurité, adresses en double (candidate, non publiée)
+# P3 1.1.1 — correctifs : date de mise à jour des articles, copies de sécurité, adresses en double (publiée)
+
+**Publiée le 1er décembre 2026** (release `v1.1.1`, commit `70c136e`), archive de la CI signée par Marc ; SHA-256 de `P3-1.1.1.zip` : `1df41f7c8d274609e163baa57627b61a08b3898aefa9c6bffebe8f5581ed0d73`. Signature et empreinte revérifiées après téléchargement depuis la release ; contenu identique, fichier par fichier, à l'archive construite et testée localement.
 
 Défaut signalé par Marc le 1er décembre 2026 sur un site existant : enregistrer un article avec la case « signaler la mise à jour aux lecteurs » cochée échouait avec `SQLSTATE[HY000]: General error: 1 no such column: content_updated_at`, et l’enregistrement entier était annulé.
 
