@@ -293,6 +293,7 @@ $_LANG = array_merge($_LANG, array(
     'users_password_requirements' => 'Les mots de passe doivent être identiques et contenir entre 12 et 4 096 caractères.',
     'users_role_required' => 'Le compte doit être administrateur ou rédacteur.',
     'users_pseudo_exists' => 'Ce pseudonyme existe déjà.',
+    'users_email_exists' => 'Cette adresse e-mail est déjà utilisée par un autre compte. Chaque compte doit avoir sa propre adresse pour pouvoir retrouver son mot de passe.',
     'users_created' => 'Compte créé.',
     'users_updated' => 'Compte mis à jour.',
     'users_password_changed' => 'Mot de passe modifié et autres sessions invalidées.',

@@ -146,6 +146,25 @@ try {
         sleep(2);
         $profile(['mail' => 'REDAC@example.test', 'oldpass' => 'test-install-password']);
         installRouteCheck($storedEmail() === 'nouvelle@example.test', 'An email already used by another account is refused.');
+        // Gestion des comptes : une adresse déjà utilisée est refusée (sinon « mot de passe oublié » bloque les deux comptes).
+        $adminForm = static function (string $path, array $fields) use ($request): string {
+            $page = $request('/' . $path);
+            preg_match('/name="csrf_token" value="([^"]+)"/', $page[1], $formToken);
+            installRouteCheck(isset($formToken[1]), 'Account form token is present on ' . $path);
+            return $request('/' . $path, ['csrf_token' => $formToken[1], 'first_name' => 'Double', 'last_name' => 'Adresse', 'is_redactor' => '1'] + $fields)[1];
+        };
+        $adminForm('Admin-users-new.html', ['pseudo' => 'doublon', 'email' => 'Redac@Example.test',
+            'password' => 'doublon-password-1', 'password_confirm' => 'doublon-password-1']);
+        installRouteCheck($profileDatabase()->query("SELECT COUNT(*) FROM users WHERE pseudo = 'doublon'")->fetchColumn() == 0,
+            'Creating an account with an address already in use is refused.');
+        $profileDatabase()->exec("INSERT INTO users (pseudo, password_hash, email, last_name, first_name, is_admin, is_redactor) VALUES ('autre', '', 'autre@example.test', 'A', 'A', 0, 1)");
+        $adminForm('Admin-users-edit-autre.html', ['email' => 'redac@example.test']);
+        installRouteCheck($profileDatabase()->query("SELECT email FROM users WHERE pseudo = 'autre'")->fetchColumn() === 'autre@example.test',
+            'Giving an account an address already in use is refused.');
+        $adminForm('Admin-users-edit-autre.html', ['email' => 'autre-nouvelle@example.test']);
+        installRouteCheck($profileDatabase()->query("SELECT email FROM users WHERE pseudo = 'autre'")->fetchColumn() === 'autre-nouvelle@example.test',
+            'A free address is still accepted.');
+        $profileDatabase()->exec("DELETE FROM users WHERE pseudo = 'autre'");
         $profileDatabase()->exec("DELETE FROM users WHERE pseudo = 'redac'");
         $profileDatabase()->exec("UPDATE users SET email = 'admin@example.test' WHERE pseudo = 'admin'");
         $configuration = json_decode((string) file_get_contents($site . '/var/sys/config.json'), true, 512, JSON_THROW_ON_ERROR);

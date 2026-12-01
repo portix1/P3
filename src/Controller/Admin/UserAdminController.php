@@ -162,6 +162,7 @@ final class UserAdminController
                 if ($this->users->findCaseInsensitive((string) $draft['pseudo']) !== null) {
                     throw new RuntimeException('users_pseudo_exists');
                 }
+                $this->assertEmailFree((string) $draft['email'], (string) $draft['pseudo']);
                 $this->users->create(
                     (string) $draft['pseudo'],
                     password_hash($password, PASSWORD_DEFAULT),
@@ -213,6 +214,7 @@ final class UserAdminController
                 if ($pseudo === $actor->pseudo() && !(bool) $draft['is_admin']) {
                     throw new RuntimeException('users_self_admin');
                 }
+                $this->assertEmailFree((string) $draft['email'], $pseudo);
                 $this->users->updateAccount(
                     $pseudo,
                     (string) $draft['last_name'],
@@ -346,6 +348,17 @@ final class UserAdminController
             $template->addRow('permissioncategory', ['id' => (string)$category['id'], 'name' => (string)$category['name'], 'checked' => in_array((int)$category['id'], $permissions['categories'], true) ? '1' : '0']);
         }
 
+    }
+
+    /**
+     * « Mot de passe oublié » only works when an address belongs to a single account: a shared
+     * address would lock both people out (audit of 1 December 2026).
+     */
+    private function assertEmailFree(string $email, string $pseudo): void
+    {
+        if ($email !== '' && $this->users->emailBelongsToAnother($email, $pseudo)) {
+            throw new RuntimeException('users_email_exists');
+        }
     }
 
     /** @return array{pseudo:string,first_name:string,last_name:string,email:string,is_admin:bool,is_redactor:bool} */

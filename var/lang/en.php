@@ -293,6 +293,7 @@ $_LANG = array_merge($_LANG, array(
     'users_password_requirements' => 'The passwords must match and contain between 12 and 4,096 characters.',
     'users_role_required' => 'The account must be an administrator or editor.',
     'users_pseudo_exists' => 'This username already exists.',
+    'users_email_exists' => 'This email address is already used by another account. Each account needs its own address to recover its password.',
     'users_created' => 'Account created.',
     'users_updated' => 'Account updated.',
     'users_password_changed' => 'Password changed and other sessions invalidated.',

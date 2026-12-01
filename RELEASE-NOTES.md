@@ -1,4 +1,4 @@
-# P3 1.1.1 — correctif : date de mise à jour des articles (candidate, non publiée)
+# P3 1.1.1 — correctifs : date de mise à jour des articles, copies de sécurité, adresses en double (candidate, non publiée)
 
 Défaut signalé par Marc le 1er décembre 2026 sur un site existant : enregistrer un article avec la case « signaler la mise à jour aux lecteurs » cochée échouait avec `SQLSTATE[HY000]: General error: 1 no such column: content_updated_at`, et l’enregistrement entier était annulé.
 
@@ -6,6 +6,9 @@ Défaut signalé par Marc le 1er décembre 2026 sur un site existant : enregistr
 - **Correctif** : migration 12 (schéma 12), qui ajoute la colonne si elle manque, sans reconstruire la table ni toucher aux données. Une base passée en schéma 12 ne s’ouvre plus avec P3 1.1.0 : en cas de retour arrière, restaurer aussi la base du point de restauration.
 - **Contournement avant mise à jour** : décocher la case « signaler la mise à jour » ; l’enregistrement fonctionne.
 - **Tests** : `smoke_test_article_review.php` simule un site en schéma 11 sans la colonne (échoue sans le correctif) ; `smoke_test_database.php` attend le schéma 12.
+- **Copies de sécurité des modules** : chaque « Désinstaller et tout supprimer » laissait une copie complète de la base dans `var/private/module-data`, jamais nettoyée, et chaque mise à jour du moteur recopiait toutes ces copies dans son point de restauration. Seules les trois dernières copies sont désormais gardées (avec leurs réglages) ; ce dossier est exclu des points de restauration et laissé en place lors d’un retour arrière. Tests dans `smoke_test_module_lifecycle.php` et `smoke_test_core_updater.php`.
+- **Adresses e-mail en double** : la gestion des comptes acceptait de donner à un compte l’adresse d’un autre ; « mot de passe oublié » refusait alors de fonctionner pour les deux. La création et la modification d’un compte refusent désormais une adresse déjà utilisée, avec un message en français. Test HTTP dans `smoke_test_install_routes.php`.
+- **Règle de développement** (AGENTS.md) : toute évolution de la base doit atteindre les sites existants, avec migration et test partant d’une base ancienne.
 - **Reste à traiter** (feuille de route) : appliquer automatiquement aux sites existants les évolutions de schéma des modules livrés avec le moteur, pour que ce cas ne se reproduise pas.
 
 # P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules, correctifs de sécurité (publiée)
