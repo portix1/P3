@@ -1,6 +1,6 @@
-# P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules, correctifs de sécurité (candidate, non publiée)
+# P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules, correctifs de sécurité (publiée)
 
-Version candidate sur `main` (1er décembre 2026), en attente des essais de Marc en local puis sur Univers Guitare, de sa signature et de la publication. Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).
+**Publiée le 1er décembre 2026** (release `v1.1.0`, commit `77a2092`), après validation de Marc en local ; archive construite par la CI, signée par Marc. Empreinte SHA-256 de `P3-1.1.0.zip` : `a9a444ac4121f0971466752b372b3211c1d27a00f74a543c37a45f26ac1a6fad`. Signature et empreinte revérifiées après téléchargement depuis la release ; contenu identique, fichier par fichier, à l'archive testée en local. Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).
 
 - **Conformité (MOD-00)** : tout module est contrôlé avant installation, depuis le catalogue comme depuis un ZIP manuel. Fautes graves refusées (manifeste, fichiers interdits, syntaxe PHP, tables du moteur, etc.), le reste signalé. Outil en ligne de commande `php tools/check_module.php <dossier|zip>` ; module d'exemple complet dans `tools/fixtures/modules/exemple/`. Nouvelles balises facultatives de `desc.xml` : `ExtensionContract`, `Bundled`, `OwnedTables`, `Settings`.
 - **Cycle de vie (MOD-09)** : désinstallation en un seul écran (garder les données ou tout supprimer, copie de sécurité automatique, rien à saisir), registre de propriété des tables. Les modules livrés avec le moteur (Articles, Accueil, Recherche, Menu) se désactivent mais ne se désinstallent pas.
@@ -12,7 +12,7 @@ Version candidate sur `main` (1er décembre 2026), en attente des essais de Marc
 - **Module désactivé = module muet** : la recherche n'indexe plus Articles ni Actualités désactivés, et une actualité n'est plus servie à son adresse quand son module est désactivé (deux fuites trouvées et corrigées). Test HTTP dédié.
 - **Catalogue** : Articles n'est plus proposé comme extension autonome (livré avec le moteur) ; ZIP et empreinte retirés, ancrage de confiance déplacé sur le commit `72d476e`, qui fait partie de l'historique de `main` ; le catalogue n'a pas changé depuis, aucun réancrage n'est nécessaire.
 
-Versions des modules livrés : Statistiques 2.1.1, Recherche 1.0.7 (Articles et Actualités désactivés exclus de l'index). La signature et la publication restent à la main de Marc.
+Versions des modules livrés : Statistiques 2.1.1, Recherche 1.0.7 (Articles et Actualités désactivés exclus de l'index). Installation sur Univers Guitare à confirmer.
 
 # P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques (publiée)
 
