@@ -1,6 +1,6 @@
-# P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules (en préparation, non publiée)
+# P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules, correctifs de sécurité (candidate, non publiée)
 
-Branche `feature/contrat-extension-1.1`. Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).
+Version candidate sur `main` (1er décembre 2026), en attente des essais de Marc en local puis sur Univers Guitare, de sa signature et de la publication. Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).
 
 - **Conformité (MOD-00)** : tout module est contrôlé avant installation, depuis le catalogue comme depuis un ZIP manuel. Fautes graves refusées (manifeste, fichiers interdits, syntaxe PHP, tables du moteur, etc.), le reste signalé. Outil en ligne de commande `php tools/check_module.php <dossier|zip>` ; module d'exemple complet dans `tools/fixtures/modules/exemple/`. Nouvelles balises facultatives de `desc.xml` : `ExtensionContract`, `Bundled`, `OwnedTables`, `Settings`.
 - **Cycle de vie (MOD-09)** : désinstallation en un seul écran (garder les données ou tout supprimer, copie de sécurité automatique, rien à saisir), registre de propriété des tables. Les modules livrés avec le moteur (Articles, Accueil, Recherche, Menu) se désactivent mais ne se désinstallent pas.
@@ -10,9 +10,9 @@ Branche `feature/contrat-extension-1.1`. Deuxième lot du contrat d'extension 1.
 - **Nettoyage HTML des articles et actualités (audit du 1er décembre 2026)** : un lien écrit `javascript:///%0a…` ou `data:///…` échappait au contrôle des liens, car `parse_url()` n’y trouve pas de schéma ; il était conservé comme un lien relatif. Un rédacteur pouvait ainsi piéger un lien visant l’administrateur ; l’exécution restait bloquée par la politique de sécurité (CSP) des navigateurs récents. Le schéma est désormais lu comme le fait un navigateur : seuls les liens relatifs, `http`, `https` et `mailto` sont conservés. Le nettoyage s’appliquant aussi à l’affichage, les liens déjà enregistrés sont neutralisés sans modifier la base. Test de non-régression dans `smoke_test_html_sanitizer.php`.
 - **Migration 11 (schéma 11)** : les journaux `audit_logs` et `application_logs` passent sous la propriété du moteur (`core`) ; les anciens descripteurs de Statistiques sont retirés. Aucune donnée n'est modifiée. Statistiques 2.1.1.
 - **Module désactivé = module muet** : la recherche n'indexe plus Articles ni Actualités désactivés, et une actualité n'est plus servie à son adresse quand son module est désactivé (deux fuites trouvées et corrigées). Test HTTP dédié.
-- **Catalogue** : Articles n'est plus proposé comme extension autonome (livré avec le moteur) ; ZIP et empreinte retirés, ancrage de confiance déplacé. À réancrer sur le commit de fusion à la publication.
+- **Catalogue** : Articles n'est plus proposé comme extension autonome (livré avec le moteur) ; ZIP et empreinte retirés, ancrage de confiance déplacé sur le commit `72d476e`, qui fait partie de l'historique de `main` ; le catalogue n'a pas changé depuis, aucun réancrage n'est nécessaire.
 
-Pas de changement de `VERSION` dans cette branche : le passage à 1.1.0, la signature et la publication restent à la main de Marc.
+Versions des modules livrés : Statistiques 2.1.1, Recherche 1.0.7 (Articles et Actualités désactivés exclus de l'index). La signature et la publication restent à la main de Marc.
 
 # P3 1.0.3 — emplacements partagés et point d'accroche des pages publiques (publiée)
 
