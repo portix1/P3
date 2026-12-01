@@ -1,3 +1,13 @@
+# P3 1.1.1 — correctif : date de mise à jour des articles (candidate, non publiée)
+
+Défaut signalé par Marc le 1er décembre 2026 sur un site existant : enregistrer un article avec la case « signaler la mise à jour aux lecteurs » cochée échouait avec `SQLSTATE[HY000]: General error: 1 no such column: content_updated_at`, et l’enregistrement entier était annulé.
+
+- **Cause** : Articles 1.5.1 (P3 1.0.2) a ajouté la colonne `content_updated_at` dans son `desc.csv`. Ce fichier n’est appliqué qu’à l’installation du module ; aucune mise à jour du moteur ne l’applique à un site existant. Les tests partaient tous d’une installation neuve. C’est la seule colonne concernée depuis la 1.0.0 (vérifié sur tous les `desc.csv`).
+- **Correctif** : migration 12 (schéma 12), qui ajoute la colonne si elle manque, sans reconstruire la table ni toucher aux données. Une base passée en schéma 12 ne s’ouvre plus avec P3 1.1.0 : en cas de retour arrière, restaurer aussi la base du point de restauration.
+- **Contournement avant mise à jour** : décocher la case « signaler la mise à jour » ; l’enregistrement fonctionne.
+- **Tests** : `smoke_test_article_review.php` simule un site en schéma 11 sans la colonne (échoue sans le correctif) ; `smoke_test_database.php` attend le schéma 12.
+- **Reste à traiter** (feuille de route) : appliquer automatiquement aux sites existants les évolutions de schéma des modules livrés avec le moteur, pour que ce cas ne se reproduise pas.
+
 # P3 1.1.0 — contrat d'extension 1.1, cycle de vie des modules, correctifs de sécurité (publiée)
 
 **Publiée le 1er décembre 2026** (release `v1.1.0`, commit `77a2092`), après validation de Marc en local ; archive construite par la CI, signée par Marc. Empreinte SHA-256 de `P3-1.1.0.zip` : `a9a444ac4121f0971466752b372b3211c1d27a00f74a543c37a45f26ac1a6fad`. Signature et empreinte revérifiées après téléchargement depuis la release ; contenu identique, fichier par fichier, à l'archive testée en local. Deuxième lot du contrat d'extension 1.1 ([spécification](docs/contrat-extension-1-1.md), [guide](docs/contrat-modules.md), [plan technique](docs/plan-technique-mod-00-mod-09.md)) : MOD-00 (règle écrite et contrôle automatique) et MOD-09 (cycle de vie complet).

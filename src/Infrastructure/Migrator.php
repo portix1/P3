@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 11;
+    private const VERSION = 12;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -77,6 +77,7 @@ final class Migrator
                 case 9: $this->addArticleReviewNote($pdo); break;
                 case 10: $this->createCurrentSchema($pdo); break;
                 case 11: $this->moveEventLogsToEngine($pdo); break;
+                case 12: $this->addArticleContentUpdatedAt($pdo); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -89,6 +90,20 @@ final class Migrator
             if ((string) $column['name'] === 'review_note') { return; }
         }
         $pdo->exec('ALTER TABLE articles ADD COLUMN review_note TEXT');
+    }
+
+    /**
+     * Articles 1.5.1 (P3 1.0.2) added the reader-facing update date to its desc.csv, which is
+     * applied when the module is installed but never on an existing site. Saving an article with
+     * "signal the update" ticked then failed with "no such column: content_updated_at".
+     */
+    private function addArticleContentUpdatedAt(PDO $pdo): void
+    {
+        if (!$this->tableExists($pdo, 'articles')) { return; }
+        foreach ($pdo->query('PRAGMA table_info(articles)')->fetchAll(PDO::FETCH_ASSOC) as $column) {
+            if (strcasecmp((string) $column['name'], 'content_updated_at') === 0) { return; }
+        }
+        $pdo->exec('ALTER TABLE articles ADD COLUMN content_updated_at TEXT');
     }
 
     private function createCurrentSchema(PDO $pdo): void
