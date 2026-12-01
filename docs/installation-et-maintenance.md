@@ -8,6 +8,8 @@
 4. Ouvrez `install.php` dans le navigateur. Corrigez les erreurs de précontrôle, puis choisissez le nom du site, le pseudonyme et l’e-mail de l’administrateur, ainsi qu’un mot de passe d’au moins 12 caractères. Le nom de la base est facultatif. P3 peut le générer et crée le fichier SQLite.
 5. Cliquez sur **Ouvrir P3** pour accéder à la racine de votre installation. Ouvrez ensuite `login.html`, connectez-vous et vérifiez le tableau de bord. Dans **Configuration**, renseignez l’adresse publique du site et les réglages dont vous avez besoin.
 
+Une fois le site installé, `install.php` reste fermé, même si le fichier `var/sys/config.json` venait à disparaître : dès qu’une base du dossier `database/` contient des comptes, quel que soit son nom, l’installation est bloquée et la page demande de restaurer la configuration. Pour repartir de zéro volontairement, déplacez d’abord l’ancienne base hors de ce dossier.
+
 Les dossiers `database/`, `sessions/`, `tmp/`, `var/sys/` et `var/private/` doivent être inaccessibles directement par HTTP. Le dossier `var/uploads/images/` doit autoriser les images publiques prévues par P3. Les [règles et leurs vérifications](../SIGNED-RELEASES.md#vérification-des-protections-http) dépendent du serveur Web.
 
 ## Vérifier les adresses après installation

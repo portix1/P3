@@ -18,6 +18,14 @@ if ($preflight['ok']) {
     if ($application->configuration()->isInstalled()) {
         exit('<p>P3 est déjà configuré. <a href="./">Ouvrir le site</a></p>');
     }
+    // Configuration absente mais base existante : ne jamais rouvrir l’installation au public.
+    if (Portix\Installation\ExistingSiteDetector::found(__DIR__)) {
+        http_response_code(403);
+        exit('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Installation de P3</title>'
+            . '<h1>Installation de P3</h1><p><strong>L’installation est bloquée : un site P3 existe déjà sur ce serveur.</strong></p>'
+            . '<p>Son fichier de configuration (<code>var/sys/config.json</code>) est introuvable. Restaurez-le depuis votre sauvegarde. '
+            . 'Pour une installation neuve, déplacez d’abord l’ancienne base hors du dossier <code>database</code>.</p></html>');
+    }
 
     if (empty($_SESSION['install_token'])) {
         $_SESSION['install_token'] = bin2hex(random_bytes(32));
@@ -60,6 +68,9 @@ if ($preflight['ok']) {
                 throw new RuntimeException('P3 est déjà configuré.');
             }
 
+            if (Portix\Installation\ExistingSiteDetector::found(__DIR__)) {
+                throw new RuntimeException('Un site P3 existe déjà sur ce serveur : restaurez sa configuration au lieu de le réinstaller.');
+            }
             if (is_link('./database/portix2.sqlite')) {
                 throw new RuntimeException('Lien symbolique inattendu pour la base existante.');
             }

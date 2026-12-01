@@ -186,6 +186,21 @@ try {
         installRouteCheck($request('/var/templates/modern/style.min.css')[0] === 200, 'Public CSS is accessible.');
         installRouteCheck($request('/unknown-install-test.html')[0] === 404, 'Unknown page returns 404.');
         installRouteCheck($request('/install.php')[0] === 200, 'Installed site refuses a new installation gracefully.');
+        // Audit du 1er décembre 2026 : si la configuration disparaît (transfert FTP, mise à jour ratée),
+        // l'installeur ne doit pas se rouvrir au public tant qu'une base contient des comptes, quel que soit son nom.
+        rename($site . '/var/sys/config.json', $site . '/var/sys/config.json.disparu');
+        $orphan = $request('/install.php');
+        installRouteCheck(!str_contains($orphan[1], 'name="token"') && str_contains($orphan[1], 'installation est bloquée'),
+            'Installer stays closed when the configuration is missing but a site database exists.');
+        installRouteCheck(!str_contains($orphan[1], (string) $configuration['database_file']),
+            'The blocked installer does not reveal the database name.');
+        $takeover = $request('/install.php', [
+            'token' => $token[1] ?? 'x', 'title' => 'Prise de contrôle', 'admin_pseudo' => 'intrus',
+            'admin_email' => 'intrus@example.test', 'admin_password' => 'intrusion-password',
+        ]);
+        installRouteCheck(!is_file($site . '/var/sys/config.json') && !str_contains($takeover[1], 'Installation terminée'),
+            'A POST to the installer cannot create a new site over an existing one.');
+        rename($site . '/var/sys/config.json.disparu', $site . '/var/sys/config.json');
         proc_terminate($server);
         proc_close($server);
         $server = null;
