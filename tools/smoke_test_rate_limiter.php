@@ -79,6 +79,13 @@ try {
     assertRateSame(0, $limiter->reserve(['login:parallel']), 'réservation après le délai');
     assertRateSame(2, $limiter->recordFailures(['login:parallel']), 'la réservation ne remet pas les échecs à zéro');
     assertRateTrue($limiter->reserve(['login:parallel']) > 0, 'réservation refusée pendant le délai d’échec');
+    assertRateSame(0, $limiter->reserve(['login:shared-ip']), 'adresse partagée réservée');
+    $limiter->release(['login:shared-ip']);
+    assertRateSame(0, $limiter->reserve(['login:shared-ip']), 'après un succès, la même adresse peut se reconnecter aussitôt');
+    $limiter->recordFailures(['login:shared-ip']);
+    $limiter->recordFailures(['login:shared-ip']);
+    $limiter->release(['login:shared-ip']);
+    assertRateTrue($limiter->remaining('login:shared-ip') > 0, 'la libération ne lève pas un blocage dû à des échecs');
     assertRateSame(0, $limiter->reserve(['reserve:free']), 'clé libre réservée');
     assertRateTrue($limiter->reserve(['reserve:other', 'reserve:free']) > 0, 'réservation multiple refusée si une clé est tenue');
     assertRateSame(

@@ -33,6 +33,8 @@ if (!empty($_SESSION['authenticated']) && isset($user) && $user->pseudo() !== ''
             $currentPasswordState = isset($_POST['oldpass']) && $user->verifyPassword((string) $_POST['oldpass']);
             if (!$currentPasswordState) {
                 PortixSecurity::recordLoginFailure($user->pseudo());
+            } else {
+                PortixSecurity::clearLoginFailures($user->pseudo());
             }
             return $currentPasswordState;
         };

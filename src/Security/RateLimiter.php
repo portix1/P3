@@ -136,6 +136,25 @@ final class RateLimiter
         });
     }
 
+    /**
+     * Ends a reservation made by reserve() once the attempt has succeeded, so that other people
+     * sharing the same address are not kept waiting. A longer block recorded meanwhile is kept.
+     *
+     * @param list<string> $keys
+     */
+    public function release(array $keys, int $holdSeconds = 1): void
+    {
+        $keys = $this->validKeys($keys);
+        $now = $this->now();
+        $statement = $this->pdo->prepare(
+            'UPDATE rate_limits SET blocked_until = :now '
+            . 'WHERE rate_key = :rate_key AND blocked_until > :now AND blocked_until <= :held_until'
+        );
+        foreach ($keys as $key) {
+            $statement->execute(['rate_key' => $key, 'now' => $now, 'held_until' => $now + max(1, $holdSeconds)]);
+        }
+    }
+
     public function clear(string $key): void
     {
         $statement = $this->pdo->prepare('DELETE FROM rate_limits WHERE rate_key = :rate_key');

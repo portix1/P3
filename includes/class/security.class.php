@@ -129,6 +129,8 @@ final class PortixSecurity
         self::rateLimiter()->clear(
             self::rateKey('login-account', strtolower(trim((string) $pseudo)))
         );
+        // The address keeps its failure history but is no longer held by this successful attempt.
+        self::rateLimiter()->release([self::rateKey('login-ip', self::clientIp())]);
     }
 
     public static function consumeContactRateLimit()
