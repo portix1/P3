@@ -21,8 +21,8 @@ Tout se déclare dans `desc.xml`, à la racine du dossier du module.
 | `Enabled`, `Priority`, `DefLang` | non | État initial, ordre de chargement, langue par défaut. |
 | `AdminAccess` | non | `none`, `editor` ou `admin` (défaut). |
 | `SchemaFormat` | si `database/` | `desc-csv` : les tables sont décrites dans `database/<table>/desc.csv`. |
-| `OwnedTables` | non | Tables créées par le code à l'exécution, hors `desc.csv`, séparées par des virgules. Elles sont inscrites au registre de propriété. |
-| `Settings` | non | Fichiers de réglages `var/sys/<nom>.json` appartenant au module, séparés par des virgules. |
+| `OwnedTables` | non | Tables créées par le code à l'exécution, hors `desc.csv`, séparées par des virgules. Elles sont inscrites au registre de propriété. Refus si la table appartient au moteur (dont `news`) ou à un autre module, y compris les tables d'exécution des modules livrés (`article_autosaves`, `search_meta`, `search_fts`). |
+| `Settings` | non | Fichiers de réglages `var/sys/<nom>.json` appartenant au module, séparés par des virgules. Le fichier portant le préfixe du module lui appartient d'office. Refus si un nom (déclaré ou préfixe) est réservé au moteur (`config`, `release`, `diagnostics`, `retired_modules`, `install`, `maintenance`, `core-update`, `core-release-public`) ou appartient déjà à un autre module. |
 | `AdminNavigation` | non | Entrées du back-office : `area` (`writing`, `management`, `configuration`), `action`, `role`, `icon`, `label`. |
 | `PublicNavigation`, `PublicRouteResolver`, `PublicSitemap`, `PublicPageHook` | non | Fichiers PHP du module qui contribuent aux pages publiques. |
 | `SessionlessPostActions` | non | Actions publiques en POST qui n'ouvrent pas de session. |
@@ -53,7 +53,7 @@ Un module a aussi : `MODULE-VERSION`, `README.md`, des fichiers `lang/fr.php` et
 | Installer, mettre à jour | Remplacés, avec copie de secours et retour en arrière | Conservés ; les tables manquantes sont créées |
 | Désactiver / réactiver | Aucun | Conservés ; un module désactivé ne contribue plus à aucune page, à la recherche, au plan du site ni aux exports |
 | Désinstaller | Supprimés | Conservés par défaut |
-| Supprimer les données | Aucun | Tables et réglages **du module seulement**, après confirmation explicite |
+| Supprimer les données | Aucun | Tables et réglages **du module seulement**, après confirmation explicite. Le moteur vérifie lui-même la propriété : une déclaration de `desc.xml` ne suffit jamais à faire supprimer un fichier du moteur ou d'un autre module. La copie de sécurité contient la base et les réglages supprimés. |
 
 Les modules livrés avec le moteur se désactivent mais ne se désinstallent pas ; les modules protégés par un fichier `AUTH` non plus.
 

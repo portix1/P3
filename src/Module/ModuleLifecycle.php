@@ -85,8 +85,14 @@ final class ModuleLifecycle
             $tables[] = ['name' => $table, 'rows' => $this->countRows($pdo, $table)];
         }
         $settings = [];
+        $owners = $this->settingsOwners();
         foreach ($module !== null ? $this->installedSettings($module) : (array) ($retired['settings'] ?? []) as $file) {
-            if (is_file($this->root . '/var/sys/' . $file . '.json')) {
+            // desc.xml is only a claim: engine files and files of other modules are never removed.
+            $owner = $owners[$file] ?? null;
+            if ($owner !== null && strcasecmp($owner, $prefix) !== 0) {
+                continue;
+            }
+            if (is_file($this->root . '/var/sys/' . $file . '.json') && !is_link($this->root . '/var/sys/' . $file . '.json')) {
                 $settings[] = $file;
             }
         }
@@ -96,6 +102,41 @@ final class ModuleLifecycle
             'tables' => $tables,
             'settings' => $settings,
         ];
+    }
+
+    /**
+     * Who owns each settings file: "core" for the engine, then installed modules, then retired ones.
+     * The first owner wins, so an engine name is never handed to a module.
+     *
+     * @return array<string, string> Settings file name => owner prefix.
+     */
+    public function settingsOwners(): array
+    {
+        $owners = array_fill_keys(ModuleManifest::ENGINE_SETTINGS, 'core');
+        $installed = $this->modules->allOrdered();
+        $retired = $this->retired->all();
+        // A file named after a module, or kept for it by the engine, is that module's before any claim.
+        foreach (array_merge(array_column($installed, 'prefix'), array_keys($retired)) as $prefix) {
+            foreach ($this->defaultSettings((string) $prefix) as $file) {
+                $owners[$file] ??= (string) $prefix;
+            }
+        }
+        foreach ($installed as $module) {
+            try {
+                $files = $this->installedSettings($module);
+            } catch (\Throwable) {
+                $files = $this->defaultSettings((string) ($module['prefix'] ?? ''));
+            }
+            foreach ($files as $file) {
+                $owners[$file] ??= (string) $module['prefix'];
+            }
+        }
+        foreach ($retired as $prefix => $entry) {
+            foreach ($entry['settings'] as $file) {
+                $owners[$file] ??= (string) $prefix;
+            }
+        }
+        return $owners;
     }
 
     /**
@@ -132,7 +173,7 @@ final class ModuleLifecycle
         $pdo = $this->database->connection();
         $tables = array_column($plan['tables'], 'name');
         $order = $this->dropOrder($pdo, $tables);
-        $backup = $this->backupDatabase($prefix);
+        $backup = $this->backupDatabase($prefix, $plan['settings']);
 
         $this->database->transaction(function (PDO $pdo) use ($order, $prefix): void {
             foreach ($order as $table) {
@@ -205,6 +246,10 @@ final class ModuleLifecycle
             if (preg_match('/^[a-z][a-z0-9_]{0,62}$/D', $table) !== 1 || in_array($table, ModuleConformity::ENGINE_TABLES, true)) {
                 continue;
             }
+            $bundledOwner = ModuleManifest::bundledTableOwner($table);
+            if ($bundledOwner !== null && strcasecmp($bundledOwner, $prefix) !== 0) {
+                continue;
+            }
             $found = $pdo->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = :name");
             $found->execute(['name' => $table]);
             if ($found->fetchColumn() !== false) {
@@ -265,7 +310,8 @@ final class ModuleLifecycle
         return $order;
     }
 
-    private function backupDatabase(string $prefix): string
+    /** @param list<string> $settings Settings files copied next to the database before they are removed. */
+    private function backupDatabase(string $prefix, array $settings = []): string
     {
         foreach (['var', 'var/private', self::BACKUP_DIRECTORY] as $relative) {
             if (is_link($this->root . '/' . $relative)) {
@@ -292,6 +338,15 @@ final class ModuleLifecycle
             throw new RuntimeException('modules_backup_failed');
         }
         @chmod($target, 0600);
+        // The settings are not in the database: without this copy, removing them could not be undone.
+        $stem = substr($target, 0, -strlen('.sqlite'));
+        foreach ($settings as $file) {
+            $copy = $stem . '-' . $file . '.json';
+            if (!copy($this->root . '/var/sys/' . $file . '.json', $copy)) {
+                throw new RuntimeException('modules_backup_failed');
+            }
+            @chmod($copy, 0600);
+        }
         return substr($target, strlen($this->root) + 1);
     }
 

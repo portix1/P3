@@ -52,6 +52,9 @@ final class ModuleSchemaInstaller
             );
             foreach ($tables as $table) {
                 $this->quoteIdentifier($table);
+                if (in_array($table, ModuleConformity::ENGINE_TABLES, true)) {
+                    throw new RuntimeException('modules_schema_table_owned');
+                }
                 if (!$this->tableExists($pdo, $table)) {
                     continue;
                 }

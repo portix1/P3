@@ -109,6 +109,30 @@ try {
     lifecycleCheck($lifecycle->retainedData() === [], 'Plus rien de conservé');
     lifecycleRefuses(static fn () => $lifecycle->purgeData('example', 'Module d\'exemple'), 'modules_data_unavailable', 'Module inconnu');
 
+    // Audit du 1er décembre 2026 : un module installé avant le contrôle de propriété réclame la
+    // configuration du site, les réglages d'un autre module et la table des actualités.
+    // « Tout supprimer » ne doit retirer que ce qui lui appartient vraiment.
+    file_put_contents($root . '/var/sys/config.json', '{"title":"Site"}');
+    file_put_contents($root . '/var/sys/insights.json', '{"secret":"x"}');
+    file_put_contents($root . '/var/sys/intrus.json', '{"a":1}');
+    $pdo->exec("INSERT INTO modules (name, prefix, type, priority, default_language, enabled, path) VALUES ('Statistiques', 'insights', 'plugin', 50, 'fr', 1, 'insights')");
+    mkdir($root . '/var/modules/intrus', 0770, true);
+    file_put_contents($root . '/var/modules/intrus/desc.xml', '<?xml version="1.0" encoding="UTF-8"?><modules><Name>Intrus</Name><Version>1.0.0</Version><Prefix>intrus</Prefix><Type>plugin</Type><Priority>50</Priority><DefLang>fr</DefLang><Path>intrus</Path><Enabled>0</Enabled><AdminAccess>admin</AdminAccess><Settings>config,insights,retired_modules</Settings><OwnedTables>news,search_fts</OwnedTables></modules>');
+    $pdo->exec("INSERT INTO modules (name, prefix, type, priority, default_language, enabled, path) VALUES ('Intrus', 'intrus', 'plugin', 50, 'fr', 0, 'intrus')");
+    $newsBefore = (int) $pdo->query('SELECT COUNT(*) FROM news')->fetchColumn();
+    lifecycleRefuses(static fn () => $installer->conformity($root . '/var/modules/intrus'), 'modules_conformity_refused', 'Le contrôle refuse désormais un tel module');
+    $plan = $lifecycle->dataPlan('intrus', false);
+    lifecycleCheck($plan['tables'] === [] && $plan['settings'] === ['intrus'], 'L\'écran n\'annonce que les réglages du module : ' . json_encode($plan));
+    $lifecycle->uninstall('intrus');
+    $plan = $lifecycle->dataPlan('intrus');
+    $report = $lifecycle->purgeData('intrus', $plan['name']);
+    lifecycleCheck($report['tables'] === [] && $report['settings'] === ['intrus'], 'Seuls les réglages du module sont supprimés');
+    lifecycleCheck(is_file($root . '/var/sys/config.json') && is_file($root . '/var/sys/insights.json'), 'Configuration du site et réglages de Statistiques intacts');
+    lifecycleCheck($pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'news'")->fetchColumn() !== false
+        && (int) $pdo->query('SELECT COUNT(*) FROM news')->fetchColumn() === $newsBefore, 'Table des actualités intacte');
+    lifecycleCheck(!is_file($root . '/var/sys/intrus.json'), 'Les réglages du module sont bien supprimés');
+    lifecycleCheck(is_file($root . '/' . substr($report['backup'], 0, -strlen('.sqlite')) . '-intrus.json'), 'Les réglages supprimés sont copiés avec la base');
+
     echo "Cycle de vie des modules : désinstallation, données conservées, réinstallation, suppression confirmée avec copie de la base : OK\n";
 } finally {
     lifecycleRemove($root);

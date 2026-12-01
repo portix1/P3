@@ -38,6 +38,31 @@ final class ModuleManifest
     public const KNOWN_SETTINGS = ['safety' => ['content_safety']];
 
     /**
+     * Names in var/sys that belong to the engine. No module may declare them, take them as prefix,
+     * or have them removed with its data: deleting config.json would reopen install.php.
+     */
+    public const ENGINE_SETTINGS = [
+        'config', 'release', 'diagnostics', 'retired_modules', 'install', 'maintenance',
+        'core-update', 'core-release-public',
+    ];
+
+    /** Owner of a run-time table of a module shipped with the engine, before it is registered. */
+    public static function bundledTableOwner(string $table): ?string
+    {
+        foreach (self::BUNDLED_OWNED_TABLES as $prefix => $tables) {
+            if (in_array($table, $tables, true)) {
+                return $prefix;
+            }
+        }
+        return null;
+    }
+
+    public static function isEngineSettings(string $name): bool
+    {
+        return in_array(strtolower($name), self::ENGINE_SETTINGS, true);
+    }
+
+    /**
      * Settings files a module owns: its own declaration, the file named after its prefix, and the
      * historical names of modules shipped with the engine.
      *

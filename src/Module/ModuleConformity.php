@@ -25,6 +25,7 @@ final class ModuleConformity
     public const ENGINE_TABLES = [
         'modules', 'users', 'module_schema_tables', 'schema_migrations', 'rate_limits',
         'menu_items', 'content_revisions', 'content_trash', 'audit_logs', 'application_logs',
+        'news', 'sqlite_sequence',
     ];
 
     private const DANGEROUS_CALLS = ['exec', 'shell_exec', 'system', 'passthru', 'proc_open', 'popen', 'pcntl_exec'];
@@ -44,11 +45,13 @@ final class ModuleConformity
      * @param array<string, string> $tableOwners Table name => owning module prefix, from the ownership registry.
      * @param bool $allowAuth Engine-internal modules carry an AUTH file; packages from outside never may.
      * @param string $engineRoot Engine root, used to find labels already translated by the engine.
+     * @param array<string, string> $settingsOwners Settings file name => owning module prefix (installed or retired modules).
      */
     public function __construct(
         private readonly array $tableOwners = [],
         private readonly bool $allowAuth = false,
-        private readonly string $engineRoot = ''
+        private readonly string $engineRoot = '',
+        private readonly array $settingsOwners = []
     ) {
     }
 
@@ -76,6 +79,7 @@ final class ModuleConformity
         $files = $this->checkTree($moduleDirectory);
         $declaredTables = $this->declaredTables($manifest, $moduleDirectory);
         $this->checkTables($manifest, $declaredTables);
+        $this->checkSettings($manifest);
         $this->checkCode($manifest, $moduleDirectory, $files, $declaredTables);
         $this->checkPackaging($manifest, $moduleDirectory);
         return $this->findings;
@@ -202,9 +206,28 @@ final class ModuleConformity
                 $this->add(self::REFUSE, 'table_engine', 'desc.xml', $table);
                 continue;
             }
-            $owner = $this->tableOwners[$table] ?? null;
+            $owner = $this->tableOwners[$table] ?? ModuleManifest::bundledTableOwner($table);
             if ($owner !== null && strcasecmp($owner, $prefix) !== 0) {
                 $this->add(self::REFUSE, 'table_owned', 'desc.xml', $table . ' (' . $owner . ')');
+            }
+        }
+    }
+
+    /**
+     * The settings files removed with the module's data: its declaration and its prefix. Neither may
+     * name an engine file nor a file another module already owns.
+     */
+    private function checkSettings(array $manifest): void
+    {
+        $prefix = (string) $manifest['prefix'];
+        foreach (ModuleManifest::settingsFiles($manifest) as $name) {
+            if (ModuleManifest::isEngineSettings($name)) {
+                $this->add(self::REFUSE, 'settings_engine', 'desc.xml', $name);
+                continue;
+            }
+            $owner = $this->settingsOwners[$name] ?? null;
+            if ($owner !== null && strcasecmp($owner, $prefix) !== 0) {
+                $this->add(self::REFUSE, 'settings_owned', 'desc.xml', $name . ' (' . $owner . ')');
             }
         }
     }

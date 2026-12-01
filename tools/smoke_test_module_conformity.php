@@ -76,8 +76,16 @@ try {
         'php_syntax' => $append('hook.php', "\nif (true) {\n"),
         'table_engine' => $replace('desc.xml', '<SchemaFormat>', '<OwnedTables>users</OwnedTables><SchemaFormat>'),
         'table_engine_code' => $append('hook.php', "\n\$sql = 'CREATE TABLE IF NOT EXISTS audit_logs (id INTEGER)';\n"),
+        // Audit du 1er décembre 2026 : un module ne réclame ni les réglages du moteur, ni ses tables, ni celles d'un module livré.
+        'settings_engine' => $replace('desc.xml', '<SchemaFormat>', '<Settings>config</Settings><SchemaFormat>'),
+        'settings_engine_prefix' => $replace('desc.xml', '<Prefix>example</Prefix>', '<Prefix>config</Prefix>'),
+        'table_engine_news' => $replace('desc.xml', '<SchemaFormat>', '<OwnedTables>news</OwnedTables><SchemaFormat>'),
+        'table_bundled' => $replace('desc.xml', '<SchemaFormat>', '<OwnedTables>search_fts</OwnedTables><SchemaFormat>'),
     ];
-    $expected = ['table_engine_code' => 'table_engine'];
+    $expected = [
+        'table_engine_code' => 'table_engine', 'settings_engine_prefix' => 'settings_engine',
+        'table_engine_news' => 'table_engine', 'table_bundled' => 'table_owned',
+    ];
     foreach ($refused as $name => $mutation) {
         $findings = $run($name, $mutation);
         $code = $expected[$name] ?? $name;
@@ -89,6 +97,15 @@ try {
     conformityCheck(in_array('refuse:table_owned', conformityCodes($owned), true), 'Table déjà possédée par un autre module');
     $ownedBySelf = $run('table_self', static function (string $dir): void {}, ['example_notes' => 'example']);
     conformityCheck($ownedBySelf === [], 'Une table déjà possédée par le même module reste acceptée (mise à jour)');
+    $settingsDirectory = $work . '/settings_owned/exemple';
+    conformityCopy($example, $settingsDirectory);
+    $text = (string) file_get_contents($settingsDirectory . '/desc.xml');
+    file_put_contents($settingsDirectory . '/desc.xml', str_replace('<SchemaFormat>', '<Settings>insights</Settings><SchemaFormat>', $text));
+    $settingsOwned = (new ModuleConformity([], false, '', ['insights' => 'insights']))->check($settingsDirectory);
+    conformityCheck(in_array('refuse:settings_owned', conformityCodes($settingsOwned), true), 'Réglages déjà possédés par un autre module');
+    $settingsSelf = (new ModuleConformity([], false, '', ['example' => 'example']))->check($example);
+    conformityCheck($settingsSelf === [], 'Les réglages du module lui-même restent acceptés (mise à jour)');
+    conformityCheck($translator->text('conformity_settings_owned', '') !== '', 'Message français pour settings_owned');
 
     // 3. Les fautes légères produisent des avertissements, sans refus.
     $warned = [
@@ -124,7 +141,7 @@ try {
     $message = ModuleConformity::message(['level' => 'refuse', 'code' => 'php_syntax', 'file' => 'hook.php', 'detail' => '12'], $translator);
     conformityCheck(str_contains($message, 'hook.php') && str_contains($message, '12') && !str_contains($message, '{'), 'Message de refus rédigé');
     foreach ($warned + $refused as $name => $unused) {
-        $code = ['table_engine_code' => 'table_engine', 'external_call_url' => 'external_call'][$name] ?? $name;
+        $code = $expected[$name] ?? (['external_call_url' => 'external_call'][$name] ?? $name);
         conformityCheck($translator->text('conformity_' . $code, '') !== '', 'Message français pour ' . $code);
     }
 
@@ -202,7 +219,7 @@ try {
     }
     conformityCheck(\Portix\Module\ModuleManifest::ownedTables(['prefix' => 'search', 'owned_tables' => ['x_cache']]) === ['x_cache', 'search_meta', 'search_fts'], 'Tables propres des modules livrés');
 
-    echo "Conformité des modules : exemple valide, 14 refus, avertissements, faux positifs écartés et modules livrés acceptés : OK\n";
+    echo "Conformité des modules : exemple valide, 18 refus, propriété des réglages, avertissements, faux positifs écartés et modules livrés acceptés : OK\n";
 } finally {
     conformityRemove($work);
 }

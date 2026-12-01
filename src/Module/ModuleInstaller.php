@@ -62,7 +62,9 @@ final class ModuleInstaller
      */
     public function conformity(string $moduleDirectory): array
     {
-        $findings = (new ModuleConformity($this->tableOwners(), false, dirname(__DIR__, 2)))->check($moduleDirectory);
+        $root = $this->root ?? dirname(__DIR__, 2);
+        $settingsOwners = (new ModuleLifecycle($this->database, $this->modules, $root))->settingsOwners();
+        $findings = (new ModuleConformity($this->tableOwners(), false, dirname(__DIR__, 2), $settingsOwners))->check($moduleDirectory);
         if (ModuleConformity::hasRefusal($findings)) {
             throw new ModuleConformityError($findings);
         }
