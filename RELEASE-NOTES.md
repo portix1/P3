@@ -1,3 +1,16 @@
+# P3 1.2.0 — refonte de Composer l'accueil
+
+Demande de Marc du 2 décembre 2026 : l'écran « Composer l'accueil » (`Admin-home.html`, Rédaction et contrôles mélangés dans un formulaire dense) était « un fouillis de fonctions. Impossible de s'y retrouver facilement. Incompatible avec un CMS pour les nuls. » Réglages de l'accueil et Résultats de l'accueil ne changent pas.
+
+- **Vue d'ensemble** : la page liste les zones de l'accueil, permet de les réorganiser (glisser ou boutons haut/bas) et de les activer ou désactiver en un clic, sans ouvrir de formulaire.
+- **Édition par zone** (`Admin-home-edit-<id>.html`, `Admin-home-new.html`) : un écran séparé par zone pour son type, sa mise en page, son image et son texte, avec une aide qui change selon le type choisi (articles, derniers articles, actualité, affiliation, texte).
+- Mécanismes serveur de sauvegarde et de suppression inchangés ; seules les pages d'administration changent. Deux bugs réels trouvés et corrigés en testant dans un vrai navigateur (Playwright/Chromium), avant même l'essai de Marc : la réorganisation affichait du JSON brut au lieu de la page, et le bouton « Enregistrer » d'une zone était bloqué en silence par la case de confirmation de suppression cachée.
+- Ancienne prévisualisation de la composition complète (fenêtre JS) retirée, remplacée par le même principe que Menu et Articles (un lien « Aperçu » vers le site).
+- Accueil 1.2.0. Documentation (`UX-BACK-OFFICE.md`, aide intégrée), notes de version et feuille de route mises à jour.
+- **Tests** : `smoke_test_home_http.php`, `smoke_test_home.php`, `smoke_test_home_metadata.php`, `smoke_test_admin_navigation.php`, `smoke_test_localization.php`, `smoke_test_module_conformity.php`, `smoke_test_documentation.php`, et un passage complet en navigateur réel (réorganisation, édition avec image, erreur de validation avec formulaire conservé, ajout de zone, largeurs responsives).
+
+Essai de Marc en local, validé le 2 décembre 2026.
+
 # P3 1.1.1 — correctifs : date de mise à jour des articles, copies de sécurité, adresses en double (publiée)
 
 **Publiée le 1er décembre 2026** (release `v1.1.1`, commit `70c136e`), archive de la CI signée par Marc ; SHA-256 de `P3-1.1.1.zip` : `1df41f7c8d274609e163baa57627b61a08b3898aefa9c6bffebe8f5581ed0d73`. Signature et empreinte revérifiées après téléchargement depuis la release ; contenu identique, fichier par fichier, à l'archive construite et testée localement.
