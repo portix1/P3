@@ -286,36 +286,53 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       const adminResponse = await tab.goto(base + '/Admin-home.html');
       assert.equal(adminResponse.status(), actor === 'admin' ? 200 : 403, `${actor}: Home composition permissions`);
       if (actor === 'admin') {
-        const before = await tab.locator('details').count();
+        const rows=()=>tab.locator('[data-home-order-item]');
+        const before = await rows().count();
         const rejected = await ctx.request.post(base + '/Admin-home.html', {form: {home_action:'delete',id:'1',confirm_delete:'1',csrf_token:'wrong'}});
         assert.equal(rejected.status(), 403);
-        await tab.reload(); assert.equal(await tab.locator('details').count(), before);
-        const zones=tab.locator('[data-home-section]');
-        await zones.first().locator('summary').click();
-        await zones.first().locator('[name=title]').fill('Draft browser preview');
-        await zones.first().locator('[data-home-down]').click();
-        assert.equal(await zones.nth(1).locator('[name=title]').inputValue(),'Draft browser preview','Keyboard order changes the draft');
-        await tab.locator('[data-home-preview]').click();
-        await tab.locator('.home-preview-frame').waitFor();
-        assert((await tab.locator('.home-preview-frame').getAttribute('srcdoc')).includes('Draft browser preview'));
-        const unchanged=await ctx.request.get(base+'/Admin-home.html');
-        assert(!(await unchanged.text()).includes('Draft browser preview'),'Browser preview is not published');
-        await tab.getByRole('button',{name:'Téléphone',exact:true}).click();
-        assert.equal(await tab.locator('.home-preview-frame').evaluate(el=>el.getBoundingClientRect().width),375);
-        await tab.getByRole('button',{name:'Fermer',exact:true}).click();
-        const chosen=zones.nth(1);
+        await tab.reload(); assert.equal(await rows().count(), before);
+
+        // Reorder on the overview: move the first row down, publish directly (no preview step).
+        const firstId = await rows().first().getAttribute('data-home-order-id');
+        await rows().first().locator('[data-home-move="down"]').click();
+        assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Move-down button changes the DOM order');
+        await Promise.all([tab.waitForNavigation({waitUntil:'networkidle'}), tab.getByRole('button',{name:'Enregistrer l’organisation'}).click()]);
+        await tab.reload();
+        assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Reorder is published');
+
+        // Edit a zone: content, layout and image picker live on their own page.
+        await tab.locator(`[data-home-order-item][data-home-order-id="${firstId}"] a.button-quiet`).click();
+        await tab.waitForURL(new RegExp('Admin-home-edit-' + firstId + '\\.html'));
+        await tab.locator('[name=title]').fill('Draft browser edit');
         await tab.route('**/Admin-media-api.html',route=>route.fulfill({json:{ok:true,result:[{family:'image',public_path:'var/uploads/images/home-test.webp',original_name:'Home test image'}]}}));
-        await chosen.locator('[data-home-pick]').click();
+        await tab.locator('[data-home-pick]').click();
         await tab.getByRole('button',{name:'Choisir Home test image',exact:true}).click();
-        assert.equal(await chosen.locator('[name=image_path]').inputValue(),'var/uploads/images/home-test.webp');
-        await chosen.locator('[data-home-clear]').click();
-        assert.equal(await chosen.locator('[name=image_path]').inputValue(),'');
-        const fresh=tab.locator('[data-home-section="0"]');
-        await fresh.locator('[name=kind]').selectOption('latest');
-        assert.equal(await fresh.locator('[name=item_count]').inputValue(),'3');
-        await fresh.locator('[name=title]').fill('Latest browser articles');
-        await Promise.all([tab.waitForNavigation({waitUntil:'networkidle'}),tab.locator('[data-home-publish]').click()]);
-        assert.equal(await tab.locator('[name=title]').evaluateAll(nodes=>nodes.filter(n=>n.value==='Latest browser articles').length),1);
+        assert.equal(await tab.locator('[name=image_path]').inputValue(),'var/uploads/images/home-test.webp');
+        await tab.locator('[data-home-clear]').click();
+        assert.equal(await tab.locator('[name=image_path]').inputValue(),'');
+        await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
+        assert.equal(await tab.locator('[data-home-order-item] >> text=Draft browser edit').count(), 1, 'Edited title appears back on the overview');
+
+        // A failed save keeps the submitted values and shows the error, on the same page.
+        await tab.locator(`[data-home-order-item][data-home-order-id="${firstId}"] a.button-quiet`).click();
+        await tab.waitForURL(new RegExp('Admin-home-edit-' + firstId + '\\.html'));
+        await tab.locator('[name=title]').fill('Should not persist');
+        await tab.locator('[name=category_id]').selectOption({index: 0});
+        await tab.locator('[name=kind]').selectOption('articles');
+        await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
+        assert.equal(await tab.locator('[name=title]').inputValue(), 'Should not persist', 'Invalid save keeps the submitted title');
+
+        // Add a new zone; selecting "Derniers articles" sets the default item count.
+        await tab.goto(base + '/Admin-home.html');
+        await tab.getByRole('link',{name:'Ajouter une zone'}).click();
+        await tab.waitForURL(base + '/Admin-home-new.html');
+        await tab.locator('[name=kind]').selectOption('latest');
+        assert.equal(await tab.locator('[name=item_count]').inputValue(),'3');
+        await tab.locator('[name=title]').fill('Latest browser articles');
+        await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
+        assert.equal(await rows().count(), before + 1, 'New zone persisted');
+        assert.equal(await tab.locator('[data-home-order-item] >> text=Latest browser articles').count(), 1);
+
         for(const width of [1280,375,320]) {
           await tab.setViewportSize({width,height:900});
           assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Composer fits narrow viewport');

@@ -1,4 +1,4 @@
-# Accueil 1.1.1
+# Accueil 1.2.0
 
 Module générique de composition de la page d’accueil, sans catégorie ni domaine imposé.
 
@@ -6,7 +6,7 @@ Module générique de composition de la page d’accueil, sans catégorie ni dom
 
 Ce ZIP est installé par **Configuration → Gestion des modules → Installer un module**, sur **P3 0.8.4-rc4 ou plus récent**. La 0.8.3-rc4 ne possède pas les déclarations génériques nécessaires aux trois espaces et aux actions publiques sans session : mettre d’abord le moteur à niveau avec le socle compatible, une seule fois. Le module ne copie ni fichier moteur, ni traduction globale, ni thème. Il est livré désactivé ; vérifier les éventuelles URL existantes `home` et `home-*`, puis l’activer. Une réinstallation conserve son état actif/inactif et les données existantes.
 
-Dans **Administration → Composer l’accueil**, ajouter les zones et leur position. Dans **Configuration → Réglages de l’accueil**, régler le tirage et activer éventuellement sa mesure. Choisir ensuite `home.html` comme page d’accueil dans **Configuration → Identité**. La racine et ses métadonnées restent gérées par P3. L’installation du ZIP ne change pas cette cible.
+Dans **Administration → Composer l’accueil**, ajouter les zones, les réordonner et les activer ou non. Dans **Configuration → Réglages de l’accueil**, régler le tirage et activer éventuellement sa mesure. Choisir ensuite `home.html` comme page d’accueil dans **Configuration → Identité**. La racine et ses métadonnées restent gérées par P3. L’installation du ZIP ne change pas cette cible.
 
 Seuls les administrateurs composent les zones, modifient les réglages et consultent **Administration → Résultats de l’accueil**. Les rédacteurs ne disposent d’aucun accès à ces opérations, y compris par requête directe. Les écritures exigent POST et un jeton CSRF ; la suppression exige aussi une confirmation.
 
@@ -71,3 +71,11 @@ Importer P3-home-1.1.0.zip dans Configuration → Gestion des modules, sans dés
 ## Configuration de l’accueil — 1.1.1
 
 Dans le moteur qui fournit le regroupement de Configuration par module, l’entrée Configuration de l’accueil ouvre trois choix, Réglages, Composer et Résultats. Le menu latéral conserve une seule entrée Accueil. Le fil d’Ariane permet de revenir à cette page-menu depuis les écrans existants. Sur un moteur antérieur, les trois fonctions conservent leur navigation habituelle. Les zones et réglages sont conservés.
+
+## Composer l’accueil : vue d’ensemble et édition par zone — 1.2.0
+
+« Composer l’accueil » se présente désormais en deux écrans. Le premier liste toutes les zones avec une miniature, leur type, un résumé, leur état (activée ou non) et leur statut d’affichage ; il permet de les réordonner (Monter, Descendre ou la poignée de déplacement) et de les activer ou désactiver d’un coup d’œil, puis d’appliquer ces changements avec « Enregistrer l’organisation ». Le second écran, ouvert par « Modifier » sur une zone ou par « Ajouter une zone », regroupe le contenu, la présentation et la visibilité d’une seule zone à la fois, avec une aide courte selon le type choisi. Le champ de position numérique disparaît du formulaire ; la position est désormais uniquement déterminée par l’ordre dans la liste.
+
+La fonction « Prévisualiser les modifications » (aperçu de toute la composition dans une fenêtre, avant publication) est retirée : l’organisation (ordre, activation) s’applique directement, comme pour les autres listes réordonnables du moteur (Menu, Ordre des articles). Pour voir le rendu réel, le lien « Voir l’accueil » reste disponible à tout moment et ouvre la page publique dans un nouvel onglet. L’enregistrement d’une zone invalide réaffiche son formulaire avec le message d’erreur et les valeurs saisies, sans perte de saisie ; un enregistrement réussi ramène à la vue d’ensemble. La suppression d’une zone est repliée sous « Supprimer cette zone », avec confirmation obligatoire, à l’image du mécanisme déjà utilisé par le module Sécurité.
+
+Aucun changement de schéma de données : les mécanismes serveur (enregistrement d’une zone, suppression, aperçu/publication JSON de la composition) sont inchangés, seules les pages d’administration sont réorganisées.
