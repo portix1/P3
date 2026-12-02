@@ -62,7 +62,7 @@ Chaque point dispose de « Supprimer ce point ». La suppression exige une confi
 
 ## Module Accueil
 
-Administration → Composer l’accueil (`Admin-home.html`, administrateurs seulement) compose les zones, leurs images et leur ordre. Configuration → Réglages de l’accueil (`Admin-home-settings.html`, administrateurs) règle le tirage et la mesure facultative. Administration → Résultats de l’accueil (`Admin-home-report.html`, administrateurs) consulte les compteurs. Composer et Résultats relèvent de la gestion courante ; seuls les réglages, rarement modifiés, restent en Configuration. Les entrées sont centralisées dans AdminNavigation ; elles disparaissent quand le module est désactivé. Le raccordement à la racine utilise le choix existant de page d’accueil dans Configuration → Identité. Les écrans de composition, de réglages et de résultats sont interdits aux rédacteurs, y compris par accès direct.
+Administration → Composer l’accueil (`Admin-home.html`, administrateurs seulement) présente une vue d’ensemble des zones (miniature, type, résumé, état, statut) réordonnable par boutons ou glisser-déposer, avec activation/désactivation directe. « Modifier » sur une zone (`Admin-home-edit-<id>.html`) ou « Ajouter une zone » (`Admin-home-new.html`) ouvrent un formulaire dédié au contenu, à la présentation et à la visibilité d’une seule zone. Configuration → Réglages de l’accueil (`Admin-home-settings.html`, administrateurs) règle le tirage et la mesure facultative. Administration → Résultats de l’accueil (`Admin-home-report.html`, administrateurs) consulte les compteurs. Composer et Résultats relèvent de la gestion courante ; seuls les réglages, rarement modifiés, restent en Configuration. Les entrées sont centralisées dans AdminNavigation ; elles disparaissent quand le module est désactivé. Le raccordement à la racine utilise le choix existant de page d’accueil dans Configuration → Identité. Les écrans de composition (vue d’ensemble, édition, réglages, résultats) sont interdits aux rédacteurs, y compris par accès direct.
 
 ## Déclarations des modules — socle 0.8.4
 
@@ -71,6 +71,10 @@ Les nouveaux modules déclarent leurs contributions dans `desc.xml`, bloc `Admin
 ## Composition de l’accueil — 1.1.0
 
 Administration → Composer l’accueil conserve son accès administrateur uniquement. La composition propose les derniers articles, un choix visuel de médias, un ordre par glisser-déposer ou boutons clavier, un aperçu sans publication et un enregistrement global atomique. Les raisons de masquage des zones sont visibles uniquement dans cet écran. L’aperçu montre les contenus et styles du module, sans le thème public. Les fichiers à téléverser doivent être enregistrés dans la zone avant l’aperçu. La pondération statistique reste inchangée.
+
+## Composition de l’accueil : vue d’ensemble et édition par zone — 1.2.0
+
+L’écran unique et dense de 1.1.0 est remplacé par deux écrans administrateur uniquement. La vue d’ensemble (`Admin-home.html`) réordonne et active/désactive les zones puis publie directement, sans étape d’aperçu séparée — à l’image des listes réordonnables Menu et Ordre des articles. L’édition d’une zone (`Admin-home-edit-<id>.html`, `Admin-home-new.html`) regroupe son contenu, sa présentation et sa visibilité, avec une aide contextuelle selon le type choisi ; la position numérique n’y est plus un champ visible, l’ordre résultant uniquement de la vue d’ensemble. Un enregistrement de zone invalide réaffiche ce même formulaire avec le message d’erreur et les valeurs saisies. La suppression d’une zone est repliée sous confirmation obligatoire, comme dans le module Sécurité. Les mécanismes serveur (enregistrement, suppression, aperçu/publication JSON) ne changent pas ; seule la présentation évolue.
 
 ## Relecture des articles : choix individuel
 

@@ -1,1 +1,26 @@
-.home-editor-actions{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:var(--panel,#fff);padding:1rem;z-index:2;border-bottom:1px solid #ccc}.home-zone-tools{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}.home-zone-tools [draggable]{cursor:grab;font-size:1.5rem;padding:.5rem}.home-image-controls img{display:block;max-width:180px;max-height:110px;object-fit:contain;margin-bottom:.5rem}.home-dialog{width:min(1200px,95vw);max-width:95vw;max-height:90vh;overflow:auto;border:1px solid #888;border-radius:.5rem;padding:1.25rem}.home-dialog::backdrop{background:#0008}.home-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem}.home-media-grid button{display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere}.home-media-grid img{width:100%;height:110px;object-fit:contain}.home-preview-frame{display:block;width:1100px;max-width:100%;height:65vh;border:1px solid #ccc;background:white}.home-editor [hidden]{display:none!important}
+.home-image-controls img{display:block;max-width:180px;max-height:110px;object-fit:contain;margin-bottom:.5rem}
+.home-dialog{width:min(1200px,95vw);max-width:95vw;max-height:90vh;overflow:auto;border:1px solid #888;border-radius:.5rem;padding:1.25rem}
+.home-dialog::backdrop{background:#0008}
+.home-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem}
+.home-media-grid button{display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere}
+.home-media-grid img{width:100%;height:110px;object-fit:contain}
+
+.home-order-toolbar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin:.75rem 0}
+.home-order-list{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.home-order-item{border:1px solid #ccc;border-radius:.5rem;background:var(--panel,#fff)}
+.home-order-row{display:flex;align-items:center;gap:.75rem;padding:.6rem .75rem;flex-wrap:wrap}
+.home-order-handle{cursor:grab;font-size:1.25rem;line-height:1;color:#777;padding:.25rem}
+.home-order-handle:active{cursor:grabbing}
+.home-kind-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.85rem;padding:.2rem .55rem;border-radius:999px;background:#eef1f4;color:#333;white-space:nowrap}
+.home-kind-badge .portix-admin-icon{width:1rem;height:1rem}
+.home-order-thumb{width:48px;height:48px;object-fit:cover;border-radius:.3rem;flex:none}
+.home-order-thumb-empty{display:flex;align-items:center;justify-content:center;background:#f0f0f0;color:#aaa}
+.home-order-copy{flex:1 1 12rem;min-width:0}
+.home-order-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-order-copy small{color:#666}
+.home-order-enabled{display:flex;align-items:center;gap:.35rem;white-space:nowrap}
+.home-order-buttons{display:flex;gap:.25rem}
+.home-order-empty{color:#666;font-style:italic}
+.home-kind-help{color:#666;font-size:.9rem;margin-top:-.5rem}
+.home-delete{margin-top:1rem}
+.home-delete summary{cursor:pointer;color:#a33}
