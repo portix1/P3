@@ -1,4 +1,6 @@
-# P3 1.2.0 — refonte de Composer l'accueil
+# P3 1.2.0 — refonte de Composer l'accueil (publiée)
+
+**Publiée le 2 décembre 2026** (release `v1.2.0`, commit `c56d58a`), archive de la CI signée par Marc ; SHA-256 de `P3-1.2.0.zip` : `1704938ea5086de885155265cf223efa454c1fd4b630d4ebb4fe177e268cc10c`. Signature et empreinte revérifiées après téléchargement depuis la release ; contenu identique, fichier par fichier, à l'archive testée localement.
 
 Demande de Marc du 2 décembre 2026 : l'écran « Composer l'accueil » (`Admin-home.html`, Rédaction et contrôles mélangés dans un formulaire dense) était « un fouillis de fonctions. Impossible de s'y retrouver facilement. Incompatible avec un CMS pour les nuls. » Réglages de l'accueil et Résultats de l'accueil ne changent pas.
 
