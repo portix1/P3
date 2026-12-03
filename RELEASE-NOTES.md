@@ -1,3 +1,19 @@
+# P3 1.3.0 — refonte de Gestion des modules (publiée)
+
+**Publiée le 3 décembre 2026** (release `v1.3.0`, commit `00a4c21`), archive construite et signée par Marc.
+
+Demande de Marc du 3 décembre 2026 : poursuivre l'ergonomie du back-office après Composer l'accueil, cette fois sur l'écran « Gestion des modules » (`Admin-config-modules.html`). Maquette validée par Marc le 3 décembre 2026 (« c'est bon, on fonce »).
+
+- **Vue d'ensemble** scindée en deux groupes : « Modules du moteur » (toujours actifs, sans bouton) et « Autres modules », dont chaque ligne ouvre une fiche dédiée pour activer, désactiver ou désinstaller le module (garder les données ou tout supprimer, comme avant).
+- **Ajout d'un module** replié par défaut dans un volet repliable, pour alléger la page d'accueil de l'écran.
+- **Données conservées** : nouvel écran listant les données laissées par d'anciens modules désinstallés, avec suppression définitive confirmée par la saisie du nom du module et copie de sécurité automatique avant suppression. Relie enfin à l'interface les méthodes `ModuleLifecycle::retainedData()` et `purgeData()`, en place côté moteur mais jusqu'ici sans écran.
+- **Sécurité** : nouveau refus serveur d'activer ou de désactiver un module du moteur par requête POST directe, cohérent avec le refus déjà en place pour sa désinstallation.
+- Mécanismes serveur de sauvegarde, de désinstallation et de conservation des données inchangés ; seules les pages d'administration changent.
+- Documentation (`UX-BACK-OFFICE.md`, aide intégrée) et feuille de route mises à jour.
+- **Tests** : `smoke_test_module_manager_http.php` et `smoke_test_module_manager_ui.php` étendus aux nouvelles fiches, au nouvel écran de données conservées et au refus serveur ; ensemble des tests `tools/smoke_test_*.php` et `tools/validate_release.php` repassés sans régression nouvelle.
+
+Essai de Marc en local, validé le 3 décembre 2026 (« test ok. la suite »).
+
 # P3 1.2.0 — refonte de Composer l'accueil (publiée)
 
 **Publiée le 2 décembre 2026** (release `v1.2.0`, commit `c56d58a`), archive de la CI signée par Marc ; SHA-256 de `P3-1.2.0.zip` : `1704938ea5086de885155265cf223efa454c1fd4b630d4ebb4fe177e268cc10c`. Signature et empreinte revérifiées après téléchargement depuis la release ; contenu identique, fichier par fichier, à l'archive testée localement.
