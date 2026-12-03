@@ -1,6 +1,6 @@
-# P3 1.3.0 — refonte de Gestion des modules (publiée)
+# P3 1.3.0 — refonte de Gestion des modules (en préparation)
 
-**Publiée le 3 décembre 2026** (release `v1.3.0`, commit `00a4c21`), archive construite et signée par Marc.
+Pas encore publiée : Marc a demandé de poursuivre les corrections avant de créer la release `v1.3.0` (3 décembre 2026). `VERSION` et cette entrée seront datées de la publication une fois la release `v1.3.0` effectivement créée.
 
 Demande de Marc du 3 décembre 2026 : poursuivre l'ergonomie du back-office après Composer l'accueil, cette fois sur l'écran « Gestion des modules » (`Admin-config-modules.html`). Maquette validée par Marc le 3 décembre 2026 (« c'est bon, on fonce »).
 
@@ -13,6 +13,9 @@ Demande de Marc du 3 décembre 2026 : poursuivre l'ergonomie du back-office apr�
 - **Tests** : `smoke_test_module_manager_http.php` et `smoke_test_module_manager_ui.php` étendus aux nouvelles fiches, au nouvel écran de données conservées et au refus serveur ; ensemble des tests `tools/smoke_test_*.php` et `tools/validate_release.php` repassés sans régression nouvelle.
 
 Essai de Marc en local, validé le 3 décembre 2026 (« test ok. la suite »).
+
+- **Rattrapage des schémas de modules déjà installés (3 décembre 2026)** : demande de Marc avant publication, après relecture de l'audit finecomb. Un `desc.csv` modifié dans un module n'était appliqué qu'à l'installation de ce module, jamais relu lors d'une mise à jour du moteur sur un site déjà en place — seul Articles avait reçu un correctif ponctuel (migration 12, 1.1.1). `Application::migrate()` appelle désormais `BundledModuleSynchronizer::synchronizeIfNeeded()` à chaque requête : pour tout module déjà installé (livré avec le moteur ou tiers), il complète les colonnes ou tables que son desc.csv déclare aujourd'hui, sans jamais installer un module qui ne l'est pas encore (`home` et les autres modules optionnels restent inactifs tant que l'administrateur ne les installe pas). Gratuit tant que la version du moteur n'a pas changé depuis le dernier rattrapage (`module_sync_state`, migration de schéma 13). Un module en défaut ne bloque plus les autres ni le site : chaque module est traité isolément, les erreurs sont journalisées (`error_log`) et retentées à la requête suivante. Test de non-régression dans `tools/smoke_test_bundled_module_sync.php`, reproduisant le scénario généralisé de la 1.1.1.
+- **Copies de sécurité et données conservées (audit finecomb, relu le 3 décembre 2026)** : vérifiés à cette occasion. La purge des copies de `var/private/module-data` au-delà des trois dernières (`ModuleLifecycle::KEPT_BACKUPS`) était déjà en place depuis la 1.1.1 et reste testée dans `smoke_test_module_lifecycle.php`. L'écran « Données conservées » de cette version relie désormais `retainedData()`/`purgeData()` à l'interface (voir plus haut) ; les deux points de l'audit sont clos.
 
 # P3 1.2.0 — refonte de Composer l'accueil (publiée)
 

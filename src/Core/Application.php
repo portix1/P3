@@ -94,6 +94,15 @@ final class Application
                 });
             }
         }
+        // Applique à chaque module déjà installé (livré avec le moteur ou tiers) les colonnes ou
+        // tables que son desc.csv déclare aujourd'hui, sans jamais installer un module qui ne l'est
+        // pas encore : un desc.csv modifié n'est sinon relu qu'à l'installation du module, jamais à
+        // une mise à jour du moteur (défaut généralisé constaté le 3 décembre 2026, après le
+        // correctif ponctuel de la 1.1.1 limité à Articles). Gratuit tant que la version du moteur
+        // installée n'a pas changé depuis le dernier rattrapage.
+        $engineVersion = trim((string) @file_get_contents($this->root . '/VERSION'));
+        (new \Portix\Module\BundledModuleSynchronizer($this->root, $this->database))
+            ->synchronizeIfNeeded($engineVersion);
         $this->migrated = true;
     }
 
