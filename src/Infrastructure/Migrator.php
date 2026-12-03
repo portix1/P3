@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 12;
+    private const VERSION = 13;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -78,6 +78,7 @@ final class Migrator
                 case 10: $this->createCurrentSchema($pdo); break;
                 case 11: $this->moveEventLogsToEngine($pdo); break;
                 case 12: $this->addArticleContentUpdatedAt($pdo); break;
+                case 13: $this->createModuleSyncStateSchema($pdo); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -106,8 +107,25 @@ final class Migrator
         $pdo->exec('ALTER TABLE articles ADD COLUMN content_updated_at TEXT');
     }
 
+    /**
+     * A desc.csv shipped with a module is applied at the module's own installation, but never
+     * re-read on an existing site (defect generalisé constaté le 3 décembre 2026, après le correctif
+     * ponctuel de la 1.1.1 sur Articles : chaque évolution de schéma d'un module livré exigeait sa
+     * propre migration). Ce compteur retient la dernière version du moteur pour laquelle
+     * BundledModuleSynchronizer::synchronizeIfNeeded() a déjà rattrapé les modules livrés, afin que ce
+     * rattrapage ne s'exécute qu'une fois par mise à jour réelle, et non à chaque requête.
+     */
+    private function createModuleSyncStateSchema(PDO $pdo): void
+    {
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS module_sync_state ('
+            . 'id INTEGER PRIMARY KEY CHECK (id = 1), engine_version TEXT NOT NULL DEFAULT \'\')'
+        );
+    }
+
     private function createCurrentSchema(PDO $pdo): void
     {
+        $this->createModuleSyncStateSchema($pdo);
         $statements = [
             'CREATE TABLE IF NOT EXISTS users ('
                 . 'pseudo TEXT PRIMARY KEY, password_hash TEXT NOT NULL, email TEXT, '

@@ -97,9 +97,9 @@ $pdo = $db->connection();
 $columns = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
 reviewAssert(in_array('article_permissions', $columns, true), 'Permissions conservées lors de la migration');
 $version = (int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn();
-reviewAssert($version === 12, 'La base neuve est en version 12');
+reviewAssert($version === 13, 'La base neuve est en version 13');
 (new Portix\Infrastructure\Migrator($db))->migrate();
-reviewAssert((int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 12,
+reviewAssert((int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 13,
     'Migration sans effet à la seconde ouverture');
 $oldDb = new Portix\Infrastructure\Database(':memory:');
 $oldPdo = $oldDb->connection();
@@ -112,8 +112,8 @@ $names = array_column($oldPdo->query('PRAGMA table_info(articles)')->fetchAll(PD
 reviewAssert(in_array('review_note', $names, true), 'Migration depuis 8 ajoute le commentaire sans reconstruire la table');
 reviewAssert($oldPdo->query('SELECT title FROM articles WHERE id = 42')->fetchColumn() === 'Contenu préservé',
     'La migration conserve les données des articles');
-reviewAssert((int) $oldPdo->query('PRAGMA user_version')->fetchColumn() === 12,
-    'Migration existante vers version 12');
+reviewAssert((int) $oldPdo->query('PRAGMA user_version')->fetchColumn() === 13,
+    'Migration existante vers version 13');
 reviewAssert(in_array('content_updated_at', $names, true), 'Migration depuis 8 ajoute aussi la date de mise à jour pour les lecteurs');
 // Défaut signalé par Marc le 1er décembre 2026 : un site installé avant 1.0.2 n'avait pas la colonne
 // content_updated_at, et « signaler la mise à jour » faisait échouer l'enregistrement.
@@ -128,7 +128,7 @@ $sitePdo->prepare('UPDATE articles SET content_updated_at = :at WHERE id = 7')->
 reviewAssert($sitePdo->query('SELECT title || content_updated_at FROM articles WHERE id = 7')->fetchColumn() === 'Article publié2026-12-01 15:00:00',
     'Un site en version 11 sans la colonne peut de nouveau signaler une mise à jour, sans perte de données');
 (new Portix\Infrastructure\Migrator($siteDb))->migrate();
-echo "Relecture : permissions, transitions et migrations 11 et 12 vérifiées.\n";
+echo "Relecture : permissions, transitions et migrations 11, 12 et 13 vérifiées.\n";
 
 $article = ['id' => 1, 'body' => '<p>Original</p>', 'status' => 'pending', 'updated_at' => '2026-11-20 10:00:00'];
 $version = Review::version($article);
