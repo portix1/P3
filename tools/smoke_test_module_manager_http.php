@@ -126,15 +126,19 @@ try {
 
     $tableExists = static fn (): bool => $pdo->query("SELECT 1 FROM sqlite_master WHERE name = 'example_notes'")->fetchColumn() !== false;
 
-    // 1. L'écran liste le module d'exemple avec « Désinstaller », sans écran technique de suppression.
-    $list = $page();
-    $check($list[0] === 200 && str_contains($list[1], 'value="uninstall"'), 'Bouton « Désinstaller » absent.');
-    $check(!str_contains($list[1], 'data_plan') && !str_contains($list[1], 'name="confirmation"'), 'Ancien écran de suppression des données encore présent.');
+    // 1. La fiche du module d'exemple propose « Désinstaller », sans écran technique de suppression.
+    $moduleDetail = $request('/Admin-config-modules-example.html', 'GET', '', $auth);
+    $check($moduleDetail[0] === 200 && str_contains($moduleDetail[1], 'value="uninstall"'), 'Bouton « Désinstaller » absent de la fiche du module.');
+    $check(!str_contains($moduleDetail[1], 'data_plan') && !str_contains($moduleDetail[1], 'name="confirmation"'), 'Ancien écran de suppression des données encore présent.');
+    $check(!str_contains($page()[1], 'value="uninstall"'), 'La désinstallation ne doit plus apparaître directement sur l’aperçu.');
 
-    // 2. Un module livré avec le moteur ne se désinstalle pas, même par POST direct.
+    // 2. Un module livré avec le moteur ne se désinstalle pas ni ne se désactive, même par POST direct.
     foreach (['articles', 'search', 'home', 'menu'] as $bundled) {
+        $before = (int) ($repos->modules()->findByPrefix($bundled)['enabled'] ?? 0);
         $post(['module_action' => 'uninstall_confirm', 'prefix' => $bundled, 'data' => 'erase']);
         $check($repos->modules()->findByPrefix($bundled) !== null && is_dir($fixture . '/var/modules/' . $bundled), 'Module livré « ' . $bundled . ' » désinstallé par POST direct.');
+        $post(['module_action' => 'disable', 'prefix' => $bundled]);
+        $check((int) ($repos->modules()->findByPrefix($bundled)['enabled'] ?? 0) === $before, 'Module livré « ' . $bundled . ' » désactivé par POST direct.');
     }
     $check($tableExists(), 'Des données ont disparu après une tentative sur un module livré.');
     $check(!str_contains($post(['module_action' => 'uninstall', 'prefix' => 'articles'])[1], 'name="data" value="erase"'), 'Écran de désinstallation proposé pour un module livré.');
@@ -151,6 +155,14 @@ try {
     $post(['module_action' => 'uninstall_confirm', 'prefix' => 'example', 'data' => 'keep']);
     $check($repos->modules()->findByPrefix('example') === null && !is_dir($fixture . '/var/modules/exemple'), 'Module d\'exemple non désinstallé.');
     $check($tableExists() && (int) $pdo->query('SELECT COUNT(*) FROM example_notes')->fetchColumn() === 1, 'Données non conservées.');
+
+    // 4bis. « Données conservées » propose le module retiré ; un nom de confirmation incorrect ne supprime rien.
+    $retainedList = $request('/Admin-config-modules-retained.html', 'GET', '', $auth);
+    $check($retainedList[0] === 200 && str_contains($retainedList[1], 'Admin-config-modules-retained-example.html'), 'Module retiré absent de « Données conservées ».');
+    $purgeScreen = $request('/Admin-config-modules-retained-example.html', 'GET', '', $auth);
+    $check($purgeScreen[0] === 200 && str_contains($purgeScreen[1], 'name="confirmation"'), 'Écran de suppression des données conservées introuvable.');
+    $post(['module_action' => 'purge', 'prefix' => 'example', 'confirmation' => 'nom incorrect']);
+    $check($tableExists() && (int) $pdo->query('SELECT COUNT(*) FROM example_notes')->fetchColumn() === 1, 'Données supprimées malgré une confirmation invalide.');
 
     // 5. Réinstallation : les données reviennent ; « tout supprimer » les efface avec une copie de sécurité.
     $reinstall = $upload($makeZip('again', static function (string $module): void {}));
@@ -170,6 +182,16 @@ try {
     $check($repos->modules()->findByPrefix('example') !== null && is_dir($fixture . '/var/modules/exemple'), 'Module à avertissements non installé par ZIP.');
     $check(str_contains($result[1], 'exec'), 'Les avertissements doivent être affichés.');
     $check((string) $pdo->query("SELECT module_prefix FROM module_schema_tables WHERE table_name = 'example_notes'")->fetchColumn() === 'example', 'Table recréée au nom du module.');
+
+    // 7. Données conservées : une confirmation correcte (nom exact du module) supprime, avec copie de sécurité.
+    $upload($makeZip('retained', static function (string $module): void {}));
+    $pdo->exec("INSERT INTO example_notes (note_key, note_value) VALUES ('message', 'Encore')");
+    $post(['module_action' => 'uninstall_confirm', 'prefix' => 'example', 'data' => 'keep']);
+    $check($tableExists(), 'Données absentes avant le test de suppression confirmée.');
+    $post(['module_action' => 'purge', 'prefix' => 'example', 'confirmation' => "Module d'exemple"]);
+    $check(!$tableExists(), 'Données conservées non supprimées malgré une confirmation correcte.');
+    $check(glob($fixture . '/var/private/module-data/*-example.sqlite') !== [], 'Copie de sécurité absente lors de la suppression des données conservées.');
+    $check($request('/Admin-config-modules-retained-example.html', 'GET', '', $auth)[0] === 404, 'La fiche de données conservées doit disparaître après suppression.');
 
     echo "Gestionnaire de modules (HTTP) : conformité des ZIP, protection des modules livrés, désinstallation et suppression confirmée des données : OK\n";
 } catch (Throwable $error) {

@@ -11,8 +11,13 @@ if (!$isAdmin) {
 
 $modulesDatabase = $repositories->modules();
 $lifecycle = new ModuleLifecycle($database, $modulesDatabase, dirname(__DIR__));
-$uninstallView = null;
 $message = '';
+$uninstallView = null;
+$purgeView = null;
+$removedName = null;
+$removedErased = false;
+$removedBackup = '';
+$renderTyped = '';
 $removeModuleTree = static function (string $directory): void {
     if (is_link($directory)) {
         if (!unlink($directory)) {
@@ -41,7 +46,25 @@ $removeModuleTree = static function (string $directory): void {
     }
 };
 
+// Vue demandée par l'URL : aperçu, fiche d'un module, ou données conservées d'un module retiré.
+$routePrefix = (string) ($argument[3] ?? '');
+$routeSub = (string) ($argument[4] ?? '');
+if ($routePrefix === '') {
+    $renderView = 'overview';
+    $renderPrefix = '';
+} elseif ($routePrefix === 'retained') {
+    $renderView = $routeSub === '' ? 'retained' : 'retained-module';
+    $renderPrefix = $routeSub;
+} else {
+    $renderView = 'module';
+    $renderPrefix = $routePrefix;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Un POST agit toujours depuis l'adresse de base : la vue affichée ensuite dépend de
+    // l'action réalisée, pas de la page d'où vient le formulaire (comme Composer l'accueil).
+    $renderView = 'overview';
+    $renderPrefix = '';
     try {
         PortixSecurity::requirePostWithCsrf();
 
@@ -51,6 +74,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
                 throw new RuntimeException($translator->text('modules_invalid_prefix'));
             }
+            $renderView = 'module';
+            $renderPrefix = $prefix;
+            if (ModuleManifest::isBundled($prefix)) {
+                // Les modules du moteur n'ont plus de bouton d'activation dans l'interface ;
+                // ce contrôle empêche aussi un POST direct de les désactiver.
+                throw new RuntimeException($translator->text('modules_bundled_locked'));
+            }
             $modulesDatabase->setEnabled($prefix, $action === 'enable');
             $message = $translator->text('modules_state_updated');
         } elseif ($action === 'uninstall' || $action === 'uninstall_confirm') {
@@ -58,12 +88,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
                 throw new RuntimeException($translator->text('modules_invalid_prefix'));
             }
+            $renderView = 'module';
+            $renderPrefix = $prefix;
             if ($action === 'uninstall') {
                 // Étape 1 : un seul écran de confirmation, avec le choix du sort des données.
                 $uninstallView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix, false);
             } else {
                 $erase = ($_POST['data'] ?? '') === 'erase';
+                $beforePlan = $lifecycle->dataPlan($prefix, false);
                 $lifecycle->uninstall($prefix);
+                $renderView = 'module-removed';
+                $removedName = $beforePlan['name'];
                 $message = $translator->text('modules_uninstalled_data_kept');
                 if ($erase) {
                     try {
@@ -71,12 +106,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($plan['tables'] !== [] || $plan['settings'] !== []) {
                             $report = $lifecycle->purgeData($prefix, $plan['name']);
                             $message = $translator->text('modules_data_deleted') . ' ' . $report['backup'];
+                            $removedErased = true;
+                            $removedBackup = $report['backup'];
                         }
                     } catch (RuntimeException $dataError) {
                         $message = $translator->text('modules_uninstalled_data_not_deleted') . ' ' . $translator->exception($dataError);
                     }
                 }
             }
+        } elseif ($action === 'purge') {
+            $prefix = trim((string) ($_POST['prefix'] ?? ''));
+            if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
+                throw new RuntimeException($translator->text('modules_invalid_prefix'));
+            }
+            $confirmation = (string) ($_POST['confirmation'] ?? '');
+            $renderView = 'retained-module';
+            $renderPrefix = $prefix;
+            $renderTyped = $confirmation;
+            $purgeView = ['prefix' => $prefix] + $lifecycle->dataPlan($prefix);
+            $report = $lifecycle->purgeData($prefix, $confirmation);
+            $message = $translator->text('modules_data_deleted') . ' ' . $report['backup'];
+            $renderView = 'retained-purged';
+            $removedName = $purgeView['name'];
+            $removedBackup = $report['backup'];
         } elseif ($action === 'upload') {
             if (!isset($_FILES['userfile']) || $_FILES['userfile']['error'] !== UPLOAD_ERR_OK) {
                 throw new RuntimeException($translator->text('modules_upload_failed'));
@@ -182,25 +234,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$template->setSlot('main', './var/admin/templates/modmgr.tpl');
-$template->set('extension_updates_download', $translator->text('extension_updates_download'));
+$template->setSlot('main', match ($renderView) {
+    'module', 'module-removed' => './var/admin/templates/modmgr-module.tpl',
+    'retained' => './var/admin/templates/modmgr-retained.tpl',
+    'retained-module', 'retained-purged' => './var/admin/templates/modmgr-retained-module.tpl',
+    default => './var/admin/templates/modmgr.tpl',
+});
 $template->set('modmgr_message', $message);
-if ($uninstallView !== null) {
-    $template->set('uninstall_view', '1');
-    $template->set('uninstall_name', $uninstallView['name']);
-    $template->set('uninstall_prefix', $uninstallView['prefix']);
-    $template->set('uninstall_has_data', ($uninstallView['tables'] !== [] || $uninstallView['settings'] !== []) ? '1' : '0');
-    $template->set('uninstall_summary', sprintf($translator->text('modules_retained_summary'), count($uninstallView['tables']), count($uninstallView['settings'])));
-}
+$template->set('extension_updates_download', $translator->text('extension_updates_download'));
 
-$installedModules = $modulesDatabase->allOrdered();
-$updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
-$catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError();
-$template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
-foreach ($installedModules as $description) {
-    $modulePath = basename((string) $description['path']);
-    $moduleDirectory = './var/modules/' . $modulePath;
-    if (is_dir($moduleDirectory) && !is_file($moduleDirectory . '/AUTH')) {
+if ($renderView === 'overview') {
+    $installedModules = $modulesDatabase->allOrdered();
+    $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
+    $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError();
+    $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
+    foreach ($installedModules as $description) {
+        $modulePath = basename((string) $description['path']);
+        $moduleDirectory = './var/modules/' . $modulePath;
+        if (!is_dir($moduleDirectory) || is_file($moduleDirectory . '/AUTH')) {
+            continue;
+        }
         $moduleVersion = '';
         $manifestFile = $moduleDirectory . '/desc.xml';
         if (is_file($manifestFile)) {
@@ -211,21 +264,116 @@ foreach ($installedModules as $description) {
                 // Keep the module list available if an older manifest cannot be parsed.
             }
         }
-        $isConfigurable = !empty($description['enabled']) && is_file($moduleDirectory . '/config.php');
-        $template->addRow('checkmod', array(
+        $row = array(
             'name' => $description['name'],
+            'prefix' => $description['prefix'],
             'update_url' => $updates['module'][$description['prefix']]['url'] ?? '',
             'update_version' => $updates['module'][$description['prefix']]['version'] ?? '',
             'version' => $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'),
-            'enabled' => $description['enabled'],
-            'prefix' => $description['prefix'],
-            'configurable' => $isConfigurable ? '1' : '0',
-            'action' => !empty($description['enabled']) ? 'disable' : 'enable',
-            'action_label' => $translator->text(
-                !empty($description['enabled']) ? 'modules_disable' : 'modules_enable'
-            ),
-            'action_class' => !empty($description['enabled']) ? 'button-disable' : 'button-enable',
-            'uninstallable' => $lifecycle->canUninstall($description) ? '1' : '0',
+            'enabled' => !empty($description['enabled']) ? '1' : '0',
+        );
+        if (ModuleManifest::isBundled((string) $description['prefix'])) {
+            $template->addRow('engine_module', $row);
+        } else {
+            $template->addRow('other_module', $row);
+        }
+    }
+    foreach ($lifecycle->retainedData() as $retained) {
+        $template->addRow('retained_item', array(
+            'prefix' => $retained['prefix'],
+            'name' => $retained['name'],
+            'summary' => sprintf($translator->text('modules_retained_summary'), $retained['tables'], $retained['settings']),
         ));
+    }
+} elseif ($renderView === 'module' || $renderView === 'module-removed') {
+    if ($renderView === 'module') {
+        $moduleRow = $modulesDatabase->findByPrefix($renderPrefix);
+        $moduleDirectory = $moduleRow !== null ? './var/modules/' . basename((string) $moduleRow['path']) : '';
+        if ($moduleRow === null || !is_dir($moduleDirectory) || is_file($moduleDirectory . '/AUTH')) {
+            http_response_code(404);
+            $template->setSlot('main', './var/admin/templates/not-found.tpl');
+            return;
+        }
+        $moduleVersion = '';
+        $manifestFile = $moduleDirectory . '/desc.xml';
+        if (is_file($manifestFile)) {
+            try {
+                $manifest = ModuleManifest::fromXml($manifestFile, basename($moduleDirectory));
+                $moduleVersion = (string) ($manifest['version'] ?? '');
+            } catch (Throwable) {
+                // Keep the page available if an older manifest cannot be parsed.
+            }
+        }
+        $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [$moduleRow], []);
+        $bundled = ModuleManifest::isBundled($renderPrefix);
+        $template->set('module_name', (string) $moduleRow['name']);
+        $template->set('module_prefix', $renderPrefix);
+        $template->set('module_version', $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'));
+        $template->set('module_update_url', $updates['module'][$renderPrefix]['url'] ?? '');
+        $template->set('module_update_version', $updates['module'][$renderPrefix]['version'] ?? '');
+        $template->set('module_enabled', !empty($moduleRow['enabled']) ? '1' : '0');
+        $template->set('module_bundled', $bundled ? '1' : '0');
+        $template->set('module_action', !empty($moduleRow['enabled']) ? 'disable' : 'enable');
+        $template->set('module_action_label', $translator->text(!empty($moduleRow['enabled']) ? 'modules_disable' : 'modules_enable'));
+        $template->set('module_action_class', !empty($moduleRow['enabled']) ? 'button-disable' : 'button-enable');
+        $template->set('module_uninstallable', (!$bundled && $lifecycle->canUninstall($moduleRow)) ? '1' : '0');
+        if ($uninstallView !== null) {
+            $template->set('uninstall_view', '1');
+            $template->set('uninstall_has_data', ($uninstallView['tables'] !== [] || $uninstallView['settings'] !== []) ? '1' : '0');
+            $template->set('uninstall_summary', sprintf($translator->text('modules_retained_summary'), count($uninstallView['tables']), count($uninstallView['settings'])));
+        } else {
+            $template->set('uninstall_view', '0');
+        }
+        $template->set('module_removed', '0');
+    } else {
+        $template->set('module_removed', '1');
+        $template->set('module_prefix', $renderPrefix);
+        $template->set('removed_name', $removedName ?? $renderPrefix);
+        $template->set('removed_erased', $removedErased ? '1' : '0');
+        $template->set('removed_backup', $removedBackup);
+    }
+} elseif ($renderView === 'retained') {
+    foreach ($lifecycle->retainedData() as $retained) {
+        $template->addRow('retained_item', array(
+            'prefix' => $retained['prefix'],
+            'name' => $retained['name'],
+            'summary' => sprintf($translator->text('modules_retained_summary'), $retained['tables'], $retained['settings']),
+        ));
+    }
+} elseif ($renderView === 'retained-module' || $renderView === 'retained-purged') {
+    if ($renderView === 'retained-purged') {
+        $template->set('purge_done', '1');
+        $template->set('purge_prefix', $renderPrefix);
+        $template->set('removed_name', $removedName ?? $renderPrefix);
+        $template->set('removed_backup', $removedBackup);
+    } else {
+        $template->set('purge_done', '0');
+        if ($purgeView === null) {
+            $retainedRow = null;
+            foreach ($lifecycle->retainedData() as $candidate) {
+                if ($candidate['prefix'] === $renderPrefix) {
+                    $retainedRow = $candidate;
+                    break;
+                }
+            }
+            if ($retainedRow === null) {
+                http_response_code(404);
+                $template->setSlot('main', './var/admin/templates/not-found.tpl');
+                return;
+            }
+            $purgeView = ['prefix' => $renderPrefix] + $lifecycle->dataPlan($renderPrefix);
+        }
+        $template->set('purge_name', $purgeView['name']);
+        $template->set('purge_prefix', $renderPrefix);
+        $template->set('purge_has_data', ($purgeView['tables'] !== [] || $purgeView['settings'] !== []) ? '1' : '0');
+        $template->set('purge_typed', $renderTyped);
+        foreach ($purgeView['tables'] as $table) {
+            $template->addRow('purge_table', array(
+                'display' => sprintf($translator->text('modules_data_table_row_count'), $table['name'], $table['rows']),
+            ));
+        }
+        foreach ($purgeView['settings'] as $file) {
+            $template->addRow('purge_setting', array('name' => $file));
+        }
     }
 }
