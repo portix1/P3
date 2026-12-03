@@ -11,6 +11,8 @@
 {% if extension_updates_warning %}<p role="alert" class="error-box">{{ extension_updates_warning }}</p>{% endif %}
 
 <section class="admin-section">
+<details class="module-upload-disclosure">
+<summary>{{ modules_add_toggle }}</summary>
 <h2>{{ modules_install }}</h2>
 <p>{{ extension_updates_upload_help }}</p>
 <form enctype="multipart/form-data" action="Admin-config-modules.html" method="post" class="upload-form">
@@ -20,79 +22,67 @@
 <label><span>{{ modules_archive }}</span><input name="userfile" accept="application/zip, application/x-zip-compressed" type="file" required /></label>
 <button type="submit">{{ modules_install_button }}</button>
 </form>
+</details>
 </section>
-
-{% if uninstall_view == "1" %}
-<section class="admin-section data-removal" id="data-removal" aria-labelledby="data-removal-title">
-<h2 id="data-removal-title">{{ modules_uninstall_title }} : {{ uninstall_name }}</h2>
-{% if uninstall_has_data == "1" %}
-<p>{{ modules_uninstall_question }} ({{ uninstall_summary }})</p>
-<form action="Admin-config-modules.html" method="post" class="inline-action">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="uninstall_confirm" />
-<input type="hidden" name="prefix" value="{{ uninstall_prefix }}" />
-<button type="submit" name="data" value="keep" class="button">{{ modules_uninstall_keep }}</button>
-<button type="submit" name="data" value="erase" class="button-danger">{{ modules_uninstall_erase }}</button>
-<a href="Admin-config-modules.html">{{ modules_data_cancel }}</a>
-</form>
-<p><small>{{ modules_uninstall_keep_help }} {{ modules_uninstall_erase_help }}</small></p>
-{% endif %}
-{% if uninstall_has_data == "0" %}
-<p>{{ modules_uninstall_nodata }}</p>
-<form action="Admin-config-modules.html" method="post" class="inline-action">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="uninstall_confirm" />
-<input type="hidden" name="prefix" value="{{ uninstall_prefix }}" />
-<button type="submit" name="data" value="keep" class="button-danger">{{ modules_uninstall }}</button>
-<a href="Admin-config-modules.html">{{ modules_data_cancel }}</a>
-</form>
-{% endif %}
-</section>
-{% endif %}
 
 <section class="admin-section">
-<h2>{{ modules_installed }}</h2>
-<div class="module-list" id="module-list">
-<div class="module-list-header" aria-hidden="true">
-<span>{{ modules_state_column }}</span>
-<span>{{ modules_module_column }}</span>
-<span>{{ modules_state_action_column }}</span>
-<span>{{ modules_uninstall }}</span>
-</div>
-{% for checkmod in checkmod %}
-<div class="module-row">
+<h2>{{ modules_group_engine }}</h2>
+<p class="section-help">{{ modules_group_engine_help }}</p>
+<div class="module-list module-list-readonly">
+{% for engine_module in engine_module %}
+<div class="module-row module-row-readonly">
 <span class="module-state">
-{% if checkmod.enabled == "1" %}<span class="state-enabled">{{ modules_enabled }}</span>{% endif %}
-{% if checkmod.enabled == "0" %}<span class="state-disabled">{{ modules_disabled }}</span>{% endif %}
-{% if checkmod.uninstallable == "1" %}<small>{{ modules_uninstall_data_note }}</small>{% endif %}
+{% if engine_module.enabled == "1" %}<span class="state-enabled">{{ modules_enabled }}</span>{% endif %}
+{% if engine_module.enabled == "0" %}<span class="state-disabled">{{ modules_disabled }}</span>{% endif %}
 </span>
 <div class="module-identity">
-<strong>{{ checkmod.name }}</strong>
-<small class="module-version">{{ modules_version_label }} {{ checkmod.version }}</small>
-{% if checkmod.update_url %}<a href="{{ checkmod.update_url }}">{{ extension_updates_download }} {{ checkmod.update_version }}</a>{% endif %}
-</div>
-<div class="module-row-actions">
-<div class="module-action-slot module-action-state">
-<form action="Admin-config-modules.html" method="post" class="inline-action">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="{{ checkmod.action }}" />
-<input type="hidden" name="prefix" value="{{ checkmod.prefix }}" />
-<button type="submit" class="{{ checkmod.action_class }}">{{ checkmod.action_label }}</button>
-</form>
-</div>
-<div class="module-action-slot module-action-uninstall">
-{% if checkmod.uninstallable == "1" %}
-<form action="Admin-config-modules.html#data-removal-title" method="post" class="inline-action">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
-<input type="hidden" name="module_action" value="uninstall" />
-<input type="hidden" name="prefix" value="{{ checkmod.prefix }}" />
-<button type="submit" class="button-danger">{{ modules_uninstall }}</button>
-</form>
-{% endif %}
-</div>
+<strong>{{ engine_module.name }}</strong>
+<small class="module-version">{{ modules_version_label }} {{ engine_module.version }}</small>
+{% if engine_module.update_url %}<a href="{{ engine_module.update_url }}">{{ extension_updates_download }} {{ engine_module.update_version }}</a>{% endif %}
 </div>
 </div>
 {% endfor %}
 </div>
 </section>
 
+<section class="admin-section">
+<h2>{{ modules_group_other }}</h2>
+<p class="section-help">{{ modules_group_other_help }}</p>
+<div class="module-list" id="module-list">
+{% for other_module in other_module %}
+<a class="module-row module-row-link" href="Admin-config-modules-{{ other_module.prefix }}.html">
+<span class="module-state">
+{% if other_module.enabled == "1" %}<span class="state-enabled">{{ modules_enabled }}</span>{% endif %}
+{% if other_module.enabled == "0" %}<span class="state-disabled">{{ modules_disabled }}</span>{% endif %}
+</span>
+<div class="module-identity">
+<strong>{{ other_module.name }}</strong>
+<small class="module-version">{{ modules_version_label }} {{ other_module.version }}</small>
+{% if other_module.update_url %}<span class="module-update-note">{{ extension_updates_download }} {{ other_module.update_version }}</span>{% endif %}
+</div>
+<span class="module-open">{{ modules_open }} →</span>
+</a>
+{% endfor %}
+</div>
+</section>
+
+<section class="admin-section">
+<h2>{{ modules_retained_section }}</h2>
+{% if retained_item %}
+<p>{{ modules_retained_help }}</p>
+<div class="module-list module-list-retained">
+{% for retained_item in retained_item %}
+<a class="module-row module-row-link" href="Admin-config-modules-retained-{{ retained_item.prefix }}.html">
+<div class="module-identity">
+<strong>{{ retained_item.name }}</strong>
+<small>{{ retained_item.summary }}</small>
+</div>
+<span class="module-open">{{ modules_data_delete }} →</span>
+</a>
+{% endfor %}
+</div>
+{% endif %}
+{% if not retained_item %}
+<p>{{ modules_retained_empty }}</p>
+{% endif %}
+</section>

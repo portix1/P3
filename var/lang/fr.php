@@ -744,3 +744,23 @@ $_LANG = array_merge($_LANG, [
 ]);
 
 $_LANG['ux_management_articles'] = 'Gestion des articles';
+
+// Refonte de la gestion des modules (cadrage validé par Marc, décembre 2026)
+$_LANG['modules_group_engine'] = 'Modules du moteur';
+$_LANG['modules_group_engine_help'] = 'Toujours actifs : ils ne se désactivent pas et ne se désinstallent pas.';
+$_LANG['modules_group_other'] = 'Autres modules';
+$_LANG['modules_group_other_help'] = 'Cliquez sur un module pour l’activer, le désactiver ou le désinstaller.';
+$_LANG['modules_open'] = 'Ouvrir';
+$_LANG['modules_add_toggle'] = 'Ajouter un module';
+$_LANG['modules_back_to_overview'] = 'Retour aux modules';
+$_LANG['modules_retained_section'] = 'Données conservées';
+$_LANG['modules_retained_empty'] = 'Aucune donnée conservée de module retiré.';
+$_LANG['modules_see_retained'] = 'Voir les données conservées';
+$_LANG['modules_bundled_locked'] = 'Les modules du moteur restent toujours actifs.';
+$_LANG['modules_removed_title'] = 'Module retiré';
+$_LANG['modules_detail_uninstall_heading'] = 'Retirer ce module';
+$_LANG['modules_detail_uninstall_help'] = 'Le module sera retiré du site. Vous choisirez ensuite ce qu’il advient de ses données.';
+$_LANG['modules_detail_bundled_note'] = 'Ce module fait partie du moteur : il reste toujours actif et ne se désinstalle pas.';
+$_LANG['modules_back_to_retained'] = 'Retour aux données conservées';
+$_LANG['modules_purge_done_title'] = 'Données supprimées';
+$_LANG['modules_data_table_row_count'] = '%s (%d ligne(s))';

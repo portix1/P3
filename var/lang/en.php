@@ -744,3 +744,23 @@ $_LANG = array_merge($_LANG, [
 ]);
 
 $_LANG['ux_management_articles'] = 'Article management';
+
+// Module manager redesign (scope approved by Marc, December 2026)
+$_LANG['modules_group_engine'] = 'Engine modules';
+$_LANG['modules_group_engine_help'] = 'Always active: they cannot be disabled or uninstalled.';
+$_LANG['modules_group_other'] = 'Other modules';
+$_LANG['modules_group_other_help'] = 'Click a module to enable, disable or uninstall it.';
+$_LANG['modules_open'] = 'Open';
+$_LANG['modules_add_toggle'] = 'Add a module';
+$_LANG['modules_back_to_overview'] = 'Back to modules';
+$_LANG['modules_retained_section'] = 'Retained data';
+$_LANG['modules_retained_empty'] = 'No retained data from removed modules.';
+$_LANG['modules_see_retained'] = 'See retained data';
+$_LANG['modules_bundled_locked'] = 'Engine modules always stay enabled.';
+$_LANG['modules_removed_title'] = 'Module removed';
+$_LANG['modules_detail_uninstall_heading'] = 'Remove this module';
+$_LANG['modules_detail_uninstall_help'] = 'The module will be removed from the site. You will then choose what happens to its data.';
+$_LANG['modules_detail_bundled_note'] = 'This module is part of the engine: it always stays enabled and cannot be uninstalled.';
+$_LANG['modules_back_to_retained'] = 'Back to retained data';
+$_LANG['modules_purge_done_title'] = 'Data deleted';
+$_LANG['modules_data_table_row_count'] = '%s (%d row(s))';
