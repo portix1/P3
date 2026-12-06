@@ -13,9 +13,17 @@ final class SearchRepository
     private ?string $indexFailure = null;
     private string $suggestedQuery = "";
 
+    /** Mots inconnus qu'une même recherche peut faire comparer à tout le vocabulaire. */
+    private const MAX_CORRECTED_WORDS = 4;
+
+    /**
+     * @param (callable(): bool)|null $approximateGate Appelée juste avant une correction approchante :
+     *        renvoie false pour la refuser (limite de fréquence). Les résultats exacts ne passent jamais par là.
+     */
     public function __construct(
         private readonly PDO $sourcePdo,
-        private readonly string $indexFile
+        private readonly string $indexFile,
+        private $approximateGate = null
     ) {
     }
 
@@ -224,6 +232,7 @@ final class SearchRepository
         $kind = in_array($kind, ['all', 'article', 'news'], true) ? $kind : 'all';
         $results = $this->exactSearch($query, $kind, $limit);
         if ($results !== [] || $query === '') { return $results; }
+        if ($this->approximateGate !== null && !($this->approximateGate)()) { return []; }
         $corrected = $this->correctedQuery($query, $kind);
         if ($corrected === '' || $corrected === $query) { return []; }
         $results = $this->exactSearch($corrected, $kind, $limit);
@@ -255,11 +264,15 @@ final class SearchRepository
             }
         }
         $corrected = [];
+        $compared = 0;
         foreach ($tokens as $token) {
             $folded = self::foldWord($token);
             if (isset($vocabulary[$folded])) { $corrected[] = $vocabulary[$folded]['word']; continue; }
             $length = mb_strlen($folded);
             if ($length < 4 || $length > 48 || preg_match('/\p{N}/u', $token)) { $corrected[] = $token; continue; }
+            // Au-delà de quelques mots inconnus, ce n'est plus une faute de frappe : on s'arrête
+            // plutôt que de comparer chaque mot à tout le vocabulaire (coût mesuré : 12 fois une page).
+            if (++$compared > self::MAX_CORRECTED_WORDS) { return ''; }
             // Keep existing prefix matching (e.g. "fend"), including in compatibility mode.
             $prefix = false;
             foreach ($vocabulary as $word => $entry) {

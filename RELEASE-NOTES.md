@@ -1,3 +1,14 @@
+# P3 1.3.1 — recherche approchante bornée et outil de mesure de charge (prête à signer)
+
+**Préparée le 6 décembre 2026** (chantier #61, mesure de la charge en local), sur demande de Marc (« code, publie et fusionne »). Archive à construire par la CI et à signer par Marc.
+
+Mesure faite par Marc sur son installation locale (XAMPP) avec le nouvel outil `tools/load_test.php`, environ 47 000 requêtes, aucune erreur : accueil, article, recherche exacte et recherche avec une faute de frappe tiennent largement la charge (environ 300 pages par seconde à 10 visiteurs simultanés, 0,2 s de réponse à 50). Le pire cas de la recherche approchante (120 caractères de mots inexistants, 12 comparaisons au vocabulaire entier) coûtait 214 ms par requête, environ 12 fois une page normale, soit 30 requêtes par seconde au plus et plus de 5 s de réponse à 50 clients : le point laissé ouvert par l'audit finecomb du 1er décembre.
+
+- **Recherche 1.0.8** : au-delà de quatre mots inconnus dans une même recherche, la correction approchante est abandonnée (ce n'est plus une faute de frappe) ; la correction approchante est limitée à 20 par minute et par adresse (`RateLimiter::consumeMany`), au-delà de quoi seuls les résultats exacts sont renvoyés, sans message d'erreur. La recherche exacte n'est jamais limitée. Les fautes de frappe courantes (un ou deux mots) sont corrigées comme avant.
+- **Outil de mesure** `tools/load_test.php` : requêtes GET simultanées (1 à 50 clients) sur l'accueil, un article et trois recherches ; refuse toute adresse qui n'est pas locale ; résultats en tableau et en CSV. Il ne fait pas partie de la distribution.
+- **Tests** : `var/modules/search/tests/smoke_test_typos.php` étendu (plafond de quatre mots, limiteur refusé, vrai `RateLimiter` : vingt corrections puis refus, autre adresse non touchée, recherche exacte toujours servie). `tools/validate_release.php`, `smoke_test_home_http.php` et `smoke_test_install_routes.php` : OK.
+- **Limites** : mesures faites sur un PC, pas sur un hébergement mutualisé ; elles servent à comparer, pas à annoncer une capacité. Les essais sur LWS (par exemple sur un sous-domaine de test) et l'éventuel cache applicatif restent à décider.
+
 # P3 1.3.0 — refonte de Gestion des modules (publiée)
 
 **Publiée le 3 décembre 2026** (release `v1.3.0`, commit `f364adb`), archive construite et signée par Marc.

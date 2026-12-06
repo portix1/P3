@@ -34,4 +34,32 @@ foreach ([false,true] as $fallback) {
     unset($repository);
     foreach(glob($index.'*')?:[] as $file){unlink($file);}
 }
+// Chantier #61 : le coût de la correction approchante est borné.
+$index=sys_get_temp_dir().'/p3-typos-gate-'.bin2hex(random_bytes(8)).'.sqlite';
+$repository=new SearchRepository($source,$index);
+typoCheck(count($repository->search('fender zxqwvkjh qxzjwkvb pqzmxwvk jhbzqxkw wvjhbzqx','article'))===0 && $repository->suggestedQuery()==='','more than four unknown words: no correction attempted');
+typoCheck(count($repository->search('fendar','article'))===1,'one typo still corrected after the cap');
+typoCheck(count($repository->search('fendar strtaocaster','article'))===1,'two typos still corrected after the cap');
+unset($repository);
+$calls=0; $allow=false;
+$repository=new SearchRepository($source,$index,static function() use (&$calls,&$allow): bool { $calls++; return $allow; });
+typoCheck(count($repository->search('fender','article'))===1 && $calls===0,'exact search never asks the limiter');
+typoCheck($repository->search('fendar','article')===[] && $calls===1 && $repository->suggestedQuery()==='','refused limiter: exact results only, no correction, no error');
+$allow=true;
+typoCheck(count($repository->search('fendar','article'))===1 && $calls===2,'allowed limiter: correction applied');
+unset($repository);
+// Avec le vrai RateLimiter : 20 corrections par minute et par adresse, puis refus ; une autre adresse reste servie.
+$limiterPdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$limiterPdo->exec('CREATE TABLE rate_limits (rate_key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0 CHECK (failures >= 0), blocked_until INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)');
+require_once dirname(__DIR__,4).'/src/Security/RateLimiter.php';
+$limiter=new Portix\Security\RateLimiter($limiterPdo);
+$gateFor=static fn(string $address): callable => static fn(): bool => $limiter->consumeMany(['search-approx:'.hash('sha256','p3-search|'.$address)],60,20)===0;
+$repository=new SearchRepository($source,$index,$gateFor('203.0.113.7'));
+$served=0; for($i=0;$i<25;$i++){ if(count($repository->search('fendar','article'))===1){$served++;} }
+typoCheck($served===20,'real limiter: 20 corrections per minute per address, then exact results only');
+$other=new SearchRepository($source,$index,$gateFor('203.0.113.8'));
+typoCheck(count($other->search('fendar','article'))===1,'another address is not affected');
+typoCheck(count($repository->search('fender','article'))===1,'exact search still served to a limited address');
+unset($repository,$other);
+foreach(glob($index.'*')?:[] as $file){unlink($file);}
 echo 'TYPO TESTS COMPLETE PHP '.PHP_VERSION.PHP_EOL;

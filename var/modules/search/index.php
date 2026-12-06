@@ -61,9 +61,21 @@ if (mb_strlen($query) < 2) {
 }
 
 try {
+    // Correction approchante : 20 par minute et par adresse. Au-delà, seuls les résultats exacts
+    // sont renvoyés, sans message d'erreur (le coût d'une correction est mesuré dans tools/load_test.php).
+    $approximateGate = static function () use ($database): bool {
+        try {
+            $key = 'search-approx:' . hash('sha256', 'p3-search|' . (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+            return (new \Portix\Security\RateLimiter($database->connection()))->consumeMany([$key], 60, 20) === 0;
+        } catch (Throwable $error) {
+            error_log('Search limiter: ' . $error->getMessage());
+            return true;
+        }
+    };
     $repository = new SearchRepository(
         $database->connection(),
-        __DIR__ . '/data/search.sqlite'
+        __DIR__ . '/data/search.sqlite',
+        $approximateGate
     );
     $results = $repository->search($query, $filter, 50);
     if ($repository->suggestedQuery() !== '') {
