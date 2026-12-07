@@ -85,7 +85,7 @@ La [revue des consignes](docs/consignes-p3.md) rapproche les décisions Drive, l
 - [x] Générer les balises Open Graph dans le `<head>` des pages publiques. Alimenter `og:title` et `og:description` à partir du titre et de la description SEO, `og:url` à partir de l’URL canonique, `og:type` selon le type de page (`website` ou `article`), et `og:site_name` et `og:locale` à partir de la configuration du site.
 - [x] Pour `og:image`, reprendre l’image principale de la page ou de l’article, puis l’image de partage par défaut configurable pour le site. Publier son URL HTTPS absolue, accessible sans connexion, ainsi que `og:image:alt`, `og:image:width` et `og:image:height` lorsque ces informations sont disponibles. Renseigner `og:video` et `og:audio` lorsqu’un média public est explicitement associé à la page pour le partage.
 - [x] Pour X, générer `twitter:card` (`summary_large_image` avec une image adaptée, `summary` sinon), `twitter:title`, `twitter:description` et `twitter:image` à partir des mêmes données. Réutiliser les champs existants pour éviter une double saisie.
-- [ ] Vérifier l’aperçu sur Facebook, LinkedIn et X pour l’accueil et les articles avec et sans image principale. Contrôler l’image par défaut, l’accès public aux médias et l’absence de balises contradictoires entre le moteur et le thème.
+- [x] Vérifier l’aperçu sur Facebook, LinkedIn et X pour l’accueil et les articles avec et sans image principale. Contrôler l’image par défaut, l’accès public aux médias et l’absence de balises contradictoires entre le moteur et le thème. Vérifié par Marc le 7 décembre 2026 : les aperçus fonctionnent.
 
 Réalisé et publié dans 1.3.2 puis 1.3.3 (7 décembre 2026 ; la 1.3.3 fait aussi apparaître les balises sur les thèmes déjà installés) avec Articles 1.6.0 : `og:video` et `og:audio` sont alimentés par le champ facultatif « Média de partage » de l'article ; compte X en réglage facultatif. La vérification sur Facebook, LinkedIn et X reste à faire par Marc après publication. Les essais sur LWS ne sont pas prévus pour l'instant.
 
@@ -242,7 +242,7 @@ L’organisation en trois pages Rédaction, Administration et Configuration est 
 - [x] Maquette à compositions variées, images par article ou zone de catégorie, nombre variable de catégories.
 - [x] Première implémentation du module, tirage pondéré, cache commun, mesures facultatives de visibilité et de clic.
 - [x] Validation visuelle du module intégré par Marc avant production. Fait : l'accueil est en production (refonte Composer l'accueil en 1.2.0).
-- [ ] Ajustement des poids après constitution de données exploitables.
+- [x] Ajustement des poids : hors périmètre de P3 (décision de Marc, 7 décembre 2026) ; relève du projet Univers Guitare, qui exploite ses propres données de clics.
 
 Voir `var/modules/home/README.md` pour les limites et les réglages. L’ajout d’images dans les fiches Affiliation reste séparé.
 
@@ -284,9 +284,9 @@ Corriger la boîte carrée : image haute de trois lignes de texte avec largeur a
 - [x] **Aperçu avant publication de la composition** : vérifier les zones et leur rendu ordinateur/mobile avant de modifier la page publique. Ne pas confondre consultation de l’accueil actuel et prévisualisation de changements non publiés.
 - [x] **Ordre des zones par glisser-déposer**, avec commandes clavier équivalentes, pour éviter de saisir manuellement des numéros.
 - [x] **Explications des zones vides dans la gestion** : distinguer zone désactivée, catégorie sans contenu publiable et module source désactivé ; conserver une page publique sans blocs vides ni messages techniques.
-- [ ] **Évaluation de la circulation depuis l’accueil** : utiliser le rapport d’expositions et de clics existant avant de modifier la pondération. Prévoir un volume de données suffisant ; ne pas changer le tirage sur quelques clics seulement. Ce point rejoint la phase d’ajustement déjà prévue.
+- [x] **Évaluation de la circulation depuis l’accueil** (hors périmètre de P3 depuis le 7 décembre 2026 : projet Univers Guitare ; P3 fournit seulement le rapport d’expositions et de clics) : utiliser le rapport d’expositions et de clics existant avant de modifier la pondération. Prévoir un volume de données suffisant ; ne pas changer le tirage sur quelques clics seulement. Ce point rejoint la phase d’ajustement déjà prévue.
 
-Statut : séparation des espaces et fonctions de composition Accueil 1.1.0 livrées. L’évaluation des mesures et l’ajustement de la pondération restent ouverts. Ne pas ajouter de « méta-news » pour alimenter artificiellement l’accueil.
+Statut : séparation des espaces et fonctions de composition Accueil 1.1.0 livrées. L’évaluation des mesures et l’ajustement de la pondération relèvent du projet Univers Guitare (décision de Marc, 7 décembre 2026). Ne pas ajouter de « méta-news » pour alimenter artificiellement l’accueil.
 
 ## Regroupement dans Configuration — validation du 12 novembre 2026
 
