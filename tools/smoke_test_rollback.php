@@ -25,13 +25,14 @@ function rollbackRefused(callable $operation, string $message): void
     try { $operation(); } catch (RuntimeException) { return; }
     throw new RuntimeException($message);
 }
-function rollbackController(string $root, string $role, string $method, array $post, string $language = 'fr'): string
+function rollbackController(string $root, string $role, string $method, array $post, string $language = 'fr', bool $intervention = true): string
 {
     $user = $role === 'anonymous' ? null : new class($role) {
         public function __construct(private string $role) {}
         public function isAdmin(): bool { return $this->role === 'admin'; }
         public function isRedactor(): bool { return $this->role === 'editor'; }
         public function pseudo(): string { return 'test-admin'; }
+        public function authVersion(): int { return 1; }
     };
     $repositories = new class {
         public function contentSafety(): object { return new stdClass(); }
@@ -50,6 +51,7 @@ function rollbackController(string $root, string $role, string $method, array $p
     $argument = ['Admin', 'safety', 'rollback']; $requestId = 'test-request';
     $_SERVER['REQUEST_METHOD'] = $method;
     $_SESSION = ['csrf_token' => 'test-token']; $_POST = $post;
+    if ($intervention) { $_SESSION['intervention'] = ['pseudo' => 'test-admin', 'auth_version' => 1, 'until' => time() + 900]; }
     require $root . '/var/modules/safety/config.php';
     return $template->render();
 }
@@ -146,6 +148,8 @@ try {
         rollbackCheck(str_contains($html, 'name="confirm_delete_point" value="yes" required'), 'Confirmation absent from template.');
         rollbackCheck(str_contains($html, '0.8.3-rc3'), 'Saved version missing from table.');
     }
+    rollbackController($root, 'admin', 'POST', $post, 'fr', false);
+    rollbackCheck(count(UpdateSafety::listRollbackPoints($root)) === 1, 'Deletion without the intervention mode went through.');
     $html = rollbackController($root, 'admin', 'POST', $post);
     rollbackCheck(str_contains($html, 'Point de restauration supprimé définitivement.') && UpdateSafety::listRollbackPoints($root) === [], 'Confirmed controller deletion failed.');
     echo "PASS controller: admin-only POST, CSRF, explicit confirmation, French/English rendering.\n";

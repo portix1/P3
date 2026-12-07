@@ -20,7 +20,8 @@ function themeAdminAssert(bool $ok, string $label): void { if (!$ok) { throw new
 function themeAdminRender(string $root, array $post = [], string $method = 'POST', bool $admin = true, string $lang = 'fr'): string {
     $_LANG = []; require $root . '/var/lang/' . $lang . '.php';
     $translator = new Portix\Support\Translator($_LANG);
-    $user = new class($admin) { public function __construct(private bool $admin) {} public function isAdmin(): bool { return $this->admin; } };
+    $user = new class($admin) { public function __construct(private bool $admin) {} public function isAdmin(): bool { return $this->admin; } public function pseudo(): string { return 'fixture-admin'; } public function authVersion(): int { return 1; } };
+    $_SESSION['intervention'] = ['pseudo' => 'fixture-admin', 'auth_version' => 1, 'until' => time() + 900];
     $CONFIG = ['lang' => $lang, 'template' => 'six-cordes', 'defaultpage' => 'news.html', 'title' => 'Test thèmes'];
     $template = new Portix\View\Template($root . '/var/admin/templates/themes.tpl');
     foreach ($_LANG as $key => $value) { $template->set($key, $value); }

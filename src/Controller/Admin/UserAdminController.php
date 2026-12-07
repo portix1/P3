@@ -214,6 +214,9 @@ final class UserAdminController
                 if ($pseudo === $actor->pseudo() && !(bool) $draft['is_admin']) {
                     throw new RuntimeException('users_self_admin');
                 }
+                if ($account->isAdmin() && !(bool) $draft['is_admin']) {
+                    \PortixSecurity::requireIntervention($actor, 'Admin-users-edit-' . rawurlencode($pseudo) . '.html');
+                }
                 $this->assertEmailFree((string) $draft['email'], $pseudo);
                 $this->users->updateAccount(
                     $pseudo,
@@ -291,6 +294,7 @@ final class UserAdminController
     {
         try {
             \PortixSecurity::requirePostWithCsrf();
+            \PortixSecurity::requireIntervention($actor, 'Admin-users.html');
             $pseudo = $this->pseudoFromRoute($arguments);
             if ($pseudo === $actor->pseudo()) {
                 throw new RuntimeException('users_self_delete');

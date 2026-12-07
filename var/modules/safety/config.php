@@ -13,6 +13,7 @@ if (isset($_POST['safety_action'])) {
     try {
         PortixSecurity::requirePostWithCsrf();
         $action=(string)$_POST['safety_action'];
+        if (in_array($action,['delete_trash','restore_point','delete_point'],true)) { PortixSecurity::requireIntervention($user); }
         if ($action==='settings') {
             $days=(int)($_POST['trash_days'] ?? 30); $limit=(int)($_POST['revision_limit'] ?? 20);
             if ($days<1 || $days>90 || $limit<1 || $limit>100) throw new RuntimeException('safety_invalid_settings');

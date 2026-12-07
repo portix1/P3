@@ -86,6 +86,7 @@ if (isset($_POST['langage'])) {
 
     try {
         PortixSecurity::requirePostWithCsrf();
+        if ($configSection === 'mail') { PortixSecurity::requireIntervention($user); }
         if ($seoXAccount !== '' && preg_match('/^[A-Za-z0-9_]{1,15}$/', $seoXAccount) !== 1) {
             throw new InvalidArgumentException($translator->text('config_seo_x_account_invalid'));
         }

@@ -90,6 +90,8 @@ try {
     $auth = ['Content-Type: application/x-www-form-urlencoded', 'Cookie: ' . ($cookie[1] ?? '')];
     $logged = $request('/login.html', 'POST', http_build_query(['pseudo' => 'admin', 'pass' => 'test-modmgr-password', 'csrf_token' => $token[1] ?? '']), $auth);
     if (preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi', implode("\n", $logged[2]), $cookie)) { $auth[1] = 'Cookie: ' . $cookie[1]; }
+    require __DIR__ . '/fixtures/open_intervention.php';
+    p3OpenIntervention($request, $auth, 'test-modmgr-password');
     $page = static function () use ($request, $auth): array { return $request('/Admin-config-modules.html', 'GET', '', $auth); };
     $csrf = static function (string $html): string { preg_match('/name="csrf_token" value="([^"]+)"/', $html, $m); return $m[1] ?? ''; };
     $post = static function (array $fields) use ($request, $auth, $page, $csrf): array {

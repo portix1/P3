@@ -81,6 +81,8 @@ try {
     $auth=['Content-Type: application/x-www-form-urlencoded','Cookie: '.($cookie[1]??'')];
     $logged=$request('/login.html','POST',http_build_query(['pseudo'=>'admin','pass'=>'test-home-password','csrf_token'=>$token[1]??'']),$auth);
     if (preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi',implode("\n",$logged[2]),$cookie)) { $auth[1]='Cookie: '.$cookie[1]; }
+    require __DIR__.'/fixtures/open_intervention.php';
+    p3OpenIntervention($request,$auth,'test-home-password');
     $categoryId = $repos->downloads()->createCategory('Guides', 'guides', '');
     $downloadSource = $fixture . '/tmp/download-fixture.pdf';
     file_put_contents($downloadSource, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n");

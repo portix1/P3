@@ -161,6 +161,12 @@ $canAccessAdmin = $isAdmin || $isRedactor;
 $template->set('is_admin', $isAdmin ? '1' : '0');
 $template->set('is_redactor', $isRedactor ? '1' : '0');
 $template->set('can_access_admin', $canAccessAdmin ? '1' : '0');
+$interventionLeft = $isAdmin ? PortixSecurity::interventionRemaining($user) : 0;
+$template->set('intervention_banner_on', $interventionLeft > 0 ? '1' : '0');
+$template->set('intervention_minutes', (string) (int) ceil($interventionLeft / 60));
+foreach (['banner', 'close', 'link'] as $interventionLabel) {
+    $template->set('intervention_banner_' . $interventionLabel, $translator->text('intervention_banner_' . $interventionLabel));
+}
 $isAuthenticated = !($user instanceof \Portix\Domain\AnonymousUser);
 $template->set('is_authenticated', $isAuthenticated ? '1' : '0');
 $template->set('has_auxiliary_sidebar', ($template->rows('menu1') !== [] || $template->rows('menu2') !== []) ? '1' : '0');
@@ -172,7 +178,7 @@ $adminAreaClass = 'admin-area-dashboard';
 if ($route === 'Admin' && $adminRoute !== '') {
     if ($adminRoute === 'news') {
         $adminAreaClass = 'admin-area-content';
-    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics'], true)) {
+    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'intervention'], true)) {
         $adminAreaClass = 'admin-area-config';
     } else {
         $adminAreaModule = $repositories->modules()->findByPrefix($adminRoute);
@@ -345,6 +351,15 @@ if ($canAccessAdmin && $route === 'Admin') {
             } else {
                 http_response_code(403);
                 $template->setSlot('main', './var/admin/templates/not-found.tpl');
+            }
+            break;
+
+        case 'intervention':
+            if ($isAdmin) {
+                include './includes/intervention.php';
+            } else {
+                http_response_code(403);
+                $template->setSlot('main', './var/admin/templates/access-denied.tpl');
             }
             break;
 

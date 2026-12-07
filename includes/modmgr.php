@@ -69,6 +69,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         PortixSecurity::requirePostWithCsrf();
 
         $action = (string) ($_POST['module_action'] ?? '');
+        // Removing or adding code, or erasing a module's data, needs the intervention mode.
+        if (in_array($action, array('uninstall', 'uninstall_confirm', 'purge', 'upload'), true)) {
+            PortixSecurity::requireIntervention($user);
+        }
         if (in_array($action, array('enable', 'disable'), true)) {
             $prefix = trim((string) ($_POST['prefix'] ?? ''));
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {

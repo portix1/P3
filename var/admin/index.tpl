@@ -197,6 +197,11 @@
     {% endif %}
 
     <main class="admin-content" id="admin-content" tabindex="-1">
+        {% if intervention_banner_on == "1" %}
+        <div class="intervention-banner" role="status"><strong>{{ intervention_banner_banner }}</strong> {{ intervention_minutes }} min
+            <form action="Admin-intervention.html" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="intervention_action" value="close" /><button type="submit">{{ intervention_banner_close }}</button></form>
+        </div>
+        {% endif %}
         {% if ux_active_area %}
         <nav class="ux-breadcrumb" aria-label="{{ ui_breadcrumb }}"><a href="Admin.html">{{ ui_dashboard }}</a><span aria-hidden="true">›</span><a href="Admin-{{ ux_active_area }}.html">{{ ux_active_label }}</a>{% if ux_breadcrumb_group_url %}<span aria-hidden="true">›</span><a href="{{ ux_breadcrumb_group_url }}">{{ ux_breadcrumb_group_label }}</a>{% endif %}{% if ux_breadcrumb_leaf %}<span aria-hidden="true">›</span><span>{{ ux_breadcrumb_leaf }}</span>{% endif %}</nav>
         {% endif %}

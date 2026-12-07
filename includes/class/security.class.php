@@ -31,6 +31,87 @@ final class PortixSecurity
         return (string) $scope . ':' . hash('sha256', (string) $value);
     }
 
+    /** How long the intervention mode stays open, with no automatic extension. */
+    public const INTERVENTION_SECONDS = 900;
+
+    /**
+     * Intervention mode (like "sudo"): risky actions need the password to have been typed again
+     * in the last 15 minutes. The state lives in the session and is tied to the account and to
+     * its auth_version, so signing out or changing the password closes it.
+     */
+    public static function interventionRemaining($user): int
+    {
+        $state = $_SESSION['intervention'] ?? null;
+        if (!is_array($state) || !is_object($user) || !method_exists($user, 'pseudo') || !method_exists($user, 'authVersion')) {
+            return 0;
+        }
+        if (($state['pseudo'] ?? null) !== $user->pseudo() || (int) ($state['auth_version'] ?? 0) !== $user->authVersion()) {
+            return 0;
+        }
+        return max(0, (int) ($state['until'] ?? 0) - time());
+    }
+
+    public static function interventionIsOpen($user): bool
+    {
+        return self::interventionRemaining($user) > 0;
+    }
+
+    /** Call only after the password has been checked. */
+    public static function openIntervention($user): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_regenerate_id(true);
+        }
+        $_SESSION['intervention'] = [
+            'pseudo' => $user->pseudo(),
+            'auth_version' => $user->authVersion(),
+            'until' => time() + self::INTERVENTION_SECONDS,
+        ];
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            self::rotateCsrfToken();
+        }
+    }
+
+    public static function closeIntervention(): void
+    {
+        unset($_SESSION['intervention']);
+    }
+
+    /** Back-office addresses only (relative, never an external site). */
+    public static function safeInterventionReturn($url): string
+    {
+        $url = is_string($url) ? trim($url) : '';
+        if (preg_match('/^Admin(?:-[A-Za-z0-9_%.]+)*\.html(?:\?[A-Za-z0-9_=&.%-]*)?(?:#[A-Za-z0-9_-]*)?$/D', $url) !== 1) {
+            return 'Admin.html';
+        }
+        return $url;
+    }
+
+    public static function interventionUrl($returnUrl = ''): string
+    {
+        return 'Admin-intervention.html?retour=' . rawurlencode(self::safeInterventionReturn($returnUrl));
+    }
+
+    /**
+     * Stops a risky action unless the intervention mode is open. On the web the person is sent to
+     * the opening screen (the action is not run and is to be started again afterwards); in tests
+     * (CLI) an exception is thrown instead.
+     */
+    public static function requireIntervention($user, $returnUrl = '')
+    {
+        if (self::interventionIsOpen($user)) {
+            return;
+        }
+        if (PHP_SAPI === 'cli') {
+            throw new \RuntimeException('intervention_required');
+        }
+        if ($returnUrl === '') {
+            $returnUrl = basename((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
+        }
+        header('Location: ' . self::interventionUrl((string) $returnUrl), true, 303);
+        exit;
+    }
+
     public static function csrfToken()
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {

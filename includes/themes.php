@@ -16,6 +16,7 @@ if (isset($_POST['themes_action'])) {
         PortixSecurity::requirePostWithCsrf();
         if ($themePackages === null) { throw new RuntimeException($translator->text('themes_upload_invalid')); }
         $action = (string) $_POST['themes_action'];
+        if (in_array($action, ['analyse', 'install', 'restore'], true)) { PortixSecurity::requireIntervention($user); }
         if ($action === 'analyse') {
             $upload = $_FILES['theme_archive'] ?? null;
             if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($upload['tmp_name'] ?? ''))) { throw new RuntimeException($translator->text('themes_upload_invalid')); }

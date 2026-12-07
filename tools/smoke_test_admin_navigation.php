@@ -134,7 +134,7 @@ try {
     $safetyGroup = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === 'safety'))[0];
     navigationCheck(count($safetyGroup['children']) === 2, 'Protection des contenus regroupée aussi');
     $coreGroup = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === ''))[0];
-    navigationCheck(count($coreGroup['children']) === 7, 'Fonctions du moteur regroupées');
+    navigationCheck(count($coreGroup['children']) === 8, 'Fonctions du moteur regroupées');
     $single = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === 'menu'))[0];
     navigationCheck($single['url'] === 'Admin-menu.html' && $single['children'] === [], 'Fonction unique accessible directement');
     $activeGroups = AdminNavigation::configurationGroups(

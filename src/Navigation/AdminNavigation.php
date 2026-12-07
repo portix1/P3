@@ -39,6 +39,7 @@ final class AdminNavigation
             $add('configuration', 'ux_seo', 'Admin-config-seo.html', 'search');
             $add('configuration', 'ux_mail', 'Admin-config-mail.html', 'mail');
             $add('configuration', 'diagnostics_nav', 'Admin-diagnostics.html', 'activity');
+            $add('configuration', 'intervention_nav', 'Admin-intervention.html', 'triangle-alert');
         }
 
         $places = [
