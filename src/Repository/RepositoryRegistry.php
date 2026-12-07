@@ -15,6 +15,7 @@ final class RepositoryRegistry
     private InsightRepository $insights;
     private ContactRepository $contact;
     private ContentSafetyRepository $contentSafety;
+    private InvitationRepository $invitations;
 
     public function __construct(Database $database)
     {
@@ -27,6 +28,7 @@ final class RepositoryRegistry
         $this->insights = new InsightRepository($pdo);
         $this->contact = new ContactRepository($pdo);
         $this->contentSafety = new ContentSafetyRepository($pdo);
+        $this->invitations = new InvitationRepository($pdo);
     }
 
     public function users(): UserRepository { return $this->users; }
@@ -37,4 +39,5 @@ final class RepositoryRegistry
     public function insights(): InsightRepository { return $this->insights; }
     public function contact(): ContactRepository { return $this->contact; }
     public function contentSafety(): ContentSafetyRepository { return $this->contentSafety; }
+    public function invitations(): InvitationRepository { return $this->invitations; }
 }

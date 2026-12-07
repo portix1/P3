@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 13;
+    private const VERSION = 14;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -79,6 +79,7 @@ final class Migrator
                 case 11: $this->moveEventLogsToEngine($pdo); break;
                 case 12: $this->addArticleContentUpdatedAt($pdo); break;
                 case 13: $this->createModuleSyncStateSchema($pdo); break;
+                case 14: $this->createInvitationSchema($pdo); $this->addUserLastLogin($pdo); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -167,6 +168,8 @@ final class Migrator
         $this->addUserAuthenticationVersion($pdo);
         $this->createRateLimitSchema($pdo);
         $this->createContentSafetySchema($pdo);
+        $this->createInvitationSchema($pdo);
+        $this->addUserLastLogin($pdo);
     }
 
     /**
@@ -328,6 +331,37 @@ final class Migrator
         $pdo->exec('CREATE INDEX idx_downloads_category ON downloads (category_id, status, position, id)');
         $this->registerOwnership($pdo, 'dwl', 'download_categories');
         $this->registerOwnership($pdo, 'dwl', 'downloads');
+    }
+
+    /**
+     * P3 1.4.0: invitations to join the site. Only the SHA-256 of the token is stored; the
+     * link itself is shown once to the person who invites.
+     */
+    private function createInvitationSchema(PDO $pdo): void
+    {
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS user_invitations ('
+            . 'id INTEGER PRIMARY KEY AUTOINCREMENT, token_hash TEXT NOT NULL UNIQUE, '
+            . 'email TEXT NOT NULL, first_name TEXT NOT NULL DEFAULT \'\', '
+            . 'role TEXT NOT NULL CHECK (role IN (\'redactor\', \'autonomous\', \'admin\')), '
+            . 'categories TEXT NOT NULL DEFAULT \'[]\', invited_by TEXT NOT NULL, '
+            . 'created_at TEXT NOT NULL, expires_at TEXT NOT NULL, '
+            . 'accepted_at TEXT, accepted_pseudo TEXT, revoked_at TEXT)'
+        );
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_user_invitations_email ON user_invitations (email)');
+    }
+
+    private function addUserLastLogin(PDO $pdo): void
+    {
+        if (!$this->tableExists($pdo, 'users')) {
+            return;
+        }
+        foreach ($pdo->query('PRAGMA table_info(users)')->fetchAll() as $column) {
+            if ((string) ($column['name'] ?? '') === 'last_login_at') {
+                return;
+            }
+        }
+        $pdo->exec('ALTER TABLE users ADD COLUMN last_login_at TEXT');
     }
 
     private function addUserAuthenticationVersion(PDO $pdo): void
