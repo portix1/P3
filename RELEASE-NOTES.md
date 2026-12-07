@@ -1,4 +1,6 @@
-# P3 1.3.3 — aperçus de partage : balises aussi pour les thèmes déjà installés (candidate)
+# P3 1.3.3 — aperçus de partage : balises aussi pour les thèmes déjà installés (publiée)
+
+**Publiée le 7 décembre 2026** (release `v1.3.3`, commit `93ed868`), après fusion dans `main` sur accord de Marc ; archive construite par la CI (run 47846605340), signée par Marc. Empreinte SHA-256 de `P3-1.3.3.zip` : `4c95293b1ecbe68320d506484e03d4331e1d8848711d6a3cff1e5ce466c28172`. Signature et empreinte revérifiées après téléchargement ; 688 fichiers de l'archive identiques au commit testé. Installée sur Univers Guitare le 7 décembre 2026 ; contrôle public du même jour : `og:locale`, `og:image:secure_url`, `og:image:alt`, `og:image:width` et `og:image:height` sur l'accueil, et en plus `article:published_time`, `article:modified_time` et `author` sur un article.
 
 Constat de Marc le 7 décembre 2026 après l'installation de la 1.3.2 : les nouvelles balises n'apparaissaient pas sur universguitare.be. Cause : une mise à jour du moteur ne remplace jamais `var/templates/` (les thèmes appartiennent au site), donc le thème installé n'avait pas reçu la ligne `meta_social_extra` ajoutée à son `index.tpl`. Le moteur insère maintenant lui-même le bloc avant `</head>` lorsque le thème actif ne l'affiche pas (`PageMetadata::withSocialTags()`), sans doublon pour les thèmes qui l'affichent. Aucune action sur les thèmes n'est nécessaire. Test ajouté dans `tools/smoke_test_social_tags.php`.
 
