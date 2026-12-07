@@ -90,7 +90,7 @@ try {
 
     // 2. Mise à jour du moteur : le desc.csv livré (avec share_media) est rattrapé sans migration dédiée.
     file_put_contents($descriptor, $current);
-    $synchronizer->synchronizeIfNeeded('1.4.0');
+    $synchronizer->synchronizeIfNeeded('1.3.2');
     mediaCheck(in_array('share_media', mediaColumns($pdo), true), 'colonne share_media rattrapée sur le site existant');
     $existing = $repository->find($id);
     mediaCheck(is_array($existing) && ($existing['title'] ?? '') === 'Ancien article' && (string) ($existing['share_media'] ?? '') === '', 'article existant conservé, média vide');

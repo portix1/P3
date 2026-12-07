@@ -1,4 +1,4 @@
-# P3 1.4.0 — aperçus de partage : Open Graph et cartes X complétés (candidate)
+# P3 1.3.2 — aperçus de partage : Open Graph et cartes X complétés (candidate)
 
 Demande de Marc du 7 décembre 2026 (item « Aperçus de partage » de la feuille de route). Le moteur produisait déjà les balises de base ; ce lot comble les manques. [Spécification](docs/specification-apercus-partage.md).
 
