@@ -88,7 +88,7 @@ try {
         'articles_has_breadcrumb', 'articles_has_navigation',
         'articles_total', 'articles_published', 'articles_form_title',
         'articles_form_action', 'articles_message', 'articles_title_value',
-        'articles_slug_value', 'articles_body_value', 'articles_author_value', 'articles_featured_image_value',
+        'articles_slug_value', 'articles_body_value', 'articles_author_value', 'articles_featured_image_value', 'articles_share_media_value',
         'articles_summary_value',
         'articles_preview_action', 'articles_toc',
         // Controller-provided values, never translation keys.
@@ -123,7 +123,7 @@ try {
         'users_admin_checked', 'users_redactor_checked',
         'login_message', 'menu_message',
         'meta_canonical', 'meta_description', 'meta_has_canonical',
-        'meta_has_description', 'meta_has_image', 'meta_image', 'meta_has_json_ld', 'meta_json_ld', 'meta_og_type', 'meta_robots',
+        'meta_has_description', 'meta_has_image', 'meta_image', 'meta_has_json_ld', 'meta_json_ld', 'meta_has_social_extra', 'meta_social_extra', 'meta_og_type', 'meta_robots',
         'contact_admin_message', 'contact_can_configure', 'contact_conversation_subject',
         'contact_error', 'contact_id', 'contact_inbox_current', 'contact_is_open',
         'contact_notification_email', 'contact_recipient_name', 'contact_retention_days',

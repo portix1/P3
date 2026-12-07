@@ -13,7 +13,7 @@
     ],
     "variant_of": null,
     "files": {
-        "index.tpl": "72a8a92ab10c424aa67c545545b5d8410b0083b976c942948f31905db0745000",
+        "index.tpl": "04c25a977ce58eacbecbabc487cdb7fffc46cdf23d69d4cfd7bf51022aecc009",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
         "style.css": "3fd1d4f2fd7d29ef4f77607a8a0d4fa4edc05c08692defac821137ea3f5c2f85",

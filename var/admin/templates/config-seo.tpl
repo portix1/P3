@@ -34,6 +34,11 @@
         <input type="text" name="seo_default_image" value="{{ seo_default_image }}" maxlength="500" placeholder="var/uploads/images/social.webp" />
         <small>{{ config_seo_default_image_help }}</small>
     </label>
+    <label>
+        <span>{{ config_seo_x_account }}</span>
+        <input type="text" name="seo_x_account" value="{{ seo_x_account }}" maxlength="16" placeholder="monsite" pattern="@?[A-Za-z0-9_]{1,15}" />
+        <small>{{ config_seo_x_account_help }}</small>
+    </label>
 </div>
 <div class="form-actions"><button type="submit" data-admin-icon="circle-check" title="{{ config_save }}">{{ config_save }}</button></div>
 </form>

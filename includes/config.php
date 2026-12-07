@@ -14,7 +14,7 @@ if (isset($_POST['ux_section'])) {
     }
     $sectionFields = [
         'identity' => ['conftitle', 'site_url', 'site_description', 'langage', 'defpage'],
-        'seo' => ['seo_home_title', 'seo_home_description', 'seo_default_author', 'seo_publisher_name', 'seo_publisher_logo', 'seo_default_image'],
+        'seo' => ['seo_home_title', 'seo_home_description', 'seo_default_author', 'seo_publisher_name', 'seo_publisher_logo', 'seo_default_image', 'seo_x_account'],
         'mail' => ['mail_sender_name', 'mail_sender_email'],
         'appearance' => ['templ'],
     ];
@@ -80,11 +80,15 @@ if (isset($_POST['langage'])) {
     $seoPublisherName = trim(strip_tags((string) ($_POST['seo_publisher_name'] ?? '')));
     $seoPublisherLogo = trim((string) ($_POST['seo_publisher_logo'] ?? ''));
     $seoDefaultImage = trim((string) ($_POST['seo_default_image'] ?? ''));
+    $seoXAccount = ltrim(trim(strip_tags((string) ($_POST['seo_x_account'] ?? ''))), '@');
     $mailSenderName = trim((string) ($_POST['mail_sender_name'] ?? ''));
     $mailSenderEmail = trim((string) ($_POST['mail_sender_email'] ?? ''));
 
     try {
         PortixSecurity::requirePostWithCsrf();
+        if ($seoXAccount !== '' && preg_match('/^[A-Za-z0-9_]{1,15}$/', $seoXAccount) !== 1) {
+            throw new InvalidArgumentException($translator->text('config_seo_x_account_invalid'));
+        }
         if ($theme !== (string) ($CONFIG['template'] ?? '') && isset($themeById[$theme]) && $themeById[$theme]['compatible'] === false) {
             throw new InvalidArgumentException($translator->text('themes_activation_refused'));
         }
@@ -125,6 +129,7 @@ if (isset($_POST['langage'])) {
                 'seo_publisher_name' => $seoPublisherName,
                 'seo_publisher_logo' => $seoPublisherLogo,
                 'seo_default_image' => $seoDefaultImage,
+                'seo_x_account' => $seoXAccount,
                 'mail_sender_name' => $mailSenderName,
                 'mail_sender_email' => $mailSenderEmail,
             ]);
@@ -167,6 +172,7 @@ $template->set('seo_default_author', (string) ($CONFIG['seo_default_author'] ?? 
 $template->set('seo_publisher_name', (string) ($CONFIG['seo_publisher_name'] ?? ''));
 $template->set('seo_publisher_logo', (string) ($CONFIG['seo_publisher_logo'] ?? ''));
 $template->set('seo_default_image', (string) ($CONFIG['seo_default_image'] ?? ''));
+$template->set('seo_x_account', (string) ($CONFIG['seo_x_account'] ?? ''));
 $template->set('mail_sender_name', (string) ($CONFIG['mail_sender_name'] ?? ''));
 $template->set('mail_sender_email', (string) ($CONFIG['mail_sender_email'] ?? ''));
 

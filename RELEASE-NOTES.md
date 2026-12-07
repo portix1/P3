@@ -1,3 +1,13 @@
+# P3 1.3.2 — aperçus de partage : Open Graph et cartes X complétés (candidate)
+
+Demande de Marc du 7 décembre 2026 (item « Aperçus de partage » de la feuille de route). Le moteur produisait déjà les balises de base ; ce lot comble les manques. [Spécification](docs/specification-apercus-partage.md).
+
+- **Moteur** : `og:locale`, `og:image:secure_url`, `og:image:alt` et `twitter:image:alt`, `og:image:width` et `og:image:height` (images locales uniquement), `article:published_time`, `article:modified_time` et `author` pour les articles, `twitter:site`. Tout est échappé ; une image ou un média hors http(s) ou hors du site est ignoré. Les 15 thèmes affichent le bloc par une seule ligne (`meta_social_extra`).
+- **Réglage** facultatif « Compte X du site » (Configuration › Référencement et partages), vide par défaut ; l'image par défaut reste l'en-tête actuel.
+- **Articles 1.6.0** : champ facultatif « Média de partage » (colonne `share_media`, migrée automatiquement ; incluse dans l'historique et la corbeille) qui alimente `og:video` / `og:audio` avec `:secure_url` et `:type`.
+- **Tests** : `tools/smoke_test_social_tags.php` et `var/modules/articles/tests/smoke_test_share_media.php`, enregistrés dans `validate_release.php`.
+- **À faire par Marc** : vérifier l'aperçu sur Facebook, LinkedIn et X (accueil, article avec et sans image) après publication.
+
 # P3 1.3.1 — recherche approchante bornée et outil de mesure de charge (publiée)
 
 **Publiée le 7 décembre 2026** (release `v1.3.1`, commit `7fea000`), après fusion dans `main` le 6 décembre sur demande de Marc (chantier #61, mesure de la charge en local) ; archive construite par la CI (run 47668943966), signée par Marc. Empreinte SHA-256 de `P3-1.3.1.zip` : `292fd313e7c4ffde69c46850a3ba1a0ff759af698f256cbf07e2376a887c75c4`. Signature (clé officielle `26aa2418…`) et empreinte revérifiées après téléchargement depuis la release ; 685 fichiers de l'archive identiques, octet par octet, au commit testé. Installée sur Univers Guitare le 7 décembre 2026 (confirmation de Marc) ; contrôle public du même jour : la recherche d'un mot avec faute (« fendar ») renvoie bien les résultats approchants de « fender ».

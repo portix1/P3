@@ -206,7 +206,10 @@ final class Application
             (string) ($CONFIG['seo_default_author'] ?? ''),
             (string) ($CONFIG['seo_publisher_name'] ?? ''),
             (string) ($CONFIG['seo_publisher_logo'] ?? ''),
-            $defaultSocialImage
+            $defaultSocialImage,
+            (string) ($CONFIG['seo_x_account'] ?? ''),
+            (string) ($CONFIG['lang'] ?? ''),
+            $this->root
         );
 
         $request = $this->request;
@@ -245,6 +248,9 @@ final class Application
         $template->set('meta_image', $pageMetadata->imageUrl());
         $template->set('meta_has_image', $pageMetadata->imageUrl() !== '' ? '1' : '0');
         $template->set('meta_robots', $pageMetadata->robots());
+        $socialTags = $pageMetadata->socialTags();
+        $template->set('meta_social_extra', \Portix\View\Html::trusted($socialTags));
+        $template->set('meta_has_social_extra', $socialTags !== '' ? '1' : '0');
         $template->set('meta_json_ld', \Portix\View\Html::trusted($pageMetadata->jsonLd()));
         $template->set('meta_has_json_ld', $pageMetadata->jsonLd() !== '' ? '1' : '0');
         if (!$isAdministrationRequest) {

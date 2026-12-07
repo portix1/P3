@@ -22,6 +22,7 @@ final class SiteConfiguration
         'seo_publisher_name' => '',
         'seo_publisher_logo' => '',
         'seo_default_image' => '',
+        'seo_x_account' => '',
         'mail_sender_name' => '',
         'mail_sender_email' => '',
         'debug' => false,

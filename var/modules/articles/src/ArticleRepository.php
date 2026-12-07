@@ -286,7 +286,8 @@ final class ArticleRepository
         string $now,
         string $authorName = '',
         string $featuredImage = '',
-        string $summary = ''
+        string $summary = '',
+        string $shareMedia = ''
     ): int {
         $this->assertCategory($categoryId);
         return $this->transaction(function () use (
@@ -300,13 +301,14 @@ final class ArticleRepository
             $now,
             $authorName,
             $featuredImage,
-            $summary
+            $summary,
+            $shareMedia
         ): int {
             $statement = $this->pdo->prepare(
                 'INSERT INTO articles '
-                . '(category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, '
+                . '(category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, share_media, '
                 . 'published_at, created_at, updated_at) '
-                . 'VALUES (:category_id, :title, :slug, :summary, :body, :status, :position, :created_by, :author_name, :featured_image, '
+                . 'VALUES (:category_id, :title, :slug, :summary, :body, :status, :position, :created_by, :author_name, :featured_image, :share_media, '
                 . ':published_at, :created_at, :updated_at)'
             );
             $statement->execute([
@@ -320,6 +322,7 @@ final class ArticleRepository
                 'created_by' => $createdBy,
                 'author_name' => $authorName,
                 'featured_image' => $featuredImage,
+                'share_media' => $shareMedia,
                 'published_at' => $publishedAt,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -339,7 +342,8 @@ final class ArticleRepository
         string $updatedAt,
         string $authorName = '',
         string $featuredImage = '',
-        ?string $summary = null
+        ?string $summary = null,
+        ?string $shareMedia = null
     ): void {
         $this->assertCategory($categoryId);
         $existing = $this->find($id);
@@ -354,7 +358,7 @@ final class ArticleRepository
         $statement = $this->pdo->prepare(
             'UPDATE articles SET category_id = :category_id, title = :title, slug = :slug, '
             . 'summary = :summary, body = :body, status = :status, author_name = :author_name, '
-            . 'featured_image = :featured_image, published_at = :published_at, position = :position, '
+            . 'featured_image = :featured_image, share_media = :share_media, published_at = :published_at, position = :position, '
             . 'updated_at = :updated_at WHERE id = :id'
         );
         $statement->execute([
@@ -367,6 +371,7 @@ final class ArticleRepository
             'status' => $status,
             'author_name' => $authorName,
             'featured_image' => $featuredImage,
+            'share_media' => $shareMedia ?? (string) ($existing['share_media'] ?? ''),
             'published_at' => $publishedAt,
             'position' => $position,
             'updated_at' => $updatedAt,
