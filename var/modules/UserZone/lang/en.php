@@ -2,6 +2,7 @@
 $_LANG['signin']="SUbscribe";
 $_LANG['pseudo']='ID';
 $_LANG['pswd']="Password";
+$_LANG['login_identifier']="ID or e-mail address";
 $_LANG['email']="Email";
 $_LANG['code']="Copy the code below";
 $_LANG['firstname']="Firstname";

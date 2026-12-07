@@ -58,7 +58,10 @@ if (isset($_POST['pseudo'], $_POST['pass'])) {
             $translator->text('login_wait_prefix') . $remaining . $translator->text('login_wait_suffix')
         );
     } else {
-        $candidate = $repositories->users()->find($candidatePseudo);
+        // The field takes the username or the e-mail address (unique addresses only).
+        $candidate = str_contains($candidatePseudo, '@')
+            ? ($repositories->users()->findUniqueByEmail($candidatePseudo) ?? $repositories->users()->find($candidatePseudo))
+            : $repositories->users()->find($candidatePseudo);
         if ($candidate === null || $candidate->hasLegacyPasswordHash()) {
             // Same cost whether the account exists or not.
             PortixSecurity::equalizePasswordWork((string) $_POST['pass']);
@@ -69,21 +72,23 @@ if (isset($_POST['pseudo'], $_POST['pass'])) {
             }
             $template->set('csrf_token', PortixSecurity::rotateCsrfToken());
             \Portix\Preview\SessionPreviewStore::clear();
+            $accountPseudo = $candidate->pseudo();
             if ($candidate->passwordNeedsUpgrade()) {
                 $repositories->users()->updatePassword(
-                    $candidatePseudo,
+                    $accountPseudo,
                     password_hash((string) $_POST['pass'], PASSWORD_DEFAULT)
                 );
-                $candidate = $repositories->users()->find($candidatePseudo);
+                $candidate = $repositories->users()->find($accountPseudo);
             }
-            $_SESSION['user_nick'] = $candidatePseudo;
+            $repositories->users()->recordLogin($accountPseudo);
+            $_SESSION['user_nick'] = $accountPseudo;
             $_SESSION['authenticated'] = true;
             $_SESSION['auth_version'] = $candidate->authVersion();
             unset($_SESSION['pass']);
             $authenticated = true;
-            $userPseudo = $candidatePseudo;
+            $userPseudo = $accountPseudo;
             PortixSecurity::clearLoginFailures($candidatePseudo);
-            $portixEventLogger->audit($candidatePseudo, 'user.login', 'session', [], $requestId);
+            $portixEventLogger->audit($accountPseudo, 'user.login', 'session', [], $requestId);
             if ($authRoute === 'login') {
                 header('Location: ./');
                 exit;

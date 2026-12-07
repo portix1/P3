@@ -50,6 +50,12 @@ final class UserAccount
         return ArticlePermissions::decode((string) ($this->row['article_permissions'] ?? '{}'));
     }
 
+    /** UTC date of the last sign-in, or an empty string if the person never signed in since 1.4.0. */
+    public function lastLoginAt(): string
+    {
+        return (string) ($this->row['last_login_at'] ?? '');
+    }
+
     public function authVersion(): int
     {
         return max(1, (int) ($this->row['auth_version'] ?? 1));

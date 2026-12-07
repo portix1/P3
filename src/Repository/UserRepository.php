@@ -61,6 +61,13 @@ final class UserRepository
         return is_array($row) ? new UserAccount($row) : null;
     }
 
+    /** Remembers when the person last signed in (shown in the list of people). */
+    public function recordLogin(string $pseudo): void
+    {
+        $statement = $this->pdo->prepare('UPDATE users SET last_login_at = :now WHERE pseudo = :pseudo');
+        $statement->execute(['now' => gmdate('Y-m-d H:i:s'), 'pseudo' => $pseudo]);
+    }
+
     public function findUniqueByEmail(string $email): ?UserAccount
     {
         $email = trim($email);

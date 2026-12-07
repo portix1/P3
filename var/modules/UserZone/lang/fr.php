@@ -2,6 +2,7 @@
 $_LANG['signin']="S'inscrire";
 $_LANG['pseudo']='Pseudo';
 $_LANG['pswd']="Mot de passe";
+$_LANG['login_identifier']="Identifiant ou adresse e-mail";
 $_LANG['email']="Adresse &eacute;lectronique";
 $_LANG['code']="Veuiller copier le code ci-dessous";
 $_LANG['firstname']="Pr&eacute;nom";
