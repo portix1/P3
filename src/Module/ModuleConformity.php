@@ -143,7 +143,8 @@ final class ModuleConformity
             RecursiveIteratorIterator::SELF_FIRST
         );
         foreach ($iterator as $entry) {
-            $relative = substr($entry->getPathname(), strlen($directory) + 1);
+            // Windows gives "tests\x.php": every rule below compares paths written with "/".
+            $relative = str_replace('\\', '/', substr($entry->getPathname(), strlen($directory) + 1));
             if (++$count > self::MAX_FILES) {
                 $this->add(self::REFUSE, 'too_many_files', '', (string) self::MAX_FILES);
                 break;

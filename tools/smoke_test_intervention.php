@@ -200,6 +200,7 @@ try {
     }
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    if ($error instanceof Portix\Module\ModuleConformityError) { fwrite(STDERR, json_encode($error->findings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL); }
     $status = 1;
 } finally {
     if (is_resource($server)) { proc_terminate($server); proc_close($server); }
