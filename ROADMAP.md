@@ -87,7 +87,7 @@ La [revue des consignes](docs/consignes-p3.md) rapproche les décisions Drive, l
 - [x] Pour X, générer `twitter:card` (`summary_large_image` avec une image adaptée, `summary` sinon), `twitter:title`, `twitter:description` et `twitter:image` à partir des mêmes données. Réutiliser les champs existants pour éviter une double saisie.
 - [ ] Vérifier l’aperçu sur Facebook, LinkedIn et X pour l’accueil et les articles avec et sans image principale. Contrôler l’image par défaut, l’accès public aux médias et l’absence de balises contradictoires entre le moteur et le thème.
 
-Réalisé dans 1.3.2 (candidate) avec Articles 1.6.0 : `og:video` et `og:audio` sont alimentés par le champ facultatif « Média de partage » de l'article ; compte X en réglage facultatif. La vérification sur Facebook, LinkedIn et X reste à faire par Marc après publication. Les essais sur LWS ne sont pas prévus pour l'instant.
+Réalisé et publié dans 1.3.2 (7 décembre 2026) avec Articles 1.6.0 : `og:video` et `og:audio` sont alimentés par le champ facultatif « Média de partage » de l'article ; compte X en réglage facultatif. La vérification sur Facebook, LinkedIn et X reste à faire par Marc après publication. Les essais sur LWS ne sont pas prévus pour l'instant.
 
 ## Configuration par module — réalisation du 20 novembre 2026
 

@@ -1,4 +1,6 @@
-# P3 1.3.2 — aperçus de partage : Open Graph et cartes X complétés (candidate)
+# P3 1.3.2 — aperçus de partage : Open Graph et cartes X complétés (publiée)
+
+**Publiée le 7 décembre 2026** (release `v1.3.2`, commit `7c281ac`), après fusion dans `main` sur accord de Marc ; archive construite par la CI (run 47835904723), signée par Marc. Empreinte SHA-256 de `P3-1.3.2.zip` : `b557db0ccd0b0fa9932b5b6fcaca19452cc2d0ca7a0aeab4d0162c91c99d12d7`. Signature (clé officielle) et empreinte revérifiées après téléchargement depuis la release ; 688 fichiers de l'archive identiques, octet par octet, au commit testé.
 
 Demande de Marc du 7 décembre 2026 (item « Aperçus de partage » de la feuille de route). Le moteur produisait déjà les balises de base ; ce lot comble les manques. [Spécification](docs/specification-apercus-partage.md).
 
