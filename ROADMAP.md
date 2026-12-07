@@ -10,8 +10,8 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 - [x] Statistiques 2.1.0 ([#65](https://github.com/portix1/P3/pull/65)) : provenance classée et passages des robots et des IA. [Cadrage](docs/statistiques-2-1.md). Essai local et installation sur Univers Guitare par Marc le 27 novembre ; fusion le 29 novembre.
 - [x] Classement de l'accueil aligné sur le code 1.0.0 : Composer et Résultats en Administration, Réglages en Configuration (arbitrage délégué par Marc le 26 novembre). Documentation corrigée le 27 novembre.
 - [x] Téléchargements et Affiliation classés en Administration dans la 1.0.0 ; mentions « classement à corriger » retirées.
-- [ ] Propositions ouvertes dépassées à fermer par Marc : #45, #54, #56, #57, #58 (contenu dans `main`) ; #7, #46, #48 (remplacées par des versions ultérieures). #42 (README anglais, campagne de bêta-test, modèles de signalement) : à reprendre ou fermer.
-- [ ] Catalogue autonome : retirer Articles, livré avec le moteur seulement jusqu'à la distribution découplée (décision du 29 novembre).
+- [x] Propositions dépassées #45, #54, #56, #57, #58, #7, #46, #48 et #42 : toutes fermées (vérifié le 7 décembre 2026). Restent ouvertes, en brouillon : #61 (feuille de route de charge), #62 (Download Manager 2.0) et #64 (distribution découplée).
+- [x] Catalogue autonome : retirer Articles, livré avec le moteur seulement jusqu'à la distribution découplée (décision du 29 novembre). Réalisé dans 1.1.0 : Articles reste un module à part entière, livré avec le moteur, désactivable mais non désinstallable (`ModuleManifest::BUNDLED_PREFIXES`) ; il n'est simplement plus proposé dans le catalogue autonome des modules téléchargeables.
 - [x] Diagnostics : comptes encore au format MD5 nommés, réinitialisation manuelle par l'administrateur s'ils ne se reconnectent pas (décision du 29 novembre ; 1.0.2).
 - [x] 1.0.2 publiée le 30 novembre 2026 (#72) : signalements #68 (écran de connexion), #69 (liste des articles), #70 (titres d'onglets) et Articles 1.5.0 (auteur et dates sous le titre, réglables ; case « Signaler cette mise à jour aux lecteurs » cochée par défaut ; décisions de Marc du 29 novembre). Essai par Marc, archive signée ; installation sur Univers Guitare à confirmer.
 - [x] 1.0.3 publiée le 30 novembre 2026 : emplacements partagés (`addSlot`), point d'accroche `PublicPageHook`, Articles 1.5.1, Actualités 1.0.2 et module Partage social 1.0.0 (premier lot du contrat 1.1). Essai de Marc en local puis en production le 30 novembre (« ça fonctionne en prod ») ; fusion autorisée par Marc le 30 novembre. Archive signée par Marc, release v1.0.3.
@@ -164,10 +164,10 @@ La 0.9.3 est publiée et déployée selon le mainteneur. Branche distincte `fix/
 
 Source : synthèse transmise par Marc le 14 novembre 2026 ; audit statique, sans exécution des tests PHP. Rapport complet AUDIT-P3-0.9.2.md non fourni à ce stade. Références auditées selon OpenCode : release v0.9.2 au commit b608a8e et main au commit 3c68ae6 (+18 commits). Vérifier l'état réel du dépôt avant intervention. Bilan initial : 5 fermés, 2 partiels (5, 13), 6 ouverts (6, 7, 9, 10, 11, 12), 1 acceptable. Récupérer les rapports complets pour qualifier les constats anciens sans les inventer.
 
-- [ ] N1 : inclure la protection var/private/.htaccess dans la distribution et les mises à jour ; vérifier le refus HTTP effectif des données privées.
-- [ ] N2 : distinguer les protections HTTP gérées par P3 des réglages propres à l'hébergeur ; appliquer les correctifs de sécurité sans écraser les redirections ou réglages LWS ; sauvegarde, tests et rollback.
-- [ ] N3 : identifier distinctement code de développement et artefact publié ; vérifier tag, version, commit et provenance ; interdire la publication de deux contenus différents sous une même version.
-- [ ] N4 : définir et implémenter une authentification indépendante des artefacts du cœur (signature avec clé de confiance ancrée, gestion des clés et procédure de rotation) ; valider les modalités avant activation. SHA-256 de même origine ne garantit pas l'authenticité.
+- [x] N1 : inclure la protection var/private/.htaccess dans la distribution et les mises à jour ; vérifier le refus HTTP effectif des données privées. Fait : `var/private/.htaccess` figure dans `CoreUpdater::MANAGED_HTTP_FILES` (vérifié le 7 décembre 2026).
+- [x] N2 : distinguer les protections HTTP gérées par P3 des réglages propres à l'hébergeur ; appliquer les correctifs de sécurité sans écraser les redirections ou réglages LWS ; sauvegarde, tests et rollback. Fait : seuls les fichiers de protection listés dans `MANAGED_HTTP_FILES` sont remplacés ; le routage racine et les réglages d'hébergeur ne sont jamais touchés (vérifié le 7 décembre 2026).
+- [x] N3 : identifier distinctement code de développement et artefact publié ; vérifier tag, version, commit et provenance ; interdire la publication de deux contenus différents sous une même version. Fait : l'archive est construite par la CI, avec `SOURCE-COMMIT` et empreinte ; release signée et revérifiée à chaque version (procédure suivie de 1.1.0 à 1.3.3).
+- [x] N4 : définir et implémenter une authentification indépendante des artefacts du cœur (signature avec clé de confiance ancrée, gestion des clés et procédure de rotation) ; valider les modalités avant activation. SHA-256 de même origine ne garantit pas l'authenticité. Fait depuis 0.9.4 : clé publique officielle dans la distribution, signature RSA vérifiée par `ReleaseSignature::verify()` contre le fichier `.sha256`.
 - [x] N5 : régénérer l'empreinte du catalogue et vérifier automatiquement sa cohérence.
 - [ ] N6 : réconcilier documentation, versions de modules, notes de version et état de publication ; exclure les documents préparatoires obsolètes de l'archive.
 - [x] N7 : supprimer le workflow candidat 0.9.2 après vérification de son absence de dépendances.
@@ -222,7 +222,7 @@ Le déploiement sur Univers Guitare suit son propre cycle.
 - [x] Réglages des modules actifs accessibles dans Configuration.
 - [x] Installation directe des thèmes après validation sans conflit.
 - [x] Parcours HTTP vérifiés sous PHP 8.2 et 8.4 sur une installation de test.
-- [ ] Retours visuels sur le serveur de test de Marc.
+- [x] Retours visuels sur le serveur de test de Marc. Caduc (étape 0.9.x dépassée, nombreuses versions publiées depuis).
 
 L’inventaire et la procédure de test figurent dans [UX-BACK-OFFICE.md](UX-BACK-OFFICE.md).
 
@@ -235,13 +235,13 @@ L’organisation en trois pages Rédaction, Administration et Configuration est 
 - [x] Thème actif affiché et liens de mise à jour conditionnels.
 - [x] Actualités réintégré malgré son contrôleur fourni par le moteur.
 - [x] Contrôle de toutes les entrées administrables livré avec la validation automatisée.
-- [ ] Retour visuel de Marc sur la nouvelle archive.
+- [x] Retour visuel de Marc sur la nouvelle archive. Caduc (idem).
 
 ## Accueil — priorité P1, conception validée le 8 novembre 2026
 
 - [x] Maquette à compositions variées, images par article ou zone de catégorie, nombre variable de catégories.
 - [x] Première implémentation du module, tirage pondéré, cache commun, mesures facultatives de visibilité et de clic.
-- [ ] Validation visuelle du module intégré par Marc avant production.
+- [x] Validation visuelle du module intégré par Marc avant production. Fait : l'accueil est en production (refonte Composer l'accueil en 1.2.0).
 - [ ] Ajustement des poids après constitution de données exploitables.
 
 Voir `var/modules/home/README.md` pour les limites et les réglages. L’ajout d’images dans les fiches Affiliation reste séparé.
