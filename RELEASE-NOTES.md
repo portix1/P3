@@ -1,6 +1,6 @@
-# P3 1.3.1 — recherche approchante bornée et outil de mesure de charge (prête à signer)
+# P3 1.3.1 — recherche approchante bornée et outil de mesure de charge (publiée)
 
-**Préparée le 6 décembre 2026** (chantier #61, mesure de la charge en local), sur demande de Marc (« code, publie et fusionne »). Archive à construire par la CI et à signer par Marc.
+**Publiée le 7 décembre 2026** (release `v1.3.1`, commit `7fea000`), après fusion dans `main` le 6 décembre sur demande de Marc (chantier #61, mesure de la charge en local) ; archive construite par la CI (run 47668943966), signée par Marc. Empreinte SHA-256 de `P3-1.3.1.zip` : `292fd313e7c4ffde69c46850a3ba1a0ff759af698f256cbf07e2376a887c75c4`. Signature (clé officielle `26aa2418…`) et empreinte revérifiées après téléchargement depuis la release ; 685 fichiers de l'archive identiques, octet par octet, au commit testé. Installée sur Univers Guitare le 7 décembre 2026 (confirmation de Marc) ; contrôle public du même jour : la recherche d'un mot avec faute (« fendar ») renvoie bien les résultats approchants de « fender ».
 
 Mesure faite par Marc sur son installation locale (XAMPP) avec le nouvel outil `tools/load_test.php`, environ 47 000 requêtes, aucune erreur : accueil, article, recherche exacte et recherche avec une faute de frappe tiennent largement la charge (environ 300 pages par seconde à 10 visiteurs simultanés, 0,2 s de réponse à 50). Le pire cas de la recherche approchante (120 caractères de mots inexistants, 12 comparaisons au vocabulaire entier) coûtait 214 ms par requête, environ 12 fois une page normale, soit 30 requêtes par seconde au plus et plus de 5 s de réponse à 50 clients : le point laissé ouvert par l'audit finecomb du 1er décembre.
 
