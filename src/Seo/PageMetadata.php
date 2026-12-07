@@ -129,6 +129,19 @@ final class PageMetadata
      * Les balises que les thèmes émettent eux-mêmes (titre, description, URL, type, nom du site,
      * image, carte) ne sont pas répétées ici.
      */
+    /**
+     * Themes are never replaced by a core update, so a theme installed before
+     * the social block existed does not print it. When the theme source does
+     * not mention the block, insert it just before </head>.
+     */
+    public static function withSocialTags(string $html, string $themeSource, string $tags): string
+    {
+        if ($tags === '' || str_contains($themeSource, 'meta_social_extra')) { return $html; }
+        $position = stripos($html, '</head>');
+        if ($position === false) { return $html; }
+        return substr($html, 0, $position) . $tags . "\n" . substr($html, $position);
+    }
+
     public function socialTags(): string
     {
         $tags = [];

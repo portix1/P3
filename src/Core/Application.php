@@ -281,7 +281,11 @@ final class Application
             }
         }
         if (!headers_sent()) { header('Content-Type: text/html; charset=UTF-8'); }
-        echo \Portix\Media\MediaBridge::versionHtml($template->render());
+        $html = $template->render();
+        if (!$isAdministrationRequest) {
+            $html = \Portix\Seo\PageMetadata::withSocialTags($html, (string) @file_get_contents($templateFile), $socialTags);
+        }
+        echo \Portix\Media\MediaBridge::versionHtml($html);
     }
 
     /**

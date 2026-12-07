@@ -159,6 +159,14 @@ try {
     unlink($site . '/var/uploads/images/partage.png'); unlink($site . '/secret.png');
     rmdir($site . '/var/uploads/images'); rmdir($site . '/var/uploads'); rmdir($site . '/var'); rmdir($site);
 
+    // Thème ancien (jamais remplacé par une mise à jour) : le bloc est inséré avant </head>.
+    $legacy = '<html><head><title>t</title></head><body></body></html>';
+    $injected = PageMetadata::withSocialTags($legacy, '{{ title }}', '<meta property="og:locale" content="fr_FR" />');
+    socialCheck(substr_count($injected, 'og:locale') === 1 && strpos($injected, 'og:locale') < strpos($injected, '</head>'), 'thème ancien : bloc inséré avant </head>');
+    socialCheck(PageMetadata::withSocialTags($legacy, '{{ meta_social_extra }}', '<meta x />') === $legacy, 'thème à jour : pas de doublon');
+    socialCheck(PageMetadata::withSocialTags($legacy, 'x', '') === $legacy, 'bloc vide : page inchangée');
+    socialCheck(PageMetadata::withSocialTags('<p>sans head</p>', 'x', '<meta x />') === '<p>sans head</p>', 'sans </head> : page inchangée');
+
     echo "Aperçus de partage : balises complémentaires, échappement, média, thèmes et réglage X : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Test aperçus de partage : ÉCHEC - ' . $error->getMessage() . "\n");

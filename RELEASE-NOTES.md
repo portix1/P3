@@ -1,3 +1,7 @@
+# P3 1.3.3 — aperçus de partage : balises aussi pour les thèmes déjà installés (candidate)
+
+Constat de Marc le 7 décembre 2026 après l'installation de la 1.3.2 : les nouvelles balises n'apparaissaient pas sur universguitare.be. Cause : une mise à jour du moteur ne remplace jamais `var/templates/` (les thèmes appartiennent au site), donc le thème installé n'avait pas reçu la ligne `meta_social_extra` ajoutée à son `index.tpl`. Le moteur insère maintenant lui-même le bloc avant `</head>` lorsque le thème actif ne l'affiche pas (`PageMetadata::withSocialTags()`), sans doublon pour les thèmes qui l'affichent. Aucune action sur les thèmes n'est nécessaire. Test ajouté dans `tools/smoke_test_social_tags.php`.
+
 # P3 1.3.2 — aperçus de partage : Open Graph et cartes X complétés (publiée)
 
 **Publiée le 7 décembre 2026** (release `v1.3.2`, commit `7c281ac`), après fusion dans `main` sur accord de Marc ; archive construite par la CI (run 47835904723), signée par Marc. Empreinte SHA-256 de `P3-1.3.2.zip` : `b557db0ccd0b0fa9932b5b6fcaca19452cc2d0ca7a0aeab4d0162c91c99d12d7`. Signature (clé officielle) et empreinte revérifiées après téléchargement depuis la release ; 688 fichiers de l'archive identiques, octet par octet, au commit testé.
