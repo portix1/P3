@@ -64,6 +64,7 @@ $tests = [
     'smoke_test_theme_packages.php',
     'smoke_test_theme_admin.php',
     'smoke_test_article_permissions.php',
+    'smoke_test_user_roles.php',
     'smoke_test_article_review.php',
     'smoke_test_article_autosave.php',
     'smoke_test_article_form_ux.php',
