@@ -133,7 +133,7 @@ if ($authenticated && $user !== null) {
     $template->setSlot('users', './var/modules/UserZone/templates/users.tpl');
 }
 
-if (in_array($authRoute, ['forgot-password', 'reset-password'], true) && $authenticated) {
+if (in_array($authRoute, ['forgot-password', 'reset-password', 'invitation'], true) && $authenticated) {
     header('Location: ./');
     exit;
 }
@@ -294,6 +294,95 @@ if ($authRoute === 'reset-password') {
         $translator->text('password_reset_title'),
         $translator->text('password_reset_intro'),
         'reset-password.html'
+    );
+}
+
+if ($authRoute === 'invitation') {
+    $invitations = $repositories->invitations();
+    $template->set('invitation_error', '');
+    $template->set('invitation_valid', '0');
+    $template->set('invitation_token', '');
+    $template->set('invitation_first_name', '');
+    $template->set('invitation_email', '');
+    $template->set('invitation_pseudo', '');
+    $template->set('invitation_script', 'var/modules/UserZone/invitation.js');
+
+    $invitationToken = trim((string) ($_POST['invitation_token'] ?? $_GET['t'] ?? ''));
+    $invitationWait = PortixSecurity::reserveInvitationAttempt();
+    $invitation = null;
+    if ($invitationWait > 0) {
+        $template->set(
+            'invitation_error',
+            $translator->text('login_wait_prefix') . $invitationWait . $translator->text('login_wait_suffix')
+        );
+    } else {
+        $invitation = $invitations->findValid($invitationToken);
+        if ($invitation === null) {
+            PortixSecurity::recordInvitationFailure();
+            $template->set('invitation_error', $translator->text('invitation_invalid'));
+        }
+    }
+
+    if ($invitation !== null && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $invitationPseudo = trim((string) ($_POST['pseudo'] ?? ''));
+        $invitationPass1 = (string) ($_POST['pass1'] ?? '');
+        $invitationPass2 = (string) ($_POST['pass2'] ?? '');
+        $invitationProblem = '';
+        if (!PortixSecurity::csrfIsValid()) {
+            $invitationProblem = 'login_form_expired';
+        } elseif (preg_match('/^[A-Za-z0-9_.-]{2,64}$/D', $invitationPseudo) !== 1) {
+            $invitationProblem = 'invitation_pseudo_invalid';
+        } elseif (!hash_equals($invitationPass1, $invitationPass2) || strlen($invitationPass1) < 12 || strlen($invitationPass1) > 4096) {
+            $invitationProblem = 'password_reset_requirements';
+        } else {
+            try {
+                $createdPseudo = $invitations->accept(
+                    $invitationToken,
+                    $invitationPseudo,
+                    password_hash($invitationPass1, PASSWORD_DEFAULT)
+                );
+                if (!session_regenerate_id(true)) {
+                    throw new RuntimeException('Impossible de renouveler la session.');
+                }
+                PortixSecurity::rotateCsrfToken();
+                \Portix\Preview\SessionPreviewStore::clear();
+                $createdAccount = $repositories->users()->find($createdPseudo);
+                $repositories->users()->recordLogin($createdPseudo);
+                $_SESSION['user_nick'] = $createdPseudo;
+                $_SESSION['authenticated'] = true;
+                $_SESSION['auth_version'] = $createdAccount->authVersion();
+                unset($_SESSION['pass'], $_SESSION['intervention']);
+                $portixEventLogger->audit($createdPseudo, 'user.invite_accept', $createdPseudo, ['invited_by' => (string) $invitation['invited_by']], $requestId);
+                $portixEventLogger->audit($createdPseudo, 'user.login', 'session', [], $requestId);
+                header('Location: Admin.html', true, 303);
+                exit;
+            } catch (RuntimeException $error) {
+                $invitationProblem = match ($error->getMessage()) {
+                    'users_pseudo_taken' => 'invitation_pseudo_taken',
+                    'users_invitation_email_used' => 'invitation_email_used',
+                    default => 'invitation_invalid',
+                };
+            }
+        }
+        $template->set('invitation_error', $translator->text($invitationProblem));
+        $template->set('invitation_pseudo', $invitationPseudo);
+    }
+
+    if ($invitation !== null) {
+        $template->set('invitation_valid', '1');
+        $template->set('invitation_token', $invitationToken);
+        $template->set('invitation_first_name', (string) $invitation['first_name']);
+        $template->set('invitation_email', (string) $invitation['email']);
+        if ((string) $template->get('invitation_pseudo') === '') {
+            $template->set('invitation_pseudo', $invitations->suggestPseudo((string) $invitation['first_name']));
+        }
+    }
+
+    $template->setSlot('main', './var/modules/UserZone/templates/invitation.tpl');
+    $pageMetadata->define(
+        $translator->text('invitation_title'),
+        $translator->text('invitation_intro'),
+        'invitation.html'
     );
 }
 

@@ -221,6 +221,17 @@ final class PortixSecurity
         ], 60, 1);
     }
 
+    /** Page of an invitation: one attempt per second per address, and a growing delay after wrong links. */
+    public static function reserveInvitationAttempt()
+    {
+        return self::rateLimiter()->reserve([self::rateKey('invitation-ip', self::clientIp())]);
+    }
+
+    public static function recordInvitationFailure()
+    {
+        return self::rateLimiter()->recordFailures([self::rateKey('invitation-ip', self::clientIp())], 10, 1, 30, 900);
+    }
+
     public static function consumePasswordResetRateLimit($email)
     {
         return self::rateLimiter()->consumeMany([

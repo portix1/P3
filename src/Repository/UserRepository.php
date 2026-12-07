@@ -13,6 +13,11 @@ final class UserRepository
     {
     }
 
+    public function connection(): PDO
+    {
+        return $this->pdo;
+    }
+
     public function saveArticlePermissions(string $pseudo, array $permissions): void
     {
         $statement = $this->pdo->prepare('UPDATE users SET article_permissions = :permissions, auth_version = auth_version + 1 WHERE pseudo = :pseudo');

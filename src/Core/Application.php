@@ -143,7 +143,7 @@ final class Application
         );
         $routeName = $this->request->routeName();
         $firstArgument = (string) ($requestedArguments[0] ?? '');
-        $knownStandaloneRoutes = ['disconnect', 'login', 'personnal', 'forgot-password', 'reset-password'];
+        $knownStandaloneRoutes = ['disconnect', 'login', 'personnal', 'forgot-password', 'reset-password', 'invitation'];
         if (count($requestedArguments) === 1
             && !in_array(strtolower($firstArgument), array_map('strtolower', $modulePrefixes), true)
             && !in_array(strtolower($firstArgument), $knownStandaloneRoutes, true)
@@ -166,11 +166,11 @@ final class Application
             : (string) $CONFIG['defaultpage'];
         $isAdministrationRequest = $requestedRoute === 'Admin';
         $privateResponse = $isAdministrationRequest || session_status() === PHP_SESSION_ACTIVE
-            || in_array(strtolower($requestedRoute), ['login', 'personnal', 'forgot-password', 'reset-password', 'disconnect'], true);
+            || in_array(strtolower($requestedRoute), ['login', 'personnal', 'forgot-password', 'reset-password', 'invitation', 'disconnect'], true);
         if (!headers_sent()) {
             header('Vary: Cookie', false);
             if ($privateResponse) { header('Cache-Control: private, no-store, max-age=0'); }
-            if (strtolower($requestedRoute) === 'reset-password') { header('Referrer-Policy: no-referrer'); }
+            if (in_array(strtolower($requestedRoute), ['reset-password', 'invitation'], true)) { header('Referrer-Policy: no-referrer'); }
         }
         $templateFile = $isAdministrationRequest
             ? './var/admin/index.tpl'
@@ -266,7 +266,7 @@ final class Application
                 'request' => $request,
                 'route' => $route,
                 'argument' => $argument,
-                'user' => $user,
+                'user' => $user ?? null,
             ]);
         }
         if (!headers_sent()) {
@@ -406,6 +406,7 @@ final class Application
                 . "Disallow: /disconnect.html\n"
                 . "Disallow: /forgot-password.html\n"
                 . "Disallow: /reset-password.html\n"
+                . "Disallow: /invitation.html\n"
                 . "Disallow: /personnal.html\n"
                 . "Disallow: /articles-preview-\n"
                 . "Disallow: /news-preview-\n\n"

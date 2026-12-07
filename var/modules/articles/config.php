@@ -37,7 +37,7 @@ if ($user->isAdmin()) {
 
 $articleRepository = new \PortixModule\Articles\ArticleRepository($database->connection());
 $reservedArticleSlugs = [
-    'accueil', 'admin', 'install', 'index', 'disconnect', 'login', 'personnal', 'forgot-password', 'reset-password', 'usrmgr',
+    'accueil', 'admin', 'install', 'index', 'disconnect', 'login', 'personnal', 'forgot-password', 'reset-password', 'invitation', 'usrmgr',
 ];
 foreach ($modules as $currentModule) {
     $reservedArticleSlugs[] = strtolower(trim((string) $currentModule['prefix']));

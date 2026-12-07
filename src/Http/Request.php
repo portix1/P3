@@ -185,7 +185,7 @@ final class Request
         $route = preg_replace('/\.html$/i', '', $route) ?? '';
         $route = strtolower(trim($route));
         if (preg_match('/^[a-z0-9](?:[a-z0-9_-]{0,199})$/', $route) !== 1
-            || in_array($route, ['accueil', 'admin', 'disconnect', 'index', 'install', 'login', 'personnal', 'forgot-password', 'reset-password'], true)) {
+            || in_array($route, ['accueil', 'admin', 'disconnect', 'index', 'install', 'login', 'personnal', 'forgot-password', 'reset-password', 'invitation'], true)) {
             return null;
         }
         return $route;

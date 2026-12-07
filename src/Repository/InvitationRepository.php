@@ -166,6 +166,30 @@ final class InvitationRepository
         });
     }
 
+    /** A free username built from the first name (letters and digits only, accents removed). */
+    public function suggestPseudo(string $firstName): string
+    {
+        $plain = strtr(mb_strtolower($firstName), [
+            'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ã' => 'a', 'å' => 'a', 'ç' => 'c',
+            'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'í' => 'i',
+            'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'õ' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u',
+            'ÿ' => 'y', 'ñ' => 'n', 'œ' => 'oe', 'æ' => 'ae',
+        ]);
+        $base = substr((string) preg_replace('/[^a-z0-9]+/', '', $plain), 0, 40);
+        if (strlen($base) < 2) {
+            $base = 'membre';
+        }
+        $taken = $this->pdo->prepare('SELECT 1 FROM users WHERE pseudo COLLATE NOCASE = :pseudo LIMIT 1');
+        for ($suffix = 0; $suffix < 1000; $suffix++) {
+            $candidate = $suffix === 0 ? $base : $base . ($suffix + 1);
+            $taken->execute(['pseudo' => $candidate]);
+            if ($taken->fetchColumn() === false) {
+                return $candidate;
+            }
+        }
+        return $base . bin2hex(random_bytes(3));
+    }
+
     /** Forgets invitations that ended more than 30 days ago. */
     public function purgeExpired(): void
     {

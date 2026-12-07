@@ -35,8 +35,32 @@
         <button type="submit" class="button-quiet">{{ users_search_button }}</button>
         {% if users_has_query == "1" %}<a class="button button-quiet" href="{{ users_clear_search_url }}">{{ users_clear_search }}</a>{% endif %}
     </form>
-    <a class="button" href="Admin-users-new.html">{{ users_create_account }}</a>
+    <a class="button" href="Admin-users-invite.html">{{ invite_title }}</a>
 </section>
+
+{% if inv_pending_count != "0" %}
+<section class="admin-section user-invitations" aria-labelledby="pending-invitations-title">
+    <h2 id="pending-invitations-title">{{ invite_pending_title }}</h2>
+    {% for invpending in invpending %}
+    <article class="user-admin-row">
+        <div class="user-identity-copy">
+            <strong>{{ invpending.first_name }}</strong> <span>{{ invpending.email }}</span>
+            <small>{{ invpending.role_name }} · {{ invite_expires }} {{ invpending.expires }}</small>
+        </div>
+        <div class="user-row-actions">
+            <form method="post" action="Admin-users-resend-{{ invpending.id }}.html" class="inline-action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="button">{{ invite_resend }}</button>
+            </form>
+            <form method="post" action="Admin-users-revoke-{{ invpending.id }}.html" class="inline-action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="button-quiet">{{ invite_cancel }}</button>
+            </form>
+        </div>
+    </article>
+    {% endfor %}
+</section>
+{% endif %}
 
 <section class="admin-section user-admin-list" aria-label="{{ users_account_list }}">
     <div class="user-list-heading">
@@ -63,11 +87,12 @@
                 <strong>{{ userrow.display_name }}</strong>
                 <span>@{{ userrow.pseudo }}{% if userrow.is_self == "1" %} · {{ users_you }}{% endif %}</span>
                 <small>{{ userrow.email }}</small>
+                <small>{{ users_last_visit }} : {{ userrow.last_visit }}</small>
+                {% if userrow.mail_warning == "1" %}<small class="user-mail-warning">{{ users_no_email_warning }}</small>{% endif %}
             </span>
         </a>
         <div class="user-role-badges">
-            {% if userrow.is_admin == "1" %}<span class="role-badge role-admin">{{ users_role_admin }}</span>{% endif %}
-            {% if userrow.is_redactor == "1" %}<span class="role-badge role-redactor">{{ users_role_redactor }}</span>{% endif %}
+            <span class="role-badge role-{{ userrow.role }}">{{ userrow.role_name }}</span>
         </div>
         <div class="user-row-actions">
             <a class="button" href="Admin-users-edit-{{ userrow.pseudo_url }}.html">{{ users_manage_account }}</a>
@@ -94,3 +119,5 @@
         </div>
     </form>
 </dialog>
+
+<p class="admin-section"><small><a href="Admin-users-new.html">{{ users_create_advanced }}</a></small></p>

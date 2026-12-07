@@ -67,6 +67,7 @@ $tests = [
     'smoke_test_user_roles.php',
     'smoke_test_invitations.php',
     'smoke_test_login_email.php',
+    'smoke_test_invitation_flow.php',
     'smoke_test_intervention.php',
     'smoke_test_article_review.php',
     'smoke_test_article_autosave.php',

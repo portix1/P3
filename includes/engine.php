@@ -302,7 +302,7 @@ if ($canAccessAdmin && $route === 'Admin') {
             }
             $reservedSlugs = [
                 'accueil', 'admin', 'install', 'index', 'news',
-                'disconnect', 'login', 'personnal', 'forgot-password', 'reset-password', 'usrmgr',
+                'disconnect', 'login', 'personnal', 'forgot-password', 'reset-password', 'invitation', 'usrmgr',
             ];
             foreach ($modules as $currentModule) {
                 $reservedSlugs[] = strtolower(trim((string) $currentModule['prefix']));
@@ -326,7 +326,9 @@ if ($canAccessAdmin && $route === 'Admin') {
                 $repositories->users(),
                 new \Portix\Observability\EventLogger($database->connection()),
                 $translator,
-                $requestId
+                $requestId,
+                $repositories->invitations(),
+                $CONFIG
             ))->handle($template, $argument, $user);
             break;
 
@@ -518,6 +520,10 @@ if ($route === 'Admin') {
         $template->set('ux_' . $key, $translator->text('ux_' . $key));
     }
     $template->set('ux_home_current', $adminRoute === '' ? 'is-current' : '');
+}
+
+if ($route === 'invitation') {
+    $pageMetadata->noIndexNoFollow();
 }
 
 if ($route === '__not_found') {

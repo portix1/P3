@@ -76,7 +76,7 @@ final class Bootstrap
             return true;
         }
         $route = strtolower($request->routeName());
-        foreach (['admin', 'login', 'disconnect', 'personnal', 'forgot-password', 'reset-password', 'contact'] as $prefix) {
+        foreach (['admin', 'login', 'disconnect', 'personnal', 'forgot-password', 'reset-password', 'invitation', 'contact'] as $prefix) {
             if ($route === $prefix || str_starts_with($route, $prefix . '-')) {
                 return true;
             }

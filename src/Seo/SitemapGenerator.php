@@ -138,7 +138,7 @@ final class SitemapGenerator
         if ($route === 'accueil' || ($this->homeRoute !== '' && $route === $this->homeRoute)) {
             return '';
         }
-        foreach (['admin', 'disconnect', 'forgot-password', 'login', 'personnal', 'reset-password'] as $privateRoute) {
+        foreach (['admin', 'disconnect', 'forgot-password', 'login', 'personnal', 'reset-password', 'invitation'] as $privateRoute) {
             if ($route === $privateRoute || str_starts_with($route, $privateRoute . '-')) {
                 return null;
             }

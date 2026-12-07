@@ -1052,3 +1052,14 @@ input[type="submit"]:hover,
 .intervention-banner { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 0 0 1rem; padding: .75rem 1rem; border: 2px solid #8a1c1c; border-radius: 6px; background: #fdecec; color: #5c0f0f; }
 .intervention-banner form { margin: 0; }
 .intervention-banner button { cursor: pointer; }
+
+/* Lot 1 : rôles, invitations, fiche d'une personne */
+.role-cards,.user-invitations .user-admin-row{display:grid;gap:.75rem}
+.role-cards .role-option{border:1px solid var(--border,#d6d0c8);border-radius:.5rem;padding:.75rem 1rem}
+.role-cards .role-option:has(input:checked){border-color:currentColor;box-shadow:0 0 0 2px currentColor inset}
+.role-badge.role-redactor{background:#e8eef7}.role-badge.role-autonomous{background:#e6f3e8}.role-badge.role-admin{background:#fbe9e0}.role-badge.role-custom{background:#eee}
+.user-mail-warning{display:block;color:#8a4b00}
+.user-row-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.advanced-settings>summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.reset-link-box input[readonly]{width:100%;font-family:monospace}
+.invitation-link-box input[readonly]{width:100%;font-family:monospace}

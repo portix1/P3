@@ -65,6 +65,7 @@ final class Sitemap
             '/personnal.html',
             '/forgot-password.html',
             '/reset-password.html',
+            '/invitation.html',
             '/disconnect.html',
         ];
         $lines = ['User-agent: *', 'Allow: ' . ($basePath === '' ? '/' : $basePath . '/')];

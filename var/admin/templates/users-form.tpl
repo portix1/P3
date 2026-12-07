@@ -8,6 +8,27 @@
 <p class="status-message" role="status">{{ users_message }}</p>
 {% endif %}
 
+{% if users_is_edit == "1" %}
+{% if users_reset_link_on == "1" %}
+<section class="admin-section reset-link-box" aria-labelledby="reset-link-title">
+    <h2 id="reset-link-title">{{ users_reset_link_title }}</h2>
+    <p>{{ users_reset_link_once }}</p>
+    <p><input type="text" readonly id="reset-link-value" aria-label="{{ users_reset_link_title }}" value="{{ users_reset_link_value }}" /></p>
+</section>
+{% endif %}
+<section class="admin-section user-role-section" aria-labelledby="role-title">
+    <h2 id="role-title">{{ users_role_title }}</h2>
+    <p>{{ users_role_current }} <strong>{{ users_current_role_name }}</strong>. {{ users_role_replace_warning }}</p>
+    <form method="post" action="{{ users_role_action }}" class="role-cards">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label class="role-option"><input type="radio" name="role" value="redactor" {% if role_checked_redactor == "1" %}checked{% endif %} /><span><strong>{{ role_label_redactor }}</strong><small>{{ role_help_redactor }}</small></span></label>
+        <label class="role-option"><input type="radio" name="role" value="autonomous" {% if role_checked_autonomous == "1" %}checked{% endif %} /><span><strong>{{ role_label_autonomous }}</strong><small>{{ role_help_autonomous }}</small></span></label>
+        <label class="role-option"><input type="radio" name="role" value="admin" {% if role_checked_admin == "1" %}checked{% endif %} /><span><strong>{{ role_label_admin }}</strong><small>{{ role_help_admin }}</small></span></label>
+        <div class="user-form-actions"><button type="submit">{{ users_role_apply }}</button></div>
+    </form>
+</section>
+{% endif %}
+
 <form method="post" action="{{ users_form_action }}" class="user-account-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
     <section class="admin-section user-form-section">
@@ -38,12 +59,13 @@
                 <input name="last_name" value="{{ users_last_name_value }}" maxlength="100" autocomplete="family-name" />
             </label>
             <label>{{ users_email }}
-                <input type="email" name="email" aria-describedby="user-email-help" value="{{ users_email_value }}" maxlength="254" autocomplete="email" />
+                <input type="email" name="email" aria-describedby="user-email-help" value="{{ users_email_value }}" maxlength="254" autocomplete="email" {% if users_is_new == "1" %}required{% endif %} />
                 <small id="user-email-help">{{ users_email_help }}</small>
             </label>
         </div>
     </section>
 
+    {% if users_is_edit == "1" %}<details class="advanced-settings admin-section"><summary>{{ users_advanced }}</summary>{% endif %}
     <section class="admin-section user-form-section">
         <h2>{{ users_permissions }}</h2>
         <p class="field-help">{{ users_permissions_help }}</p>
@@ -60,6 +82,7 @@
         </fieldset>
         {% if users_is_self == "1" %}<p class="field-help">{{ users_self_role_help }}</p>{% endif %}
     </section>
+    {% if users_is_edit == "1" %}</details>{% endif %}
 
     {% if users_is_new == "1" %}
     <section class="admin-section user-form-section">
@@ -83,6 +106,7 @@
 </form>
 
 {% if users_is_edit == "1" %}
+<details class="advanced-settings admin-section"><summary>{{ users_advanced_permissions }}</summary>
 <section class="admin-section user-form-section">
     <h2>{{ users_permissions_title }}</h2>
     <p>{{ users_article_permissions_help }}</p>
@@ -127,9 +151,19 @@
         </div>
     </form>
 </section>
+</details>
 {% endif %}
 
 {% if users_is_edit == "1" %}
+<section class="admin-section user-reset-link-section">
+    <h2>{{ users_reset_link_button }}</h2>
+    <p>{{ users_reset_link_help }}</p>
+    <form method="post" action="{{ users_resetlink_action }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="button-quiet">{{ users_reset_link_button }}</button>
+    </form>
+</section>
+<details class="advanced-settings admin-section"><summary>{{ users_change_password }}</summary>
 <section class="admin-section user-password-section">
     <h2>{{ users_change_password }}</h2>
     <p>{{ users_change_password_help }}</p>
@@ -144,6 +178,7 @@
         <button type="submit" class="button-quiet">{{ users_change_password_button }}</button>
     </form>
 </section>
+</details>
 
 {% if users_can_delete == "1" %}
 <section class="admin-section danger-zone user-danger-zone">

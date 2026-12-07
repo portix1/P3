@@ -15,7 +15,9 @@ final class UserAdminController
         private readonly UserRepository $users,
         private readonly EventLogger $logger,
         private readonly Translator $translator,
-        private readonly string $requestId
+        private readonly string $requestId,
+        private readonly ?\Portix\Repository\InvitationRepository $invitations = null,
+        private readonly array $config = []
     ) {
     }
 
@@ -31,6 +33,12 @@ final class UserAdminController
         $action = strtolower((string) ($arguments[2] ?? 'list'));
         if ($action === '' || $action === 'list') {
             $this->listing($template, $actor);
+            return;
+        }
+        if (in_array($action, ['invite', 'invited', 'resend', 'revoke'], true) && $this->invitations !== null) {
+            (new InvitationAdminController(
+                $this->users, $this->invitations, $this->logger, $this->translator, $this->requestId, $this->config
+            ))->handle($template, $arguments, $actor, $action);
             return;
         }
         if ($action === 'new') {
@@ -74,6 +82,14 @@ final class UserAdminController
                 http_response_code(400);
                 $this->accountForm($template, $this->draftFromAccount($account), $account, $this->translator->exception($error));
             }
+            return;
+        }
+        if ($action === 'role') {
+            $this->changeRole($template, $arguments, $actor);
+            return;
+        }
+        if ($action === 'resetlink') {
+            $this->sendResetLink($template, $arguments, $actor);
             return;
         }
         if ($action === 'password') {
@@ -123,6 +139,17 @@ final class UserAdminController
             'users_clear_search_url',
             $role === 'all' ? 'Admin-users.html' : 'Admin-users.html?role=' . $role
         );
+        $pending = $this->invitations?->pending() ?? [];
+        $template->set('inv_pending_count', (string) count($pending));
+        foreach ($pending as $invitation) {
+            $template->addRow('invpending', [
+                'id' => (string) $invitation['id'],
+                'first_name' => (string) $invitation['first_name'] !== '' ? (string) $invitation['first_name'] : $this->translator->text('users_name_missing'),
+                'email' => (string) $invitation['email'],
+                'role_name' => $this->translator->text('role_name_' . (string) $invitation['role']),
+                'expires' => substr((string) $invitation['expires_at'], 0, 10),
+            ]);
+        }
         $template->set('users_has_items', $rows === [] ? '0' : '1');
         $template->set('users_has_query', $query === '' ? '0' : '1');
 
@@ -132,7 +159,13 @@ final class UserAdminController
             $lastName = trim((string) ($row['last_name'] ?? ''));
             $displayName = trim($firstName . ' ' . $lastName);
             $email = trim((string) ($row['email'] ?? ''));
+            $role = \Portix\Domain\UserRole::of(new UserAccount($row));
+            $lastLogin = trim((string) ($row['last_login_at'] ?? ''));
             $template->addRow('userrow', [
+                'role' => $role,
+                'role_name' => $this->translator->text('role_name_' . $role),
+                'last_visit' => $lastLogin === '' ? $this->translator->text('users_never') : substr($lastLogin, 0, 10),
+                'mail_warning' => $email === '' ? '1' : '0',
                 'pseudo' => $pseudo,
                 'pseudo_url' => rawurlencode($pseudo),
                 'display_name' => $displayName !== '' ? $displayName : $this->translator->text('users_name_missing'),
@@ -161,6 +194,9 @@ final class UserAdminController
                 $password = $this->validatedPassword();
                 if ($this->users->findCaseInsensitive((string) $draft['pseudo']) !== null) {
                     throw new RuntimeException('users_pseudo_exists');
+                }
+                if (filter_var((string) $draft['email'], FILTER_VALIDATE_EMAIL) === false) {
+                    throw new RuntimeException('users_invitation_email_invalid');
                 }
                 $this->assertEmailFree((string) $draft['email'], (string) $draft['pseudo']);
                 $this->users->create(
@@ -241,6 +277,58 @@ final class UserAdminController
         }
 
         $this->accountForm($template, $draft, $account, $message);
+    }
+
+    /** @param list<string> $arguments */
+    private function changeRole(\Portix\View\Template $template, array $arguments, UserAccount $actor): void
+    {
+        $pseudo = $this->pseudoFromRoute($arguments);
+        $account = $this->users->find($pseudo);
+        if ($account === null) { $this->notFound($template); return; }
+        $back = 'Admin-users-edit-' . rawurlencode($pseudo) . '.html';
+        try {
+            \PortixSecurity::requirePostWithCsrf();
+            $role = (string) ($_POST['role'] ?? '');
+            $values = \Portix\Domain\UserRole::apply($role);
+            $becomesAdmin = (bool) $values['is_admin'];
+            if ($pseudo === $actor->pseudo() && !$becomesAdmin) {
+                throw new RuntimeException('users_self_admin');
+            }
+            if ($becomesAdmin !== $account->isAdmin()) {
+                \PortixSecurity::requireIntervention($actor, $back);
+            }
+            $this->users->updateAccount($pseudo, $account->lastName(), $account->firstName(), $account->email(), $becomesAdmin, true);
+            $this->users->saveArticlePermissions($pseudo, (array) json_decode((string) $values['article_permissions'], true));
+            if ($pseudo === $actor->pseudo()) { $_SESSION['auth_version'] = $this->users->find($pseudo)->authVersion(); }
+            $this->logger->audit($actor->pseudo(), 'user.role', $pseudo, ['role' => $role], $this->requestId);
+            $this->redirect($back . '?status=updated');
+        } catch (RuntimeException $error) {
+            http_response_code(400);
+            $this->accountForm($template, $this->draftFromAccount($account), $account, $this->translator->exception($error));
+        }
+    }
+
+    /** Issues a 7-day password link for a person; the link is shown once, and mailed when a sender is set. */
+    private function sendResetLink(\Portix\View\Template $template, array $arguments, UserAccount $actor): void
+    {
+        $pseudo = $this->pseudoFromRoute($arguments);
+        $account = $this->users->find($pseudo);
+        if ($account === null) { $this->notFound($template); return; }
+        $back = 'Admin-users-edit-' . rawurlencode($pseudo) . '.html';
+        try {
+            \PortixSecurity::requirePostWithCsrf();
+            require_once './var/modules/UserZone/src/PasswordResetRepository.php';
+            $token = bin2hex(random_bytes(32));
+            (new \PortixModule\UserZone\PasswordResetRepository($this->users->connection()))->issue($pseudo, hash('sha256', $token), 604800);
+            $siteUrl = InvitationAdminController::siteUrlFrom($this->config);
+            $link = $siteUrl . '/reset-password.html?token=' . rawurlencode($token);
+            $_SESSION['reset_link_flash'] = ['pseudo' => $pseudo, 'link' => $link];
+            $this->logger->audit($actor->pseudo(), 'user.reset_link', $pseudo, [], $this->requestId);
+            $this->redirect($back . '?status=reset_link');
+        } catch (RuntimeException $error) {
+            http_response_code(400);
+            $this->accountForm($template, $this->draftFromAccount($account), $account, $this->translator->exception($error));
+        }
     }
 
     /** @param list<string> $arguments */
@@ -343,6 +431,20 @@ final class UserAdminController
         $template->set('users_admin_checked', !empty($draft['is_admin']) ? '1' : '0');
         $template->set('users_redactor_checked', !empty($draft['is_redactor']) ? '1' : '0');
         $permissions = $account?->articlePermissions() ?? \Portix\Domain\ArticlePermissions::DEFAULTS;
+        $template->set('users_role_action', 'Admin-users-role-' . $encodedPseudo . '.html');
+        $template->set('users_resetlink_action', 'Admin-users-resetlink-' . $encodedPseudo . '.html');
+        $currentRole = $account === null ? \Portix\Domain\UserRole::REDACTOR : \Portix\Domain\UserRole::of($account);
+        $template->set('users_current_role_name', $this->translator->text('role_name_' . $currentRole));
+        foreach (\Portix\Domain\UserRole::CHOICES as $choice) {
+            $template->set('role_checked_' . $choice, $choice === $currentRole ? '1' : '0');
+            $template->set('role_label_' . $choice, $this->translator->text('role_name_' . $choice));
+            $template->set('role_help_' . $choice, $this->translator->text('role_desc_' . $choice));
+        }
+        $flash = $_SESSION['reset_link_flash'] ?? null;
+        unset($_SESSION['reset_link_flash']);
+        $showLink = is_array($flash) && !$isNew && ($flash['pseudo'] ?? '') === $pseudo;
+        $template->set('users_reset_link_on', $showLink ? '1' : '0');
+        $template->set('users_reset_link_value', $showLink ? (string) $flash['link'] : '');
         $template->set('users_permissions_action', 'Admin-users-permissions-' . $encodedPseudo . '.html');
         $template->set('users_publication_direct', !empty($permissions['publish']) && !empty($permissions['edit_published']) ? '1' : '0');
         foreach ($permissions as $key => $value) {
@@ -449,6 +551,9 @@ final class UserAdminController
             'updated' => 'users_updated',
             'password' => 'users_password_changed',
             'deleted' => 'users_deleted',
+            'invite_revoked' => 'invite_revoked',
+            'invite_failed' => 'invite_failed',
+            'reset_link' => 'users_reset_link_ready',
             default => '',
         };
         return $key === '' ? '' : $this->translator->text($key);
