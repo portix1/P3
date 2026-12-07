@@ -288,6 +288,7 @@ final class ArticleAdminController
             'published_at' => null,
             'author_name' => '',
             'featured_image' => '',
+            'share_media' => '',
             'summary' => '',
         ];
         $reading = $id === null ? ['toc_enabled'=>false,'related'=>[]] : $this->articles->editorial()->reading($id);
@@ -332,6 +333,7 @@ final class ArticleAdminController
                 );
                 $authorName = trim(strip_tags((string) ($_POST['author_name'] ?? '')));
                 $featuredImage = trim((string) ($_POST['featured_image'] ?? ''));
+                $shareMedia = trim((string) ($_POST['share_media'] ?? ''));
                 $summary = trim(strip_tags((string) ($_POST['summary'] ?? '')));
                 $summaryLength = function_exists('mb_strlen') ? mb_strlen($summary, 'UTF-8') : strlen($summary);
                 if ($summaryLength > 170) {
@@ -361,7 +363,7 @@ final class ArticleAdminController
                     usort($submitted,static fn(int $a,int $b): int=>(int)($positions[$a]??0)<=>(int)($positions[$b]??0));
                     $relatedIds=array_merge($submitted,array_values(array_filter($relatedIds,static fn(int $target):bool=>!isset($eligible[$target]))));
                 }
-                $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$existing,$saveReading,$tocEnabled,$relatedIds): void {
+                $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds): void {
                 if ($id === null) {
                     $id = $this->articles->createArticle(
                         $categoryId,
@@ -374,7 +376,8 @@ final class ArticleAdminController
                         $now,
                         $authorName,
                         $featuredImage,
-                        $summary
+                        $summary,
+                        $shareMedia
                     );
                 } else {
                     if ($this->safety !== null && $existing !== null) {
@@ -391,7 +394,8 @@ final class ArticleAdminController
                         $now,
                         $authorName,
                         $featuredImage,
-                        $summary
+                        $summary,
+                        $shareMedia
                     );
                 }
                 if ($existing !== null) {
@@ -420,6 +424,7 @@ final class ArticleAdminController
                     'published_at' => $existing['published_at'] ?? null,
                     'author_name' => trim(strip_tags((string) ($_POST['author_name'] ?? ''))),
                     'featured_image' => trim((string) ($_POST['featured_image'] ?? '')),
+                    'share_media' => trim((string) ($_POST['share_media'] ?? '')),
                     'summary' => trim(strip_tags((string) ($_POST['summary'] ?? ''))),
                 ];
             }
@@ -478,6 +483,7 @@ final class ArticleAdminController
         $template->set('articles_author_value', (string) ($draft['author_name'] ?? ''));
         $template->set('articles_signal_update_visible', (($existing['status'] ?? '') === 'published') ? '1' : '0');
         $template->set('articles_featured_image_value', (string) ($draft['featured_image'] ?? ''));
+        $template->set('articles_share_media_value', (string) ($draft['share_media'] ?? ''));
         $template->set('articles_summary_value', (string) ($draft['summary'] ?? ''));
         $template->set('articles_field_summary', $this->translator->text('articles_field_summary'));
         $template->set('articles_field_summary_help', $this->translator->text('articles_field_summary_help'));
@@ -519,6 +525,7 @@ final class ArticleAdminController
             $body = \PortixHtmlSanitizer::clean($_POST['content'] ?? '');
             $authorName = trim(strip_tags((string) ($_POST['author_name'] ?? '')));
             $featuredImage = trim((string) ($_POST['featured_image'] ?? ''));
+            $shareMedia = trim((string) ($_POST['share_media'] ?? ''));
             $summary = trim(strip_tags((string) ($_POST['summary'] ?? '')));
             $slug = trim((string) ($_POST['slug'] ?? ''));
         } elseif ($existing !== null) {
@@ -527,6 +534,7 @@ final class ArticleAdminController
             $body = (string) $existing['body'];
             $authorName = (string) ($existing['author_name'] ?? '');
             $featuredImage = (string) ($existing['featured_image'] ?? '');
+            $shareMedia = (string) ($existing['share_media'] ?? '');
             $summary = (string) ($existing['summary'] ?? '');
             $slug = (string) $existing['slug'];
         } else {
@@ -535,6 +543,7 @@ final class ArticleAdminController
             $body = '';
             $authorName = '';
             $featuredImage = '';
+            $shareMedia = '';
             $summary = '';
             $slug = '';
         }
@@ -552,6 +561,7 @@ final class ArticleAdminController
             'summary' => $summary,
             'author_name' => $authorName,
             'featured_image' => $featuredImage,
+            'share_media' => $shareMedia,
             'created_by' => (string) ($existing['created_by'] ?? $user->pseudo()),
             'published_at' => (string) ($existing['published_at'] ?? $now),
             'updated_at' => $now,
@@ -791,7 +801,7 @@ final class ArticleAdminController
             $this->json(409, ['ok' => false, 'error' => 'Cet article a été modifié ailleurs.']);
         }
         $fields = [];
-        foreach (['title', 'slug', 'category_id', 'content', 'summary', 'author_name', 'featured_image'] as $key) {
+        foreach (['title', 'slug', 'category_id', 'content', 'summary', 'author_name', 'featured_image', 'share_media'] as $key) {
             $value = $_POST[$key] ?? '';
             if (!is_string($value)) {
                 $this->json(400, ['ok' => false, 'error' => 'Données invalides.']);

@@ -63,6 +63,10 @@ Un fichier associé à une catégorie apparaît sur la page de cette catégorie.
 
 Dans Configuration, ouvrir **Menu et affichage des articles**, rubrique **Auteur et dates sous le titre**. Trois cases règlent séparément l’affichage de l’auteur, de la date de publication et de la date de mise à jour. Si le champ Auteur d’un article est vide, P3 affiche l’auteur par défaut de Configuration › Référencement et partages, ou à défaut le nom du site. La date de mise à jour n’apparaît que si un rédacteur l’a signalée en enregistrant un article déjà publié ; les corrections ordinaires ne la changent pas si la case est décochée.
 
+## Compte X du site
+
+Dans Configuration › Référencement et partages, le champ **Compte X du site** est facultatif. Saisissez le nom du compte (par exemple `UniversGuitare`, avec ou sans @, 15 caractères au plus : lettres, chiffres et tiret bas). Il alimente la balise `twitter:site` des cartes X ; laissé vide, la balise n’est pas émise. P3 ajoute aussi, sans réglage, la langue du site (`og:locale`), le texte alternatif et les dimensions de l’image de partage, ainsi que les dates de publication et de mise à jour des articles. L’image par défaut reste celle déjà configurée.
+
 ## Gestion des articles
 
 Dans Administration, ouvrir **Gestion des articles**. Cette page-menu donne accès aux catégories, aux séries et à l’ordre des articles. Le menu latéral conserve une seule entrée pour ces fonctions ; le fil d’Ariane permet de revenir à leur page-menu. Les anciennes adresses restent utilisables. La rédaction et la relecture restent accessibles depuis Rédaction selon les droits existants.

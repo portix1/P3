@@ -17,6 +17,7 @@
 <meta name="twitter:title" content="{{ document_title }}" />
 {% if meta_has_description == "1" %}<meta name="twitter:description" content="{{ meta_description }}" />{% endif %}
 {% if meta_has_image == "1" %}<meta name="twitter:image" content="{{ meta_image }}" />{% endif %}
+{% if meta_has_social_extra == "1" %}{{ meta_social_extra }}{% endif %}
 <meta name="robots" content="{{ meta_robots }}" />
 {% if meta_has_json_ld == "1" %}<script type="application/ld+json">{{ meta_json_ld }}</script>{% endif %}
 <link rel="stylesheet" href="var/templates/editorial/style.min.css?v={{ asset_version }}" media="screen" />

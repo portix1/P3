@@ -94,6 +94,10 @@
             <input type="text" name="featured_image" value="{{ articles_featured_image_value }}" maxlength="500" placeholder="var/uploads/images/image.webp" />
             <small>{{ articles_field_featured_image_help }}</small>
         </label>
+        <label class="form-grid-wide">{{ articles_field_share_media }}
+            <input type="text" name="share_media" value="{{ articles_share_media_value }}" maxlength="500" placeholder="var/uploads/media/podcast.mp3" />
+            <small>{{ articles_field_share_media_help }}</small>
+        </label>
     </div>
 
     </details>

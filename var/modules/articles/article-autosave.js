@@ -30,7 +30,7 @@
             var data = saved && saved.fields;
             if (!data || typeof data !== 'object') { return; }
             var keys = ['title', 'slug', 'category_id', 'content', 'summary',
-                'author_name', 'featured_image'];
+                'author_name', 'featured_image', 'share_media'];
             keys.forEach(function (name) {
                 var control = controlsFor(name)[0];
                 if (control && typeof data[name] === 'string') {

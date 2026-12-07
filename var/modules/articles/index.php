@@ -75,7 +75,9 @@ if ($articleAction === 'preview') {
         (string) ($preview['updated_at'] ?? ''),
         (string) ($preview['author_name'] ?? ''),
         (string) (($preview['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $preview['body'])),
-        'TechArticle'
+        'TechArticle',
+        '',
+        (string) ($preview['share_media'] ?? '')
     );
     $pageMetadata->noIndexNoFollow();
     return;
@@ -139,7 +141,9 @@ if ($articleAction === 'page') {
         \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
         (string) ($article['author_name'] ?? ''),
         (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])),
-        'TechArticle'
+        'TechArticle',
+        '',
+        (string) ($article['share_media'] ?? '')
     );
 
     $series = $articleRepository->editorial()->publicSeries((int) $article['id']);

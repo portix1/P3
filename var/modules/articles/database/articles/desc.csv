@@ -9,6 +9,7 @@ position; numeric; notnull; 0; ; index; ; ;
 created_by; text; notnull; ; ; ; ; ;
 author_name; text; null; ; ; ; ; ;
 featured_image; text; null; ; ; ; ; ;
+share_media; text; null; ; ; ; ; ;
 published_at; date; null; ; ; index; ; ;
 created_at; date; notnull; ; ; ; ; ;
 updated_at; date; notnull; ; ; index; ; ;

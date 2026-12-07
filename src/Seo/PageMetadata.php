@@ -21,6 +21,8 @@ final class PageMetadata
     private string $image = '';
     private string $schemaType = 'Article';
     private string $robots = 'index,follow';
+    private string $imageAlt = '';
+    private string $shareMedia = '';
     /** @var list<array{name:string,url:string}> */
     private array $breadcrumbs = [];
 
@@ -31,7 +33,10 @@ final class PageMetadata
         private readonly string $defaultAuthor = '',
         private readonly string $publisherName = '',
         private readonly string $publisherLogo = '',
-        private readonly string $defaultImage = ''
+        private readonly string $defaultImage = '',
+        private readonly string $xAccount = '',
+        private readonly string $language = '',
+        private readonly string $rootPath = ''
     ) {
         $this->description = self::descriptionText($defaultDescription);
     }
@@ -45,7 +50,9 @@ final class PageMetadata
         ?string $modifiedAt = null,
         string $author = '',
         string $image = '',
-        string $schemaType = 'Article'
+        string $schemaType = 'Article',
+        string $imageAlt = '',
+        string $shareMedia = ''
     ): void {
         $this->pageTitle = self::plainText($title, 180);
         $cleanDescription = self::descriptionText($description);
@@ -59,6 +66,8 @@ final class PageMetadata
         $this->modifiedAt = $modifiedAt;
         $this->author = self::plainText($author !== '' ? $author : $this->defaultAuthor, 160);
         $this->image = trim($image);
+        $this->imageAlt = self::plainText($imageAlt, 300);
+        $this->shareMedia = trim($shareMedia);
         $this->schemaType = in_array($schemaType, ['Article', 'TechArticle', 'NewsArticle'], true)
             ? $schemaType
             : 'Article';
@@ -113,6 +122,141 @@ final class PageMetadata
     public function imageUrl(): string
     {
         return $this->structuredImageUrl($this->image !== '' ? $this->image : $this->defaultImage);
+    }
+
+    /**
+     * Balises complémentaires d'aperçu de partage (Open Graph, cartes X), déjà échappées.
+     * Les balises que les thèmes émettent eux-mêmes (titre, description, URL, type, nom du site,
+     * image, carte) ne sont pas répétées ici.
+     */
+    public function socialTags(): string
+    {
+        $tags = [];
+        $locale = self::openGraphLocale($this->language);
+        if ($locale !== '') {
+            $tags[] = self::tag('property', 'og:locale', $locale);
+        }
+        $image = $this->imageUrl();
+        if ($image !== '') {
+            if (str_starts_with($image, 'https://')) {
+                $tags[] = self::tag('property', 'og:image:secure_url', $image);
+            }
+            $alt = $this->imageAlt !== '' ? $this->imageAlt : self::plainText($this->pageTitle !== '' ? $this->pageTitle : $this->siteName, 300);
+            if ($alt !== '') {
+                $tags[] = self::tag('property', 'og:image:alt', $alt);
+                $tags[] = self::tag('name', 'twitter:image:alt', $alt);
+            }
+            $size = $this->localImageSize($this->image !== '' ? $this->image : $this->defaultImage);
+            if ($size !== null) {
+                $tags[] = self::tag('property', 'og:image:width', (string) $size[0]);
+                $tags[] = self::tag('property', 'og:image:height', (string) $size[1]);
+            }
+        }
+        if ($this->type === 'article') {
+            $published = self::schemaDate($this->publishedAt);
+            if ($published !== null) {
+                $tags[] = self::tag('property', 'article:published_time', $published);
+            }
+            $modified = self::schemaDate($this->modifiedAt);
+            if ($modified !== null) {
+                $tags[] = self::tag('property', 'article:modified_time', $modified);
+            }
+            if ($this->author !== '') {
+                $tags[] = self::tag('name', 'author', $this->author);
+            }
+        }
+        $account = ltrim(trim($this->xAccount), '@');
+        if (preg_match('/^[A-Za-z0-9_]{1,15}$/', $account) === 1) {
+            $tags[] = self::tag('name', 'twitter:site', '@' . $account);
+        }
+        $media = $this->shareMediaDescriptor();
+        if ($media !== null) {
+            [$kind, $url, $mime] = $media;
+            $tags[] = self::tag('property', 'og:' . $kind, $url);
+            if (str_starts_with($url, 'https://')) {
+                $tags[] = self::tag('property', 'og:' . $kind . ':secure_url', $url);
+            }
+            $tags[] = self::tag('property', 'og:' . $kind . ':type', $mime);
+        }
+
+        return implode("\n", $tags);
+    }
+
+    /** @return array{0:string,1:string,2:string}|null kind (video|audio), absolute URL, MIME type */
+    private function shareMediaDescriptor(): ?array
+    {
+        $value = $this->shareMedia;
+        if ($value === '' || preg_match('/\s/', $value) === 1) {
+            return null;
+        }
+        if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $value) === 1 && preg_match('#^https?://#i', $value) !== 1) {
+            return null;
+        }
+        if (str_starts_with($value, '//')) {
+            return null;
+        }
+        $url = preg_match('#^https?://#i', $value) === 1
+            ? (filter_var($value, FILTER_VALIDATE_URL) !== false ? PublicUrl::canonicalizeInternal($value, $this->siteUrl) : '')
+            : ($this->siteUrl === '' ? '' : $this->absolute($value));
+        if ($url === '') {
+            return null;
+        }
+        $extension = strtolower(pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+        $types = [
+            'mp4' => ['video', 'video/mp4'], 'webm' => ['video', 'video/webm'],
+            'mp3' => ['audio', 'audio/mpeg'], 'm4a' => ['audio', 'audio/mp4'],
+            'ogg' => ['audio', 'audio/ogg'], 'oga' => ['audio', 'audio/ogg'], 'wav' => ['audio', 'audio/wav'],
+        ];
+        if (!isset($types[$extension])) {
+            return null;
+        }
+
+        return [$types[$extension][0], $url, $types[$extension][1]];
+    }
+
+    /** @return array{0:int,1:int}|null Dimensions d'une image locale du site, sinon null (jamais de téléchargement). */
+    private function localImageSize(string $value): ?array
+    {
+        $value = trim($value);
+        if ($value === '' || $this->rootPath === '') {
+            return null;
+        }
+        if (preg_match('#^https?://#i', $value) === 1) {
+            $prefix = rtrim($this->siteUrl, '/') . '/';
+            if ($this->siteUrl === '' || !str_starts_with($value, $prefix)) {
+                return null;
+            }
+            $value = substr($value, strlen($prefix));
+        }
+        $value = ltrim((string) preg_replace('/[?#].*$/', '', $value), '/');
+        if ($value === '' || str_contains($value, '..') || str_contains($value, "\0")
+            || preg_match('/\.(?:jpe?g|png|webp|gif)$/i', $value) !== 1) {
+            return null;
+        }
+        $base = realpath(rtrim($this->rootPath, '/\\') . '/var');
+        $file = realpath(rtrim($this->rootPath, '/\\') . '/' . $value);
+        if ($base === false || $file === false || !str_starts_with($file, $base . DIRECTORY_SEPARATOR)
+            || !is_file($file) || (int) filesize($file) > 20 * 1024 * 1024) {
+            return null;
+        }
+        $info = @getimagesize($file);
+
+        return is_array($info) && (int) $info[0] > 0 && (int) $info[1] > 0 ? [(int) $info[0], (int) $info[1]] : null;
+    }
+
+    private static function openGraphLocale(string $language): string
+    {
+        return match (strtolower(trim($language))) {
+            'fr' => 'fr_FR',
+            'en' => 'en_US',
+            default => '',
+        };
+    }
+
+    private static function tag(string $attribute, string $name, string $content): string
+    {
+        return '<meta ' . $attribute . '="' . $name . '" content="'
+            . htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '" />';
     }
 
     public function noIndex(): void { $this->robots = 'noindex,follow'; }

@@ -45,7 +45,7 @@ Selon la fiche 07, sans les statistiques de partage (lot ultérieur) :
 - emplacements avant le contenu, après le contenu ou en colonne selon le thème ; trois présentations ; ordre réglable ;
 - tous les réglages dans Configuration ; activation par type de contenu ;
 - aucun cookie, aucun script ni police externes, aucun appel à une plateforme avant le clic, aucune clé ni inscription ; l'adresse partagée est l'URL canonique publique, sans paramètre de suivi ;
-- les métadonnées Open Graph restent l'affaire du moteur, qui les produit déjà.
+- les métadonnées Open Graph restent l'affaire du moteur, qui les produit déjà. Depuis 1.4.0, les balises complémentaires (langue, image, dates, compte X, média) sont réunies dans la variable de thème `meta_social_extra` ; un thème l'affiche avec `{% if meta_has_social_extra == "1" %}{{ meta_social_extra }}{% endif %}` après `twitter:image`, sans dupliquer ces balises.
 
 Partage social est livré comme module indépendant, avec sa propre version.
 
