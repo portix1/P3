@@ -231,6 +231,7 @@ if ($authRoute === 'reset-password') {
     $template->set('password_reset_error', '');
     $template->set('password_reset_token_valid', '0');
     $template->set('password_reset_token', '');
+    $template->set('password_check_script', 'var/modules/UserZone/password-check.js');
 
     $token = trim((string) ($_POST['reset_token'] ?? $_GET['token'] ?? ''));
     $tokenIsFormatted = preg_match('/^[a-f0-9]{64}$/', $token) === 1;
@@ -305,7 +306,7 @@ if ($authRoute === 'invitation') {
     $template->set('invitation_first_name', '');
     $template->set('invitation_email', '');
     $template->set('invitation_pseudo', '');
-    $template->set('invitation_script', 'var/modules/UserZone/invitation.js');
+    $template->set('password_check_script', 'var/modules/UserZone/password-check.js');
 
     $invitationToken = trim((string) ($_POST['invitation_token'] ?? $_GET['t'] ?? ''));
     $invitationWait = PortixSecurity::reserveInvitationAttempt();

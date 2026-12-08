@@ -70,7 +70,7 @@ $_LANG = array_merge($_LANG, [
     'invitation_pseudo_invalid' => 'L’identifiant doit compter de 2 à 64 caractères : lettres, chiffres, point, tiret ou tiret bas.',
     'invitation_pseudo_taken' => 'Cet identifiant est déjà pris. Choisissez-en un autre.',
     'invitation_email_used' => 'Un compte existe déjà avec cette adresse e-mail.',
-    'invitation_same' => 'Les deux mots de passe sont identiques.',
-    'invitation_different' => 'Les deux mots de passe sont différents.',
-    'invitation_short' => 'Le mot de passe doit compter 12 caractères au moins.',
+    'password_check_same' => 'Les 2 mots de passe sont identiques',
+    'password_check_different' => 'Les 2 mots de passe sont différents',
+    'password_check_short' => 'Min. 12 caractères',
 ]);

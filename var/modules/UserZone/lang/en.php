@@ -70,7 +70,7 @@ $_LANG = array_merge($_LANG, [
     'invitation_pseudo_invalid' => 'The username must be 2 to 64 characters: letters, digits, dot, hyphen or underscore.',
     'invitation_pseudo_taken' => 'This username is already taken. Choose another one.',
     'invitation_email_used' => 'An account already exists with this e-mail address.',
-    'invitation_same' => 'The two passwords are identical.',
-    'invitation_different' => 'The two passwords are different.',
-    'invitation_short' => 'The password must be at least 12 characters long.',
+    'password_check_same' => 'The 2 passwords are identical',
+    'password_check_different' => 'The 2 passwords are different',
+    'password_check_short' => 'Min. 12 characters',
 ]);
