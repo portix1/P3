@@ -11,7 +11,7 @@
 <AdminAccess>admin</AdminAccess>
 <SchemaFormat>desc-csv</SchemaFormat>
     <SettingsPanels>
-        <Panel id="trash" kind="settings" file="content_safety" page="Admin-safety-settings.html" icon="shield-check">
+        <Panel id="trash" order="170" kind="settings" file="content_safety" page="Admin-safety-settings.html" icon="shield-check">
             <Setting name="trash_days" key="trash_retention_days" type="number" min="1" max="90" default="30" />
             <Setting name="trash_never" key="trash_never_auto" type="toggle" default="0" />
             <Setting name="revision_limit" type="number" min="1" max="100" default="20" />

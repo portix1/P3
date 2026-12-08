@@ -100,7 +100,7 @@ return [
     'assistant_todo' => "Not seen yet",
     'assistant_open' => "Set up",
     'assistant_dedicated' => "Dedicated page",
-    'assistant_dedicated_help' => "This setting has its own page, better suited to it.",
+    'assistant_dedicated_help' => "This is set on its own page, better suited to it. Answers already given in the assistant keep waiting: come back through “Guide me” to carry on.",
     'assistant_summary_link' => "Go to the summary",
     'assistant_next' => "Keep my answer and continue",
     'assistant_skip' => "Skip this screen",
@@ -135,4 +135,6 @@ return [
     'assistant_handover_intro' => "A page to print or keep: it summarises the site's current settings so that someone else can take over without guessing. It contains no password.",
     'assistant_handover_date' => "Drawn up on",
     'assistant_handover_site' => "Site",
+    'assistant_dedicated_open' => "Open this page",
+    'assistant_continue_next' => "Continue without going there",
 ];

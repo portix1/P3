@@ -16,6 +16,6 @@
         <Item area="configuration" action="" role="admin" icon="share-2" label="share_configuration" />
     </AdminNavigation>
     <SettingsPanels>
-        <Panel id="buttons" kind="editor" page="Admin-share.html" icon="share-2" />
+        <Panel id="buttons" order="140" kind="editor" page="Admin-share.html" icon="share-2" />
     </SettingsPanels>
 </modules>

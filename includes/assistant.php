@@ -12,7 +12,10 @@ $assistantRoot = dirname(__DIR__);
 $assistantScreen = (string) ($argument[2] ?? '');
 $assistantLanguage = (string) ($CONFIG['lang'] ?? 'fr');
 $assistantPanels = SettingsCatalog::all($assistantRoot, $modules);
+// Parcours : tous les panneaux, dans l'ordre d'une mise en route ; ceux à page dédiée (modules,
+// personnes…) y figurent avec leur explication et un lien. Seuls les panneaux à réglages se saisissent.
 $assistantSteps = ConfigurationAssistant::wizardPanels($assistantPanels);
+$assistantRoute = array_values(array_filter($assistantPanels, static fn (\Portix\Configuration\SettingsPanel $p): bool => ConfigurationAssistant::isWizardPanel($p) || $p->action !== ''));
 $assistantTexts = array_merge(
     $_LANG ?? [],
     SettingsForm::texts($assistantRoot, $assistantLanguage),
@@ -45,7 +48,7 @@ $assistantState = new ConfigurationAssistant($_SESSION);
 $assistantCurrent = static fn (\Portix\Configuration\SettingsPanel $panel): array => $assistantStore->read($panel, $assistantTexts);
 $assistantTitle = static fn (\Portix\Configuration\SettingsPanel $panel): string => $assistantText($panel->titleKey, $panel->id);
 $assistantStepNumbers = [];
-foreach ($assistantSteps as $assistantIndex => $assistantStep) { $assistantStepNumbers[$assistantStep->id] = $assistantIndex + 1; }
+foreach ($assistantRoute as $assistantIndex => $assistantStep) { $assistantStepNumbers[$assistantStep->id] = $assistantIndex + 1; }
 $assistantMessage = '';
 
 $template->set('assistant_title', $assistantText('assistant_title'));
@@ -180,13 +183,13 @@ if ($assistantScreen === '') {
         $template->addRow('assistant_panels', [
             'title' => $assistantTitle($assistantPanel),
             'intro' => $assistantText($assistantPanel->introKey()),
-            'url' => $assistantIsStep ? 'Admin-assistant-' . $assistantPanel->id . '.html' : $assistantPanel->action,
+            'url' => 'Admin-assistant-' . $assistantPanel->id . '.html',
             'is_step' => $assistantIsStep ? '1' : '',
             'status' => $assistantIsStep ? (in_array($assistantPanel->id, $assistantSeen, true) ? $assistantText('assistant_done') : $assistantText('assistant_todo')) : $assistantText('assistant_dedicated'),
-            'action_label' => $assistantIsStep ? $assistantText('assistant_open') : $assistantText('assistant_dedicated_help'),
+            'action_label' => $assistantText('assistant_open'),
         ]);
     }
-    $assistantFirst = $assistantSteps[0]->id ?? '';
+    $assistantFirst = $assistantRoute[0]->id ?? '';
     $template->setSlot('main', './var/admin/templates/assistant.tpl');
     $template->set('confmessage', $assistantMessage);
     $template->set('assistant_start_url', $assistantFirst !== '' ? 'Admin-assistant-' . $assistantFirst . '.html' : '');
@@ -196,7 +199,7 @@ if ($assistantScreen === '') {
     return;
 }
 
-$assistantPanel = SettingsCatalog::find($assistantSteps, $assistantScreen);
+$assistantPanel = SettingsCatalog::find($assistantRoute, $assistantScreen);
 if ($assistantPanel === null) {
     http_response_code(404);
     $template->setSlot('main', './var/admin/templates/not-found.tpl');
@@ -205,9 +208,10 @@ if ($assistantPanel === null) {
 $assistantConfig = $assistantCurrent($assistantPanel);
 $assistantDraft = $assistantState->answersFor($assistantPanel->id);
 $assistantErrors = [];
-$assistantNext = ConfigurationAssistant::nextAfter($assistantSteps, $assistantPanel->id);
-$assistantPrevious = ConfigurationAssistant::previousBefore($assistantSteps, $assistantPanel->id);
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+$assistantNext = ConfigurationAssistant::nextAfter($assistantRoute, $assistantPanel->id);
+$assistantPrevious = ConfigurationAssistant::previousBefore($assistantRoute, $assistantPanel->id);
+$assistantIsDedicated = !ConfigurationAssistant::isWizardPanel($assistantPanel);
+if (!$assistantIsDedicated && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     try {
         PortixSecurity::requirePostWithCsrf();
         $assistantPosted = [];
@@ -238,7 +242,7 @@ $template->set('setting_more', $assistantForm->text('setting_more', 'En savoir p
 $template->set('assistant_panel_id', $assistantPanel->id);
 $template->set('assistant_panel_title', $assistantTitle($assistantPanel));
 $template->set('assistant_panel_intro', $assistantText($assistantPanel->introKey()));
-$template->set('assistant_step_label', sprintf($assistantText('assistant_step'), $assistantStepNumbers[$assistantPanel->id] ?? 1, count($assistantSteps)));
+$template->set('assistant_step_label', sprintf($assistantText('assistant_step'), $assistantStepNumbers[$assistantPanel->id] ?? 1, count($assistantRoute)));
 $template->set('assistant_next_label', $assistantText('assistant_next'));
 $template->set('assistant_skip_label', $assistantText('assistant_skip'));
 $template->set('assistant_skip_url', 'Admin-assistant-' . $assistantNext . '.html');
@@ -246,5 +250,9 @@ $template->set('assistant_previous_label', $assistantText('assistant_previous'))
 $template->set('assistant_previous_url', $assistantPrevious !== '' ? 'Admin-assistant-' . $assistantPrevious . '.html' : 'Admin-assistant.html');
 $template->set('assistant_all_label', $assistantText('assistant_all_settings'));
 $template->set('assistant_all_url', $assistantPanel->action);
+$template->set('assistant_is_dedicated', $assistantIsDedicated ? '1' : '');
+$template->set('assistant_dedicated_help', $assistantText('assistant_dedicated_help'));
+$template->set('assistant_dedicated_open', $assistantText('assistant_dedicated_open'));
+$template->set('assistant_continue_label', $assistantText('assistant_continue_next'));
 $template->set('assistant_has_all_url', $assistantPanel->action !== '' ? '1' : '');
 $template->set('assistant_kept_note', $assistantState->answersFor($assistantPanel->id) !== [] ? $assistantText('assistant_kept') : '');

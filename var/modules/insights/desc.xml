@@ -12,7 +12,7 @@
     <MinimumP3>0.8.4-rc4</MinimumP3>
     <SchemaFormat>desc-csv</SchemaFormat>
     <SettingsPanels>
-        <Panel id="audience" kind="settings" file="insights" page="Admin-insights-settings.html" icon="chart-bar">
+        <Panel id="audience" order="160" kind="settings" file="insights" page="Admin-insights-settings.html" icon="chart-bar">
             <Setting name="mode" type="choice" options="daily,off" default="off" />
             <Setting name="robots" type="toggle" storage="int" default="1" />
             <Setting name="analytics_days" key="analytics_retention_days" type="number" min="30" max="3650" default="730" />

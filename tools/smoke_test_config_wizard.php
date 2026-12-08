@@ -129,7 +129,7 @@ try {
     $answer = $post('/Admin-assistant-identity.html', ['conftitle' => '', 'defpage' => 'home.html'], $auth);
     $check($answer[0] === 200 && str_contains($answer[1], 'field-error'), 'réponse invalide : erreur affichée');
     $answer = $post('/Admin-assistant-identity.html', ['conftitle' => 'Nouveau titre', 'defpage' => 'home.html'], $auth);
-    $check($answer[0] === 303 && str_starts_with($location($answer), 'Admin-assistant-seo'), 'réponse valide : écran suivant');
+    $check($answer[0] === 303 && str_starts_with($location($answer), 'Admin-assistant-appearance'), 'réponse valide : écran suivant');
     $answer = $post('/Admin-assistant-contact_messages.html', ['recipient_name' => 'Accueil', 'notification_email' => 'alerte@example.test', 'trash_retention_days' => '45'], $auth);
     $check($answer[0] === 303, 'panneau d’un module accepté');
     $check($conf('title') === 'Titre initial' && $contactValue('notification_email') !== 'alerte@example.test', 'rien n’est écrit avant le récapitulatif');
@@ -177,10 +177,12 @@ try {
 
     // 9. Panneaux à page dédiée et fiche de passation.
     $home = $request('/Admin-assistant.html', 'GET', '', $auth)[1];
-    foreach (['Admin-users.html', 'Admin-config-modules.html', 'Admin-config-updates.html', 'Admin-diagnostics.html'] as $dedicated) {
+    foreach (['Admin-assistant-users.html', 'Admin-assistant-modules.html', 'Admin-assistant-updates.html', 'Admin-assistant-diagnostics.html'] as $dedicated) {
         $check(str_contains($home, 'href="' . $dedicated . '"'), 'sommaire : page dédiée ' . $dedicated);
     }
-    $check($request('/Admin-assistant-users.html', 'GET', '', $auth)[0] === 404, 'page dédiée : pas d’écran de saisie');
+    $dedicated = $request('/Admin-assistant-modules.html', 'GET', '', $auth);
+    $check($dedicated[0] === 200 && str_contains($dedicated[1], 'href="Admin-config-modules.html"') && !str_contains($dedicated[1], 'class="settings-form"') && str_contains($dedicated[1], 'href="Admin-assistant-mail.html"'), 'page dédiée : explication, lien, et suite du parcours (messagerie), sans saisie');
+    $check(str_contains($request('/Admin-assistant-appearance.html', 'GET', '', $auth)[1], 'href="Admin-assistant-modules.html"'), 'parcours : apparence puis choix des modules');
     $sheet = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
     $check($sheet[0] === 200 && str_contains($sheet[1], 'Nouveau titre') && str_contains($sheet[1], 'alerte@example.test') && str_contains($sheet[1], 'Fiche de passation'), 'fiche de passation : réglages en cours');
     $check(!str_contains($sheet[1], $good) && !str_contains($sheet[1], 'password_hash'), 'fiche de passation : aucun secret');

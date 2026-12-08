@@ -11,6 +11,6 @@
 </AdminNavigation>
 <SessionlessPostActions>events</SessionlessPostActions>
 <SettingsPanels>
-<Panel id="settings" kind="editor" page="Admin-home-settings.html" icon="layout-dashboard" />
+<Panel id="settings" order="120" kind="editor" page="Admin-home-settings.html" icon="layout-dashboard" />
 </SettingsPanels>
 </modules>

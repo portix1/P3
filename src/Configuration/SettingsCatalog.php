@@ -31,7 +31,7 @@ final class SettingsCatalog
                     'required' => true, 'maxlength' => 512, 'wide' => false, 'placeholder' => 'mon-article.html',
                     'panel' => 'identity']),
             ]),
-            new SettingsPanel('seo', 'ux_seo', 'settings', 20, 'Admin-config-seo.html', [
+            new SettingsPanel('seo', 'ux_seo', 'settings', 190, 'Admin-config-seo.html', [
                 $s(['name' => 'seo_home_title', 'type' => 'text', 'default' => '', 'filters' => ['striptags'],
                     'maxlength' => 180, 'wide' => true, 'panel' => 'seo']),
                 $s(['name' => 'seo_home_description', 'type' => 'textarea', 'default' => '', 'filters' => ['striptags'],
@@ -48,11 +48,11 @@ final class SettingsCatalog
                     'maxlength' => 16, 'pattern' => '/^[A-Za-z0-9_]{1,15}$/', 'placeholder' => 'monsite',
                     'wide' => false, 'panel' => 'seo']),
             ]),
-            new SettingsPanel('mail', 'ux_mail', 'settings', 30, 'Admin-config-mail.html', [
+            new SettingsPanel('mail', 'ux_mail', 'settings', 40, 'Admin-config-mail.html', [
                 $s(['name' => 'mail_sender_name', 'type' => 'text', 'default' => '', 'maxlength' => 120, 'panel' => 'mail']),
                 $s(['name' => 'mail_sender_email', 'type' => 'email', 'default' => '', 'maxlength' => 254, 'panel' => 'mail']),
             ]),
-            new SettingsPanel('appearance', 'ux_appearance', 'theme', 40, 'Admin-config-themes.html', [
+            new SettingsPanel('appearance', 'ux_appearance', 'theme', 20, 'Admin-config-themes.html', [
                 $s(['name' => 'templ', 'key' => 'template', 'type' => 'theme', 'default' => 'modern',
                     'required' => true, 'panel' => 'appearance']),
             ]),
@@ -68,10 +68,10 @@ final class SettingsCatalog
     public static function engineDedicated(): array
     {
         return [
-            new SettingsPanel('users', 'setting_panel_users_title', 'editor', 50, 'Admin-users.html', []),
-            new SettingsPanel('modules', 'setting_panel_modules_title', 'modules', 60, 'Admin-config-modules.html', []),
-            new SettingsPanel('updates', 'setting_panel_updates_title', 'action', 70, 'Admin-config-updates.html', []),
-            new SettingsPanel('diagnostics', 'setting_panel_diagnostics_title', 'check', 80, 'Admin-diagnostics.html', []),
+            new SettingsPanel('users', 'setting_panel_users_title', 'editor', 300, 'Admin-users.html', []),
+            new SettingsPanel('modules', 'setting_panel_modules_title', 'modules', 30, 'Admin-config-modules.html', []),
+            new SettingsPanel('updates', 'setting_panel_updates_title', 'action', 410, 'Admin-config-updates.html', []),
+            new SettingsPanel('diagnostics', 'setting_panel_diagnostics_title', 'check', 400, 'Admin-diagnostics.html', []),
         ];
     }
 
@@ -101,7 +101,13 @@ final class SettingsCatalog
     }
 
     /** Ordre d'affichage des panneaux de modules : après ceux du moteur. */
-    private const MODULE_ORDER_BASE = 100;
+    /**
+     * Ordre de l'assistant, celui d'une mise en route : identité (10), apparence (20), choix des
+     * modules (30), messagerie (40), réglages des modules livrés (110 à 170, déclarés dans leur
+     * desc.xml), autres modules (180 et suivants), référencement (190), personnes (300), santé du
+     * site (400), mises à jour (410).
+     */
+    private const MODULE_ORDER_BASE = 180;
 
     /**
      * Panneau déclaré par un module dans son desc.xml (extension contract 1.2).

@@ -15,6 +15,6 @@
     <PublicRouteResolver>routes.php</PublicRouteResolver>
     <PublicSitemap>sitemap.php</PublicSitemap>
 	<SettingsPanels>
-		<Panel id="display" kind="editor" page="Admin-articles-menu.html" icon="newspaper" />
+		<Panel id="display" order="110" kind="editor" page="Admin-articles-menu.html" icon="newspaper" />
 	</SettingsPanels>
 </modules>

@@ -11,7 +11,7 @@
     <AdminAccess>admin</AdminAccess>
     <SchemaFormat>desc-csv</SchemaFormat>
     <SettingsPanels>
-        <Panel id="display" kind="settings" file="affiliation" page="Admin-affiliation-settings.html" icon="shopping-bag">
+        <Panel id="display" order="150" kind="settings" file="affiliation" page="Admin-affiliation-settings.html" icon="shopping-bag">
             <Setting name="title" type="text" required="1" maxlength="160" defaultlabel="setting_affiliation_title_default" />
             <Setting name="disclosure" type="textarea" maxlength="500" defaultlabel="setting_affiliation_disclosure_default" />
             <Setting name="max_products" type="number" min="1" max="12" default="4" />

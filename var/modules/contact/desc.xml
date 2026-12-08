@@ -27,7 +27,7 @@
 	<SchemaFormat>desc-csv</SchemaFormat>
 	<PublicSitemap>sitemap.php</PublicSitemap>
     <SettingsPanels>
-        <Panel id="messages" kind="settings" file="contact" page="Admin-contact-settings.html" icon="mail">
+        <Panel id="messages" order="130" kind="settings" file="contact" page="Admin-contact-settings.html" icon="mail">
             <Setting name="recipient_name" type="text" required="1" maxlength="120" defaultlabel="setting_contact_recipient_name_default" />
             <Setting name="notification_email" type="email" required="1" maxlength="254" />
             <Setting name="trash_retention_days" type="number" min="1" max="3650" default="30" />

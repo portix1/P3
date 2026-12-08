@@ -103,7 +103,7 @@ return [
     'assistant_todo' => "Pas encore vu",
     'assistant_open' => "Régler",
     'assistant_dedicated' => "Page dédiée",
-    'assistant_dedicated_help' => "Ce réglage se fait sur sa propre page, mieux adaptée.",
+    'assistant_dedicated_help' => "Cela se règle sur sa propre page, mieux adaptée. Les réponses déjà données dans l’assistant restent en attente : revenez ensuite par « Me guider » pour continuer.",
     'assistant_summary_link' => "Passer au récapitulatif",
     'assistant_next' => "Enregistrer ma réponse et continuer",
     'assistant_skip' => "Passer cet écran",
@@ -138,4 +138,6 @@ return [
     'assistant_handover_intro' => "Une page à imprimer ou à conserver : elle récapitule les réglages actuels du site, pour qu’une autre personne puisse reprendre la main sans rien deviner. Elle ne contient aucun mot de passe.",
     'assistant_handover_date' => "Établie le",
     'assistant_handover_site' => "Site",
+    'assistant_dedicated_open' => "Ouvrir cette page",
+    'assistant_continue_next' => "Continuer sans y aller",
 ];
