@@ -1,4 +1,5 @@
 <h2>{{ ux_appearance }}</h2>
+<p class="assistant-hint"><a class="button-link" href="Admin-assistant-appearance.html">{{ ux_assistant }}</a></p>
 
 <form action="Admin-config-themes.html" method="post" class="settings-form">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

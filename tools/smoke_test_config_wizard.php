@@ -1,0 +1,196 @@
+<?php
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit(1); }
+$source = dirname(__DIR__);
+require $source . '/bootstrap/autoload.php';
+require $source . '/includes/class/settings.class.php';
+
+$fixture = sys_get_temp_dir() . '/p3-wizard-' . bin2hex(random_bytes(6));
+mkdir($fixture, 0770, true);
+$skip = ['.git', 'database', 'sessions', 'tmp', 'dist', 'var/private', 'var/sys', 'var/uploads', 'var/cache', 'var/modules/home'];
+$copy = static function (string $from, string $to, string $relative = '') use (&$copy, $skip): void {
+    foreach (scandir($from) ?: [] as $name) {
+        if ($name === '.' || $name === '..') { continue; }
+        $rel = ltrim($relative . '/' . $name, '/');
+        if (in_array($rel, $skip, true) || is_link($from . '/' . $name)) { continue; }
+        if (is_dir($from . '/' . $name)) { @mkdir($to . '/' . $name, 0770, true); $copy($from . '/' . $name, $to . '/' . $name, $rel); }
+        else { copy($from . '/' . $name, $to . '/' . $name); }
+    }
+};
+$check = static function (bool $ok, string $message): void { if (!$ok) { throw new RuntimeException($message); } };
+$server = null; $db = null; $repos = null; $status = 0;
+try {
+    $copy($source, $fixture);
+    $db = new Portix\Infrastructure\Database($fixture . '/database/wizard-test.sqlite');
+    (new Portix\Infrastructure\Migrator($db))->migrate();
+    $repos = new Portix\Repository\RepositoryRegistry($db);
+    $installer = new Portix\Module\ModuleInstaller($db, $repos->modules());
+    foreach (glob($fixture . '/var/modules/*/desc.xml') ?: [] as $file) {
+        $manifest = Portix\Module\ModuleManifest::fromXml($file, basename(dirname($file)));
+        if ($manifest['schema_format'] === 'desc-csv' && !is_dir(dirname($file) . '/database')) { mkdir(dirname($file) . '/database', 0770, true); }
+        $installer->installDirectory(dirname($file));
+    }
+    $hash = password_hash('un-mot-de-passe-solide', PASSWORD_DEFAULT);
+    $repos->users()->create('alice', $hash, 'alice@example.test', 'Durand', 'Alice', true, true);
+    $repos->users()->create('carol', $hash, 'carol@example.test', 'Petit', 'Carol', true, true);
+    $repos->users()->create('bob', $hash, 'bob@example.test', 'Martin', 'Bob', false, true);
+    $repos->users()->create('dave', $hash, 'dave@example.test', 'Leroy', 'Dave', false, true);
+    (new Portix\Installation\DefaultContentSeeder())->seed($db->connection(), 'alice', gmdate('Y-m-d H:i:s'));
+    Portix\Configuration\SiteConfiguration::load($fixture)->update(['database_file' => 'wizard-test.sqlite', 'defaultpage' => 'home', 'template' => 'six-cordes-ux-clair', 'title' => 'Titre initial', 'debug' => true]);
+    file_put_contents($fixture . '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if($p!=="/" && is_file(__DIR__.$p)) { return false; } require __DIR__."/index.php";');
+    $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $error);
+    if (!$socket) { throw new RuntimeException($error); }
+    $address = stream_socket_get_name($socket, false); fclose($socket);
+    $base = 'http://' . $address;
+    $server = proc_open([PHP_BINARY, '-S', $address, '-t', $fixture, $fixture . '/router.php'],
+        [['pipe', 'r'], ['file', $fixture . '/server.log', 'a'], ['file', $fixture . '/server.log', 'a']], $pipes, $fixture);
+    if (!is_resource($server)) { throw new RuntimeException('Test server unavailable'); }
+    fclose($pipes[0]);
+    $request = static function (string $path, string $method = 'GET', string $body = '', array $headers = []) use ($base): array {
+        $context = stream_context_create(['http' => ['method' => $method, 'header' => implode("\r\n", $headers), 'content' => $body, 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 10]]);
+        for ($attempt = 0; $attempt < 3; $attempt++) {
+            $text = @file_get_contents($base . $path, false, $context);
+            $responseHeaders = $http_response_header ?? [];
+            preg_match('~HTTP/\S+ (\d+)~', $responseHeaders[0] ?? '', $match);
+            $code = (int) ($match[1] ?? 0);
+            if ($code !== 0 || $method !== 'GET' || $attempt === 2) { return [$code, $text === false ? '' : $text, $responseHeaders]; }
+            usleep(150000 * ($attempt + 1));
+        }
+        throw new RuntimeException('Réponse HTTP absente.');
+    };
+    for ($i = 0; $i < 40; $i++) { if ($request('/')[0] !== 0) { break; } usleep(100000); }
+
+    /** One sign-in attempt in a fresh session. Returns [signedIn, wait message shown, page]. */
+    $attempt = static function (string $identifier, string $password, bool $fresh = true) use ($request, &$db): array {
+        if ($fresh) { $db->connection()->exec('DELETE FROM rate_limits'); }
+        $page = $request('/login.html');
+        preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi', implode("\n", $page[2]), $cookie);
+        preg_match('/name="csrf_token" value="([^"]+)"/', $page[1], $token);
+        $answer = $request('/login.html', 'POST', http_build_query(['pseudo' => $identifier, 'pass' => $password, 'csrf_token' => $token[1] ?? '']),
+            ['Content-Type: application/x-www-form-urlencoded', 'Cookie: ' . ($cookie[1] ?? '')]);
+        return [$answer[0] === 302, str_contains($answer[1], 'Patientez'), $answer[1]];
+    };
+    $good = 'un-mot-de-passe-solide';
+    $pdo = $db->connection();
+    $pdo->exec('DELETE FROM rate_limits');
+    $cookieOf = static function (array $response, string $fallback): string {
+        return preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi', implode("\n", $response[2]), $m) ? $m[1] : $fallback;
+    };
+    $tokenOf = static function (string $html): string { preg_match('/name="csrf_token" value="([^"]+)"/', $html, $m); return $m[1] ?? ''; };
+    $locationOf = static function (array $response): string {
+        foreach ($response[2] as $header) { if (stripos($header, 'Location:') === 0) { return trim(substr($header, 9)); } }
+        return '';
+    };
+    $signIn = static function (string $pseudo) use ($request, $good, $cookieOf, $tokenOf): array {
+        $page = $request('/login.html');
+        $cookie = $cookieOf($page, '');
+        $answer = $request('/login.html', 'POST', http_build_query(['pseudo' => $pseudo, 'pass' => $good, 'csrf_token' => $tokenOf($page[1])]),
+            ['Content-Type: application/x-www-form-urlencoded', 'Cookie: ' . $cookie]);
+        return ['Content-Type: application/x-www-form-urlencoded', 'Cookie: ' . $cookieOf($answer, $cookie)];
+    };
+    $post = static function (string $path, array $fields, array &$auth) use ($request, $tokenOf, $cookieOf): array {
+        $page = $request($path, 'GET', '', $auth);
+        $answer = $request($path, 'POST', http_build_query(['csrf_token' => $tokenOf($page[1])] + $fields), $auth);
+        $auth[1] = 'Cookie: ' . $cookieOf($answer, substr($auth[1], 8));
+        return $answer;
+    };
+    $db_count = static function (string $action) use ($pdo): int {
+        $statement = $pdo->prepare('SELECT COUNT(*) FROM audit_logs WHERE action = :action');
+        $statement->execute(['action' => $action]);
+        return (int) $statement->fetchColumn();
+    };
+    $exists = static function (string $pseudo) use ($pdo): bool {
+        $statement = $pdo->prepare('SELECT 1 FROM users WHERE pseudo = :pseudo');
+        $statement->execute(['pseudo' => $pseudo]);
+        return $statement->fetchColumn() !== false;
+    };
+    $sentToIntervention = static function (array $response, string $returnTo) use ($locationOf): bool {
+        return $response[0] === 303 && $locationOf($response) === 'Admin-intervention.html?retour=' . rawurlencode($returnTo);
+    };
+
+    $conf = static fn (string $key): string => (string) Portix\Configuration\SiteConfiguration::load($fixture)->get($key, '');
+    $contactFile = $fixture . '/var/sys/contact.json';
+    $contactValue = static function (string $key) use ($contactFile): string {
+        $data = is_file($contactFile) ? json_decode((string) file_get_contents($contactFile), true) : [];
+        return is_array($data) ? (string) ($data[$key] ?? '') : '';
+    };
+    $location = static fn (array $r): string => $locationOf($r);
+    $auth = $signIn('alice');
+
+    // 1. Accessible sans le mode intervention.
+    $page = $request('/Admin-assistant.html', 'GET', '', $auth);
+    $check($page[0] === 200 && str_contains($page[1], 'Admin-assistant-identity.html') && str_contains($page[1], 'Admin-assistant-contact_messages.html'), 'sommaire accessible sans le mode, panneaux du moteur et des modules');
+    $check(!str_contains($page[1], 'intervention-banner'), 'pas de bandeau : le mode n’est pas ouvert');
+    $screen = $request('/Admin-assistant-identity.html', 'GET', '', $auth);
+    $check($screen[0] === 200 && str_contains($screen[1], 'Titre initial') && str_contains($screen[1], 'setting-teaching'), 'écran prérempli, texte pédagogique présent');
+    $check($request('/Admin-assistant-inconnu.html', 'GET', '', $auth)[0] === 404, 'panneau inconnu : 404');
+
+    // 2. Une réponse invalide reste sur l'écran, une valide est gardée de côté sans rien écrire.
+    $answer = $post('/Admin-assistant-identity.html', ['conftitle' => '', 'defpage' => 'home.html'], $auth);
+    $check($answer[0] === 200 && str_contains($answer[1], 'field-error'), 'réponse invalide : erreur affichée');
+    $answer = $post('/Admin-assistant-identity.html', ['conftitle' => 'Nouveau titre', 'defpage' => 'home.html'], $auth);
+    $check($answer[0] === 303 && str_starts_with($location($answer), 'Admin-assistant-seo'), 'réponse valide : écran suivant');
+    $answer = $post('/Admin-assistant-contact_messages.html', ['recipient_name' => 'Accueil', 'notification_email' => 'alerte@example.test', 'trash_retention_days' => '45'], $auth);
+    $check($answer[0] === 303, 'panneau d’un module accepté');
+    $check($conf('title') === 'Titre initial' && $contactValue('notification_email') !== 'alerte@example.test', 'rien n’est écrit avant le récapitulatif');
+
+    // 3. Récapitulatif : exactement ce qui change.
+    $summary = $request('/Admin-assistant-summary.html', 'GET', '', $auth);
+    $check($summary[0] === 200 && str_contains($summary[1], 'Nouveau titre') && str_contains($summary[1], 'alerte@example.test') && str_contains($summary[1], '45'), 'récapitulatif : changements annoncés');
+    $check(!str_contains($summary[1], '— Page par défaut'), 'récapitulatif : pas de ligne pour une valeur inchangée');
+
+    // 4. Enregistrer sans le mode : redirection, et rien n'est écrit.
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $check($sentToIntervention($answer, 'Admin-assistant-summary.html'), 'enregistrement sans le mode : renvoi vers l’ouverture');
+    $check($conf('title') === 'Titre initial', 'rien d’écrit sans le mode');
+    $check(str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'Nouveau titre'), 'les réponses survivent au passage par l’ouverture');
+
+    // 5. Avec le mode : exactement les réglages annoncés, journal sans valeurs.
+    $post('/Admin-intervention.html', ['intervention_action' => 'open', 'pass' => $good, 'retour' => 'Admin-assistant-summary.html'], $auth);
+    $before = $conf('site_description');
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $check($answer[0] === 303 && str_contains($location($answer), 'fin=ok'), 'enregistrement accepté avec le mode');
+    $check($conf('title') === 'Nouveau titre' && $conf('site_description') === $before, 'réglage annoncé écrit, les autres intacts');
+    $check($contactValue('notification_email') === 'alerte@example.test' && $contactValue('trash_retention_days') === '45', 'réglages du module écrits');
+    $check($db_count('config_wizard.applied') === 1, 'journal : un enregistrement');
+    $log = (string) $pdo->query("SELECT context_json FROM audit_logs WHERE action = 'config_wizard.applied'")->fetchColumn();
+    $check(!str_contains($log, 'Nouveau titre') && !str_contains($log, 'alerte@example.test'), 'journal : pas de valeurs saisies');
+    $check(str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'class="assistant-changes"') === false, 'réponses effacées après l’enregistrement');
+
+    // 6. Un seul réglage : seul celui-là change.
+    $post('/Admin-assistant-identity.html', ['site_description' => 'Une seule ligne'], $auth);
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $check($conf('site_description') === 'Une seule ligne' && $conf('title') === 'Nouveau titre', 'écran seul : seul son réglage change');
+
+    // 7. Abandon et session perdue : rien de modifié.
+    $post('/Admin-assistant-identity.html', ['conftitle' => 'Abandonné'], $auth);
+    $post('/Admin-assistant-summary.html', ['assistant_action' => 'cancel'], $auth);
+    $check($conf('title') === 'Nouveau titre', 'abandon : rien de modifié');
+    $auth2 = $signIn('alice');
+    $post('/Admin-assistant-identity.html', ['conftitle' => 'Perdu'], $auth2);
+    $auth3 = $signIn('alice');
+    $check($conf('title') === 'Nouveau titre' && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth3)[1], 'Perdu') && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth3)[1], 'class="assistant-changes"'), 'session perdue : les réglages enregistrés restent, les réponses non validées disparaissent');
+
+    // 8. Sans jeton de sécurité : refusé ; autre rôle : refusé.
+    $answer = $request('/Admin-assistant-identity.html', 'POST', http_build_query(['conftitle' => 'Pirate']), $auth);
+    $check($answer[0] !== 303 && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'Pirate'), 'sans jeton : réponse refusée');
+    $bob = $signIn('bob');
+    $check(in_array($request('/Admin-assistant.html', 'GET', '', $bob)[0], [302, 303, 403], true), 'non-administrateur : accès refusé');
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . PHP_EOL);
+    if ($error instanceof Portix\Module\ModuleConformityError) { fwrite(STDERR, json_encode($error->findings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL); }
+    $status = 1;
+} finally {
+    if (is_resource($server)) { proc_terminate($server); proc_close($server); }
+    $db = $repos = $pdo = null;
+    $remove = static function (string $path) use (&$remove): void {
+        foreach (scandir($path) ?: [] as $name) {
+            if ($name === '.' || $name === '..') { continue; }
+            is_dir($path . '/' . $name) && !is_link($path . '/' . $name) ? $remove($path . '/' . $name) : @unlink($path . '/' . $name);
+        }
+        @rmdir($path);
+    };
+    $remove($fixture);
+}
+if ($status === 0) { echo "Assistant de configuration : sommaire, écrans préremplis, rien d’écrit avant le récapitulatif, mode intervention seulement à l’enregistrement, réglages annoncés uniquement, journal OK.\n"; }
+exit($status);

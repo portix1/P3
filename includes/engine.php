@@ -178,7 +178,7 @@ $adminAreaClass = 'admin-area-dashboard';
 if ($route === 'Admin' && $adminRoute !== '') {
     if ($adminRoute === 'news') {
         $adminAreaClass = 'admin-area-content';
-    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'intervention'], true)) {
+    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'intervention', 'assistant'], true)) {
         $adminAreaClass = 'admin-area-config';
     } else {
         $adminAreaModule = $repositories->modules()->findByPrefix($adminRoute);
@@ -365,6 +365,15 @@ if ($canAccessAdmin && $route === 'Admin') {
             } else {
                 http_response_code(403);
                 $template->setSlot('main', './var/admin/templates/not-found.tpl');
+            }
+            break;
+
+        case 'assistant':
+            if ($isAdmin) {
+                include './includes/assistant.php';
+            } else {
+                http_response_code(403);
+                $template->setSlot('main', './var/admin/templates/access-denied.tpl');
             }
             break;
 

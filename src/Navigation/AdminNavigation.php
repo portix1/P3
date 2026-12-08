@@ -38,6 +38,7 @@ final class AdminNavigation
             $add('configuration', 'ux_themes', 'Admin-config-themes.html', 'images');
             $add('configuration', 'ux_seo', 'Admin-config-seo.html', 'search');
             $add('configuration', 'ux_mail', 'Admin-config-mail.html', 'mail');
+            $add('configuration', 'ux_assistant', 'Admin-assistant.html', 'list');
             $add('configuration', 'diagnostics_nav', 'Admin-diagnostics.html', 'activity');
             $add('configuration', 'intervention_nav', 'Admin-intervention.html', 'triangle-alert');
         }
@@ -146,7 +147,7 @@ final class AdminNavigation
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
         }
-        if ($route === 'Admin-intervention') {
+        if ($route === 'Admin-intervention' || $route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-')) {
             return false;
         }
         if (($arguments[1] ?? '') === 'configuration') {
@@ -154,7 +155,7 @@ final class AdminNavigation
         }
         foreach ($configurationEntries as $entry) {
             $match = (string) $entry['match'];
-            if ($match === 'Admin-intervention') {
+            if ($match === 'Admin-intervention' || $match === 'Admin-assistant') {
                 continue;
             }
             if ($route === $match || str_starts_with($route, $match . '-')) {

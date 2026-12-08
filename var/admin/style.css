@@ -1069,3 +1069,9 @@ input[type="submit"]:hover,
 .setting-teaching { color: var(--muted); font-size: .92rem; }
 .setting-teaching summary { cursor: pointer; width: fit-content; color: var(--accent-dark); font-weight: 600; }
 .setting-teaching p { margin: .5rem 0 0; line-height: 1.55; max-width: 62ch; }
+.assistant-list{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:1rem}
+.assistant-item{border:1px solid var(--line,#d8dde3);border-radius:8px;padding:1rem 1.25rem}
+.assistant-item h2{margin:0 0 .35rem;font-size:1.1rem}
+.assistant-changes{width:100%;border-collapse:collapse;margin:0 0 1.5rem}
+.assistant-changes th,.assistant-changes td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line,#d8dde3);vertical-align:top}
+.form-actions .button-link{display:inline-block;margin-left:.75rem}

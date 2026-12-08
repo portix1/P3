@@ -633,6 +633,7 @@ $_LANG['ux_configuration'] = 'Configuration';
 $_LANG['ux_identity'] = 'Identité du site';
 $_LANG['ux_appearance'] = 'Apparence du site';
 $_LANG['ux_seo'] = 'Référencement et partages';
+$_LANG['ux_assistant'] = 'Me guider';
 $_LANG['ux_mail'] = 'Messagerie du site';
 $_LANG['ux_updates'] = 'Mises à jour';
 $_LANG['ux_navigation'] = 'Navigation';
