@@ -56,4 +56,4 @@ Un module garde sa page de réglages : P3 ne la remplace pas. La déclaration se
 
 ## Modules livrés qui déclarent des panneaux
 
-Contact, Statistiques, Protection des contenus, Affiliation (réglages générés, fichier `var/sys`) ; Accueil (tirage) et Partage social (réglages générés, attribut `store`) ; Articles (panneau `editor` : l'ordre du menu des catégories est un éditeur d'arborescence, expliqué et lié). L'ordre des réseaux du Partage social se règle sur sa page ; l'assistant garde l'ordre existant et ajoute les nouveaux réseaux à la suite.
+Contact, Statistiques, Protection des contenus, Affiliation (réglages générés, fichier `var/sys`) ; Accueil (tirage), Partage social et Articles (menu et affichage) : réglages générés, attribut `store`. Aucun module livré n'utilise plus `editor`. L'ordre des réseaux du Partage social se règle sur sa page ; l'assistant garde l'ordre existant et ajoute les nouveaux réseaux à la suite.

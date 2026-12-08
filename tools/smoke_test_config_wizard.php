@@ -226,7 +226,12 @@ try {
     $updates = $request('/Admin-assistant-updates.html', 'GET', '', $auth);
     $check($updates[0] === 200 && str_contains($updates[1], 'Version installée'), 'mises à jour : état dans l’assistant');
     $articles = $request('/Admin-assistant-articles_display.html', 'GET', '', $auth);
-    $check($articles[0] === 200 && str_contains($articles[1], 'href="Admin-articles-menu.html"') && !str_contains($articles[1], 'class="settings-form"'), 'articles : éditeur d’arborescence, lien facultatif expliqué');
+    $check($articles[0] === 200 && str_contains($articles[1], 'name="navigation_mode"') && str_contains($articles[1], 'name="show_author"'), 'articles : affichage réglé dans l’assistant');
+    $answer = $post('/Admin-assistant-articles_display.html', ['header_enabled' => '1', 'show_articles' => '0', 'navigation_mode' => 'category', 'show_author' => '0', 'show_published' => '1', 'show_updated' => '1'], $auth);
+    $check($answer[0] === 303, 'articles : réponse gardée');
+    $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $articleSettings = $pdo->query("SELECT setting_key, setting_value FROM article_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $check(($articleSettings['navigation_mode'] ?? '') === 'category' && ($articleSettings['show_author'] ?? '') === '0' && ($articleSettings['show_articles'] ?? '') === '0', 'articles : affichage enregistré au récapitulatif');
     $sheet = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
     $check($sheet[0] === 200 && str_contains($sheet[1], 'Nouveau titre') && str_contains($sheet[1], 'alerte@example.test') && str_contains($sheet[1], 'Fiche de passation'), 'fiche de passation : réglages en cours');
     $check(!str_contains($sheet[1], $good) && !str_contains($sheet[1], 'password_hash'), 'fiche de passation : aucun secret');

@@ -11,7 +11,7 @@ Ce plan a guidé le codage ; voici où la réalisation s'en écarte ou le préci
 - **Pages des modules conservées** : elles ne sont pas générées depuis la déclaration ; un test garde la cohérence entre les deux.
 - **Types ajoutés** : `choices` (plusieurs cases, valeur « a,b ») ; attribut de panneau `store` (fichier PHP du module qui lit et écrit des réglages hors `var/sys`, par exemple en base : Accueil, Partage social).
 - **Ordre de mise en route** (retour du test du canapé) : identité, apparence, modules, messagerie, réglages des modules (110 à 180), référencement, personnes, santé, mises à jour.
-- **On ne quitte pas l'assistant** (retour du test) : modules à cocher, invitation d'une personne, résumé de la santé du site avec vérification, état des mises à jour, tout appliqué au récapitulatif. Restent sur leur page : envoi et suppression définitive d'un module, installation d'une mise à jour, ordre fin des réseaux et du menu des articles.
+- **On ne quitte pas l'assistant** (retour du test) : modules à cocher, réglages de l'Accueil, du Partage social et de l'affichage des articles, invitation d'une personne, résumé de la santé du site avec vérification, état des mises à jour, tout appliqué au récapitulatif. Restent sur leur page : envoi et suppression définitive d'un module, installation d'une mise à jour, ordre fin des réseaux sociaux.
 - **Mode intervention** (retour du test) : le mot de passe se tape dans le récapitulatif même ; les menus de la Configuration s'ouvrent sans le mode, leurs pages de réglages restent protégées.
 - **Non fait** : vignettes d'aperçu des thèmes dans l'assistant.
 
