@@ -208,7 +208,7 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         for (const [url, count] of [
           ['Admin-management-module-home.html', 2],
           ['Admin-configuration-module-safety.html', 2],
-          ['Admin-configuration-site.html', 7]
+          ['Admin-configuration-site.html', 8]
         ]) {
           for (const width of [1280, 375, 320]) {
             await tab.setViewportSize({width, height: 850});
