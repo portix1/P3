@@ -2,6 +2,19 @@
 
 État au 8 décembre 2026. Cadrage et décisions de Marc des 7 et 8 décembre 2026. Ce document dit comment le coder ; il ne change rien tout seul. Prérequis : le lot 1 de la 1.4.0 (rôles, invitations, mode intervention), branche `feat/lot1-roles`, en attente du test du canapé.
 
+
+## 0. Ce qui a été réellement codé (8 décembre 2026, validé par Marc)
+
+Ce plan a guidé le codage ; voici où la réalisation s'en écarte ou le précise. En cas d'écart, cette section fait foi.
+
+- **Déclaration** : `src/Configuration/` (SettingDefinition, SettingsPanel, SettingsCatalog, SettingsForm, SettingsStore, ConfigurationAssistant). Un module déclare ses panneaux dans `<SettingsPanels>` de son `desc.xml` ; le numéro du contrat d'extension ne change pas (ajout compatible), détails dans [contrat-extension-1-2.md](contrat-extension-1-2.md). Identifiants `<préfixe>_<id>` ; seule une collision de **nom** de champ avec le moteur est refusée ; textes dans `lang/settings.<langue>.php`.
+- **Pages des modules conservées** : elles ne sont pas générées depuis la déclaration ; un test garde la cohérence entre les deux.
+- **Types ajoutés** : `choices` (plusieurs cases, valeur « a,b ») ; attribut de panneau `store` (fichier PHP du module qui lit et écrit des réglages hors `var/sys`, par exemple en base : Accueil, Partage social).
+- **Ordre de mise en route** (retour du test du canapé) : identité, apparence, modules, messagerie, réglages des modules (110 à 180), référencement, personnes, santé, mises à jour.
+- **On ne quitte pas l'assistant** (retour du test) : modules à cocher, invitation d'une personne, résumé de la santé du site avec vérification, état des mises à jour, tout appliqué au récapitulatif. Restent sur leur page : envoi et suppression définitive d'un module, installation d'une mise à jour, ordre fin des réseaux et du menu des articles.
+- **Mode intervention** (retour du test) : le mot de passe se tape dans le récapitulatif même ; les menus de la Configuration s'ouvrent sans le mode, leurs pages de réglages restent protégées.
+- **Non fait** : vignettes d'aperçu des thèmes dans l'assistant.
+
 ## 1. Ce que Marc a demandé, et ce qu'il a tranché
 
 - **Un assistant de configuration** qui prend l'administrateur par la main : des panneaux qui se suivent, tous les paramètres préremplis, des cases à cocher pour les options, et surtout un texte très didactique pour expliquer chaque paramètre.
