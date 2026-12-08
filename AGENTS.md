@@ -62,3 +62,7 @@ La page Configuration et son menu latéral affichent une seule entrée par modul
 ## Administration : gestion des articles — 20 novembre 2026
 
 Administration et son menu latéral présentent une entrée « Gestion des articles ». Elle ouvre une page-menu donnant accès aux catégories, aux séries et à l’ordre des articles. Les adresses et les fonctions existantes sont conservées. Le fil d’Ariane permet de revenir à cette page-menu et son entrée reste sélectionnée dans chaque fonction. Le regroupement partage le mécanisme de Configuration ; une fonction unique reste directe. Les permissions administrateur restent contrôlées côté serveur. Aucun changement de données ni de version propre au module Articles : ce parcours est fourni par le moteur candidat 0.9.10.
+
+## Vocabulaire de l'interface et de la documentation (règle demandée par Marc le 8 décembre 2026)
+
+P3 s'adresse à tous les publics : blogueur, club sportif, commerce, entreprise, artisan, cabinet, association. Les textes ne doivent présumer d'aucun d'entre eux. N'écrire ni « association » ni « bénévole » pour désigner le public ou les personnes qui tiennent le site : employer « votre site », « votre organisation » quand un mot est nécessaire, « les personnes qui s'occupent du site », ou le rôle (« rédacteur », « administrateur »). Le menu « Les personnes » est le modèle à suivre. Dans les textes d'aide, varier les exemples (un atelier, un cabinet, un blog) plutôt que d'en privilégier un seul.

@@ -1,6 +1,6 @@
 # P3 1.4.0 — lot 1 : personnes, invitations et mode intervention (en cours, non publiée)
 
-**État au 8 décembre 2026** : codé sur la branche `feat/lot1-roles`, rien n'est fusionné dans `main` ; la 1.4.0 ne sera publiée qu'avec les lots suivants ou sur décision de Marc. Cadrage : audit des parcours « back-office pour bénévoles », maquette du lot 1 validée par Marc le 7 décembre 2026, [plan technique](docs/plan-technique-lot1-1-4-0.md).
+**État au 8 décembre 2026** : codé sur la branche `feat/lot1-roles`, rien n'est fusionné dans `main` ; la 1.4.0 ne sera publiée qu'avec les lots suivants ou sur décision de Marc. Cadrage : audit des parcours du back-office pour non-spécialistes, maquette du lot 1 validée par Marc le 7 décembre 2026, [plan technique](docs/plan-technique-lot1-1-4-0.md).
 
 - **Trois rôles** : Rédacteur (relecture obligatoire), Rédacteur autonome (publication directe) et Administrateur, posés sur les droits existants sans migration des droits ; un compte aux droits atypiques s'affiche « Sur mesure » et n'est jamais modifié sans action explicite.
 - **Invitations** : « Administration › Les personnes › Inviter quelqu'un » ; lien valable 7 jours et à usage unique (stocké haché), envoyé par e-mail et affiché une fois pour être copié, page publique où la personne choisit son identifiant et son mot de passe (saisi deux fois) ; renvoi et annulation. Nouvelle table `user_invitations` et colonne `users.last_login_at` (« Dernière visite »), migration 14 testée depuis une base ancienne.

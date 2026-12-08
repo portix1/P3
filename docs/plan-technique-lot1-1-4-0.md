@@ -4,7 +4,7 @@
 
 ## Décisions de Marc qui encadrent ce lot
 
-- Public visé : une association fait installer P3 par un webmaster, puis des bénévoles peu à l'aise gèrent le site.
+- Public visé : un webmaster installe et règle P3, puis des personnes peu à l'aise avec l'informatique gèrent le site au quotidien. Le public de P3 est large (blogueur, club, commerce, entreprise, artisan, cabinet, association) : **le vocabulaire ne présume d'aucun type d'organisation** — jamais « association » ni « bénévole », mais « votre site », « votre organisation », « les personnes qui s'occupent du site » (règle demandée par Marc le 8 décembre 2026). Les textes du lot 1 ont été vérifiés : ils la respectent déjà.
 - L'administrateur garde le contrôle total. Les actions qui peuvent casser le site passent par un « mode intervention » (principe du `sudo`), pas par un rôle de super-administrateur.
 - Trois rôles tout faits ; les permissions fines restent disponibles dans « Réglages avancés ».
 - E-mail obligatoire pour tout nouveau compte ; connexion possible avec l'identifiant ou l'adresse e-mail.
@@ -12,7 +12,7 @@
 - Mode intervention ouvert 15 minutes.
 - Les articles d'une personne dont l'accès est retiré restent en ligne, sous son nom.
 - Création du mot de passe avec deux champs comparés.
-- Version cible : 1.4.0 (refonte du back-office pour bénévoles), lot 1 en premier.
+- Version cible : 1.4.0 (refonte du back-office pour non-spécialistes), lot 1 en premier.
 
 ## 1. Rôles : un nom posé sur les droits existants
 
