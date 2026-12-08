@@ -47,3 +47,5 @@ id_ed25519*
 /.phpunit.result.cache
 .DS_Store
 Thumbs.db
+
+__pycache__/
