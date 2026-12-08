@@ -1079,3 +1079,8 @@ input[type="submit"]:hover,
 .assistant-handover dt{font-weight:600}
 .assistant-handover dd{margin:0;overflow-wrap:anywhere}
 @media print{#admin-sidebar,.form-actions,.button-link{display:none}}
+.setting-choices{border:1px solid var(--line,#d8dde3);border-radius:8px;padding:.75rem 1rem;margin:0}
+.setting-choices legend{font-weight:600;padding:0 .25rem}
+.setting-choice{display:flex;gap:.5rem;align-items:center;margin:.25rem 0;font-weight:400}
+.assistant-info{width:100%;border-collapse:collapse;margin:0 0 1.5rem}
+.assistant-info th,.assistant-info td{text-align:left;padding:.4rem .6rem;border-bottom:1px solid var(--line,#d8dde3)}

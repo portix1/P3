@@ -11,17 +11,75 @@ PortixSecurity::requireRole($user, 'admin');
 $assistantRoot = dirname(__DIR__);
 $assistantScreen = (string) ($argument[2] ?? '');
 $assistantLanguage = (string) ($CONFIG['lang'] ?? 'fr');
-$assistantPanels = SettingsCatalog::all($assistantRoot, $modules);
-// Parcours : tous les panneaux, dans l'ordre d'une mise en route ; ceux à page dédiée (modules,
-// personnes…) y figurent avec leur explication et un lien. Seuls les panneaux à réglages se saisissent.
-$assistantSteps = ConfigurationAssistant::wizardPanels($assistantPanels);
-$assistantRoute = array_values(array_filter($assistantPanels, static fn (\Portix\Configuration\SettingsPanel $p): bool => ConfigurationAssistant::isWizardPanel($p) || $p->action !== ''));
+$assistantState = new ConfigurationAssistant($_SESSION);
+$assistantPdo = $database->connection();
+
+// Modules que l'on peut activer ou désactiver (ni ceux du moteur, ni la zone de connexion).
+// Un choix encore en attente compte déjà pour la suite du parcours : activer un module fait
+// apparaître ses réglages dans les écrans suivants.
+$assistantToggleable = [];
+foreach ($modules as $assistantModule) {
+    $assistantPrefix = strtolower((string) ($assistantModule['prefix'] ?? ''));
+    $assistantPath = basename((string) ($assistantModule['path'] ?? ''));
+    if ($assistantPrefix === '' || preg_match('/\A[a-z][a-z0-9_]{0,55}\z/', $assistantPrefix) !== 1
+        || \Portix\Module\ModuleManifest::isBundled($assistantPrefix)
+        || !is_dir($assistantRoot . '/var/modules/' . $assistantPath) || is_file($assistantRoot . '/var/modules/' . $assistantPath . '/AUTH')) {
+        continue;
+    }
+    $assistantToggleable['module_' . $assistantPrefix] = $assistantModule;
+}
+$assistantPendingModules = $assistantState->answersFor('modules');
+$assistantModulesView = [];
+foreach ($modules as $assistantModule) {
+    $assistantKey = 'module_' . strtolower((string) ($assistantModule['prefix'] ?? ''));
+    if (isset($assistantToggleable[$assistantKey], $assistantPendingModules[$assistantKey])) {
+        $assistantModule['enabled'] = $assistantPendingModules[$assistantKey] === '1' ? 1 : 0;
+    }
+    $assistantModulesView[] = $assistantModule;
+}
+
 $assistantTexts = array_merge(
     $_LANG ?? [],
     SettingsForm::texts($assistantRoot, $assistantLanguage),
-    SettingsCatalog::moduleTexts($assistantRoot, $modules, $assistantLanguage)
+    SettingsCatalog::moduleTexts($assistantRoot, $assistantModulesView, $assistantLanguage)
 );
 $assistantText = static fn (string $key, string $fallback = ''): string => (string) ($assistantTexts[$key] ?? $fallback);
+
+// Panneaux du moteur sans page propre dans l'assistant jusqu'ici : on les rend réglables ici même.
+$assistantModuleToggles = [];
+foreach ($assistantToggleable as $assistantKey => $assistantModule) {
+    $assistantModuleToggles[] = \Portix\Configuration\SettingDefinition::fromArray(['name' => $assistantKey, 'type' => 'toggle',
+        'default' => false, 'panel' => 'modules']);
+    $assistantName = (string) ($assistantModule['name'] ?? $assistantModule['prefix']);
+    $assistantTexts['setting_' . $assistantKey . '_label'] = $assistantName;
+    $assistantTexts['setting_' . $assistantKey . '_question'] = sprintf($assistantText('assistant_module_question'), $assistantName);
+    $assistantTexts['setting_' . $assistantKey . '_help'] = $assistantText('assistant_module_help');
+}
+$assistantRoleOptions = \Portix\Domain\UserRole::CHOICES;
+foreach ($assistantRoleOptions as $assistantRole) {
+    $assistantTexts['setting_invite_role_option_' . $assistantRole] = $assistantText('role_name_' . $assistantRole, $assistantRole);
+}
+$assistantInvite = [
+    \Portix\Configuration\SettingDefinition::fromArray(['name' => 'invite_first_name', 'type' => 'text', 'maxlength' => 80, 'panel' => 'users']),
+    \Portix\Configuration\SettingDefinition::fromArray(['name' => 'invite_email', 'type' => 'email', 'maxlength' => 254, 'panel' => 'users']),
+    \Portix\Configuration\SettingDefinition::fromArray(['name' => 'invite_role', 'type' => 'choice', 'options' => $assistantRoleOptions,
+        'default' => \Portix\Domain\UserRole::REDACTOR, 'panel' => 'users']),
+];
+$assistantPanels = [];
+foreach (SettingsCatalog::all($assistantRoot, $assistantModulesView) as $assistantPanel) {
+    if ($assistantPanel->id === 'modules' && $assistantModuleToggles !== []) {
+        $assistantPanel = new \Portix\Configuration\SettingsPanel('modules', $assistantPanel->titleKey, 'modules', $assistantPanel->order,
+            $assistantPanel->action, $assistantModuleToggles);
+    } elseif ($assistantPanel->id === 'users') {
+        $assistantPanel = new \Portix\Configuration\SettingsPanel('users', $assistantPanel->titleKey, 'editor', $assistantPanel->order,
+            $assistantPanel->action, $assistantInvite);
+    }
+    $assistantPanels[] = $assistantPanel;
+}
+// Parcours : tous les panneaux, dans l'ordre d'une mise en route. Seuls l'état de santé et les
+// mises à jour ne se saisissent pas : leur écran montre un résumé, sans quitter l'assistant.
+$assistantSteps = ConfigurationAssistant::wizardPanels($assistantPanels);
+$assistantRoute = array_values(array_filter($assistantPanels, static fn (\Portix\Configuration\SettingsPanel $p): bool => ConfigurationAssistant::isWizardPanel($p) || $p->action !== ''));
 
 // Choix proposés par les listes (langues, thèmes) : les mêmes que sur la page classique.
 $assistantLanguages = [];
@@ -43,9 +101,55 @@ foreach (glob($assistantRoot . '/var/templates/*', GLOB_ONLYDIR) ?: [] as $assis
     }
 }
 $assistantForm = new SettingsForm($assistantTexts, ['languages' => $assistantLanguages, 'theme' => $assistantThemes], $assistantBlocked);
-$assistantStore = new SettingsStore($configuration, $assistantRoot);
-$assistantState = new ConfigurationAssistant($_SESSION);
+$assistantStore = new SettingsStore($configuration, $assistantRoot, $assistantPdo);
+$assistantModuleRepository = $repositories->modules();
+$assistantStore->withAdapter('modules', [
+    'read' => static function () use ($assistantToggleable): array {
+        $values = [];
+        foreach ($assistantToggleable as $key => $module) { $values[$key] = !empty($module['enabled']); }
+        return $values;
+    },
+    'write' => static function (array $values) use ($assistantToggleable, $assistantModuleRepository): void {
+        foreach ($values as $key => $enabled) {
+            if (isset($assistantToggleable[$key])) {
+                $assistantModuleRepository->setEnabled((string) $assistantToggleable[$key]['prefix'], (bool) $enabled);
+            }
+        }
+    },
+]);
+$assistantInvitations = $repositories->invitations();
+$assistantUsers = $repositories->users();
+$assistantStore->withAdapter('users', [
+    'read' => static fn (): array => ['invite_first_name' => '', 'invite_email' => '', 'invite_role' => \Portix\Domain\UserRole::REDACTOR],
+    'validate' => static function (array $values) use ($assistantInvitations, $assistantUsers): array {
+        $email = trim((string) ($values['invite_email'] ?? ''));
+        if ($email === '') {
+            return (string) ($values['invite_first_name'] ?? '') !== '' ? ['invite_email' => 'assistant_invite_email_needed'] : [];
+        }
+        if ($assistantUsers->findUniqueByEmail($email) !== null) {
+            return ['invite_email' => 'users_invitation_email_used'];
+        }
+        return $assistantInvitations->pendingForEmail($email) !== null ? ['invite_email' => 'users_invitation_pending'] : [];
+    },
+    'write' => static function (array $values) use ($assistantInvitations, $assistantUsers, $database, $translator, $requestId, $CONFIG, $user): void {
+        $email = trim((string) ($values['invite_email'] ?? ''));
+        if ($email === '') {
+            return;
+        }
+        (new \Portix\Controller\Admin\InvitationAdminController($assistantUsers, $assistantInvitations,
+            new \Portix\Observability\EventLogger($database->connection()), $translator, $requestId, $CONFIG))
+            ->inviteFromAssistant(['first_name' => trim((string) ($values['invite_first_name'] ?? '')), 'email' => $email,
+                'role' => (string) ($values['invite_role'] ?? \Portix\Domain\UserRole::REDACTOR)], $user);
+    },
+]);
 $assistantCurrent = static fn (\Portix\Configuration\SettingsPanel $panel): array => $assistantStore->read($panel, $assistantTexts);
+$assistantCheck = static function (\Portix\Configuration\SettingsPanel $panel, array $values) use ($assistantStore, $assistantText, $translator): array {
+    $messages = [];
+    foreach ($assistantStore->validate($panel, $values) as $name => $key) {
+        $messages[$name] = $assistantText($key, $translator->text($key));
+    }
+    return $messages;
+};
 $assistantTitle = static fn (\Portix\Configuration\SettingsPanel $panel): string => $assistantText($panel->titleKey, $panel->id);
 $assistantStepNumbers = [];
 foreach ($assistantRoute as $assistantIndex => $assistantStep) { $assistantStepNumbers[$assistantStep->id] = $assistantIndex + 1; }
@@ -92,7 +196,7 @@ if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
                     PortixSecurity::openIntervention($assistantAccount);
                     $assistantLogger->audit($user->pseudo(), 'intervention.open', 'session', [], $requestId);
                 }
-                $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent);
+                $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent, $assistantCheck);
                 if ($assistantPlan['errors'] !== []) {
                     throw new InvalidArgumentException($assistantText('assistant_errors_found'));
                 }
@@ -118,10 +222,14 @@ if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
             $assistantMessage = $translator->exception($assistantError);
         }
     }
-    $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent);
+    $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent, $assistantCheck);
     $assistantEmpty = $assistantText('assistant_empty_value');
-    $assistantShow = static function (\Portix\Configuration\SettingDefinition $definition, string $value) use ($assistantText, $assistantEmpty): string {
+    $assistantShow = static function (\Portix\Configuration\SettingDefinition $definition, string $value) use ($assistantText, $assistantEmpty, $assistantForm): string {
         if ($definition->type === 'toggle') { return $value === '1' ? $assistantText('assistant_yes') : $assistantText('assistant_no'); }
+        if (in_array($definition->type, ['choice', 'choices'], true) && is_array($definition->options)) {
+            $labels = array_map(static fn (string $item): string => $assistantForm->text($definition->textKey('option_' . $item), $item), SettingsForm::split($value));
+            return $labels === [] ? $assistantEmpty : implode(', ', $labels);
+        }
         return $value === '' ? $assistantEmpty : $value;
     };
     foreach ($assistantPlan['changes'] as $assistantChange) {
@@ -199,6 +307,15 @@ if ($assistantScreen === '') {
     } elseif ($assistantEnd === 'abandon') {
         $assistantMessage = $assistantText('assistant_cancelled');
     }
+    // Invitation envoyée depuis l'assistant : le lien reste affiché, au cas où l'e-mail ne part pas.
+    $assistantInvitation = $_SESSION['invitation_flash'] ?? null;
+    unset($_SESSION['invitation_flash']);
+    $template->set('assistant_invitation', is_array($assistantInvitation) ? '1' : '');
+    if (is_array($assistantInvitation)) {
+        $template->set('assistant_invitation_text', sprintf($assistantText('assistant_invitation_done'), (string) $assistantInvitation['email'])
+            . ' ' . $translator->text('invite_mail_' . (string) $assistantInvitation['mail']));
+        $template->set('assistant_invitation_link', (string) $assistantInvitation['link']);
+    }
     $assistantSeen = $assistantState->visited();
     foreach ($assistantPanels as $assistantPanel) {
         $assistantIsStep = ConfigurationAssistant::isWizardPanel($assistantPanel);
@@ -234,18 +351,59 @@ $assistantErrors = [];
 $assistantNext = ConfigurationAssistant::nextAfter($assistantRoute, $assistantPanel->id);
 $assistantPrevious = ConfigurationAssistant::previousBefore($assistantRoute, $assistantPanel->id);
 $assistantIsDedicated = !ConfigurationAssistant::isWizardPanel($assistantPanel);
+// Santé du site et mises à jour : un résumé lisible ici même, sans quitter l'assistant.
+$assistantInfo = [];
+$assistantInfoText = '';
+if ($assistantPanel->id === 'diagnostics') {
+    $assistantRunner = new \Portix\Diagnostics\DiagnosticRunner($assistantRoot, $assistantPdo);
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && (string) ($_POST['assistant_action'] ?? '') === 'check') {
+        PortixSecurity::requirePostWithCsrf();
+        $assistantChecked = $assistantRunner->run('quick');
+        (new \Portix\Observability\EventLogger($assistantPdo))->audit($user->pseudo(), 'diagnostics.run', 'quick',
+            ['total' => $assistantChecked['total'], 'pass' => $assistantChecked['pass'], 'fail' => $assistantChecked['fail']], $requestId);
+        $assistantInfo = $assistantChecked['rows'];
+        $assistantInfoText = sprintf($assistantText('assistant_health_result'), $assistantChecked['pass'], $assistantChecked['total']);
+    } else {
+        $assistantEnvironment = $assistantRunner->environment();
+        $assistantInfo = $assistantEnvironment['rows'];
+        $assistantInfoText = sprintf($assistantText('assistant_health_result'), $assistantEnvironment['pass'], $assistantEnvironment['total']);
+    }
+} elseif ($assistantPanel->id === 'updates') {
+    $assistantInstalled = trim((string) file_get_contents($assistantRoot . '/VERSION'));
+    $assistantLatest = \Portix\Maintenance\ExtensionUpdates::core($assistantInstalled);
+    $assistantInfoText = \Portix\Maintenance\ExtensionUpdates::coreCheckFailed()
+        ? sprintf($assistantText('assistant_updates_unknown'), $assistantInstalled)
+        : ($assistantLatest !== '' ? sprintf($assistantText('assistant_updates_available'), $assistantInstalled, $assistantLatest)
+            : sprintf($assistantText('assistant_updates_current'), $assistantInstalled));
+}
+foreach ($assistantInfo as $assistantInfoRow) {
+    $template->addRow('assistant_info_rows', ['label' => (string) $assistantInfoRow['label'], 'status' => (string) $assistantInfoRow['status_label'],
+        'detail' => (string) $assistantInfoRow['detail']]);
+}
+$template->set('assistant_info_text', $assistantInfoText);
+$template->set('assistant_has_info_rows', $assistantInfo !== [] ? '1' : '');
+$template->set('assistant_can_check', $assistantPanel->id === 'diagnostics' ? '1' : '');
+$template->set('assistant_check_label', $assistantText('assistant_health_check'));
+$template->set('assistant_info_caption', $assistantTitle($assistantPanel));
+$template->set('assistant_col_check', $assistantText('assistant_col_check'));
+$template->set('assistant_col_status', $assistantText('assistant_col_status'));
+$template->set('assistant_col_detail', $assistantText('assistant_col_detail'));
 if (!$assistantIsDedicated && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     try {
         PortixSecurity::requirePostWithCsrf();
         $assistantPosted = [];
         foreach ($assistantPanel->settings as $assistantSetting) {
-            if (isset($_POST[$assistantSetting->name]) && is_scalar($_POST[$assistantSetting->name])) {
-                $assistantPosted[$assistantSetting->name] = (string) $_POST[$assistantSetting->name];
+            $assistantValue = array_key_exists($assistantSetting->name, $_POST) ? SettingsForm::posted($_POST[$assistantSetting->name]) : null;
+            if ($assistantValue !== null) {
+                $assistantPosted[$assistantSetting->name] = $assistantValue;
             }
         }
         $assistantResult = $assistantForm->validate($assistantPanel->settings, $assistantPosted, $assistantConfig);
         $assistantDraft = $assistantPosted;
         $assistantErrors = $assistantResult['errors'];
+        if ($assistantErrors === []) {
+            $assistantErrors = $assistantCheck($assistantPanel, $assistantResult['values']);
+        }
         if ($assistantErrors !== []) {
             throw new InvalidArgumentException($translator->text('config_invalid'));
         }
@@ -276,6 +434,6 @@ $template->set('assistant_all_url', $assistantPanel->action);
 $template->set('assistant_is_dedicated', $assistantIsDedicated ? '1' : '');
 $template->set('assistant_dedicated_help', $assistantText('assistant_dedicated_help'));
 $template->set('assistant_dedicated_open', $assistantText('assistant_dedicated_open'));
-$template->set('assistant_continue_label', $assistantText('assistant_continue_next'));
+$template->set('assistant_continue_label', $assistantText($assistantInfoText !== '' ? 'assistant_continue_plain' : 'assistant_continue_next'));
 $template->set('assistant_has_all_url', $assistantPanel->action !== '' ? '1' : '');
 $template->set('assistant_kept_note', $assistantState->answersFor($assistantPanel->id) !== [] ? $assistantText('assistant_kept') : '');

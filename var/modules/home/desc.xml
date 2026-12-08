@@ -11,6 +11,11 @@
 </AdminNavigation>
 <SessionlessPostActions>events</SessionlessPostActions>
 <SettingsPanels>
-<Panel id="settings" order="120" kind="editor" page="Admin-home-settings.html" icon="layout-dashboard" />
+<Panel id="settings" order="120" kind="settings" store="src/AssistantStore.php" page="Admin-home-settings.html" icon="layout-dashboard">
+ <Setting name="days" type="number" min="7" max="90" default="28" required="1" />
+ <Setting name="exploration" type="number" min="20" max="100" default="50" required="1" />
+ <Setting name="refresh_minutes" type="number" min="5" max="1440" default="60" required="1" />
+ <Setting name="tracking" type="toggle" default="0" />
+</Panel>
 </SettingsPanels>
 </modules>

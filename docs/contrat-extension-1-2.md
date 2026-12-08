@@ -26,11 +26,12 @@ Ne pas confondre avec l'élément `<Settings>` déjà existant, qui liste les **
 | `kind` | `settings` (des champs que P3 génère, c'est le défaut) ou `editor` (un écran propre au module, que l'assistant ne remplace pas : il l'explique et y renvoie) |
 | `file` | fichier de réglages où écrire (`settings` seulement). Par défaut le préfixe du module ; il doit faire partie des fichiers que le module possède |
 | `page` | page complète du module (`Admin-….html`), vers laquelle l'assistant renvoie par « Voir tous les réglages » ; obligatoire pour `editor` |
-| `icon`, `order` | icône ; ordre d'affichage (les modules passent après le moteur) |
+| `store` | facultatif : fichier PHP du module (`src/….php`) qui lit et écrit les réglages quand ils ne sont pas dans un fichier `var/sys/*.json` (base de données…). Il retourne `['read' => fn (PDO $pdo, string $root): array, 'write' => fn (PDO $pdo, string $root, array $valeurs): void, 'validate' => fn (array $valeurs): array]` ; `validate`, facultatif, rend les erreurs par nom de champ (clés de message) avant toute écriture. Exemples : Accueil et Partage social |
+| `icon`, `order` | icône ; ordre de l'assistant. Ordre de mise en route : identité 10, apparence 20, modules 30, messagerie 40, modules livrés 110 à 170, autres modules 180 et suivants (défaut), référencement 190, personnes 300, santé 400, mises à jour 410 |
 
 ### Le réglage (`<Setting>`)
 
-`name` (nom du champ de formulaire), `key` (clé de stockage, si elle diffère du nom), `type` (`text`, `textarea`, `email`, `url`, `number`, `choice`, `toggle`, `image`), `default`, `options` (pour `choice`, valeurs séparées par des virgules), `min`, `max`, `maxlength`, `pattern`, `required`, `advanced` (reste replié, absent de l'assistant), `filters` (`striptags`, `rtrim_slash`, `ltrim_at`), `wide`, `rows`, `placeholder`, `storage` (`int` : une case à cocher s'enregistre en 0/1 au lieu de vrai/faux), `defaultlabel` (clé d'un texte traduit qui sert de valeur par défaut).
+`name` (nom du champ de formulaire), `key` (clé de stockage, si elle diffère du nom), `type` (`text`, `textarea`, `email`, `url`, `number`, `choice`, `choices` (plusieurs cases à cocher, valeur « a,b »), `toggle`, `image`), `default`, `options` (pour `choice` et `choices`, valeurs séparées par des virgules), `min`, `max`, `maxlength`, `pattern`, `required`, `advanced` (reste replié, absent de l'assistant), `filters` (`striptags`, `rtrim_slash`, `ltrim_at`), `wide`, `rows`, `placeholder`, `storage` (`int` : une case à cocher s'enregistre en 0/1 au lieu de vrai/faux), `defaultlabel` (clé d'un texte traduit qui sert de valeur par défaut).
 
 ## Les textes
 
@@ -55,4 +56,4 @@ Un module garde sa page de réglages : P3 ne la remplace pas. La déclaration se
 
 ## Modules livrés qui déclarent des panneaux
 
-Contact, Statistiques, Protection des contenus, Affiliation (réglages générés) ; Accueil, Partage social, Articles (panneau `editor` : leur écran propre est expliqué et lié).
+Contact, Statistiques, Protection des contenus, Affiliation (réglages générés, fichier `var/sys`) ; Accueil (tirage) et Partage social (réglages générés, attribut `store`) ; Articles (panneau `editor` : l'ordre du menu des catégories est un éditeur d'arborescence, expliqué et lié). L'ordre des réseaux du Partage social se règle sur sa page ; l'assistant garde l'ordre existant et ajoute les nouveaux réseaux à la suite.

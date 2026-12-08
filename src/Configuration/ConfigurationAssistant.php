@@ -21,7 +21,7 @@ final class ConfigurationAssistant
     /** Un panneau se règle dans l'assistant s'il porte des réglages à saisir. */
     public static function isWizardPanel(SettingsPanel $panel): bool
     {
-        return in_array($panel->kind, ['settings', 'theme'], true) && $panel->settings !== [];
+        return $panel->settings !== [];
     }
 
     /**
@@ -112,9 +112,10 @@ final class ConfigurationAssistant
      *
      * @param list<SettingsPanel> $wizardPanels
      * @param callable(SettingsPanel): array<string, mixed> $current valeurs en cours d'un panneau, par clé
+     * @param (callable(SettingsPanel, array<string, mixed>): array<string, string>)|null $check contrôle propre au panneau
      * @return array{changes: list<array{panel: SettingsPanel, definition: SettingDefinition, old: string, new: string, value: string|int|bool}>, errors: array<string, array<string, string>>}
      */
-    public function compute(array $wizardPanels, SettingsForm $form, callable $current): array
+    public function compute(array $wizardPanels, SettingsForm $form, callable $current, ?callable $check = null): array
     {
         $changes = [];
         $errors = [];
@@ -125,6 +126,9 @@ final class ConfigurationAssistant
             }
             $config = $current($panel);
             $result = $form->validate($panel->settings, $draft, $config);
+            if ($result['errors'] === [] && $check !== null) {
+                $result['errors'] = $check($panel, $result['values']);
+            }
             if ($result['errors'] !== []) {
                 $errors[$panel->id] = $result['errors'];
                 continue;

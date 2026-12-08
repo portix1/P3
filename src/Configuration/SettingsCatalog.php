@@ -116,7 +116,7 @@ final class SettingsCatalog
      *
      * @param array<string, mixed> $declaration
      */
-    public static function modulePanel(string $prefix, array $declaration, int $position = 0): SettingsPanel
+    public static function modulePanel(string $prefix, array $declaration, int $position = 0, string $directory = ''): SettingsPanel
     {
         $owner = strtolower($prefix);
         $local = (string) ($declaration['id'] ?? '');
@@ -133,6 +133,13 @@ final class SettingsCatalog
             throw new \InvalidArgumentException('Page de panneau invalide : ' . $page);
         }
         $file = (string) ($declaration['file'] ?? '') !== '' ? (string) $declaration['file'] : $owner;
+        // Un module dont les réglages ne sont pas dans un fichier var/sys/*.json (base de données…)
+        // fournit un petit fichier PHP de lecture et d'écriture (store="src/…php"), qui retourne
+        // ['read' => fn (PDO, root): array, 'write' => fn (PDO, root, array): void, 'validate' => fn (array): array].
+        $store = (string) ($declaration['store'] ?? '');
+        if ($store !== '' && (preg_match('#\A[A-Za-z0-9_\-]+(?:/[A-Za-z0-9_\-]+)*\.php\z#', $store) !== 1)) {
+            throw new \InvalidArgumentException('Fichier de stockage invalide : ' . $store);
+        }
         $settings = [];
         foreach ((array) ($declaration['settings'] ?? []) as $attributes) {
             $settings[] = SettingDefinition::fromManifest((array) $attributes, $id, $owner);
@@ -149,7 +156,8 @@ final class SettingsCatalog
         }
         $order = (string) ($declaration['order'] ?? '') !== '' ? (int) $declaration['order'] : self::MODULE_ORDER_BASE + $position;
         return new SettingsPanel($id, 'setting_panel_' . $id . '_title', $kind, $order, $page, $settings, $owner,
-            (string) ($declaration['icon'] ?? ''), $file);
+            (string) ($declaration['icon'] ?? ''), $file,
+            $store !== '' ? ($directory !== '' ? rtrim($directory, '/\\') . '/' . $store : $store) : '');
     }
 
     /**
@@ -173,7 +181,7 @@ final class SettingsCatalog
             try {
                 $manifest = ModuleManifest::fromXml($file, $path);
                 foreach ((array) $manifest['settings_panels'] as $position => $declaration) {
-                    $panels[] = self::modulePanel((string) $manifest['prefix'], (array) $declaration, (int) $position);
+                    $panels[] = self::modulePanel((string) $manifest['prefix'], (array) $declaration, (int) $position, dirname($file));
                 }
             } catch (Throwable $error) {
                 error_log('Panneaux de réglages ignorés (' . $path . ') : ' . $error->getMessage());

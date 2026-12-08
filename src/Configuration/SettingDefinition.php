@@ -14,7 +14,7 @@ use InvalidArgumentException;
  */
 final class SettingDefinition
 {
-    public const TYPES = ['text', 'textarea', 'email', 'url', 'number', 'choice', 'toggle', 'image', 'theme', 'page'];
+    public const TYPES = ['text', 'textarea', 'email', 'url', 'number', 'choice', 'choices', 'toggle', 'image', 'theme', 'page'];
     public const FILTERS = ['striptags', 'rtrim_slash', 'ltrim_at'];
 
     /**
@@ -67,7 +67,7 @@ final class SettingDefinition
         }
         $options = $data['options'] ?? [];
         $options = is_string($options) ? $options : array_values(array_map('strval', (array) $options));
-        if ($type === 'choice' && $options === []) {
+        if (in_array($type, ['choice', 'choices'], true) && $options === []) {
             throw new InvalidArgumentException('Un réglage à choix doit déclarer ses options : ' . $name);
         }
 

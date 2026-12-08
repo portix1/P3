@@ -1,5 +1,6 @@
 <header class="page-heading"><p class="eyebrow">{{ ux_configuration }}</p><h1>{{ assistant_title }}</h1></header>
 {% if confmessage %}<p class="status-message" role="status">{{ confmessage }}</p>{% endif %}
+{% if assistant_invitation %}<div class="status-message" role="status"><p>{{ assistant_invitation_text }}</p><p><input type="text" readonly value="{{ assistant_invitation_link }}" aria-label="{{ assistant_invitation_text }}" /></p></div>{% endif %}
 <p>{{ assistant_intro }}</p>
 <p><small>{{ assistant_intro_single }}</small></p>
 <ul class="assistant-list">

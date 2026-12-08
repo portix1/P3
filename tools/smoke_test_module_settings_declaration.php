@@ -46,7 +46,7 @@ function declRemove(string $directory): void
 try {
     // 1. Les sept modules livrés qui déclarent des panneaux : déclaration valide, conforme, textes fr/en complets.
     $declared = ['contact' => 'settings', 'insights' => 'settings', 'safety' => 'settings', 'affiliation' => 'settings',
-        'home' => 'editor', 'share' => 'editor', 'articles' => 'editor'];
+        'home' => 'settings', 'share' => 'settings', 'articles' => 'editor'];
     $modules = [];
     foreach ($declared as $path => $kind) {
         $manifest = ModuleManifest::fromXml($root . '/var/modules/' . $path . '/desc.xml', $path);

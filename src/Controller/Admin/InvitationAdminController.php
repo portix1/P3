@@ -89,6 +89,22 @@ final class InvitationAdminController
         $template->set('inv_has_categories', $template->rows('invcategory') === [] ? '0' : '1');
     }
 
+    /**
+     * Invitation decided in the configuration assistant and confirmed at its summary (the
+     * intervention mode is already open there). Same checks and delivery as the invitation screen;
+     * the link is kept in the session for the next screen.
+     *
+     * @param array{first_name:string,email:string,role:string} $draft
+     */
+    public function inviteFromAssistant(array $draft, UserAccount $actor): void
+    {
+        if (!in_array($draft['role'], UserRole::CHOICES, true)) {
+            throw new RuntimeException('users_role_invalid');
+        }
+        $token = $this->invitations->issue($draft['email'], $draft['first_name'], $draft['role'], [], $actor->pseudo());
+        $this->deliver($token, $draft, $actor, 'user.invite');
+    }
+
     private function invited(Template $template): void
     {
         $flash = $_SESSION['invitation_flash'] ?? null;

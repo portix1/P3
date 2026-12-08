@@ -229,7 +229,7 @@ final class ModuleManifest
         $panels = []; $total = 0;
         foreach ($nodes as $node) {
             $panel = [];
-            foreach (['id', 'kind', 'file', 'page', 'icon', 'order'] as $attribute) { $panel[$attribute] = $node->getAttribute($attribute); }
+            foreach (['id', 'kind', 'file', 'page', 'icon', 'order', 'store'] as $attribute) { $panel[$attribute] = $node->getAttribute($attribute); }
             $panel['kind'] = $panel['kind'] === '' ? 'settings' : $panel['kind'];
             $panel['settings'] = [];
             foreach ($node->childNodes as $child) {

@@ -67,6 +67,11 @@ final class SettingsForm
         if ($definition->type === 'number') {
             return (int) $value;
         }
+        if ($definition->type === 'choices') {
+            // Plusieurs cases : valeur canonique « a,b », dans l'ordre des options déclarées.
+            $selected = is_array($value) ? array_map('strval', $value) : self::split((string) $value);
+            return implode(',', array_values(array_intersect(is_array($definition->options) ? $definition->options : [], $selected)));
+        }
         return is_scalar($value) ? (string) $value : '';
     }
 
@@ -95,12 +100,14 @@ final class SettingsForm
                 }
             }
             $options = [];
-            if (in_array($definition->type, ['choice', 'theme'], true)) {
+            if (in_array($definition->type, ['choice', 'theme', 'choices'], true)) {
+                $picked = $definition->type === 'choices' ? self::split((string) $value) : [(string) $value];
                 foreach ($this->optionsFor($definition) as $option) {
                     $options[] = [
                         'value' => $option['value'],
                         'label' => $option['label'],
-                        'selected' => (string) $value === $option['value'] ? 'selected' : '',
+                        'selected' => in_array($option['value'], $picked, true) ? 'selected' : '',
+                        'checked' => in_array($option['value'], $picked, true) ? 'checked' : '',
                     ];
                 }
             }
@@ -122,7 +129,8 @@ final class SettingsForm
                 'is_textarea' => $definition->type === 'textarea' ? '1' : '',
                 'is_select' => in_array($definition->type, ['choice', 'theme'], true) ? '1' : '',
                 'is_toggle' => $definition->type === 'toggle' ? '1' : '',
-                'is_input' => in_array($definition->type, ['choice', 'theme', 'textarea', 'toggle'], true) ? '' : '1',
+                'is_choices' => $definition->type === 'choices' ? '1' : '',
+                'is_input' => in_array($definition->type, ['choice', 'choices', 'theme', 'textarea', 'toggle'], true) ? '' : '1',
                 'options' => $options,
                 'error' => $errors[$definition->name] ?? '',
                 'has_error' => isset($errors[$definition->name]) ? '1' : '',
@@ -149,7 +157,7 @@ final class SettingsForm
             if (!array_key_exists($definition->name, $post)) {
                 continue;
             }
-            $raw = is_scalar($post[$definition->name]) ? (string) $post[$definition->name] : '';
+            $raw = self::posted($post[$definition->name]) ?? '';
             $draft[$definition->name] = $raw;
             try {
                 $current = (string) ($config[$definition->key] ?? '');
@@ -172,6 +180,17 @@ final class SettingsForm
     {
         if ($definition->type === 'toggle') {
             return in_array(strtolower(trim($raw)), ['1', 'on', 'true', 'yes'], true);
+        }
+        if ($definition->type === 'choices') {
+            $allowed = array_column($this->optionsFor($definition), 'value');
+            $picked = self::split($raw);
+            if (array_diff($picked, $allowed) !== []) {
+                throw new InvalidArgumentException('setting_error_choice');
+            }
+            if ($picked === [] && $definition->required) {
+                throw new InvalidArgumentException('setting_error_required');
+            }
+            return implode(',', array_values(array_intersect($allowed, $picked)));
         }
         $value = trim($raw);
         if (in_array('striptags', $definition->filters, true)) {
@@ -240,6 +259,21 @@ final class SettingsForm
                 return $number;
         }
         return $value;
+    }
+
+    /** @return list<string> */
+    public static function split(string $value): array
+    {
+        return array_values(array_filter(array_map('trim', explode(',', $value)), static fn (string $item): bool => $item !== ''));
+    }
+
+    /** Valeur reçue d'un formulaire : une liste de cases devient « a,b ». */
+    public static function posted(mixed $value): ?string
+    {
+        if (is_array($value)) {
+            return implode(',', array_filter(array_map(static fn ($item): string => is_scalar($item) ? trim((string) $item) : '', $value), static fn (string $item): bool => $item !== ''));
+        }
+        return is_scalar($value) ? (string) $value : null;
     }
 
     /** @return list<array{value:string,label:string}> */

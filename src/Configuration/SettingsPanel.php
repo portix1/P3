@@ -19,6 +19,7 @@ final class SettingsPanel
         public readonly string $owner = '',
         public readonly string $icon = '',
         public readonly string $file = '',
+        public readonly string $store = '',
     ) {
     }
 

@@ -264,7 +264,11 @@ final class ModuleConformity
             if ($panel->kind !== 'settings') {
                 continue;
             }
-            if (!in_array($panel->file, $ownedFiles, true) || ModuleManifest::isEngineSettings($panel->file)) {
+            if ($panel->store !== '') {
+                if (!is_file($directory . '/' . $panel->store)) {
+                    $this->add(self::REFUSE, 'settings_panels_invalid', 'desc.xml', $panel->store);
+                }
+            } elseif (!in_array($panel->file, $ownedFiles, true) || ModuleManifest::isEngineSettings($panel->file)) {
                 $this->add(self::REFUSE, 'settings_file_foreign', 'desc.xml', $panel->file);
             }
             foreach ($panel->settings as $setting) {

@@ -7,7 +7,7 @@ require $source . '/includes/class/settings.class.php';
 
 $fixture = sys_get_temp_dir() . '/p3-wizard-' . bin2hex(random_bytes(6));
 mkdir($fixture, 0770, true);
-$skip = ['.git', 'database', 'sessions', 'tmp', 'dist', 'var/private', 'var/sys', 'var/uploads', 'var/cache', 'var/modules/home'];
+$skip = ['.git', 'database', 'sessions', 'tmp', 'dist', 'var/private', 'var/sys', 'var/uploads', 'var/cache'];
 $copy = static function (string $from, string $to, string $relative = '') use (&$copy, $skip): void {
     foreach (scandir($from) ?: [] as $name) {
         if ($name === '.' || $name === '..') { continue; }
@@ -36,6 +36,8 @@ try {
     $repos->users()->create('bob', $hash, 'bob@example.test', 'Martin', 'Bob', false, true);
     $repos->users()->create('dave', $hash, 'dave@example.test', 'Leroy', 'Dave', false, true);
     (new Portix\Installation\DefaultContentSeeder())->seed($db->connection(), 'alice', gmdate('Y-m-d H:i:s'));
+    $repos->modules()->setEnabled('home', true);
+    $repos->modules()->setEnabled('share', false);
     Portix\Configuration\SiteConfiguration::load($fixture)->update(['database_file' => 'wizard-test.sqlite', 'defaultpage' => 'home', 'template' => 'six-cordes-ux-clair', 'title' => 'Titre initial', 'debug' => true]);
     file_put_contents($fixture . '/router.php', '<?php $p=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH); if($p!=="/" && is_file(__DIR__.$p)) { return false; } require __DIR__."/index.php";');
     $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $error);
@@ -178,14 +180,53 @@ try {
     $answer = $request('/Admin-assistant-identity.html', 'POST', http_build_query(['conftitle' => 'Pirate']), $auth);
     $check($answer[0] !== 303 && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'Pirate'), 'sans jeton : réponse refusée');
 
-    // 9. Panneaux à page dédiée et fiche de passation.
+    // 9. Tout se règle sans quitter l'assistant : modules, accueil, partage, personnes, santé, mises à jour.
     $home = $request('/Admin-assistant.html', 'GET', '', $auth)[1];
-    foreach (['Admin-assistant-users.html', 'Admin-assistant-modules.html', 'Admin-assistant-updates.html', 'Admin-assistant-diagnostics.html'] as $dedicated) {
-        $check(str_contains($home, 'href="' . $dedicated . '"'), 'sommaire : page dédiée ' . $dedicated);
+    foreach (['Admin-assistant-users.html', 'Admin-assistant-modules.html', 'Admin-assistant-updates.html', 'Admin-assistant-diagnostics.html', 'Admin-assistant-home_settings.html'] as $screen) {
+        $check(str_contains($home, 'href="' . $screen . '"'), 'sommaire : écran ' . $screen . ' ' . implode(',', preg_match_all('/Admin-assistant-[a-z_]+/', $home, $mm) ? array_unique($mm[0]) : []));
     }
-    $dedicated = $request('/Admin-assistant-modules.html', 'GET', '', $auth);
-    $check($dedicated[0] === 200 && str_contains($dedicated[1], 'href="Admin-config-modules.html"') && !str_contains($dedicated[1], 'class="settings-form"') && str_contains($dedicated[1], 'href="Admin-assistant-mail.html"'), 'page dédiée : explication, lien, et suite du parcours (messagerie), sans saisie');
     $check(str_contains($request('/Admin-assistant-appearance.html', 'GET', '', $auth)[1], 'href="Admin-assistant-modules.html"'), 'parcours : apparence puis choix des modules');
+    $modulesScreen = $request('/Admin-assistant-modules.html', 'GET', '', $auth);
+    $check($modulesScreen[0] === 200 && str_contains($modulesScreen[1], 'name="module_share"') && str_contains($modulesScreen[1], 'name="module_contact"')
+        && !str_contains($modulesScreen[1], 'name="module_articles"') && !str_contains($modulesScreen[1], 'name="module_home"'), 'modules : cases à cocher, sans les modules du moteur');
+    $check(!str_contains($home, 'Admin-assistant-share_buttons.html'), 'module désactivé : pas d’écran de réglages');
+    $answer = $post('/Admin-assistant-modules.html', ['module_share' => '1', 'module_contact' => '1'], $auth);
+    $check($answer[0] === 303 && str_starts_with($location($answer), 'Admin-assistant-mail'), 'modules : écran suivant, la messagerie');
+    $check($pdo->query("SELECT enabled FROM modules WHERE prefix = 'share'")->fetchColumn() == 0, 'module pas encore activé avant le récapitulatif');
+    $shareScreen = $request('/Admin-assistant-share_buttons.html', 'GET', '', $auth);
+    $check($shareScreen[0] === 200 && str_contains($shareScreen[1], 'name="networks[]"') && str_contains($shareScreen[1], 'value="bluesky"'), 'module choisi : ses réglages apparaissent dès maintenant');
+    $answer = $post('/Admin-assistant-share_buttons.html', ['types' => ['', 'articles', 'news'], 'places' => ['', 'after'], 'networks' => [''], 'style' => 'labels', 'colors' => 'theme', 'size' => 'medium'], $auth);
+    $check($answer[0] === 200 && str_contains($answer[1], 'field-error'), 'partage : aucun réseau refusé tout de suite');
+    $answer = $post('/Admin-assistant-share_buttons.html', ['types' => ['', 'articles', 'news'], 'places' => ['', 'after'], 'networks' => ['', 'bluesky', 'email'], 'style' => 'labels', 'colors' => 'theme', 'size' => 'medium'], $auth);
+    $check($answer[0] === 303, 'partage : réponse gardée');
+    $answer = $post('/Admin-assistant-home_settings.html', ['days' => '30', 'exploration' => '50', 'refresh_minutes' => '60', 'tracking' => '0'], $auth);
+    $check($answer[0] === 303, 'accueil : réponse gardée');
+    $usersScreen = $request('/Admin-assistant-users.html', 'GET', '', $auth);
+    $check(str_contains($usersScreen[1], 'name="invite_email"'), 'personnes : invitation depuis l’assistant');
+    $answer = $post('/Admin-assistant-users.html', ['invite_first_name' => 'Eve', 'invite_email' => 'alice@example.test', 'invite_role' => 'redactor'], $auth);
+    $check($answer[0] === 200 && str_contains($answer[1], 'field-error'), 'personnes : adresse déjà utilisée refusée');
+    $answer = $post('/Admin-assistant-users.html', ['invite_first_name' => 'Eve', 'invite_email' => 'eve@example.test', 'invite_role' => 'autonomous'], $auth);
+    $check($answer[0] === 303, 'personnes : invitation gardée');
+    $summary = $request('/Admin-assistant-summary.html', 'GET', '', $auth)[1];
+    $check(str_contains($summary, 'eve@example.test') && str_contains($summary, 'Rédacteur autonome') && str_contains($summary, 'Bluesky, Courriel'), 'récapitulatif : invitation et réseaux en clair');
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $check($answer[0] === 303, 'enregistrement du parcours complet');
+    $check($pdo->query("SELECT enabled FROM modules WHERE prefix = 'share'")->fetchColumn() == 1, 'module activé au récapitulatif');
+    $shareStored = $pdo->query("SELECT setting_value FROM share_settings WHERE setting_key = 'networks'")->fetchColumn();
+    $check($shareStored === '["email","bluesky"]', 'partage : réseaux enregistrés, ordre existant gardé puis ajouts (' . $shareStored . ')');
+    $homeStored = json_decode((string) file_get_contents($fixture . '/var/sys/home.json'), true);
+    $check(($homeStored['days'] ?? 0) === 30 && strlen((string) ($homeStored['secret'] ?? '')) >= 32, 'accueil : réglage enregistré, secret créé');
+    $check($pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email = 'eve@example.test'")->fetchColumn() == 1, 'invitation créée au récapitulatif');
+    $after = $request('/Admin-assistant.html' . (str_contains($location($answer), '?') ? substr($location($answer), strpos($location($answer), '?')) : ''), 'GET', '', $auth)[1];
+    $check(str_contains($after, 'invitation.html?t='), 'sommaire : lien d’invitation affiché');
+    $health = $request('/Admin-assistant-diagnostics.html', 'GET', '', $auth);
+    $check($health[0] === 200 && str_contains($health[1], 'class="assistant-info"') && str_contains($health[1], 'PDO SQLite'), 'santé : résumé dans l’assistant');
+    $answer = $post('/Admin-assistant-diagnostics.html', ['assistant_action' => 'check'], $auth);
+    $check($answer[0] === 200 && str_contains($answer[1], 'contrôle(s) réussi(s)'), 'santé : vérification lancée dans l’assistant');
+    $updates = $request('/Admin-assistant-updates.html', 'GET', '', $auth);
+    $check($updates[0] === 200 && str_contains($updates[1], 'Version installée'), 'mises à jour : état dans l’assistant');
+    $articles = $request('/Admin-assistant-articles_display.html', 'GET', '', $auth);
+    $check($articles[0] === 200 && str_contains($articles[1], 'href="Admin-articles-menu.html"') && !str_contains($articles[1], 'class="settings-form"'), 'articles : éditeur d’arborescence, lien facultatif expliqué');
     $sheet = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
     $check($sheet[0] === 200 && str_contains($sheet[1], 'Nouveau titre') && str_contains($sheet[1], 'alerte@example.test') && str_contains($sheet[1], 'Fiche de passation'), 'fiche de passation : réglages en cours');
     $check(!str_contains($sheet[1], $good) && !str_contains($sheet[1], 'password_hash'), 'fiche de passation : aucun secret');
