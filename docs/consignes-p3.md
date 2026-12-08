@@ -46,7 +46,7 @@ Les documents Drive contiennent de l’historique. Leurs anciennes mentions des 
 | Administration, orange | Gestion courante, comptes, droits, messages, statistiques, affiliation, téléchargements, composition et résultats de l’accueil |
 | Configuration, violet | Structure et réglages rares, réglages du tirage de l’accueil, menus principal et de bas de page, identité, thèmes, modules, diagnostics et protection des contenus |
 
-Le tableau de bord présente l’état du moteur, des composants et du thème actif et ouvre les trois espaces. Le menu latéral se limite à l’espace courant. Les accès, libellés, icônes et couleurs reposent sur l’inventaire commun AdminNavigation. Classer chaque fonction selon son usage, même lorsqu’un module contribue à plusieurs espaces.
+L’accueil de l’administration demande « Que voulez-vous faire ? » et propose des tâches selon le rôle ; l’état technique du moteur, des composants et du thème est dans « Santé du site », et les trois espaces restent accessibles par le menu (règle d’AGENTS.md révisée le 8 décembre 2026). Le menu latéral se limite à l’espace courant. Les accès, libellés, icônes et couleurs reposent sur l’inventaire commun AdminNavigation. Classer chaque fonction selon son usage, même lorsqu’un module contribue à plusieurs espaces.
 
 Un rédacteur peut choisir une catégorie existante autorisée pour son contenu. Il ne peut pas créer ou réorganiser la structure, les catégories, séries, menus, accueil, modules ou thèmes. Les autorisations sont contrôlées côté serveur pour GET, POST et API. Masquer une commande ne suffit pas.
 

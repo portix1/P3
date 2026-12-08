@@ -14,15 +14,15 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026. Les priorités en cours figure
 
 Cette organisation s’applique à toute création ou modification du moteur, d’un module ou d’un plugin. Une évolution ne doit pas réintroduire un écran mélangé ou une navigation indépendante.
 
-- Le tableau de bord présente l’état du moteur, des modules et du thème actif, puis dirige vers trois pages distinctes.
-- Rédaction regroupe uniquement les fonctions éditoriales et utilise le bleu. Le rôle Rédacteur ne donne accès qu’aux contenus autorisés.
-- Administration regroupe la gestion courante du site, dont les comptes et les droits, la composition de l’accueil et ses résultats. Elle utilise l’orange et est réservée aux administrateurs.
-- Configuration regroupe les interventions rares qui définissent le site : réglages du tirage de l’accueil, menus principal et de bas de page, identité, thèmes, modules, diagnostics et réglages techniques. Elle utilise le violet et est réservée aux administrateurs.
+- L’écran d’accueil de l’administration demande « Que voulez-vous faire ? » et propose des tâches formulées en verbes (« Écrire un article », « Changer l’accueil », « Inviter quelqu’un »), filtrées selon le rôle. Les tâches les plus courantes passent en premier.
+- Les trois espaces restent l’organisation de fond : Rédaction (bleu) regroupe uniquement les fonctions éditoriales, et le rôle Rédacteur n’y voit que les contenus autorisés ; Administration (orange) regroupe la gestion courante du site, dont les personnes et leurs rôles, la composition de l’accueil et ses résultats ; Configuration (violet) regroupe les interventions rares qui définissent le site : réglages du tirage de l’accueil, menus, identité, thèmes, modules, santé du site et réglages techniques. Administration et Configuration sont réservées aux administrateurs. On accède aux espaces par le menu, mais ils ne sont plus la porte d’entrée.
 - Les thèmes, leur choix et leur installation appartiennent à Configuration.
 - Le menu latéral est limité à l’espace ouvert. Les trois accès d’espace restent disponibles selon les droits.
-- Chaque entrée possède un libellé et une icône. La couleur accompagne les libellés.
-- Les cartes d’état utilisent une présentation commune et une valeur principale en bleu. Un lien de mise à jour apparaît uniquement lorsqu’une version plus récente existe. Une erreur de vérification ne doit jamais être assimilée à une absence de mise à jour.
-- Les fonctions d’un même module peuvent appartenir à des espaces différents. Le classement se fait par fonction.
+- Chaque entrée possède un libellé et une icône. La couleur accompagne les libellés, elle ne les remplace pas.
+- L’état technique du moteur, des modules, du thème et des mises à jour quitte l’accueil pour « Santé du site ». L’accueil n’affiche une alerte que si quelque chose demande une action. Les cartes d’état utilisent une présentation commune ; un lien de mise à jour apparaît uniquement lorsqu’une version plus récente existe. Une erreur de vérification ne doit jamais être assimilée à une absence de mise à jour.
+- Une fonction se classe selon ce qu’elle fait, pas selon le module qui la fournit : les fonctions d’un même module peuvent appartenir à des espaces différents. Un module déclare ses tâches et ses panneaux de réglages ; il ne crée pas sa propre navigation.
+- Les gestes risqués ou rares passent par le mode intervention ou par un assistant. Les réglages sont décrits une seule fois (`src/Configuration/`, `<SettingsPanels>` du `desc.xml` d’un module) : la page et l’écran d’assistant en sont tirés.
+- Les textes s’adressent à tous les publics (règle de vocabulaire) et nomment l’action concrète.
 - Les contributions sont centralisées dans src/Navigation/AdminNavigation.php et réutilisées par les pages d’espace et le menu. Un contrôleur fourni par le moteur, comme Actualités, doit rester visible même sans config.php dans son module.
 - Le rôle Rédacteur ne peut jamais modifier la structure du site : menus, accueil, catégories et arborescence, séries et ordre, modules ou thèmes. Les contrôles de rôle et de formulaire doivent interdire les opérations structurelles côté serveur, y compris par URL directe, POST ou API.
 
