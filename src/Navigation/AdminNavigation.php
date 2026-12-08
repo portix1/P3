@@ -133,6 +133,37 @@ final class AdminNavigation
         return $sections;
     }
 
+    /**
+     * True when the requested administration page belongs to the Configuration space and therefore needs
+     * the intervention mode. The opening screen itself is never covered, or nobody could reach it.
+     *
+     * @param list<array<string, mixed>> $configurationEntries The "configuration" entries of sections().
+     * @param list<string> $arguments The request path split on "-" ("Admin", "config", "themes"...).
+     */
+    public static function requiresIntervention(array $configurationEntries, array $arguments): bool
+    {
+        $route = implode('-', $arguments);
+        if ($route === 'Admin-modmgr') {
+            $route = 'Admin-config-modules';
+        }
+        if ($route === 'Admin-intervention') {
+            return false;
+        }
+        if (($arguments[1] ?? '') === 'configuration') {
+            return true; // The Configuration page and its menu pages (site and one per module).
+        }
+        foreach ($configurationEntries as $entry) {
+            $match = (string) $entry['match'];
+            if ($match === 'Admin-intervention') {
+                continue;
+            }
+            if ($route === $match || str_starts_with($route, $match . '-')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Group the same inventory for the Configuration page and its sidebar. */
     public static function configurationGroups(array $entries, array $arguments): array
     {

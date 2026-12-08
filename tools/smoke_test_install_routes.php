@@ -116,9 +116,25 @@ try {
             'csrf_token' => $token[1], 'pseudo' => 'admin', 'pass' => 'test-install-password',
         ]);
         installRouteCheck($authenticated[0] === 302, 'Administrator can log in.');
-        foreach (['Admin.html', 'Admin-writing.html', 'Admin-management.html', 'Admin-configuration.html',
-            'Admin-configuration-site.html', 'Admin-configuration-module-safety.html'] as $route) {
+        foreach (['Admin.html', 'Admin-writing.html', 'Admin-management.html'] as $route) {
             installRouteCheck($request('/' . $route)[0] === 200, 'Administrator can open ' . $route);
+        }
+        // Every Configuration page needs the intervention mode (P3 1.4.0): sent to the password screen first.
+        foreach (['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-module-safety.html'] as $route) {
+            $gate = $request('/' . $route);
+            installRouteCheck($gate[0] === 303 && str_contains($gate[2], 'Location: Admin-intervention.html?retour=' . rawurlencode($route)),
+                'Configuration page ' . $route . ' needs the intervention mode.');
+        }
+        $interventionForm = $request('/Admin-intervention.html');
+        installRouteCheck($interventionForm[0] === 200, 'The intervention screen itself stays reachable.');
+        preg_match('/name="csrf_token" value="([^"]+)"/', $interventionForm[1], $interventionToken);
+        $opened = $request('/Admin-intervention.html', [
+            'csrf_token' => $interventionToken[1] ?? '', 'intervention_action' => 'open',
+            'pass' => 'test-install-password', 'retour' => 'Admin-configuration.html',
+        ]);
+        installRouteCheck($opened[0] === 303, 'Administrator opens the intervention mode.');
+        foreach (['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-module-safety.html'] as $route) {
+            installRouteCheck($request('/' . $route)[0] === 200, 'Administrator can open ' . $route . ' in intervention mode');
         }
         // Audit du 1er décembre 2026 : changer l'adresse e-mail exige le mot de passe actuel.
         $profile = static function (array $fields) use ($request): string {

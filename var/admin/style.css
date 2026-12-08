@@ -757,8 +757,8 @@ input[type="submit"]:hover,
 .user-empty-state { padding: 2rem; text-align: center; }
 .user-empty-state h2 { margin: 0 0 .35rem; }
 .user-empty-state p { margin: 0; color: var(--muted); }
-.user-account-form { display: grid; max-width: 1050px; gap: 1rem; }
-.user-form-section { max-width: none; margin: 0; }
+.user-account-form { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1050px; gap: 1rem; }
+.user-form-section { max-width: none; margin: 0; min-width: 0; }
 .readonly-field { display: grid; align-content: start; gap: .38rem; }
 .readonly-field > span { font-weight: 700; }
 .readonly-field > strong {

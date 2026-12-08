@@ -139,6 +139,16 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       await tab.goto(base + '/login.html');
       const csrf = await tab.locator('input[name="csrf_token"]').first().inputValue();
       await ctx.request.post(base + '/login.html', {form: {pseudo: actor, pass: 'test-home-password', csrf_token: csrf}});
+      if (actor === 'admin') {
+        // Toute la Configuration exige le mode intervention (1.4.0) : fermée d'abord, puis ouverte avec le mot de passe.
+        const closed = await ctx.request.get(base + '/Admin-configuration.html', {maxRedirects: 0});
+        assert.equal(closed.status(), 303, 'Configuration is closed without the intervention mode');
+        const gate = await ctx.request.get(base + '/Admin-intervention.html');
+        const gateToken = (await gate.text()).match(/name="csrf_token" value="([^"]+)"/)[1];
+        const opened = await ctx.request.post(base + '/Admin-intervention.html', {maxRedirects: 0,
+          form: {csrf_token: gateToken, intervention_action: 'open', pass: 'test-home-password', retour: 'Admin.html'}});
+        assert.equal(opened.status(), 303, 'The administrator opens the intervention mode');
+      }
       await tab.setViewportSize({width: 320, height: 800});
       const pages = actor === 'admin'
         ? ['/Admin.html', '/Admin-writing.html', '/Admin-management.html', '/Admin-configuration.html']

@@ -134,7 +134,19 @@ try {
     $check($sentToIntervention($answer, 'Admin-config-mail.html'), 'réglage des e-mails refusé sans le mode');
     $check(Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') !== 'pirate@example.test', 'réglage des e-mails inchangé');
     $answer = $post('/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'dwl'], $auth);
-    $check($answer[0] !== 303, 'activer ou désactiver n’exige pas le mode');
+    $check($sentToIntervention($answer, 'Admin-config-modules.html'), 'toute la Configuration exige le mode, activer ou désactiver comprises');
+    $configurationPages = ['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-module-safety.html',
+        'Admin-config.html', 'Admin-config-modules.html', 'Admin-config-updates.html', 'Admin-config-themes.html',
+        'Admin-config-seo.html', 'Admin-config-mail.html', 'Admin-modmgr.html', 'Admin-diagnostics.html',
+        'Admin-safety-trash.html', 'Admin-safety-rollback.html', 'Admin-articles-menu.html', 'Admin-menu.html'];
+    foreach ($configurationPages as $page) {
+        $get = $request('/' . $page, 'GET', '', $auth);
+        $check($sentToIntervention($get, $page), 'page de Configuration fermée sans le mode : ' . $page);
+    }
+    foreach (['Admin.html', 'Admin-writing.html', 'Admin-management.html', 'Admin-users.html', 'Admin-intervention.html'] as $page) {
+        $get = $request('/' . $page, 'GET', '', $auth);
+        $check($get[0] === 200, 'page hors Configuration ouverte sans le mode : ' . $page);
+    }
     $check($db_count('intervention.open') === 0, 'rien dans le journal avant ouverture');
 
     // 2. Opening: wrong password, outside address, right password.

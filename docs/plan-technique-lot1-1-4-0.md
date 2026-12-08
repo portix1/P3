@@ -83,7 +83,7 @@ user_invitations (
 | Configuration | enregistrer les réglages d'e-mail (section `mail`) | `includes/config.php` |
 | Personnes | supprimer un compte ; retirer le rôle d'administrateur | `src/Controller/Admin/UserAdminController.php` |
 
-- Ne sont pas protégés : la mise à jour de P3 (elle fait déjà sa sauvegarde et doit rester simple), activer ou désactiver une fonction, restaurer un article depuis la corbeille.
+- **Décision de Marc du 8 décembre 2026 : toutes les pages de la Configuration exigent le mode** (`AdminNavigation::requiresIntervention()`, appelée dans `includes/engine.php` avant le routage, d'après l'inventaire « configuration » des menus et les pages-menus `Admin-configuration*`), l'écran `Admin-intervention.html` étant exclu. Les gardes par action du tableau ci-dessus restent en place. Activer ou désactiver une fonction, la mise à jour de P3 et le retour à une version dans Gestion des modules ou Mises à jour sont donc couverts par la page. Restent hors mode : Rédaction, Administration, tableau de bord, restaurer un article depuis la corbeille.
 - Retirer l'accès d'une personne : le compte est supprimé, ses articles restent en ligne sous son nom (`created_by` inchangé). Garde-fou existant conservé : impossible de retirer le dernier administrateur ou soi-même.
 
 ## 6. Écrans à refaire

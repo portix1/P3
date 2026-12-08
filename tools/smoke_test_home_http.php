@@ -201,7 +201,14 @@ try {
             $check(!str_contains($dashboard[1], $reviewLink), 'Editor never sees administrator review alert');
         }
         $configArea=$request('/Admin-configuration.html','GET','',$headers);
-        $check($configArea[0]===($actor==='admin'?200:403), 'Only administrators enter Configuration');
+        if ($actor==='admin') {
+            $check($configArea[0]===303 && preg_grep('/^Location: Admin-intervention\.html/i',$configArea[2])!==[], 'Configuration needs the intervention mode');
+            p3OpenIntervention($request,$headers,'test-home-password','Admin-configuration.html');
+            $configArea=$request('/Admin-configuration.html','GET','',$headers);
+            $check($configArea[0]===200, 'Administrator enters Configuration once the intervention mode is open');
+        } else {
+            $check($configArea[0]===403, 'Only administrators enter Configuration');
+        }
         $check(str_contains($configArea[1], 'href="Admin-home-settings.html"')===($actor==='admin'), 'Only administrators find Home settings in Configuration');
         $management=$request('/Admin-management.html','GET','',$headers);
         $check($management[0]===($actor==='admin'?200:403), 'Only administrators enter Administration');

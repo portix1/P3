@@ -215,6 +215,18 @@ if (!$canAccessAdmin && $route === 'Admin') {
     $template->setSlot('main', './var/admin/templates/login-required.tpl');
 }
 
+// Every page of the Configuration space needs the intervention mode (P3 1.4.0). The list of pages comes
+// from the same inventory as the menus, so pages added by modules are covered without any change.
+$adminSectionsEarly = null;
+if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
+    $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
+    );
+    if (\Portix\Navigation\AdminNavigation::requiresIntervention($adminSectionsEarly['configuration'], $argument)) {
+        PortixSecurity::requireIntervention($user);
+    }
+}
+
 if ($canAccessAdmin && $route === 'Admin') {
     switch ($adminRoute) {
         case '':
@@ -436,7 +448,7 @@ if ($canAccessAdmin && $route === 'Admin') {
 }
 
 if ($route === 'Admin') {
-    $adminSections = \Portix\Navigation\AdminNavigation::sections(
+    $adminSections = $adminSectionsEarly ?? \Portix\Navigation\AdminNavigation::sections(
         dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
     );
     $configurationGroups = \Portix\Navigation\AdminNavigation::configurationGroups(
