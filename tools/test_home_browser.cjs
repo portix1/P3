@@ -230,6 +230,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
           assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url + ' fits at 320 px');
         }
         await tab.goto(base + '/Admin-users-edit-editor.html');
+        // Les droits détaillés sont rangés dans « Réglages avancés » (replié par défaut depuis la 1.4.0).
+        await tab.locator('details.advanced-settings > summary', {hasText: 'droits détaillés'}).click();
         const reviewChoice = tab.locator('input[name=permission_publication][value=review]');
         assert(await reviewChoice.isChecked(), 'Review is the default publication choice');
         await reviewChoice.press('ArrowRight');
