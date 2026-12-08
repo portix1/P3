@@ -1075,3 +1075,7 @@ input[type="submit"]:hover,
 .assistant-changes{width:100%;border-collapse:collapse;margin:0 0 1.5rem}
 .assistant-changes th,.assistant-changes td{text-align:left;padding:.5rem .75rem;border-bottom:1px solid var(--line,#d8dde3);vertical-align:top}
 .form-actions .button-link{display:inline-block;margin-left:.75rem}
+.assistant-handover{display:grid;grid-template-columns:minmax(10rem,1fr) 2fr;gap:.35rem 1rem;margin:0 0 1.5rem}
+.assistant-handover dt{font-weight:600}
+.assistant-handover dd{margin:0;overflow-wrap:anywhere}
+@media print{#admin-sidebar,.form-actions,.button-link{display:none}}

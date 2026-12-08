@@ -174,6 +174,16 @@ try {
     // 8. Sans jeton de sécurité : refusé ; autre rôle : refusé.
     $answer = $request('/Admin-assistant-identity.html', 'POST', http_build_query(['conftitle' => 'Pirate']), $auth);
     $check($answer[0] !== 303 && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'Pirate'), 'sans jeton : réponse refusée');
+
+    // 9. Panneaux à page dédiée et fiche de passation.
+    $home = $request('/Admin-assistant.html', 'GET', '', $auth)[1];
+    foreach (['Admin-users.html', 'Admin-config-modules.html', 'Admin-config-updates.html', 'Admin-diagnostics.html'] as $dedicated) {
+        $check(str_contains($home, 'href="' . $dedicated . '"'), 'sommaire : page dédiée ' . $dedicated);
+    }
+    $check($request('/Admin-assistant-users.html', 'GET', '', $auth)[0] === 404, 'page dédiée : pas d’écran de saisie');
+    $sheet = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
+    $check($sheet[0] === 200 && str_contains($sheet[1], 'Nouveau titre') && str_contains($sheet[1], 'alerte@example.test') && str_contains($sheet[1], 'Fiche de passation'), 'fiche de passation : réglages en cours');
+    $check(!str_contains($sheet[1], $good) && !str_contains($sheet[1], 'password_hash'), 'fiche de passation : aucun secret');
     $bob = $signIn('bob');
     $check(in_array($request('/Admin-assistant.html', 'GET', '', $bob)[0], [302, 303, 403], true), 'non-administrateur : accès refusé');
 } catch (Throwable $error) {

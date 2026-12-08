@@ -86,7 +86,7 @@ try {
     $all = SettingsCatalog::all($root, $modules);
     $ids = array_map(static fn ($p): string => $p->id, $all);
     declCheck(array_slice($ids, 0, 4) === ['identity', 'seo', 'mail', 'appearance'], 'le moteur passe en premier');
-    declCheck(count($ids) === 11 && in_array('contact_messages', $ids, true), 'onze panneaux : quatre du moteur, sept de modules : ' . implode(',', $ids));
+    declCheck(count($ids) === 15 && in_array('contact_messages', $ids, true), 'quinze panneaux : quatre de réglages et quatre à page dédiée du moteur, sept de modules : ' . implode(',', $ids));
     $off = $modules; $off[0]['enabled'] = 0;
     declCheck(!in_array('contact_messages', array_map(static fn ($p): string => $p->id, SettingsCatalog::all($root, $off)), true), 'module désactivé : plus de panneau');
     $texts = SettingsCatalog::moduleTexts($root, $modules, 'en');

@@ -59,6 +59,22 @@ final class SettingsCatalog
         ];
     }
 
+    /**
+     * Panneaux du moteur qui n'ont pas de réglage à saisir : l'assistant les présente avec une
+     * explication et renvoie vers leur page, mieux adaptée (personnes, modules, mises à jour, état du site).
+     *
+     * @return list<SettingsPanel>
+     */
+    public static function engineDedicated(): array
+    {
+        return [
+            new SettingsPanel('users', 'setting_panel_users_title', 'editor', 50, 'Admin-users.html', []),
+            new SettingsPanel('modules', 'setting_panel_modules_title', 'modules', 60, 'Admin-config-modules.html', []),
+            new SettingsPanel('updates', 'setting_panel_updates_title', 'action', 70, 'Admin-config-updates.html', []),
+            new SettingsPanel('diagnostics', 'setting_panel_diagnostics_title', 'check', 80, 'Admin-diagnostics.html', []),
+        ];
+    }
+
     public static function engineIds(): array
     {
         return array_map(static fn (SettingsPanel $p): string => $p->id, self::engine());
@@ -168,7 +184,7 @@ final class SettingsCatalog
      */
     public static function all(string $root, array $modules): array
     {
-        $panels = array_merge(self::engine(), self::modulePanels($root, $modules));
+        $panels = array_merge(self::engine(), self::engineDedicated(), self::modulePanels($root, $modules));
         usort($panels, static fn (SettingsPanel $a, SettingsPanel $b): int => [$a->order, $a->id] <=> [$b->order, $b->id]);
         return $panels;
     }

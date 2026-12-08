@@ -134,6 +134,38 @@ if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
     return;
 }
 
+if ($assistantScreen === 'handover') {
+    // Fiche de passation : lecture seule des réglages en cours, sans mot de passe ni donnée privée.
+    $assistantEmpty = $assistantText('assistant_empty_value');
+    foreach ($assistantSteps as $assistantPanel) {
+        $assistantConfig = $assistantCurrent($assistantPanel);
+        $assistantItems = [];
+        foreach ($assistantPanel->settings as $assistantSetting) {
+            $assistantValue = SettingsForm::currentValue($assistantSetting, $assistantConfig);
+            $assistantItems[] = [
+                'label' => $assistantForm->text($assistantSetting->textKey('label'), $assistantSetting->name),
+                'value' => $assistantSetting->type === 'toggle'
+                    ? ($assistantValue ? $assistantText('assistant_yes') : $assistantText('assistant_no'))
+                    : ((string) $assistantValue === '' ? $assistantEmpty : (string) $assistantValue),
+            ];
+        }
+        $template->addRow('handover_sections', ['title' => $assistantTitle($assistantPanel), 'items' => $assistantItems]);
+    }
+    foreach ($assistantPanels as $assistantPanel) {
+        if (!ConfigurationAssistant::isWizardPanel($assistantPanel) && $assistantPanel->action !== '') {
+            $template->addRow('handover_pages', ['title' => $assistantTitle($assistantPanel), 'intro' => $assistantText($assistantPanel->introKey()), 'url' => $assistantPanel->action]);
+        }
+    }
+    $template->setSlot('main', './var/admin/templates/assistant-handover.tpl');
+    $template->set('handover_title', $assistantText('assistant_handover_title'));
+    $template->set('handover_intro', $assistantText('assistant_handover_intro'));
+    $template->set('handover_site_label', $assistantText('assistant_handover_site'));
+    $template->set('handover_site', (string) ($CONFIG['title'] ?? ''));
+    $template->set('handover_date_label', $assistantText('assistant_handover_date'));
+    $template->set('handover_date', gmdate('Y-m-d H:i') . ' UTC');
+    return;
+}
+
 if ($assistantScreen === '') {
     $assistantEnd = (string) ($_GET['fin'] ?? '');
     if ($assistantEnd === 'ok') {
@@ -159,6 +191,7 @@ if ($assistantScreen === '') {
     $template->set('confmessage', $assistantMessage);
     $template->set('assistant_start_url', $assistantFirst !== '' ? 'Admin-assistant-' . $assistantFirst . '.html' : '');
     $template->set('assistant_start', $assistantText($assistantState->hasAnswers() ? 'assistant_continue' : 'assistant_start'));
+    $template->set('assistant_handover_link', $assistantText('assistant_handover_link'));
     $template->set('assistant_has_answers', $assistantState->hasAnswers() ? '1' : '');
     return;
 }

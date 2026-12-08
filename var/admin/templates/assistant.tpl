@@ -14,4 +14,5 @@
 <div class="form-actions">
 {% if assistant_start_url %}<a class="button-link" href="{{ assistant_start_url }}">{{ assistant_start }}</a>{% endif %}
 {% if assistant_has_answers %}<a class="button-link" href="Admin-assistant-summary.html">{{ assistant_summary_link }}</a>{% endif %}
+<a class="button-link" href="Admin-assistant-handover.html">{{ assistant_handover_link }}</a>
 </div>
