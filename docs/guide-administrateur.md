@@ -16,6 +16,8 @@ Configuration affiche une seule entrée par module, dans la page et dans le menu
 
 **Réglages de l’accueil** reste directement accessible dans Configuration. **Composer l’accueil** et **Résultats de l’accueil** sont regroupés dans Administration. **Protection des contenus** regroupe ses fonctions et ses réglages. **Configuration du site** ouvre les fonctions du moteur, notamment l’identité, le référencement, la messagerie, les thèmes, les modules, les mises à jour et les diagnostics.
 
+Sous chaque réglage de **Identité du site**, **Référencement et partages**, **Messagerie du site** et **Apparence**, le lien **En savoir plus** déroule une explication : à quoi sert le réglage, un exemple, et quoi faire si l’on hésite. Si une valeur est refusée, le message s’affiche sous le champ concerné et ce que vous avez saisi est conservé.
+
 Une entrée comportant une seule fonction l’ouvre directement. Le fil d’Ariane permet de revenir à la page-menu du composant, puis à Configuration. Les modules désactivés disparaissent de ce parcours.
 
 ## Inviter quelqu’un et choisir ce qu’il peut faire

@@ -1063,3 +1063,9 @@ input[type="submit"]:hover,
 .advanced-settings>summary{cursor:pointer;font-weight:600;padding:.5rem 0}
 .reset-link-box input[readonly]{width:100%;font-family:monospace}
 .invitation-link-box input[readonly]{width:100%;font-family:monospace}
+.setting-field { display: grid; gap: .45rem; align-content: start; min-width: 0; }
+.setting-field input[type="text"], .setting-field input[type="url"], .setting-field input[type="email"], .setting-field input[type="number"], .setting-field select, .setting-field textarea { width: 100%; box-sizing: border-box; }
+.field-error { color: #8a1c1c; font-weight: 700; }
+.setting-teaching { color: var(--muted); font-size: .92rem; }
+.setting-teaching summary { cursor: pointer; width: fit-content; color: var(--accent-dark); font-weight: 600; }
+.setting-teaching p { margin: .5rem 0 0; line-height: 1.55; max-width: 62ch; }

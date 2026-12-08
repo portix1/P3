@@ -41,11 +41,13 @@ try {
         !str_contains($passwordReset, "PortixSettings::read('contact'"),
         'la réinitialisation de mot de passe n’utilise plus le fallback Contact'
     );
+    // Les champs viennent désormais de la déclaration unique des réglages (SettingsCatalog).
+    require_once $root . '/bootstrap/autoload.php';
+    $mailPanel = \Portix\Configuration\SettingsCatalog::engineById('mail');
+    $mailNames = $mailPanel === null ? [] : array_map(static fn ($setting): string => $setting->name, $mailPanel->settings);
     mailAssertTrue(
-        str_contains($generalSettings, 'name="mail_sender_name"')
-            && str_contains($generalSettings, 'name="mail_sender_email"')
-            && str_contains($generalSettings, '{{ config_mail_sender_name }}')
-            && str_contains($generalSettings, '{{ config_mail_sender_email }}'),
+        $mailNames === ['mail_sender_name', 'mail_sender_email']
+            && str_contains($generalSettings, 'config-fields.tpl'),
         'les champs d’expéditeur système sont présents dans Configuration / Messagerie du site'
     );
 
