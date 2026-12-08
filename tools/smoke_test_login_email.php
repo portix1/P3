@@ -97,6 +97,13 @@ try {
     // The limiter treats an unknown address like a real one: a second attempt right after a failure must wait.
     foreach (['ghost@example.test', 'alice@example.test'] as $identifier) {
         $attempt($identifier, 'faux-1');
+        // The first failure blocks for one second only; on a slow machine the second request can
+        // arrive later than that (fixed 8 December 2026, CI run on 03fa153). Check that the failure
+        // was counted for the identifier as well as the address, then hold the block so the wait
+        // message is tested without depending on timing.
+        $counted = (int) $db->connection()->query('SELECT COUNT(*) FROM rate_limits WHERE failures >= 1')->fetchColumn();
+        $check($counted === 2, 'échec compté pour l’identifiant et l’adresse : ' . $identifier);
+        $db->connection()->exec('UPDATE rate_limits SET blocked_until = ' . (time() + 30));
         $check($attempt($identifier, 'faux-2', false)[1], 'limitation des essais pour ' . $identifier);
     }
 } catch (Throwable $error) {
