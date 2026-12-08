@@ -80,6 +80,7 @@ final class ModuleConformity
         $declaredTables = $this->declaredTables($manifest, $moduleDirectory);
         $this->checkTables($manifest, $declaredTables);
         $this->checkSettings($manifest);
+        $this->checkSettingsPanels($manifest, $moduleDirectory);
         $this->checkCode($manifest, $moduleDirectory, $files, $declaredTables);
         $this->checkPackaging($manifest, $moduleDirectory);
         return $this->findings;
@@ -230,6 +231,61 @@ final class ModuleConformity
             if ($owner !== null && strcasecmp($owner, $prefix) !== 0) {
                 $this->add(self::REFUSE, 'settings_owned', 'desc.xml', $name . ' (' . $owner . ')');
             }
+        }
+    }
+
+    /**
+     * Panneaux de réglages déclarés (extension contract 1.2) : un module ne déclare que ses propres
+     * réglages, dans son propre fichier, en nombre borné pour ne pas noyer l'assistant de configuration.
+     */
+    private function checkSettingsPanels(array $manifest, string $directory): void
+    {
+        $declared = (array) ($manifest['settings_panels'] ?? []);
+        if ($declared === []) {
+            return;
+        }
+        $prefix = (string) $manifest['prefix'];
+        $engineNames = [];
+        foreach (\Portix\Configuration\SettingsCatalog::engineSettings() as $engineSetting) {
+            $engineNames[$engineSetting->name] = true;
+        }
+        $ownedFiles = ModuleManifest::settingsFiles($manifest);
+        $panelCount = 0; $settingCount = 0; $keys = [];
+        foreach ($declared as $position => $declaration) {
+            try {
+                $panel = \Portix\Configuration\SettingsCatalog::modulePanel($prefix, (array) $declaration, (int) $position);
+            } catch (\InvalidArgumentException $error) {
+                $this->add(self::REFUSE, 'settings_panels_invalid', 'desc.xml', $error->getMessage());
+                continue;
+            }
+            $panelCount++;
+            $keys[] = 'setting_panel_' . $panel->id . '_title';
+            $keys[] = 'setting_panel_' . $panel->id . '_intro';
+            if ($panel->kind !== 'settings') {
+                continue;
+            }
+            if (!in_array($panel->file, $ownedFiles, true) || ModuleManifest::isEngineSettings($panel->file)) {
+                $this->add(self::REFUSE, 'settings_file_foreign', 'desc.xml', $panel->file);
+            }
+            foreach ($panel->settings as $setting) {
+                $settingCount++;
+                if (isset($engineNames[$setting->name])) {
+                    $this->add(self::REFUSE, 'settings_name_engine', 'desc.xml', $setting->name);
+                }
+                foreach (['label', 'question', 'help', 'teaching'] as $part) {
+                    $keys[] = $setting->textKey($part);
+                }
+            }
+        }
+        if ($panelCount > 4 || $settingCount > 40) {
+            $this->add(self::REFUSE, 'settings_panels_too_many', 'desc.xml', $panelCount . ' / ' . $settingCount);
+        }
+        $language = basename((string) ($manifest['default_language'] ?? 'fr'));
+        $file = $directory . '/lang/settings.' . $language . '.php';
+        $texts = is_file($file) ? (string) file_get_contents($file) : '';
+        $missing = array_values(array_filter($keys, static fn (string $key): bool => !str_contains($texts, "'" . $key . "'")));
+        if ($missing !== []) {
+            $this->add(self::WARN, 'settings_texts_missing', 'lang/settings.' . $language . '.php', $missing[0] . (count($missing) > 1 ? ' (+' . (count($missing) - 1) . ')' : ''));
         }
     }
 

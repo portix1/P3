@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modules>
     <Name>Statistiques et journaux</Name>
-	<Version>2.1.1</Version>
+	<Version>2.1.2</Version>
     <Prefix>insights</Prefix>
     <Type>plugin</Type>
     <Priority>8</Priority>
@@ -11,4 +11,13 @@
     <AdminAccess>admin</AdminAccess>
     <MinimumP3>0.8.4-rc4</MinimumP3>
     <SchemaFormat>desc-csv</SchemaFormat>
+    <SettingsPanels>
+        <Panel id="audience" kind="settings" file="insights" page="Admin-insights-settings.html" icon="chart-bar">
+            <Setting name="mode" type="choice" options="daily,off" default="off" />
+            <Setting name="robots" type="toggle" storage="int" default="1" />
+            <Setting name="analytics_days" key="analytics_retention_days" type="number" min="30" max="3650" default="730" />
+            <Setting name="application_days" key="application_retention_days" type="number" min="7" max="365" default="30" />
+            <Setting name="audit_days" key="audit_retention_days" type="number" min="30" max="3650" default="365" />
+        </Panel>
+    </SettingsPanels>
 </modules>

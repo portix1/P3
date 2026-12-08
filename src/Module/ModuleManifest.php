@@ -84,7 +84,7 @@ final class ModuleManifest
         return in_array(strtolower($prefix), self::BUNDLED_PREFIXES, true);
     }
 
-    /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string,minimum_p3:string,admin_navigation:array,sessionless_post_actions:array,extension_contract:int,bundled:bool,owned_tables:list<string>,settings:list<string>} */
+    /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string,minimum_p3:string,admin_navigation:array,sessionless_post_actions:array,extension_contract:int,bundled:bool,owned_tables:list<string>,settings:list<string>,settings_panels:list<array<string,mixed>>} */
     public static function fromXml(string $file, string $expectedPath): array
     {
         $contents = file_get_contents($file);
@@ -130,6 +130,7 @@ final class ModuleManifest
             'bundled' => in_array(strtolower($value('Bundled')), ['1', 'true', 'yes'], true),
             'owned_tables' => self::identifierList($value('OwnedTables'), '/^[a-z][a-z0-9_]{0,62}$/D'),
             'settings' => self::identifierList($value('Settings'), '/^[a-z][a-z0-9_-]{0,63}$/D'),
+            'settings_panels' => self::settingsPanels($document),
         ];
 
         if ($manifest['name'] === ''
@@ -205,6 +206,44 @@ final class ModuleManifest
             if (preg_match($pattern, $item) !== 1) { throw new RuntimeException('modules_manifest_invalid'); }
         }
         return array_values(array_unique($items));
+    }
+
+    /** Attributes a <Setting> element may carry; ModuleConformity checks their values. */
+    public const SETTING_ATTRIBUTES = [
+        'name', 'key', 'type', 'default', 'options', 'min', 'max', 'maxlength', 'pattern', 'required', 'advanced',
+        'filters', 'wide', 'rows', 'placeholder', 'storage', 'defaultlabel',
+    ];
+
+    /**
+     * Panels of settings a module declares (extension contract 1.2) : the administration page and the
+     * configuration assistant are both built from them. Only the structure is read here; the values are
+     * checked by ModuleConformity so that a faulty package gets a precise refusal.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function settingsPanels(DOMDocument $document): array
+    {
+        $xpath = new \DOMXPath($document);
+        $nodes = $xpath->query('/modules/SettingsPanels/Panel');
+        if ($nodes === false || $nodes->length > 16) { throw new RuntimeException('modules_manifest_invalid'); }
+        $panels = []; $total = 0;
+        foreach ($nodes as $node) {
+            $panel = [];
+            foreach (['id', 'kind', 'file', 'page', 'icon', 'order'] as $attribute) { $panel[$attribute] = $node->getAttribute($attribute); }
+            $panel['kind'] = $panel['kind'] === '' ? 'settings' : $panel['kind'];
+            $panel['settings'] = [];
+            foreach ($node->childNodes as $child) {
+                if (!$child instanceof \DOMElement || $child->nodeName !== 'Setting') { continue; }
+                if (++$total > 200) { throw new RuntimeException('modules_manifest_invalid'); }
+                $setting = [];
+                foreach (self::SETTING_ATTRIBUTES as $attribute) {
+                    if ($child->hasAttribute($attribute)) { $setting[$attribute] = $child->getAttribute($attribute); }
+                }
+                $panel['settings'][] = $setting;
+            }
+            $panels[] = $panel;
+        }
+        return $panels;
     }
 
     private static function sessionlessActions(string $value): array

@@ -2,6 +2,8 @@
 
 Guide de référence pour écrire un module, un plugin ou un thème d'extension. Il complète [contrat-extension-1-1.md](contrat-extension-1-1.md) (la spécification) et [plan-technique-mod-00-mod-09.md](plan-technique-mod-00-mod-09.md).
 
+Panneaux de réglages que le module déclare pour l’assistant de configuration : [contrat-extension-1-2.md](contrat-extension-1-2.md).
+
 ## Le contrat en une phrase
 
 Un module s'installe, se met à jour, se désactive et se retire **sans modifier le moteur**, et cohabite avec les autres modules sans les écraser.

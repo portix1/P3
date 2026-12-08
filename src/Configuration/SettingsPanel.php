@@ -18,13 +18,14 @@ final class SettingsPanel
         public readonly array $settings,
         public readonly string $owner = '',
         public readonly string $icon = '',
+        public readonly string $file = '',
     ) {
     }
 
     /** Clé de traduction du texte d'introduction (assistant). */
     public function introKey(): string
     {
-        return 'setting_panel_' . ($this->owner !== '' ? $this->owner . '_' : '') . $this->id . '_intro';
+        return 'setting_panel_' . $this->id . '_intro';
     }
 
     /** @return list<SettingDefinition> réglages visibles par défaut (hors « avancé ») */

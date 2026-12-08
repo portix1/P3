@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modules>
     <Name>Partage social</Name>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Prefix>share</Prefix>
     <Type>plugin</Type>
     <Priority>9</Priority>
@@ -15,4 +15,7 @@
     <AdminNavigation>
         <Item area="configuration" action="" role="admin" icon="share-2" label="share_configuration" />
     </AdminNavigation>
+    <SettingsPanels>
+        <Panel id="buttons" kind="editor" page="Admin-share.html" icon="share-2" />
+    </SettingsPanels>
 </modules>

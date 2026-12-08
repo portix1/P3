@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modules>
     <Name>Articles</Name>
-	<Version>1.6.0</Version>
+	<Version>1.6.1</Version>
     <Prefix>articles</Prefix>
     <Type>module</Type>
     <Priority>5</Priority>
@@ -14,4 +14,7 @@
     <PublicNavigation>navigation.php</PublicNavigation>
     <PublicRouteResolver>routes.php</PublicRouteResolver>
     <PublicSitemap>sitemap.php</PublicSitemap>
+	<SettingsPanels>
+		<Panel id="display" kind="editor" page="Admin-articles-menu.html" icon="newspaper" />
+	</SettingsPanels>
 </modules>

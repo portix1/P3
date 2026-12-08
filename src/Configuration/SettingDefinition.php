@@ -39,6 +39,8 @@ final class SettingDefinition
         public readonly int $rows,
         public readonly string $placeholder,
         public readonly string $owner,
+        public readonly string $storage,
+        public readonly string $defaultLabel,
     ) {
     }
 
@@ -87,7 +89,55 @@ final class SettingDefinition
             max(2, (int) ($data['rows'] ?? 3)),
             (string) ($data['placeholder'] ?? ''),
             (string) ($data['owner'] ?? ''),
+            in_array((string) ($data['storage'] ?? 'bool'), ['bool', 'int'], true) ? (string) ($data['storage'] ?? 'bool') : 'bool',
+            (string) ($data['defaultlabel'] ?? ''),
         );
+    }
+
+    /**
+     * Valeur à écrire dans le stockage : une case à cocher s'enregistre en booléen,
+     * ou en 0/1 pour les modules qui l'ont toujours fait ainsi (storage="int").
+     */
+    public function storedValue(string|int|bool $value): string|int|bool
+    {
+        return $this->type === 'toggle' && $this->storage === 'int' ? ((bool) $value ? 1 : 0) : $value;
+    }
+
+    /**
+     * Réglage déclaré dans le desc.xml d'un module (attributs bruts, tous textuels).
+     *
+     * @param array<string, string> $attributes
+     */
+    public static function fromManifest(array $attributes, string $panelId, string $owner): self
+    {
+        $type = (string) ($attributes['type'] ?? 'text');
+        $list = static fn (string $value): array => $value === '' ? [] : array_values(array_filter(array_map('trim', explode(',', $value)), static fn (string $item): bool => $item !== ''));
+        $default = $attributes['default'] ?? null;
+        $data = [
+            'name' => (string) ($attributes['name'] ?? ''),
+            'key' => (string) ($attributes['key'] ?? ($attributes['name'] ?? '')),
+            'type' => $type,
+            'default' => $type === 'toggle' ? in_array((string) $default, ['1', 'true', 'yes'], true)
+                : ($type === 'number' ? (int) $default : (string) ($default ?? '')),
+            'options' => $list((string) ($attributes['options'] ?? '')),
+            'filters' => $list((string) ($attributes['filters'] ?? '')),
+            'panel' => $panelId,
+            'owner' => $owner,
+        ];
+        foreach (['min', 'max', 'maxlength', 'rows', 'pattern', 'placeholder', 'storage', 'defaultlabel'] as $optional) {
+            if (isset($attributes[$optional]) && $attributes[$optional] !== '') {
+                $data[$optional] = $attributes[$optional];
+            }
+        }
+        foreach (['required', 'advanced', 'wide'] as $flag) {
+            if (isset($attributes[$flag])) {
+                $data[$flag] = in_array($attributes[$flag], ['1', 'true', 'yes'], true);
+            }
+        }
+        if ($data['key'] !== '' && preg_match('/\A[a-z][a-z0-9_]{0,63}\z/', $data['key']) !== 1) {
+            throw new InvalidArgumentException('Clé de stockage invalide : ' . $data['key']);
+        }
+        return self::fromArray($data);
     }
 
     /** Préfixe des clés de traduction : réglage du moteur, ou d'un module. */

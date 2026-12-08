@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modules>
 <Name>Protection des contenus</Name>
-	<Version>1.0.0</Version>
+	<Version>1.0.1</Version>
 <Prefix>safety</Prefix>
 <Type>plugin</Type>
 <Priority>9</Priority>
@@ -10,4 +10,11 @@
 <Enabled>1</Enabled>
 <AdminAccess>admin</AdminAccess>
 <SchemaFormat>desc-csv</SchemaFormat>
+    <SettingsPanels>
+        <Panel id="trash" kind="settings" file="content_safety" page="Admin-safety-settings.html" icon="shield-check">
+            <Setting name="trash_days" key="trash_retention_days" type="number" min="1" max="90" default="30" />
+            <Setting name="trash_never" key="trash_never_auto" type="toggle" default="0" />
+            <Setting name="revision_limit" type="number" min="1" max="100" default="20" />
+        </Panel>
+    </SettingsPanels>
 </modules>

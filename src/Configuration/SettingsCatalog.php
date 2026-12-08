@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace Portix\Configuration;
 
+use Portix\Module\ModuleManifest;
+use Throwable;
+
 /**
  * Source unique des réglages : les pages de configuration, l'assistant et la
  * documentation lisent tous ce catalogue.
@@ -79,5 +82,133 @@ final class SettingsCatalog
             array_push($all, ...$panel->settings);
         }
         return $all;
+    }
+
+    /** Ordre d'affichage des panneaux de modules : après ceux du moteur. */
+    private const MODULE_ORDER_BASE = 100;
+
+    /**
+     * Panneau déclaré par un module dans son desc.xml (extension contract 1.2).
+     * Lève InvalidArgumentException si la déclaration est invalide : c'est ce que
+     * ModuleConformity utilise pour refuser un paquet fautif avant installation.
+     *
+     * @param array<string, mixed> $declaration
+     */
+    public static function modulePanel(string $prefix, array $declaration, int $position = 0): SettingsPanel
+    {
+        $owner = strtolower($prefix);
+        $local = (string) ($declaration['id'] ?? '');
+        if (preg_match('/\A[a-z][a-z0-9_]{0,30}\z/', $local) !== 1) {
+            throw new \InvalidArgumentException('Identifiant de panneau invalide : ' . $local);
+        }
+        $id = $owner . '_' . $local;
+        $kind = (string) ($declaration['kind'] ?? 'settings');
+        if (!in_array($kind, ['settings', 'editor'], true)) {
+            throw new \InvalidArgumentException('Genre de panneau non permis à un module : ' . $kind);
+        }
+        $page = (string) ($declaration['page'] ?? '');
+        if ($page !== '' && preg_match('/\AAdmin(?:-[A-Za-z0-9_]+)+\.html\z/', $page) !== 1) {
+            throw new \InvalidArgumentException('Page de panneau invalide : ' . $page);
+        }
+        $file = (string) ($declaration['file'] ?? '') !== '' ? (string) $declaration['file'] : $owner;
+        $settings = [];
+        foreach ((array) ($declaration['settings'] ?? []) as $attributes) {
+            $settings[] = SettingDefinition::fromManifest((array) $attributes, $id, $owner);
+        }
+        if ($kind === 'editor' && $settings !== []) {
+            throw new \InvalidArgumentException('Un panneau « editor » ne déclare pas de réglage.');
+        }
+        if ($kind === 'editor' && $page === '') {
+            throw new \InvalidArgumentException('Un panneau « editor » renvoie à une page.');
+        }
+        $names = array_map(static fn (SettingDefinition $s): string => $s->name, $settings);
+        if (count($names) !== count(array_unique($names))) {
+            throw new \InvalidArgumentException('Réglage déclaré deux fois dans le panneau ' . $id);
+        }
+        $order = (string) ($declaration['order'] ?? '') !== '' ? (int) $declaration['order'] : self::MODULE_ORDER_BASE + $position;
+        return new SettingsPanel($id, 'setting_panel_' . $id . '_title', $kind, $order, $page, $settings, $owner,
+            (string) ($declaration['icon'] ?? ''), $file);
+    }
+
+    /**
+     * Panneaux déclarés par les modules installés et activés.
+     *
+     * @param list<array<string, mixed>> $modules lignes de la table modules (prefix, path, enabled)
+     * @return list<SettingsPanel>
+     */
+    public static function modulePanels(string $root, array $modules): array
+    {
+        $panels = [];
+        foreach ($modules as $module) {
+            if (!(bool) ($module['enabled'] ?? true)) {
+                continue;
+            }
+            $path = basename((string) ($module['path'] ?? ''));
+            $file = rtrim($root, '/\\') . '/var/modules/' . $path . '/desc.xml';
+            if ($path === '' || !is_file($file)) {
+                continue;
+            }
+            try {
+                $manifest = ModuleManifest::fromXml($file, $path);
+                foreach ((array) $manifest['settings_panels'] as $position => $declaration) {
+                    $panels[] = self::modulePanel((string) $manifest['prefix'], (array) $declaration, (int) $position);
+                }
+            } catch (Throwable $error) {
+                error_log('Panneaux de réglages ignorés (' . $path . ') : ' . $error->getMessage());
+            }
+        }
+        return $panels;
+    }
+
+    /**
+     * Tous les panneaux : moteur d'abord, puis modules, dans l'ordre déclaré.
+     *
+     * @param list<array<string, mixed>> $modules
+     * @return list<SettingsPanel>
+     */
+    public static function all(string $root, array $modules): array
+    {
+        $panels = array_merge(self::engine(), self::modulePanels($root, $modules));
+        usort($panels, static fn (SettingsPanel $a, SettingsPanel $b): int => [$a->order, $a->id] <=> [$b->order, $b->id]);
+        return $panels;
+    }
+
+    /**
+     * Textes des panneaux de modules : lang/settings.<langue>.php de chaque module, repli sur le
+     * français puis sur la langue par défaut du module.
+     *
+     * @param list<array<string, mixed>> $modules
+     * @return array<string, string>
+     */
+    public static function moduleTexts(string $root, array $modules, string $language): array
+    {
+        $texts = [];
+        foreach ($modules as $module) {
+            if (!(bool) ($module['enabled'] ?? true)) {
+                continue;
+            }
+            $directory = rtrim($root, '/\\') . '/var/modules/' . basename((string) ($module['path'] ?? '')) . '/lang';
+            foreach (array_unique(['fr', basename($language)]) as $code) {
+                $file = $directory . '/settings.' . $code . '.php';
+                if (is_file($file)) {
+                    $loaded = (static fn (): mixed => require $file)();
+                    if (is_array($loaded)) {
+                        $texts = array_replace($texts, $loaded);
+                    }
+                }
+            }
+        }
+        return $texts;
+    }
+
+    /** @param list<SettingsPanel> $panels */
+    public static function find(array $panels, string $id): ?SettingsPanel
+    {
+        foreach ($panels as $panel) {
+            if ($panel->id === $id) {
+                return $panel;
+            }
+        }
+        return null;
     }
 }
