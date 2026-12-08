@@ -12,6 +12,7 @@
 {% else %}<p>{{ assistant_summary_none }}</p>{% endif %}
 <form action="Admin-assistant-summary.html" method="post" class="settings-form">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+{% if assistant_can_apply %}{% if assistant_needs_password %}<div class="setting-field"><label><span>{{ assistant_password_label }}</span><input type="password" name="pass" autocomplete="current-password" aria-describedby="assistant-password-help" /><small id="assistant-password-help">{{ assistant_password_help }}</small></label></div>{% endif %}{% endif %}
 <div class="form-actions">
 {% if assistant_can_apply %}<button type="submit" name="assistant_action" value="apply" data-admin-icon="circle-check">{{ assistant_summary_apply }}</button>{% endif %}
 <button type="submit" name="assistant_action" value="cancel">{{ assistant_summary_cancel }}</button>

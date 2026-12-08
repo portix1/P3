@@ -151,7 +151,10 @@ final class AdminNavigation
             return false;
         }
         if (($arguments[1] ?? '') === 'configuration') {
-            return true; // The Configuration page and its menu pages (site and one per module).
+            // The Configuration page and its menu pages only list links: they stay open, so that the
+            // assistant ("Me guider") can be reached without the mode, as Marc decided. Every page they
+            // lead to is still covered below.
+            return false;
         }
         foreach ($configurationEntries as $entry) {
             $match = (string) $entry['match'];

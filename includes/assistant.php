@@ -70,8 +70,28 @@ if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
                 exit;
             }
             if ($assistantAction === 'apply') {
-                // Le mode intervention n'est demandé qu'ici : les réponses survivent à la redirection.
-                PortixSecurity::requireIntervention($user, 'Admin-assistant-summary.html');
+                // Le mode intervention n'est demandé qu'ici, et sur cet écran même : le mot de passe
+                // se tape dans le récapitulatif, sans passer par une autre page.
+                if (!PortixSecurity::interventionIsOpen($user)) {
+                    if ((string) ($_POST['pass'] ?? '') === '') {
+                        throw new RuntimeException($assistantText('assistant_password_missing'));
+                    }
+                    $assistantLogger = new \Portix\Observability\EventLogger($database->connection());
+                    $assistantScope = 'intervention:' . $user->pseudo();
+                    $assistantWait = PortixSecurity::reserveLoginAttempt($assistantScope);
+                    if ($assistantWait > 0) {
+                        throw new RuntimeException($translator->text('login_wait_prefix') . $assistantWait . $translator->text('login_wait_suffix'));
+                    }
+                    $assistantAccount = $repositories->users()->find($user->pseudo());
+                    if ($assistantAccount === null || !$assistantAccount->verifyPassword((string) ($_POST['pass'] ?? ''))) {
+                        PortixSecurity::recordLoginFailure($assistantScope);
+                        $assistantLogger->audit($user->pseudo(), 'intervention.failed', 'session', [], $requestId);
+                        throw new RuntimeException($translator->text('intervention_bad_password'));
+                    }
+                    PortixSecurity::clearLoginFailures($assistantScope);
+                    PortixSecurity::openIntervention($assistantAccount);
+                    $assistantLogger->audit($user->pseudo(), 'intervention.open', 'session', [], $requestId);
+                }
                 $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent);
                 if ($assistantPlan['errors'] !== []) {
                     throw new InvalidArgumentException($assistantText('assistant_errors_found'));
@@ -125,6 +145,9 @@ if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
     $template->set('confmessage', $assistantMessage);
     $template->set('assistant_has_changes', $assistantPlan['changes'] !== [] ? '1' : '');
     $template->set('assistant_can_apply', ($assistantPlan['changes'] !== [] && $assistantPlan['errors'] === []) ? '1' : '');
+    $template->set('assistant_needs_password', PortixSecurity::interventionIsOpen($user) ? '' : '1');
+    $template->set('assistant_password_label', $assistantText('assistant_password_label'));
+    $template->set('assistant_password_help', $assistantText('assistant_password_help'));
     $template->set('assistant_has_errors', $assistantPlan['errors'] !== [] ? '1' : '');
     $template->set('assistant_summary_title', $assistantText('assistant_summary_title'));
     $template->set('assistant_summary_intro', $assistantText('assistant_summary_intro'));

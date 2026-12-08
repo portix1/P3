@@ -109,7 +109,6 @@ return [
     'assistant_back_to_list' => "Back to the list",
     'assistant_kept' => "Answer set aside. It will only be applied at the summary.",
     'assistant_summary_title' => "Summary before saving",
-    'assistant_summary_intro' => "This is exactly what will change. Nothing is saved yet. To confirm, you will be asked for your password (intervention mode); your answers wait meanwhile, nothing to retype.",
     'assistant_summary_none' => "Nothing to save: your answers match the current settings.",
     'assistant_summary_apply' => "Save these changes",
     'assistant_summary_cancel' => "Discard everything",
@@ -137,4 +136,8 @@ return [
     'assistant_handover_site' => "Site",
     'assistant_dedicated_open' => "Open this page",
     'assistant_continue_next' => "Continue without going there",
+    'assistant_password_label' => "Your password, to confirm",
+    'assistant_password_help' => "Changing the site settings is a sensitive action: your password confirms it is really you. It opens intervention mode for 15 minutes.",
+    'assistant_summary_intro' => "This is exactly what will change. Nothing is saved yet. To confirm, type your password below and click “Save these changes”.",
+    'assistant_password_missing' => "Type your password to confirm saving.",
 ];

@@ -119,8 +119,12 @@ try {
         foreach (['Admin.html', 'Admin-writing.html', 'Admin-management.html'] as $route) {
             installRouteCheck($request('/' . $route)[0] === 200, 'Administrator can open ' . $route);
         }
-        // Every Configuration page needs the intervention mode (P3 1.4.0): sent to the password screen first.
-        foreach (['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-module-safety.html'] as $route) {
+        // The Configuration menus only list links and stay open (the assistant is reached from them);
+        // every page they lead to needs the intervention mode (P3 1.4.0): sent to the password screen first.
+        foreach (['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-assistant.html'] as $route) {
+            installRouteCheck($request('/' . $route)[0] === 200, 'Configuration menu ' . $route . ' opens without the intervention mode.');
+        }
+        foreach (['Admin-config.html', 'Admin-config-modules.html', 'Admin-config-themes.html'] as $route) {
             $gate = $request('/' . $route);
             installRouteCheck($gate[0] === 303 && str_contains($gate[2], 'Location: Admin-intervention.html?retour=' . rawurlencode($route)),
                 'Configuration page ' . $route . ' needs the intervention mode.');

@@ -202,7 +202,9 @@ try {
         }
         $configArea=$request('/Admin-configuration.html','GET','',$headers);
         if ($actor==='admin') {
-            $check($configArea[0]===303 && preg_grep('/^Location: Admin-intervention\.html/i',$configArea[2])!==[], 'Configuration needs the intervention mode');
+            $check($configArea[0]===200, 'Configuration menu opens without the intervention mode');
+            $configPage=$request('/Admin-config.html','GET','',$headers);
+            $check($configPage[0]===303 && preg_grep('/^Location: Admin-intervention\.html/i',$configPage[2])!==[], 'Configuration pages need the intervention mode');
             p3OpenIntervention($request,$headers,'test-home-password','Admin-configuration.html');
             $configArea=$request('/Admin-configuration.html','GET','',$headers);
             $check($configArea[0]===200, 'Administrator enters Configuration once the intervention mode is open');

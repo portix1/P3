@@ -139,16 +139,19 @@ try {
     $check($summary[0] === 200 && str_contains($summary[1], 'Nouveau titre') && str_contains($summary[1], 'alerte@example.test') && str_contains($summary[1], '45'), 'récapitulatif : changements annoncés');
     $check(!str_contains($summary[1], '— Page par défaut'), 'récapitulatif : pas de ligne pour une valeur inchangée');
 
-    // 4. Enregistrer sans le mode : redirection, et rien n'est écrit.
+    // 4. Le mot de passe se tape dans le récapitulatif ; absent ou faux : rien n'est écrit, on reste sur place.
+    $check(str_contains($summary[1], 'name="pass"'), 'récapitulatif : champ mot de passe sur l’écran même');
     $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
-    $check($sentToIntervention($answer, 'Admin-assistant-summary.html'), 'enregistrement sans le mode : renvoi vers l’ouverture');
-    $check($conf('title') === 'Titre initial', 'rien d’écrit sans le mode');
-    $check(str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'Nouveau titre'), 'les réponses survivent au passage par l’ouverture');
+    $check($answer[0] === 200 && str_contains($answer[1], 'Nouveau titre') && str_contains($answer[1], 'Tapez votre mot de passe'), 'sans mot de passe : invitation à le taper, réponses gardées');
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => 'faux'], $auth);
+    $check($answer[0] === 200 && $conf('title') === 'Titre initial', 'mauvais mot de passe : rien d’écrit');
+    $check($db_count('intervention.failed') === 1, 'journal : l’échec est consigné (pas l’oubli)');
+    $pdo->exec('DELETE FROM rate_limits');
 
-    // 5. Avec le mode : exactement les réglages annoncés, journal sans valeurs.
-    $post('/Admin-intervention.html', ['intervention_action' => 'open', 'pass' => $good, 'retour' => 'Admin-assistant-summary.html'], $auth);
+    // 5. Bon mot de passe : un seul clic, exactement les réglages annoncés, journal sans valeurs.
     $before = $conf('site_description');
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => $good], $auth);
+    $check($db_count('intervention.open') === 1, 'mode intervention ouvert par le récapitulatif');
     $check($answer[0] === 303 && str_contains($location($answer), 'fin=ok'), 'enregistrement accepté avec le mode');
     $check($conf('title') === 'Nouveau titre' && $conf('site_description') === $before, 'réglage annoncé écrit, les autres intacts');
     $check($contactValue('notification_email') === 'alerte@example.test' && $contactValue('trash_retention_days') === '45', 'réglages du module écrits');

@@ -140,9 +140,11 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       const csrf = await tab.locator('input[name="csrf_token"]').first().inputValue();
       await ctx.request.post(base + '/login.html', {form: {pseudo: actor, pass: 'test-home-password', csrf_token: csrf}});
       if (actor === 'admin') {
-        // Toute la Configuration exige le mode intervention (1.4.0) : fermée d'abord, puis ouverte avec le mot de passe.
-        const closed = await ctx.request.get(base + '/Admin-configuration.html', {maxRedirects: 0});
-        assert.equal(closed.status(), 303, 'Configuration is closed without the intervention mode');
+        // Les menus de la Configuration restent ouverts (accès à l'assistant) ; ses pages exigent le mode intervention (1.4.0).
+        const menu = await ctx.request.get(base + '/Admin-configuration.html', {maxRedirects: 0});
+        assert.equal(menu.status(), 200, 'The Configuration menu opens without the intervention mode');
+        const closed = await ctx.request.get(base + '/Admin-config.html', {maxRedirects: 0});
+        assert.equal(closed.status(), 303, 'Configuration pages are closed without the intervention mode');
         const gate = await ctx.request.get(base + '/Admin-intervention.html');
         const gateToken = (await gate.text()).match(/name="csrf_token" value="([^"]+)"/)[1];
         const opened = await ctx.request.post(base + '/Admin-intervention.html', {maxRedirects: 0,

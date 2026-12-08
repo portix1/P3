@@ -112,7 +112,6 @@ return [
     'assistant_back_to_list' => "Retour au sommaire",
     'assistant_kept' => "Réponse gardée de côté. Elle ne sera appliquée qu’au récapitulatif.",
     'assistant_summary_title' => "Récapitulatif avant enregistrement",
-    'assistant_summary_intro' => "Voici exactement ce qui va changer. Rien n’est encore enregistré. Pour valider, il vous sera demandé votre mot de passe (mode intervention) ; vos réponses restent alors en attente, vous n’aurez rien à ressaisir.",
     'assistant_summary_none' => "Aucun changement à enregistrer : vos réponses sont identiques aux réglages actuels.",
     'assistant_summary_apply' => "Enregistrer ces changements",
     'assistant_summary_cancel' => "Tout abandonner",
@@ -140,4 +139,8 @@ return [
     'assistant_handover_site' => "Site",
     'assistant_dedicated_open' => "Ouvrir cette page",
     'assistant_continue_next' => "Continuer sans y aller",
+    'assistant_password_label' => "Votre mot de passe, pour confirmer",
+    'assistant_password_help' => "Changer les réglages du site est un geste sensible : votre mot de passe confirme que c’est bien vous. Il ouvre le mode intervention pour 15 minutes.",
+    'assistant_summary_intro' => "Voici exactement ce qui va changer. Rien n’est encore enregistré. Pour valider, tapez votre mot de passe ci-dessous puis cliquez sur « Enregistrer ces changements ».",
+    'assistant_password_missing' => "Tapez votre mot de passe pour confirmer l’enregistrement.",
 ];
