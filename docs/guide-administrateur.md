@@ -1,11 +1,11 @@
 # Guide de l’administrateur P3
 
-Connectez-vous à `login.html` avec votre compte administrateur. Le **Tableau de bord** donne accès aux trois espaces.
+Connectez-vous à `login.html` avec votre identifiant ou votre adresse e-mail. Le **Tableau de bord** donne accès aux trois espaces.
 
 | Espace | Où intervenir |
 | --- | --- |
 | **Rédaction** | Créer et relire les articles et les actualités. |
-| **Administration** | Gérer les comptes et leurs droits, traiter les messages, composer l’accueil, consulter ses résultats, gérer l’affiliation et les téléchargements. |
+| **Administration** | Inviter et gérer les personnes (rôles, mode intervention), traiter les messages, composer l’accueil, consulter ses résultats, gérer l’affiliation et les téléchargements. |
 | **Configuration** | Régler l’identité du site et l’accueil, modifier les menus, gérer les thèmes et les modules, lancer les diagnostics et les mises à jour. |
 
 Les fonctions proposées dépendent des modules activés. Les catégories, séries, menus et autres éléments de structure restent sous la responsabilité de l’administrateur.
@@ -18,12 +18,29 @@ Configuration affiche une seule entrée par module, dans la page et dans le menu
 
 Une entrée comportant une seule fonction l’ouvre directement. Le fil d’Ariane permet de revenir à la page-menu du composant, puis à Configuration. Les modules désactivés disparaissent de ce parcours.
 
-## Créer un compte et choisir ses droits
+## Inviter quelqu’un et choisir ce qu’il peut faire
 
-1. Dans **Administration → Comptes et droits**, choisissez **Créer un compte**.
-2. Renseignez le pseudonyme et les informations du compte, attribuez le rôle **Rédacteur** et définissez le mot de passe initial.
-3. Enregistrez le compte, rouvrez sa fiche et repérez **Droits de rédaction des articles**.
-4. Choisissez **Relecture obligatoire** ou **Publication directe**, puis enregistrez les droits dans leur propre formulaire.
+1. Dans **Administration → Les personnes**, choisissez **Inviter quelqu’un**.
+2. Saisissez son prénom et son adresse e-mail, puis choisissez **Que pourra faire cette personne ?** :
+   - **Rédacteur** : il écrit ses articles et vous les relisez avant publication ;
+   - **Rédacteur autonome** : il écrit et publie lui-même ses articles ;
+   - **Administrateur** : il peut tout faire (les personnes, les réglages, les fonctions) ; à réserver aux personnes de confiance.
+3. Si besoin, **Plus d’options** permet de limiter la personne à certaines catégories. Sans case cochée, elle écrit dans toutes les catégories.
+4. Choisissez **Envoyer l’invitation**. La personne reçoit un e-mail avec un lien, valable 7 jours et utilisable une seule fois : elle y choisit elle-même son identifiant et son mot de passe (saisi deux fois), puis son compte est créé et elle est connectée.
+
+Si le site n’envoie pas encore d’e-mails (Configuration → E-mail), ou si l’envoi échoue, l’invitation existe quand même : l’écran **Invitation prête** affiche le lien à copier avec **Copier le lien**. Ce lien n’est affiché qu’une fois ; copiez-le tout de suite pour le transmettre vous-même. Dans la liste **Invitations en attente**, **Renvoyer** remplace l’ancien lien par un nouveau et **Annuler** supprime l’invitation.
+
+La liste des personnes indique le rôle et la **dernière visite** de chacune. Pour changer un rôle, ouvrez la fiche de la personne, choisissez le rôle puis **Appliquer ce rôle** : cela remplace ses réglages détaillés. Un compte dont les droits ne correspondent à aucun des trois rôles s’affiche **Sur mesure** ; P3 ne le modifie jamais de lui-même. Pour une personne qui a oublié son mot de passe, **Lui envoyer un lien pour changer son mot de passe** produit un lien valable 7 jours, à copier si l’e-mail ne part pas.
+
+Les réglages fins (relecture obligatoire ou publication directe, catégories, autres droits) restent disponibles dans la fiche, sous **Réglages avancés : droits détaillés sur les articles**. **Créer un compte à la main (réglages avancés)** reste possible pour les cas particuliers. Retirer l’accès d’une personne supprime son compte ; ses articles restent en ligne sous son nom. P3 refuse de retirer le dernier administrateur ou votre propre compte.
+
+Depuis la 1.4.0, on se connecte avec son identifiant **ou** son adresse e-mail (insensible à la casse). Une adresse ne peut appartenir qu’à un seul compte.
+
+## Le mode intervention
+
+Certaines actions peuvent abîmer le site. Pour les faire, ouvrez le **Mode intervention** et ressaisissez votre mot de passe : le mode reste ouvert 15 minutes, un bandeau rouge rappelle le temps restant, et **Quitter** le referme tout de suite. Il se referme aussi à la déconnexion et au changement de mot de passe. L’ouverture et la fermeture sont inscrites dans le journal d’audit. Il n’y a pas de super-administrateur : tout administrateur peut ouvrir le mode.
+
+Il est demandé pour : désinstaller un module, effacer les données conservées d’un module, envoyer un module ou un thème, revenir à la version précédente après une mise à jour, vider la corbeille ou gérer les points de restauration (Protection des contenus), enregistrer les réglages d’e-mail, supprimer une personne et retirer le rôle d’administrateur. Si vous lancez l’une de ces actions sans le mode, P3 ne l’exécute pas et vous propose de l’ouvrir, puis vous ramène à l’écran précédent pour la refaire. Ne demandent pas le mode : la mise à jour de P3 (elle fait déjà sa sauvegarde), activer ou désactiver une fonction, restaurer un article de la corbeille.
 
 Chaque utilisateur modifie ensuite ses propres informations depuis la page de son compte. Pour changer son adresse e-mail ou son mot de passe, il doit saisir son mot de passe actuel : quelqu’un qui utiliserait une session restée ouverte ne peut donc pas s’approprier le compte. Une adresse déjà utilisée par un autre compte est refusée, y compris quand l’administrateur crée ou modifie un compte : chaque compte doit avoir sa propre adresse pour pouvoir retrouver son mot de passe. Chaque changement d’adresse ou de mot de passe est inscrit dans le journal d’audit.
 

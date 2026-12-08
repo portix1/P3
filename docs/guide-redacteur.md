@@ -1,6 +1,6 @@
 # Guide du rédacteur P3
 
-Ouvrez `login.html` sur votre site et connectez-vous avec le compte fourni par l’administrateur. Dans le tableau de bord, ouvrez **Rédaction**. Les outils proposés dépendent des droits de votre compte et des modules activés.
+Si vous avez reçu une invitation par e-mail, ouvrez le lien (valable 7 jours, une seule fois) : choisissez votre identifiant et votre mot de passe, saisi deux fois, puis votre compte est créé et vous êtes connecté. Ensuite, ouvrez `login.html` sur votre site et connectez-vous avec votre identifiant ou votre adresse e-mail. Dans le tableau de bord, ouvrez **Rédaction**. Les outils proposés dépendent des droits de votre compte et des modules activés.
 
 ## Préparer un article
 
