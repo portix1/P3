@@ -49,3 +49,6 @@ id_ed25519*
 Thumbs.db
 
 __pycache__/
+
+# Archives produites par les outils de construction et les tests (jamais commitées)
+/dist/

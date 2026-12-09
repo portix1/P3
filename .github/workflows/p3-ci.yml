@@ -98,8 +98,8 @@ jobs:
         with:
           name: p3-validated-distribution
           path: |
-            dist/P3-*.zip
-            dist/P3-*.sha256
+            dist/P3-[0-9]*.zip
+            dist/P3-[0-9]*.sha256
             dist/SOURCE-COMMIT
           if-no-files-found: error
 
