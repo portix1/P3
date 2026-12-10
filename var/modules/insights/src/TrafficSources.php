@@ -10,6 +10,48 @@ final class TrafficSources
     public const SITE = 'site';
     public const INTERNAL = 'internal';
     public const DIRECT = 'direct';
+    public const SOCIAL = 'social';
+    public const DIRECT_APP = 'direct_app';
+
+    /** Réseaux sociaux reconnus par l'adresse d'origine : motif => réseau. */
+    private const SOCIAL_HOSTS = [
+        '/(^|\.)(facebook\.com|fb\.com|fb\.me|fb\.watch)$/D' => 'facebook',
+        '/(^|\.)instagram\.com$/D' => 'instagram',
+        '/(^|\.)(x\.com|twitter\.com|t\.co)$/D' => 'x',
+        '/(^|\.)(linkedin\.com|lnkd\.in)$/D' => 'linkedin',
+        '/(^|\.)(pinterest\.[a-z.]{2,8}|pin\.it)$/D' => 'pinterest',
+        '/(^|\.)reddit\.com$/D' => 'reddit',
+        '/(^|\.)(youtube\.com|youtu\.be)$/D' => 'youtube',
+        '/(^|\.)tiktok\.com$/D' => 'tiktok',
+        '/(^|\.)threads\.(net|com)$/D' => 'threads',
+        '/(^|\.)bsky\.app$/D' => 'bluesky',
+        '/(^|\.)(whatsapp\.com|wa\.me)$/D' => 'whatsapp',
+        '/(^|\.)snapchat\.com$/D' => 'snapchat',
+    ];
+
+    /** utm_source qui désigne un réseau social : valeur => réseau. */
+    private const SOCIAL_UTM = [
+        'facebook' => 'facebook', 'fb' => 'facebook', 'instagram' => 'instagram', 'ig' => 'instagram',
+        'x' => 'x', 'twitter' => 'x', 'linkedin' => 'linkedin', 'pinterest' => 'pinterest',
+        'reddit' => 'reddit', 'youtube' => 'youtube', 'tiktok' => 'tiktok', 'threads' => 'threads',
+        'bluesky' => 'bluesky', 'whatsapp' => 'whatsapp', 'snapchat' => 'snapchat',
+    ];
+
+    /** Signatures des navigateurs intégrés aux applications des réseaux : motif => réseau. */
+    private const SOCIAL_AGENTS = [
+        '/FBAN|FBAV|FB_IAB|FBIOS|FB4A|FBSV/' => 'facebook',
+        '/Instagram/i' => 'instagram',
+        '/LinkedInApp/' => 'linkedin',
+        '/Pinterest\//' => 'pinterest',
+        '/Snapchat/i' => 'snapchat',
+        '/WhatsApp/i' => 'whatsapp',
+        '/TikTok|musical_ly|BytedanceWebview/i' => 'tiktok',
+        '/Twitter for|TwitterAndroid/' => 'x',
+    ];
+
+    /** Navigateur intégré à une application, sans réseau identifié. */
+    private const APP_AGENTS = '/; wv\)|\bLine\/|GSA\/|Messenger|\bMicroMessenger\/|\bKAKAOTALK\b|\bNAVER\(inapp'
+        . '|(iPhone|iPad|iPod).*AppleWebKit(?!.*Safari)/';
 
     /** Assistants d'IA, examinés avant les moteurs (gemini.google.com avant google.). */
     private const AI_HOSTS = '/(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai'
@@ -58,6 +100,72 @@ final class TrafficSources
         return $referrer === 'direct' || $referrer === '' ? self::DIRECT : self::SITE;
     }
 
+    /**
+     * Provenance complète d'un lecteur à sa première page vue.
+     *
+     * @return array{category: string, network: ?string} réseau : facebook, instagram…, ou null
+     */
+    public static function detect(
+        string $referrer,
+        ?string $utmSource = null,
+        string $agent = '',
+        bool $clickId = false
+    ): array {
+        $category = self::category($referrer, $utmSource);
+        if ($category === self::INTERNAL || $category === self::SEARCH || $category === self::AI) {
+            return ['category' => $category, 'network' => null];
+        }
+        $network = null;
+        if ($referrer !== 'direct' && $referrer !== '') {
+            $host = self::host($referrer);
+            foreach (self::SOCIAL_HOSTS as $pattern => $name) {
+                if (preg_match($pattern, $host) === 1) {
+                    $network = $name;
+                    break;
+                }
+            }
+        }
+        $network ??= $utmSource !== null ? (self::SOCIAL_UTM[$utmSource] ?? null) : null;
+        if ($network === null && $clickId) {
+            $network = 'facebook';
+        }
+        if ($network === null) {
+            foreach (self::SOCIAL_AGENTS as $pattern => $name) {
+                if (preg_match($pattern, $agent) === 1) {
+                    $network = $name;
+                    break;
+                }
+            }
+        }
+        if ($network !== null) {
+            return ['category' => self::SOCIAL, 'network' => $network];
+        }
+        if ($category === self::DIRECT && preg_match(self::APP_AGENTS, $agent) === 1) {
+            return ['category' => self::DIRECT_APP, 'network' => null];
+        }
+        return ['category' => $category, 'network' => null];
+    }
+
+    /**
+     * Libellé « source / support / campagne » des paramètres utm, sans parties absentes.
+     * Chaque partie doit être valide ; null si aucune utm_source valide.
+     */
+    public static function utmLabel(mixed $source, mixed $medium = null, mixed $campaign = null): ?string
+    {
+        $source = self::utmSource($source);
+        if ($source === null) {
+            return null;
+        }
+        $parts = [$source];
+        foreach ([$medium, $campaign] as $value) {
+            $value = self::utmSource($value);
+            if ($value !== null) {
+                $parts[] = $value;
+            }
+        }
+        return implode(' / ', $parts);
+    }
+
     /** Valeur utm_source conservée, ou null si absente ou invalide. */
     public static function utmSource(mixed $value): ?string
     {
@@ -71,6 +179,6 @@ final class TrafficSources
     /** @return list<string> */
     public static function categories(): array
     {
-        return [self::SEARCH, self::AI, self::SITE, self::INTERNAL, self::DIRECT];
+        return [self::SEARCH, self::AI, self::SOCIAL, self::SITE, self::INTERNAL, self::DIRECT_APP, self::DIRECT];
     }
 }

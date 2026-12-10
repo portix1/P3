@@ -75,6 +75,15 @@
     </table>
     <p>{{ insights_source_categories_help }}</p>
 </section>
+{% if insights_has_social == "1" %}
+<section class="admin-section table-scroll">
+    <table>
+        <caption>{{ insights_social_networks }}</caption>
+        <thead><tr><th scope="col">{{ insights_source_category }}</th><th scope="col">{{ insights_visits_label }}</th></tr></thead>
+        <tbody>{% for insightsocial in insightsocial %}<tr><td>{{ insightsocial.name }}</td><td>{{ insightsocial.total }}</td></tr>{% endfor %}</tbody>
+    </table>
+</section>
+{% endif %}
 <section class="admin-section table-scroll">
     <table>
         <caption>{{ insights_entry_sources }}</caption>
@@ -85,7 +94,7 @@
 <section class="admin-section table-scroll">
     <table>
         <caption>{{ insights_utm }}</caption>
-        <thead><tr><th scope="col">utm_source</th><th scope="col">{{ insights_visits_label }}</th></tr></thead>
+        <thead><tr><th scope="col">utm</th><th scope="col">{{ insights_visits_label }}</th></tr></thead>
         <tbody>{% for insightutm in insightutm %}<tr><td>{{ insightutm.name }}</td><td>{{ insightutm.total }}</td></tr>{% endfor %}</tbody>
     </table>
 </section>

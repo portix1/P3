@@ -160,6 +160,11 @@ $robotName = static fn (string $category): string => $translator->text('insights
 foreach ($audience->ranking('source', $days) as $row) {
     $template->addRow('insightsource', ['name' => $sourceName((string) $row['dimension']), 'total' => (string) $row['total']]);
 }
+foreach ($audience->ranking('social', $days) as $row) {
+    $network = (string) $row['dimension'];
+    $template->addRow('insightsocial', ['name' => $translator->text('insights_social_' . $network, $network), 'total' => (string) $row['total']]);
+}
+$template->set('insights_has_social', $audience->ranking('social', $days) === [] ? '0' : '1');
 foreach ($audience->ranking('utm', $days) as $row) {
     $template->addRow('insightutm', ['name' => (string) $row['dimension'], 'total' => (string) $row['total']]);
 }

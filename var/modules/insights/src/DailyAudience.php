@@ -24,7 +24,9 @@ final class DailyAudience
         array $retention,
         ?int $now = null,
         ?string $sourceCategory = null,
-        ?string $utmSource = null
+        ?string $utmSource = null,
+        ?string $utmLabel = null,
+        ?string $socialNetwork = null
     ): void {
         $now ??= time();
         $sourceCategory ??= TrafficSources::category($referrer, $utmSource);
@@ -37,7 +39,7 @@ final class DailyAudience
             $network = substr($network, 0, strlen($network) === 4 ? 3 : 6);
         }
 
-        $this->database->transaction(function (PDO $pdo) use ($day, $now, $page, $title, $article, $referrer, $network, $agent, $retention, $sourceCategory, $utmSource): void {
+        $this->database->transaction(function (PDO $pdo) use ($day, $now, $page, $title, $article, $referrer, $network, $agent, $retention, $sourceCategory, $utmSource, $utmLabel, $socialNetwork): void {
             $this->openDay($pdo, $day, $now, $retention);
             $newVisitor = false;
             if ($network !== false && $agent !== '') {
@@ -70,7 +72,10 @@ final class DailyAudience
                 $counts[] = ['source', $sourceCategory, ''];
                 $counts[] = ['entry_source', $sourceCategory . '|' . $page, $title];
                 if ($utmSource !== null) {
-                    $counts[] = ['utm', $utmSource, ''];
+                    $counts[] = ['utm', $utmLabel ?? $utmSource, ''];
+                }
+                if ($socialNetwork !== null) {
+                    $counts[] = ['social', $socialNetwork, ''];
                 }
             }
             if ($counts !== []) {

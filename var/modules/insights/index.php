@@ -53,6 +53,14 @@ $insightsTracker = static function () use ($database, $pageMetadata, $request, &
             ? \Portix\Insights\TrafficSources::classify(strtolower($host), $request->publicHost())
             : 'direct';
 
+        $utmSource = \Portix\Insights\TrafficSources::utmSource($_GET['utm_source'] ?? null);
+        $origin = \Portix\Insights\TrafficSources::detect(
+            $referrer,
+            $utmSource,
+            $agent,
+            isset($_GET['fbclid']) && is_string($_GET['fbclid']) && $_GET['fbclid'] !== ''
+        );
+
         (new \Portix\Insights\DailyAudience($database))->record(
             $page,
             $pageMetadata->documentTitle(),
@@ -62,8 +70,14 @@ $insightsTracker = static function () use ($database, $pageMetadata, $request, &
             $agent,
             $settings,
             null,
-            null,
-            \Portix\Insights\TrafficSources::utmSource($_GET['utm_source'] ?? null)
+            $origin['category'],
+            $utmSource,
+            \Portix\Insights\TrafficSources::utmLabel(
+                $_GET['utm_source'] ?? null,
+                $_GET['utm_medium'] ?? null,
+                $_GET['utm_campaign'] ?? null
+            ),
+            $origin['network']
         );
     } catch (Throwable $error) {
         error_log('Insights collection failed: ' . $error::class);

@@ -61,6 +61,38 @@ foreach ([null, '', ['x'], '<script>', str_repeat('a', 65), 'a b'] as $invalid) 
     $check(Sources::utmSource($invalid) === null, 'utm_source invalide refusé');
 }
 
+// 2b. Réseaux sociaux (référent, utm_source, fbclid, navigateur intégré) et accès direct scindé.
+$fbApp = 'Mozilla/5.0 (Linux; Android 14; SM-S916B) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0.0.0;]';
+$iosWebView = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+$safari = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+$androidWebView = 'Mozilla/5.0 (Linux; Android 14; SM-S916B; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36';
+$detections = [
+    ['l.facebook.com', null, $safari, false, Sources::SOCIAL, 'facebook'],
+    ['direct', null, $safari, true, Sources::SOCIAL, 'facebook'],
+    ['direct', null, $fbApp, false, Sources::SOCIAL, 'facebook'],
+    ['direct', 'facebook', $safari, false, Sources::SOCIAL, 'facebook'],
+    ['t.co', null, $safari, false, Sources::SOCIAL, 'x'],
+    ['direct', null, $safari . ' Instagram 350.0.0', false, Sources::SOCIAL, 'instagram'],
+    ['www.google.be', null, $fbApp, true, Sources::SEARCH, null],
+    ['internal', null, $fbApp, true, Sources::INTERNAL, null],
+    ['direct', 'chatgpt.com', $safari, false, Sources::AI, null],
+    ['direct', null, $iosWebView, false, Sources::DIRECT_APP, null],
+    ['direct', null, $androidWebView, false, Sources::DIRECT_APP, null],
+    ['direct', null, $safari, false, Sources::DIRECT, null],
+    ['direct', 'newsletter', $safari, false, Sources::DIRECT, null],
+    ['unautresite.example', null, $safari, false, Sources::SITE, null],
+];
+foreach ($detections as [$referrer, $utm, $agent, $clickId, $category, $network]) {
+    $found = Sources::detect($referrer, $utm, $agent, $clickId);
+    $check($found['category'] === $category && $found['network'] === $network,
+        'Détection inattendue : ' . $referrer . '/' . ($utm ?? '-') . '/' . ($clickId ? 'fbclid' : '-') . ' => ' . $found['category'] . '/' . ($found['network'] ?? '-'));
+}
+$check(Sources::utmLabel('Facebook', null, 'Glossaire') === 'facebook / glossaire', 'utm : source / campagne');
+$check(Sources::utmLabel('facebook', 'social', 'glossaire') === 'facebook / social / glossaire', 'utm : source / support / campagne');
+$check(Sources::utmLabel('facebook') === 'facebook', 'utm : source seule');
+$check(Sources::utmLabel(null, 'social', 'x') === null, 'utm sans source ignoré');
+$check(Sources::utmLabel('facebook', '<script>', str_repeat('a', 65)) === 'facebook', 'utm_medium et utm_campaign invalides ignorés');
+
 // 3. Robots are counted apart and never as readers or Home popularity.
 $database = new \Portix\Infrastructure\Database(':memory:');
 // Les journaux appartiennent au moteur : le schéma natif les crée.
@@ -100,9 +132,20 @@ $check($totals('entry_source') == ['ai|frise.html' => 1, 'search|/' => 1, 'direc
     'Provenance par page d’entrée');
 $check((int) $pdo->query('SELECT views FROM analytics_v2_daily')->fetchColumn() === 4, 'Pages vues des lecteurs inchangées');
 
+// 4b. Réseau social et libellé utm complet, comptés une seule fois par visiteur et par jour.
+$audience->record('glossaire.html', 'Glossaire', 'glossaire', 'direct', '192.0.2.77', 'FBAV Safari', $retention, $day + 500,
+    Sources::SOCIAL, 'facebook', 'facebook / glossaire', 'facebook');
+$audience->record('truss.html', 'Truss rod', 'truss', 'direct', '192.0.2.77', 'FBAV Safari', $retention, $day + 510,
+    Sources::SOCIAL, 'facebook', 'facebook / glossaire', 'facebook');
+$check($totals('social') == ['facebook' => 1], 'Réseau social compté une fois par visiteur');
+$check($totals('utm') == ['chatgpt.com' => 1, 'facebook / glossaire' => 1], 'Libellé utm complet enregistré');
+$check(($totals('entry_source')['social|glossaire.html'] ?? 0) === 1, 'Provenance sociale par page d’entrée');
+$check(!array_filter(array_keys($totals('entry')), static fn (string $page): bool => str_contains($page, 'utm') || str_contains($page, '?')),
+    'Les paramètres utm ne créent pas de pages distinctes');
+
 // 5. Export details carry every counter with its day.
 $kinds = array_unique(array_column($audience->details(1), 'kind'));
-foreach (['robot', 'robot_page', 'source', 'utm', 'entry_source', 'entry', 'referrer', 'article'] as $kind) {
+foreach (['robot', 'robot_page', 'source', 'utm', 'social', 'entry_source', 'entry', 'referrer', 'article'] as $kind) {
     $check(in_array($kind, $kinds, true), 'Export détaillé sans ' . $kind);
 }
 
