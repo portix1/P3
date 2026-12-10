@@ -73,6 +73,11 @@ return [
     'setting_seo_default_image_help' => 'Facultatif. Utilisée quand un contenu ne fournit pas sa propre image.',
     'setting_seo_default_image_teaching' => "Quand quelqu’un colle un lien de votre site dans un message ou sur un réseau social, une vignette apparaît. Cette image est utilisée quand la page partagée n’a pas la sienne.\n\nChoisissez une image large (environ 1200 × 630 pixels), avec peu de texte. Importez-la dans la médiathèque puis copiez son chemin ici, par exemple « var/uploads/images/partage.webp ».\n\nSi vous hésitez, laissez vide : les liens s’afficheront sans vignette.",
 
+    'setting_seo_indexnow_label' => 'Prévenir les moteurs de recherche à chaque changement',
+    'setting_seo_indexnow_question' => 'Voulez-vous prévenir Bing et les moteurs compatibles dès qu’une page change ?',
+    'setting_seo_indexnow_help' => 'Facultatif. Désactivé par défaut. Envoie l’adresse des pages publiées, modifiées ou retirées au protocole IndexNow.',
+    'setting_seo_indexnow_teaching' => "Sans cela, les moteurs de recherche découvrent vos changements quand leurs robots repassent, ce qui peut prendre des jours. Avec IndexNow, votre site leur signale lui-même l’adresse d’un article ou d’une actualité dès qu’il est publié, modifié ou retiré. Bing, Yandex, Seznam et Naver sont prévenus ; Google ne l’utilise pas.\n\nL’envoi se fait en arrière-plan, après l’enregistrement : il ne ralentit pas la personne qui écrit. Seule l’adresse de la page est transmise, jamais son contenu.\n\nP3 crée pour cela un petit fichier texte à la racine de votre site (son nom est une clé de 32 caractères) : il prouve que le site est bien le vôtre. Ne le supprimez pas. Il faut un site accessible depuis Internet avec un vrai nom de domaine : sur un ordinateur de test, l’envoi reste inactif.\n\nLes envois effectués sont visibles dans le journal technique, sous le nom « seo.indexnow ».",
+
     'setting_seo_x_account_label' => 'Compte X du site',
     'setting_seo_x_account_question' => 'Votre site a-t-il un compte X (ex-Twitter) ?',
     'setting_seo_x_account_help' => 'Facultatif. Nom du compte, sans l’arobase. Laissez vide si vous n’en avez pas.',

@@ -290,7 +290,7 @@ final class ArticleRepository
         string $shareMedia = ''
     ): int {
         $this->assertCategory($categoryId);
-        return $this->transaction(function () use (
+        $createdId = $this->transaction(function () use (
             $categoryId,
             $title,
             $slug,
@@ -329,6 +329,10 @@ final class ArticleRepository
             ]);
             return (int) $this->pdo->lastInsertId();
         });
+        if ($status === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce($slug . '.html');
+        }
+        return $createdId;
     }
 
     public function updateArticle(
@@ -376,12 +380,34 @@ final class ArticleRepository
             'position' => $position,
             'updated_at' => $updatedAt,
         ]);
+        $this->announceChange($existing, $status, $slug);
     }
 
     public function deleteArticle(int $id): void
     {
+        $existing = $this->find($id);
         $statement = $this->pdo->prepare('DELETE FROM articles WHERE id = :id');
         $statement->execute(['id' => $id]);
+        if ($existing !== null) {
+            $this->announceChange($existing, 'deleted', (string) $existing['slug']);
+        }
+    }
+
+    /**
+     * Signale aux moteurs (IndexNow) une page publiée qui vient d'apparaître, de changer, de changer
+     * d'adresse ou de disparaître. Un brouillon qui reste brouillon n'est jamais annoncé.
+     *
+     * @param array<string, mixed> $before état de l'article avant l'enregistrement
+     */
+    private function announceChange(array $before, string $newStatus, string $newSlug): void
+    {
+        $wasPublished = ($before['status'] ?? '') === 'published';
+        if ($newStatus === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce($newSlug . '.html');
+        }
+        if ($wasPublished && ($newStatus !== 'published' || (string) $before['slug'] !== $newSlug)) {
+            \Portix\Seo\PublishedContentEvents::announce((string) $before['slug'] . '.html');
+        }
     }
 
     public function createCategory(
@@ -465,6 +491,7 @@ final class ArticleRepository
             'published_at' => $publishedAt,
             'updated_at' => $now,
         ]);
+        $this->announceChange($article, $status, (string) $article['slug']);
     }
 
     /** Only the administrator may save an explanatory return-to-author message. */

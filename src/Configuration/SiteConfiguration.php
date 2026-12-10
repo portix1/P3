@@ -23,6 +23,8 @@ final class SiteConfiguration
         'seo_publisher_logo' => '',
         'seo_default_image' => '',
         'seo_x_account' => '',
+        'seo_indexnow' => false,
+        'seo_indexnow_key' => '',
         'mail_sender_name' => '',
         'mail_sender_email' => '',
         'debug' => false,

@@ -70,6 +70,11 @@ return [
     'setting_seo_default_image_help' => 'Optional. Used when a piece of content has no image of its own.',
     'setting_seo_default_image_teaching' => "When someone pastes a link to your site in a message or on social media, a thumbnail appears. This image is used when the shared page has none of its own.\n\nChoose a wide image (about 1200 × 630 pixels) with little text. Upload it to the media library then copy its path here, for example “var/uploads/images/share.webp”.\n\nIf in doubt, leave empty: links will show without a thumbnail.",
 
+    'setting_seo_indexnow_label' => 'Tell search engines about every change',
+    'setting_seo_indexnow_question' => 'Do you want to tell Bing and compatible search engines as soon as a page changes?',
+    'setting_seo_indexnow_help' => 'Optional. Off by default. Sends the address of published, edited or removed pages using the IndexNow protocol.',
+    'setting_seo_indexnow_teaching' => "Without this, search engines find your changes when their robots come back, which can take days. With IndexNow, your site tells them the address of an article or news item as soon as it is published, edited or removed. Bing, Yandex, Seznam and Naver are notified; Google does not use it.\n\nSending happens in the background, after saving: it does not slow down the person writing. Only the page address is sent, never its content.\n\nFor this P3 creates a small text file at the root of your site (its name is a 32-character key): it proves the site is yours. Do not delete it. Your site must be reachable from the Internet with a real domain name: on a test computer, sending stays inactive.\n\nSends are visible in the technical log under the name “seo.indexnow”.",
+
     'setting_seo_x_account_label' => 'Site X account',
     'setting_seo_x_account_question' => 'Does your site have an X (formerly Twitter) account?',
     'setting_seo_x_account_help' => 'Optional. Account name without the @ sign. Leave empty if you have none.',

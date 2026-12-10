@@ -175,7 +175,11 @@ final class NewsRepository
             'created_at' => $now,
             'updated_at' => $now,
         ]);
-        return (int) $this->pdo->lastInsertId();
+        $createdId = (int) $this->pdo->lastInsertId();
+        if ($status === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce($slug . '.html');
+        }
+        return $createdId;
     }
 
     public function update(
@@ -188,6 +192,7 @@ final class NewsRepository
         ?string $publishedAt,
         string $updatedAt
     ): void {
+        $before = $this->find($id);
         $statement = $this->pdo->prepare(
             'UPDATE news SET title = :title, slug = :slug, intro = :intro, body = :body, '
             . 'status = :status, published_at = :published_at, updated_at = :updated_at WHERE id = :id'
@@ -202,16 +207,35 @@ final class NewsRepository
             'published_at' => $publishedAt,
             'updated_at' => $updatedAt,
         ]);
+        $this->announceChange($before, $status, $slug);
+    }
+
+    /**
+     * Signale aux moteurs (IndexNow) une actualité publiée qui apparaît, change, change d'adresse ou disparaît.
+     *
+     * @param array<string, mixed>|null $before état avant l'enregistrement
+     */
+    private function announceChange(?array $before, string $newStatus, string $newSlug): void
+    {
+        if ($newStatus === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce($newSlug . '.html');
+        }
+        if ($before !== null && ($before['status'] ?? '') === 'published'
+            && ($newStatus !== 'published' || (string) $before['slug'] !== $newSlug)) {
+            \Portix\Seo\PublishedContentEvents::announce((string) $before['slug'] . '.html');
+        }
     }
 
     public function delete(int $id): void
     {
+        $before = $this->find($id);
         if ($this->pinTableExists()) {
             $pin = $this->pdo->prepare('DELETE FROM news_pins WHERE news_id = :id');
             $pin->execute(['id' => $id]);
         }
         $statement = $this->pdo->prepare('DELETE FROM news WHERE id = :id');
         $statement->execute(['id' => $id]);
+        $this->announceChange($before, 'deleted', (string) ($before['slug'] ?? ''));
     }
 
     private function pinTableExists(): bool

@@ -47,6 +47,7 @@ final class SettingsCatalog
                 $s(['name' => 'seo_x_account', 'type' => 'text', 'default' => '', 'filters' => ['striptags', 'ltrim_at'],
                     'maxlength' => 16, 'pattern' => '/^[A-Za-z0-9_]{1,15}$/', 'placeholder' => 'monsite',
                     'wide' => false, 'panel' => 'seo']),
+                $s(['name' => 'seo_indexnow', 'type' => 'toggle', 'default' => false, 'panel' => 'seo']),
             ]),
             new SettingsPanel('mail', 'ux_mail', 'settings', 40, 'Admin-config-mail.html', [
                 $s(['name' => 'mail_sender_name', 'type' => 'text', 'default' => '', 'maxlength' => 120, 'panel' => 'mail']),

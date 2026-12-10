@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 14;
+    private const VERSION = 15;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -80,6 +80,7 @@ final class Migrator
                 case 12: $this->addArticleContentUpdatedAt($pdo); break;
                 case 13: $this->createModuleSyncStateSchema($pdo); break;
                 case 14: $this->createInvitationSchema($pdo); $this->addUserLastLogin($pdo); break;
+                case 15: $this->createIndexNowSchema($pdo); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -170,6 +171,7 @@ final class Migrator
         $this->createContentSafetySchema($pdo);
         $this->createInvitationSchema($pdo);
         $this->addUserLastLogin($pdo);
+        $this->createIndexNowSchema($pdo);
     }
 
     /**
@@ -337,6 +339,18 @@ final class Migrator
      * P3 1.4.0: invitations to join the site. Only the SHA-256 of the token is stored; the
      * link itself is shown once to the person who invites.
      */
+    /** File d'attente et journal des notifications IndexNow : une ligne par adresse. */
+    private function createIndexNowSchema(PDO $pdo): void
+    {
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS indexnow_queue ('
+            . 'url TEXT PRIMARY KEY, state TEXT NOT NULL DEFAULT \'pending\' CHECK (state IN (\'pending\', \'sent\', \'failed\')), '
+            . 'queued_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, '
+            . 'last_status INTEGER, last_at INTEGER)'
+        );
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_indexnow_queue_state ON indexnow_queue (state, last_at)');
+    }
+
     private function createInvitationSchema(PDO $pdo): void
     {
         $pdo->exec(

@@ -241,6 +241,9 @@ final class ContentSafetyRepository
             . '(id, category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, share_media, published_at, created_at, updated_at) '
             . 'VALUES (:id,:category_id,:title,:slug,:summary,:body,:status,:position,:created_by,:author_name,:featured_image,:share_media,:published_at,:created_at,:updated_at)');
         $st->execute($this->pick($s, ['id','category_id','title','slug','summary','body','status','position','created_by','author_name','featured_image','share_media','published_at','created_at','updated_at','review_note']));
+        if (($s['status'] ?? '') === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce((string) $s['slug'] . '.html');
+        }
     }
 
     /** @param array<string,mixed> $s */
@@ -251,6 +254,9 @@ final class ContentSafetyRepository
             . '(id,title,slug,created_by,intro,body,status,published_at,created_at,updated_at) '
             . 'VALUES (:id,:title,:slug,:created_by,:intro,:body,:status,:published_at,:created_at,:updated_at)');
         $st->execute($this->pick($s, ['id','title','slug','created_by','intro','body','status','published_at','created_at','updated_at']));
+        if (($s['status'] ?? '') === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce((string) $s['slug'] . '.html');
+        }
     }
 
     /** @param array<string,mixed> $s */
@@ -287,6 +293,9 @@ final class ContentSafetyRepository
     {
         $st = $this->pdo->prepare('UPDATE articles SET category_id=:category_id,title=:title,slug=:slug,summary=:summary,body=:body,status=:status,position=:position,created_by=:created_by,author_name=:author_name,featured_image=:featured_image,share_media=:share_media,published_at=:published_at,created_at=:created_at,updated_at=:updated_at,review_note=:review_note WHERE id=:id');
         $st->execute($this->pick($s, ['id','category_id','title','slug','summary','body','status','position','created_by','author_name','featured_image','share_media','published_at','created_at','updated_at','review_note']));
+        if (($s['status'] ?? '') === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce((string) $s['slug'] . '.html');
+        }
     }
 
     /** @param array<string,mixed> $s */
@@ -294,6 +303,9 @@ final class ContentSafetyRepository
     {
         $st = $this->pdo->prepare('UPDATE news SET title=:title,slug=:slug,created_by=:created_by,intro=:intro,body=:body,status=:status,published_at=:published_at,created_at=:created_at,updated_at=:updated_at WHERE id=:id');
         $st->execute($this->pick($s, ['id','title','slug','created_by','intro','body','status','published_at','created_at','updated_at']));
+        if (($s['status'] ?? '') === 'published') {
+            \Portix\Seo\PublishedContentEvents::announce((string) $s['slug'] . '.html');
+        }
     }
 
     private function idExists(string $table, int $id): bool

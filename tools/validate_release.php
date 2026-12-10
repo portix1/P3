@@ -47,6 +47,7 @@ $tests = [
     '../var/modules/articles/tests/smoke_test_byline.php',
     '../var/modules/articles/tests/smoke_test_share_media.php',
     '../var/modules/articles/tests/smoke_test_category_share_image.php',
+    'smoke_test_indexnow.php',
     'check_php_syntax.php',
     'smoke_test_database.php',
     'smoke_test_routing_menu.php',

@@ -212,6 +212,15 @@ final class Application
             $this->root
         );
 
+        // Notification IndexNow des pages publiées qui changent (réglage « seo_indexnow », désactivé par défaut).
+        \Portix\Seo\IndexNow::register(
+            $this->root,
+            $this->configuration,
+            $this->database->connection(),
+            PublicUrl::resolve((string) ($CONFIG['site_url'] ?? ''), $this->request),
+            $isAdministrationRequest
+        );
+
         $request = $this->request;
         $requestId = $this->requestId;
         $configuration = $this->configuration;
