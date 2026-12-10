@@ -708,13 +708,20 @@ final class ArticleAdminController
                 $descriptionLength = function_exists('mb_strlen')
                     ? mb_strlen($description, 'UTF-8')
                     : strlen($description);
+                $shareImage = trim(strip_tags((string) ($_POST['share_image'] ?? '')));
+                if (strlen($shareImage) > 500
+                    || (preg_match('#^https?://#i', $shareImage) === 1 && filter_var($shareImage, FILTER_VALIDATE_URL) === false)) {
+                    throw new RuntimeException('articles_category_invalid_share_image');
+                }
                 if ($descriptionLength > 170) {
                     throw new RuntimeException('articles_category_invalid_description');
                 }
                 if ($id === null) {
-                    $this->articles->createCategory($name, $slug, $parentId, $isVisible, $description);
+                    $newCategoryId = $this->articles->createCategory($name, $slug, $parentId, $isVisible, $description);
+                    $this->articles->setCategoryShareImage($newCategoryId, $shareImage);
                 } else {
                     $this->articles->updateCategory($id, $name, $slug, $parentId, $isVisible, $description);
+                    $this->articles->setCategoryShareImage($id, $shareImage);
                 }
                 header('Location: Admin-articles-categories.html');
                 exit;
@@ -726,6 +733,7 @@ final class ArticleAdminController
                     'parent_id' => $this->optionalNumericId($_POST['parent_id'] ?? null),
                     'is_visible' => isset($_POST['is_visible']) ? 1 : 0,
                     'description' => trim(strip_tags((string) ($_POST['description'] ?? ''))),
+                    'share_image' => trim(strip_tags((string) ($_POST['share_image'] ?? ''))),
                 ];
             }
         }
@@ -747,6 +755,9 @@ final class ArticleAdminController
             $this->translator->text('articles_category_description_help')
         );
         $template->set('articles_category_description_value', (string) ($draft['description'] ?? ''));
+        $template->set('articles_category_share_image', $this->translator->text('articles_category_share_image'));
+        $template->set('articles_category_share_image_help', $this->translator->text('articles_category_share_image_help'));
+        $template->set('articles_category_share_image_value', (string) ($draft['share_image'] ?? ''));
         $template->addRow('parentoption', [
             'id' => '',
             'name' => $this->translator->text('articles_category_no_parent'),

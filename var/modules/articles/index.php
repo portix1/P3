@@ -140,7 +140,8 @@ if ($articleAction === 'page') {
         (string) ($article['published_at'] ?? ''),
         \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
         (string) ($article['author_name'] ?? ''),
-        (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])),
+        (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])
+            ?: ($article['category_id'] === null ? '' : $articleRepository->categoryShareImage((int) $article['category_id']))),
         'TechArticle',
         '',
         (string) ($article['share_media'] ?? '')
@@ -222,7 +223,12 @@ $pageMetadata->define(
     $selectedCategory === null ? '' : (string) ($selectedCategory['description'] ?? ''),
     $selectedCategory === null
         ? 'articles.html'
-        : 'articles-categorie-' . (string) $selectedCategory['slug'] . '.html'
+        : 'articles-categorie-' . (string) $selectedCategory['slug'] . '.html',
+    'website',
+    null,
+    null,
+    '',
+    $selectedCategory === null ? '' : $articleRepository->categoryShareImage((int) $selectedCategory['id'])
 );
 $template->set('articles_category_description_value', (string) ($selectedCategory['description'] ?? ''));
 $template->set('articles_listing', '1');

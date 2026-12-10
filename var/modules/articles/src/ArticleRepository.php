@@ -525,6 +525,27 @@ final class ArticleRepository
         return $flattened;
     }
 
+    /**
+     * Image de partage de la rubrique, ou à défaut celle de la rubrique parente la plus proche.
+     * Chaîne vide si aucune rubrique de la lignée n'en a.
+     */
+    public function categoryShareImage(int $categoryId): string
+    {
+        foreach (array_reverse($this->categoryTrail($categoryId)) as $category) {
+            $image = trim((string) ($category['share_image'] ?? ''));
+            if ($image !== '') {
+                return $image;
+            }
+        }
+        return '';
+    }
+
+    public function setCategoryShareImage(int $categoryId, string $image): void
+    {
+        $this->pdo->prepare('UPDATE article_categories SET share_image = :image WHERE id = :id')
+            ->execute(['id' => $categoryId, 'image' => $image === '' ? null : $image]);
+    }
+
     /** @return list<array<string, mixed>> */
     public function categoryTrail(int $categoryId): array
     {
