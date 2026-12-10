@@ -343,6 +343,9 @@ final class ArticleAdminController
                     || strlen($featuredImage) > 500) {
                     throw new RuntimeException('articles_invalid_seo_fields');
                 }
+                if (!\Portix\Media\LocalImage::allowedChange($featuredImage, (string) ($existing['featured_image'] ?? ''))) {
+                    throw new RuntimeException('articles_invalid_featured_image');
+                }
                 $now = gmdate('Y-m-d H:i:s');
                 $publishedAt = $status === 'published'
                     ? ((string) ($existing['published_at'] ?? '') ?: $now)
@@ -710,7 +713,7 @@ final class ArticleAdminController
                     : strlen($description);
                 $shareImage = trim(strip_tags((string) ($_POST['share_image'] ?? '')));
                 if (strlen($shareImage) > 500
-                    || (preg_match('#^https?://#i', $shareImage) === 1 && filter_var($shareImage, FILTER_VALIDATE_URL) === false)) {
+                    || !\Portix\Media\LocalImage::allowedChange($shareImage, (string) ($existing['share_image'] ?? ''))) {
                     throw new RuntimeException('articles_category_invalid_share_image');
                 }
                 if ($descriptionLength > 170) {

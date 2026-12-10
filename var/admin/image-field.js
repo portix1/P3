@@ -178,7 +178,7 @@
         hint.className = 'image-field-hint';
         hint.textContent = localOnly
             ? text('hint-local', 'Tapez le chemin d’une image du site (var/uploads/images/…), ou utilisez les boutons.')
-            : text('hint', 'Tapez ou collez l’adresse d’une image, ou utilisez les boutons.');
+            : text('hint', 'Utilisez les boutons, ou tapez le chemin d’une image du site.');
         tools.append(hint);
 
         function refresh() {

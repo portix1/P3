@@ -6,6 +6,7 @@ return [
     'setting_error_invalid' => 'This value is not valid.',
     'setting_error_email' => 'This e-mail address is not valid.',
     'setting_error_url' => 'This address is not valid. It must start with http:// or https://.',
+    'setting_error_image_local' => 'Choose an image of the site: upload it from your computer or pick it in the media library. Images hosted on another site are not accepted.',
     'setting_error_choice' => 'This choice is not offered.',
     'setting_error_number' => 'This number is not valid or is outside the allowed limits.',
     'setting_more' => 'Learn more',
@@ -62,13 +63,13 @@ return [
 
     'setting_seo_publisher_logo_label' => 'Publisher logo',
     'setting_seo_publisher_logo_question' => 'What is your logo?',
-    'setting_seo_publisher_logo_help' => 'Optional. Full address or local path of the logo image.',
-    'setting_seo_publisher_logo_teaching' => "This logo is given to search engines, which may show it next to your site. Choose a square or nearly square image that stays readable when small.\n\nTo set it, click “Upload from my computer”, or “Choose from the media library” if it is already there. You can also type or paste the address of an image.\n\nIf you have no logo, leave empty: the site works just as well.",
+    'setting_seo_publisher_logo_help' => 'Optional. An image of the site: upload it or choose it in the media library.',
+    'setting_seo_publisher_logo_teaching' => "This logo is given to search engines, which may show it next to your site. Choose a square or nearly square image that stays readable when small.\n\nTo set it, click “Upload from my computer”, or “Choose from the media library” if it is already there. Images hosted on another site are not accepted.\n\nIf you have no logo, leave empty: the site works just as well.",
 
     'setting_seo_default_image_label' => 'Default sharing image',
     'setting_seo_default_image_question' => 'Which image do you want to show when a link to your site is shared?',
     'setting_seo_default_image_help' => 'Optional. Used when a piece of content has no image of its own.',
-    'setting_seo_default_image_teaching' => "When someone pastes a link to your site in a message or on social media, a thumbnail appears. This image is used when the shared page has none of its own.\n\nChoose a wide image (about 1200 × 630 pixels) with little text. Upload it from your computer or choose it from the media library with the buttons below the field; you can also type its address.\n\nIf in doubt, leave empty: links will show without a thumbnail.",
+    'setting_seo_default_image_teaching' => "When someone pastes a link to your site in a message or on social media, a thumbnail appears. This image is used when the shared page has none of its own.\n\nChoose a wide image (about 1200 × 630 pixels) with little text. Upload it from your computer or choose it from the media library with the buttons below the field.\n\nIf in doubt, leave empty: links will show without a thumbnail.",
 
     'setting_seo_indexnow_label' => 'Tell search engines about every change',
     'setting_seo_indexnow_question' => 'Do you want to tell Bing and compatible search engines as soon as a page changes?',

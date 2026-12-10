@@ -235,8 +235,9 @@ final class SettingsForm
                 }
                 break;
             case 'image':
-                if (preg_match('#^https?://#i', $value) === 1 && filter_var($value, FILTER_VALIDATE_URL) === false) {
-                    throw new InvalidArgumentException('setting_error_url');
+                // 1.4.2 : images du site seulement ; une valeur déjà enregistrée reste acceptée.
+                if (!\Portix\Media\LocalImage::allowedChange($value, (string) $current)) {
+                    throw new InvalidArgumentException('setting_error_image_local');
                 }
                 break;
             case 'choice':

@@ -96,7 +96,7 @@ try {
         'site_description' => 'Du pain.', 'langage' => 'fr', 'defpage' => 'https://www.martin.test/presentation.html',
         'seo_home_title' => '<i>Pain</i> au levain', 'seo_home_description' => 'Les horaires.', 'seo_default_author' => 'Léa',
         'seo_publisher_name' => 'SRL Martin', 'seo_publisher_logo' => 'var/uploads/images/logo.webp',
-        'seo_default_image' => 'https://www.martin.test/p.png', 'seo_x_account' => '@martin_pain',
+        'seo_default_image' => 'var/uploads/images/p.png', 'seo_x_account' => '@martin_pain',
         'mail_sender_name' => 'Martin', 'mail_sender_email' => 'contact@martin.test', 'templ' => 'modern',
     ];
     $CONFIG = $configuration->all();
@@ -112,7 +112,7 @@ try {
         'title' => 'Boulangerie Martin', 'site_url' => 'https://www.martin.test', 'site_description' => 'Du pain.', 'lang' => 'fr',
         'defaultpage' => 'presentation', 'seo_home_title' => 'Pain au levain', 'seo_home_description' => 'Les horaires.',
         'seo_default_author' => 'Léa', 'seo_publisher_name' => 'SRL Martin', 'seo_publisher_logo' => 'var/uploads/images/logo.webp',
-        'seo_default_image' => 'https://www.martin.test/p.png', 'seo_x_account' => 'martin_pain', 'mail_sender_name' => 'Martin',
+        'seo_default_image' => 'var/uploads/images/p.png', 'seo_x_account' => 'martin_pain', 'mail_sender_name' => 'Martin',
         'mail_sender_email' => 'contact@martin.test', 'template' => 'modern',
     ];
     foreach ($expected as $key => $value) {

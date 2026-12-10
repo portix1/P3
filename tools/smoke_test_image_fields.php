@@ -69,7 +69,38 @@ try {
     $plain = array_values(array_filter(SettingsCatalog::engineSettings(), static fn ($definition): bool => $definition->type === 'text'));
     imgCheck(($form->rows(array_slice($plain, 0, 1), [], 'page')[0]['is_image'] ?? 'x') === '', 'un champ texte ordinaire n’est pas un champ image');
 
-    // 4. Script chargé par l'administration, icône et textes dans les deux langues.
+    // 4. Décision de Marc (10 décembre 2026) : pas d'images externes ; une valeur déjà enregistrée reste acceptée.
+    foreach (['', 'var/uploads/images/a1b2.webp', '/var/uploads/images/logo.png', 'var/templates/modern/assets/x.jpg?v=2'] as $ok) {
+        imgCheck(\Portix\Media\LocalImage::isAllowed($ok), "image du site acceptée : $ok");
+    }
+    foreach (['https://exemple.org/a.webp', 'http://exemple.org/a.png', '//exemple.org/a.png', 'javascript:alert(1)', 'data:image/png;base64,AA', '../secret.png', 'var\\uploads\\a.png', 'var/uploads/doc.pdf'] as $bad) {
+        imgCheck(!\Portix\Media\LocalImage::isAllowed($bad), "adresse refusée : $bad");
+    }
+    imgCheck(\Portix\Media\LocalImage::allowedChange('https://exemple.org/a.webp', 'https://exemple.org/a.webp'), 'valeur extérieure déjà enregistrée conservée');
+    $result = $form->validate($definitions, [$definitions[0]->name => 'https://exemple.org/logo.png'], []);
+    imgCheck(($result['errors'][$definitions[0]->name] ?? '') === SettingsForm::texts($root, 'fr')['setting_error_image_local'], 'réglage image : nouvelle adresse extérieure refusée');
+    $result = $form->validate($definitions, [$definitions[0]->name => 'https://exemple.org/logo.png'], [$definitions[0]->key => 'https://exemple.org/logo.png']);
+    imgCheck(!isset($result['errors'][$definitions[0]->name]), 'réglage image : valeur extérieure inchangée acceptée');
+    $result = $form->validate($definitions, [$definitions[0]->name => 'var/uploads/images/logo.webp'], []);
+    imgCheck(!isset($result['errors'][$definitions[0]->name]), 'réglage image : image du site acceptée');
+    foreach (['setting_error_image_local'] as $key) {
+        foreach (['fr', 'en'] as $language) {
+            imgCheck(trim((string) (SettingsForm::texts($root, $language)[$key] ?? '')) !== '', "texte $key ($language)");
+        }
+    }
+    foreach (['articles' => ['articles_invalid_featured_image'], 'affiliation' => ['affiliation_invalid_image_local']] as $module => $moduleKeys) {
+        foreach (['fr', 'en'] as $language) {
+            $source = (string) file_get_contents($root . "/var/modules/$module/lang/$language.php");
+            foreach ($moduleKeys as $key) {
+                imgCheck(str_contains($source, "'$key'"), "texte $key ($module, $language)");
+            }
+        }
+    }
+    foreach (['var/modules/articles/src/ArticleAdminController.php' => 2, 'var/modules/affiliation/src/AffiliationRepository.php' => 1] as $file => $count) {
+        imgCheck(substr_count((string) file_get_contents($root . '/' . $file), 'LocalImage::allowedChange(') === $count, "contrôle serveur dans $file");
+    }
+
+    // 5. Script chargé par l'administration, icône et textes dans les deux langues.
     $index = (string) file_get_contents($root . '/var/admin/index.tpl');
     imgCheck(str_contains($index, 'var/admin/image-field.js?v={{ asset_version }}'), 'script chargé');
     imgCheck(strpos($index, 'image-field.js') < strpos($index, 'icons.js'), 'script chargé avant icons.js (icônes des boutons)');

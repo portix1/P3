@@ -73,6 +73,10 @@ final class AffiliationRepository
         if ($name==='' || mb_strlen($name)>200) throw new RuntimeException('affiliation_invalid_product');
         if (mb_strlen($description)>1000) throw new RuntimeException('affiliation_invalid_description');
         if ($imageUrl!=='' && mb_strlen($imageUrl)>500) throw new RuntimeException('affiliation_invalid_image');
+        // 1.4.2 : images du site seulement ; une image déjà enregistrée reste acceptée.
+        $currentImage='';
+        if ($id!==null) { $st=$this->pdo->prepare('SELECT image_url FROM affiliate_products WHERE id=:id'); $st->execute(['id'=>$id]); $currentImage=(string)$st->fetchColumn(); }
+        if (!\Portix\Media\LocalImage::allowedChange($imageUrl,$currentImage)) throw new RuntimeException('affiliation_invalid_image_local');
         $now=gmdate('Y-m-d H:i:s');
         $this->pdo->beginTransaction();
         try {

@@ -9,6 +9,7 @@ return [
     'setting_error_invalid' => 'Cette valeur n’est pas valide.',
     'setting_error_email' => 'Cette adresse e-mail n’est pas valide.',
     'setting_error_url' => 'Cette adresse n’est pas valide. Elle doit commencer par http:// ou https://.',
+    'setting_error_image_local' => 'Choisissez une image du site : importez-la depuis votre ordinateur ou prenez-la dans la médiathèque. Les images hébergées sur un autre site ne sont pas acceptées.',
     'setting_error_choice' => 'Ce choix n’est pas proposé.',
     'setting_error_number' => 'Ce nombre n’est pas valide ou sort des limites autorisées.',
     'setting_more' => 'En savoir plus',
@@ -65,13 +66,13 @@ return [
 
     'setting_seo_publisher_logo_label' => 'Logo de l’éditeur',
     'setting_seo_publisher_logo_question' => 'Quel est votre logo ?',
-    'setting_seo_publisher_logo_help' => 'Facultatif. Adresse complète ou chemin local de l’image du logo.',
-    'setting_seo_publisher_logo_teaching' => "Ce logo est communiqué aux moteurs de recherche, qui peuvent l’afficher à côté de votre site. Choisissez une image carrée ou presque, lisible en petit.\n\nPour la placer, cliquez sur « Importer depuis mon ordinateur », ou sur « Choisir dans la médiathèque » si elle y est déjà. Vous pouvez aussi taper ou coller l’adresse d’une image.\n\nSi vous n’avez pas de logo, laissez vide : cela ne gêne en rien le fonctionnement du site.",
+    'setting_seo_publisher_logo_help' => 'Facultatif. Une image du site : importez-la ou choisissez-la dans la médiathèque.',
+    'setting_seo_publisher_logo_teaching' => "Ce logo est communiqué aux moteurs de recherche, qui peuvent l’afficher à côté de votre site. Choisissez une image carrée ou presque, lisible en petit.\n\nPour la placer, cliquez sur « Importer depuis mon ordinateur », ou sur « Choisir dans la médiathèque » si elle y est déjà. Les images hébergées sur un autre site ne sont pas acceptées.\n\nSi vous n’avez pas de logo, laissez vide : cela ne gêne en rien le fonctionnement du site.",
 
     'setting_seo_default_image_label' => 'Image de partage par défaut',
     'setting_seo_default_image_question' => 'Quelle image voulez-vous montrer quand on partage un lien vers votre site ?',
     'setting_seo_default_image_help' => 'Facultatif. Utilisée quand un contenu ne fournit pas sa propre image.',
-    'setting_seo_default_image_teaching' => "Quand quelqu’un colle un lien de votre site dans un message ou sur un réseau social, une vignette apparaît. Cette image est utilisée quand la page partagée n’a pas la sienne.\n\nChoisissez une image large (environ 1200 × 630 pixels), avec peu de texte. Importez-la depuis votre ordinateur ou choisissez-la dans la médiathèque avec les boutons sous le champ ; vous pouvez aussi taper son adresse.\n\nSi vous hésitez, laissez vide : les liens s’afficheront sans vignette.",
+    'setting_seo_default_image_teaching' => "Quand quelqu’un colle un lien de votre site dans un message ou sur un réseau social, une vignette apparaît. Cette image est utilisée quand la page partagée n’a pas la sienne.\n\nChoisissez une image large (environ 1200 × 630 pixels), avec peu de texte. Importez-la depuis votre ordinateur ou choisissez-la dans la médiathèque avec les boutons sous le champ.\n\nSi vous hésitez, laissez vide : les liens s’afficheront sans vignette.",
 
     'setting_seo_indexnow_label' => 'Prévenir les moteurs de recherche à chaque changement',
     'setting_seo_indexnow_question' => 'Voulez-vous prévenir Bing et les moteurs compatibles dès qu’une page change ?',
