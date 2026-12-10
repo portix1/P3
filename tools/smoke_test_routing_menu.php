@@ -67,6 +67,24 @@ try {
     $_SERVER['REQUEST_URI'] = '/P3/news-page-2.html';
     assertSameValue(['news', 'page', '2'], Request::fromGlobals()->routeArguments('news', ['news', 'contact']), 'pagination des actualités');
 
+    assertSameValue(
+        ['news-page-2'],
+        Request::fromGlobals()->routeArguments('accueil', ['contact', 'articles']),
+        'pagination des actualités non servie quand le module est désactivé'
+    );
+    $_SERVER['REQUEST_URI'] = '/P3/news-page-1.html';
+    assertSameValue(['news-page-1'], Request::fromGlobals()->routeArguments('accueil', ['contact']), 'page 1 des actualités non servie sans le module');
+    assertSameValue(['news', 'page', '1'], Request::fromGlobals()->routeArguments('accueil', ['news']), 'page 1 des actualités servie avec le module');
+
+    assertSameValue('transporter-sa-guitare', Slugger::editorial('transporter-sa-guitare-html', 'article'), 'nouvelle adresse sans -html final');
+    assertSameValue('transporter-sa-guitare', Slugger::editorial('Transporter sa guitare html', 'article'), 'titre terminé par html');
+    assertSameValue(
+        'transporter-sa-guitare-html',
+        Slugger::editorial('transporter-sa-guitare-html', 'article', 'transporter-sa-guitare-html'),
+        'adresse publiée en -html conservée à l’enregistrement'
+    );
+    assertSameValue('html', Slugger::editorial('html', 'article'), 'le mot html seul est conservé');
+
     $_SERVER['REQUEST_URI'] = '/P3/Admin-news-edit-12.html';
     assertSameValue(['Admin', 'news', 'edit', '12'], Request::fromGlobals()->routeArguments('news', ['news', 'contact']), 'édition en administration');
 

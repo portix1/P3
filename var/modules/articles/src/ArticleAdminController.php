@@ -322,7 +322,7 @@ final class ArticleAdminController
                 }
                 $slugSource = trim((string) ($_POST['slug'] ?? ''));
                 $slug = $this->articles->uniqueArticleSlug(
-                    Slugger::fromText($slugSource !== '' ? $slugSource : $title, 'article'),
+                    Slugger::editorial($slugSource !== '' ? $slugSource : $title, 'article', isset($existing['slug']) ? (string) $existing['slug'] : null),
                     $this->reservedSlugs,
                     $id
                 );
@@ -699,7 +699,7 @@ final class ArticleAdminController
                 }
                 $slugSource = trim((string) ($_POST['slug'] ?? ''));
                 $slug = $this->articles->uniqueCategorySlug(
-                    Slugger::fromText($slugSource !== '' ? $slugSource : $name, 'categorie'),
+                    Slugger::editorial($slugSource !== '' ? $slugSource : $name, 'categorie', isset($existing['slug']) ? (string) $existing['slug'] : null),
                     $id
                 );
                 $parentId = $this->optionalNumericId($_POST['parent_id'] ?? null);

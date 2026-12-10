@@ -155,7 +155,10 @@ final class Request
         if (strcasecmp($prefix, 'Admin') === 0
             || (in_array(strtolower($prefix), $knownPrefixes, true)
                 && strtolower($prefix) !== 'news')
-            || preg_match('/^news(?:-rss|-page-[1-9][0-9]*|-preview-[a-f0-9]{32})?$/i', $route) === 1) {
+            // Les adresses du module Actualités (news-page-N, news-rss…) n'existent que s'il est actif :
+            // sinon elles tombent dans la résolution ordinaire et finissent en vraie page introuvable.
+            || (in_array('news', $knownPrefixes, true)
+                && preg_match('/^news(?:-rss|-page-[1-9][0-9]*|-preview-[a-f0-9]{32})?$/i', $route) === 1)) {
             return $segments;
         }
 

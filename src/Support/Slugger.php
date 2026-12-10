@@ -36,6 +36,21 @@ final class Slugger
         '‐' => '-', '‑' => '-', '–' => '-', '—' => '-',
     ];
 
+    /**
+     * Adresse d'un contenu saisi dans l'administration : comme fromText(), sans « -html »
+     * final (l'adresse publique se termine déjà par « .html »). Un contenu publié avec une
+     * adresse en « -html » la garde : le nettoyage ne touche que ce qui change.
+     */
+    public static function editorial(string $value, string $fallback = 'actualite', ?string $current = null): string
+    {
+        $slug = self::fromText($value, $fallback);
+        if ($current !== null && $slug === $current) {
+            return $slug;
+        }
+        $cleaned = preg_replace('/(?:-html)+$/D', '', $slug) ?? $slug;
+        return $cleaned !== '' ? $cleaned : $slug;
+    }
+
     public static function fromText(string $value, string $fallback = 'actualite'): string
     {
         $value = html_entity_decode(trim($value), ENT_QUOTES | ENT_HTML5, 'UTF-8');

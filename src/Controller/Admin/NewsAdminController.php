@@ -118,7 +118,7 @@ final class NewsAdminController
                     throw new RuntimeException($this->translator->text('news_admin_access_denied'));
                 }
                 $slugSource = trim((string) ($_POST['slug'] ?? ''));
-                $slugBase = Slugger::fromText($slugSource !== '' ? $slugSource : $title);
+                $slugBase = Slugger::editorial($slugSource !== '' ? $slugSource : $title, 'actualite', isset($existing['slug']) ? (string) $existing['slug'] : null);
                 $slug = $this->news->uniqueSlug($slugBase, $this->reservedSlugs, $id);
                 $intro = \PortixHtmlSanitizer::clean($_POST['intro'] ?? '');
                 $body = \PortixHtmlSanitizer::clean($_POST['content'] ?? '');
