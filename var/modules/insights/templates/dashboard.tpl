@@ -75,6 +75,16 @@
     </table>
     <p>{{ insights_source_categories_help }}</p>
 </section>
+{% if insights_has_automated == "1" %}
+<section class="admin-section table-scroll">
+    <table>
+        <caption>{{ insights_automated_title }}</caption>
+        <thead><tr><th scope="col">{{ insights_day }}</th><th scope="col">{{ insights_automated_visitors }}</th><th scope="col">{{ insights_automated_pages }}</th></tr></thead>
+        <tbody>{% for insightautomated in insightautomated %}<tr><td>{{ insightautomated.day }}</td><td>{{ insightautomated.visitors }}</td><td>{{ insightautomated.pages }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <p>{{ insights_automated_help }}</p>
+</section>
+{% endif %}
 {% if insights_has_social == "1" %}
 <section class="admin-section table-scroll">
     <table>

@@ -35,7 +35,7 @@ try {
         'seo_home_title' => 'seo_home_title', 'seo_home_description' => 'seo_home_description',
         'seo_default_author' => 'seo_default_author', 'seo_publisher_name' => 'seo_publisher_name',
         'seo_publisher_logo' => 'seo_publisher_logo', 'seo_default_image' => 'seo_default_image',
-        'seo_x_account' => 'seo_x_account', 'mail_sender_name' => 'mail_sender_name', 'mail_sender_email' => 'mail_sender_email',
+        'seo_x_account' => 'seo_x_account', 'seo_indexnow' => 'seo_indexnow', 'mail_sender_name' => 'mail_sender_name', 'mail_sender_email' => 'mail_sender_email',
     ];
     $actualKeys = [];
     foreach ($definitions as $definition) {
@@ -55,7 +55,7 @@ try {
         catalogCheck(array_key_exists($definition->key, $defaults), 'clé inconnue du moteur : ' . $definition->key);
         catalogCheck($defaults[$definition->key] === $definition->default, 'défaut différent pour ' . $definition->key);
     }
-    $undeclared = array_diff(array_keys($defaults), array_values($actualKeys), ['database_file', 'debug']);
+    $undeclared = array_diff(array_keys($defaults), array_values($actualKeys), ['database_file', 'debug', 'seo_indexnow_key']);
     catalogCheck($undeclared === [], 'réglages du moteur sans déclaration : ' . implode(', ', $undeclared));
 
     // 3. Chaque réglage et chaque panneau a ses textes, en français et en anglais.

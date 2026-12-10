@@ -1,3 +1,5 @@
+> **Mise à jour du 10 décembre 2026** : les six points sont finalement livrés dans une seule version 1.4.1 (plus de scission 1.4.1/1.4.2). Cause réelle du point 3 : routage `news-page-N.html` actif alors que le module Actualités est désactivé ; correction dans `Request::routeArguments()`. Voir les notes de version.
+
 # P3 1.4.1 — référencement et statistiques (plan technique)
 
 Demande de Marc du 10 décembre 2026, issue de l'analyse Search Console et des statistiques d'Univers Guitare. Ces évolutions profitent à tout site P3 ; aucune valeur propre à Univers Guitare n'est imposée aux autres sites. Base : `main` à `7c3c0f3` (P3 1.4.0 publiée le 9 décembre 2026). Branche : `feat/seo-stats-1-4-1`.

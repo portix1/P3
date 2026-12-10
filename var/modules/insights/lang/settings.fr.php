@@ -13,6 +13,14 @@ return [
     'setting_insights_robots_question' => "Voulez-vous aussi savoir quels robots passent sur votre site ?",
     'setting_insights_robots_help' => "Les robots des moteurs de recherche et des assistants d’IA sont comptés à part, jamais mêlés aux visiteurs.",
     'setting_insights_robots_teaching' => "Beaucoup de passages sur un site ne sont pas des personnes mais des robots : moteurs de recherche, assistants d’intelligence artificielle, outils de veille. Cocher cette case les compte à part, pour savoir qui s’intéresse à vos pages sans fausser le nombre de lecteurs.\n\nCe comptage ajoute un peu de travail à votre hébergement. Sur un petit hébergement mutualisé très sollicité, décochez-la.\n\nSi vous hésitez, laissez coché.",
+    'setting_insights_automated_pages_label' => "Pages par jour avant de juger un visiteur automatisé",
+    'setting_insights_automated_pages_question' => "Combien de pages par jour pour un seul visiteur ?",
+    'setting_insights_automated_pages_help' => "Au-delà, le visiteur est écarté des totaux et compté à part (de 10 à 5000). Une rafale de dix pages ou plus à moins de cinq secondes d’intervalle est aussi écartée.",
+    'setting_insights_automated_pages_teaching' => "Un lecteur ordinaire lit quelques pages. Un visiteur qui en ouvre des dizaines dans la journée, ou une dizaine en quelques secondes, est presque toujours un robot qui se fait passer pour un navigateur. P3 l’écarte alors des visiteurs et des pages vues, et le compte à part dans « Trafic automatisé probable ».
+
+Le seuil de 50 pages par jour convient à la plupart des sites. Montez-le si votre site propose de longues séries d’articles que des lecteurs parcourent d’une traite ; baissez-le si vous voyez encore des pics de pages vues sans nouveaux visiteurs.
+
+Si vous hésitez, gardez 50.",
     'setting_insights_analytics_days_label' => "Conservation des statistiques (jours)",
     'setting_insights_analytics_days_question' => "Combien de temps garder vos statistiques de visites ?",
     'setting_insights_analytics_days_help' => "De 30 à 3650 jours.",

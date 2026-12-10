@@ -102,7 +102,7 @@ try {
 
         'articles_draft_selected', 'articles_published_selected',
         'articles_category_form_title', 'articles_category_form_action',
-        'articles_category_name_value', 'articles_category_slug_value', 'articles_category_description_value',
+        'articles_category_name_value', 'articles_category_slug_value', 'articles_category_share_image_value', 'insights_automated_pages_value', 'articles_category_description_value',
         'articles_category_visible_checked',
         'articles_menu_message', 'articles_menu_header_checked',
         'articles_menu_articles_checked',

@@ -1,2 +1,7 @@
 entry_key; text; notnull; ; unique; index; primary; ;
 day; date; notnull; ; ; index; ; ;
+views; numeric; notnull; 0; ; ; ; ;
+first_at; numeric; notnull; 0; ; ; ; ;
+last_at; numeric; notnull; 0; ; ; ; ;
+flagged; numeric; notnull; 0; ; ; ; ;
+path; text; null; ; ; ; ; ;

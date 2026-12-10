@@ -7,11 +7,29 @@ require_once __DIR__ . '/TrafficSources.php';
 
 use PDO;
 use Portix\Infrastructure\Database;
+use Portix\Observability\EventLogger;
 
 final class DailyAudience
 {
+    /** Pages par jour au-delà desquelles un visiteur est jugé automatisé (réglable). */
+    public const AUTOMATED_PAGES = 50;
+    /** Une rafale : au moins ce nombre de pages, à moins de AUTOMATED_INTERVAL secondes en moyenne. */
+    public const AUTOMATED_BURST_PAGES = 10;
+    public const AUTOMATED_INTERVAL = 5;
+    /** Pages conservées, dans l'ordre, pour un visiteur signalé comme automatisé. */
+    public const AUTOMATED_PATH = 20;
+
     public function __construct(private readonly Database $database)
     {
+    }
+
+    public static function looksAutomated(int $views, int $firstAt, int $now, int $maxPages): bool
+    {
+        if ($views > max(10, $maxPages)) {
+            return true;
+        }
+        return $views >= self::AUTOMATED_BURST_PAGES
+            && ($now - $firstAt) / ($views - 1) < self::AUTOMATED_INTERVAL;
     }
 
     public function record(
@@ -48,9 +66,17 @@ final class DailyAudience
                 $secret = $query->fetchColumn();
                 if (is_string($secret) && $secret !== '') {
                     $fingerprint = hash_hmac('sha256', bin2hex($network) . '|' . $agent, $secret);
-                    $seen = $pdo->prepare('INSERT OR IGNORE INTO analytics_v2_seen (entry_key, day) VALUES (?, ?)');
-                    $seen->execute([$day . '|' . $fingerprint, $day]);
+                    $entryKey = $day . '|' . $fingerprint;
+                    $seen = $pdo->prepare(
+                        'INSERT OR IGNORE INTO analytics_v2_seen (entry_key, day, views, first_at, last_at, flagged) VALUES (?, ?, 0, ?, ?, 0)'
+                    );
+                    $seen->execute([$entryKey, $day, $now, $now]);
                     $newVisitor = $seen->rowCount() === 1;
+                    $pdo->prepare('UPDATE analytics_v2_seen SET views = views + 1, last_at = ? WHERE entry_key = ?')
+                        ->execute([$now, $entryKey]);
+                    if ($this->countAutomated($pdo, $entryKey, $day, $now, $page, $retention)) {
+                        return;
+                    }
                 }
             }
 
@@ -82,6 +108,86 @@ final class DailyAudience
                 $this->incrementCounts($pdo, $day, $counts);
             }
         });
+    }
+
+    /**
+     * Visiteur du jour qui dépasse le seuil de pages ou enchaîne les pages trop vite : il ne compte
+     * plus comme lecteur. Ses pages vues déjà ajoutées aux totaux du jour en sont retirées et passent
+     * dans « trafic automatisé probable ». Après le signalement, ses 20 premières pages sont gardées
+     * dans l'ordre (et seulement les siennes) pour le journal technique.
+     *
+     * Limite assumée : les compteurs par article et la provenance déjà comptés avant le signalement
+     * ne sont pas retirés (aucun parcours n'est conservé pour les lecteurs ordinaires).
+     *
+     * @return bool vrai si cette page vue ne doit pas être comptée comme lecture
+     */
+    private function countAutomated(PDO $pdo, string $entryKey, string $day, int $now, string $page, array $retention): bool
+    {
+        $state = $pdo->prepare('SELECT views, first_at, flagged, path FROM analytics_v2_seen WHERE entry_key = ?');
+        $state->execute([$entryKey]);
+        $row = $state->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            return false;
+        }
+        $views = (int) $row['views'];
+        $maxPages = (int) ($retention['automated_pages'] ?? self::AUTOMATED_PAGES);
+        if ((int) $row['flagged'] === 1) {
+            $this->addCount($pdo, $day, 'automated', 'pages', 1);
+            $path = json_decode((string) ($row['path'] ?? '[]'), true);
+            $path = is_array($path) ? $path : [];
+            if (count($path) < self::AUTOMATED_PATH) {
+                $path[] = $page;
+                $pdo->prepare('UPDATE analytics_v2_seen SET path = ? WHERE entry_key = ?')
+                    ->execute([json_encode($path, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $entryKey]);
+                if (count($path) === self::AUTOMATED_PATH) {
+                    (new EventLogger($pdo))->application('info', 'insights.automated_path',
+                        'Statistiques : parcours d’un visiteur jugé automatisé.', [
+                            'day' => $day, 'pages' => $path,
+                            'from' => gmdate('H:i:s', $now), 'category' => 'browser',
+                        ]);
+                }
+            }
+            return true;
+        }
+        if (!self::looksAutomated($views, (int) $row['first_at'], $now, $maxPages)) {
+            return false;
+        }
+        // Premier signalement : on retire des totaux du jour les pages déjà comptées et le visiteur.
+        $pdo->prepare('UPDATE analytics_v2_seen SET flagged = 1, path = ? WHERE entry_key = ?')
+            ->execute([json_encode([$page], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $entryKey]);
+        $pdo->prepare(
+            'UPDATE analytics_v2_daily SET views = MAX(0, views - :pages), visitors = MAX(0, visitors - 1) WHERE day = :day'
+        )->execute(['pages' => $views - 1, 'day' => $day]);
+        $this->addCount($pdo, $day, 'automated', 'pages', $views);
+        $this->addCount($pdo, $day, 'automated', 'visitors', 1);
+        (new EventLogger($pdo))->application('info', 'insights.automated_traffic',
+            'Statistiques : un visiteur est jugé automatisé et exclu des totaux.', [
+                'day' => $day, 'pages' => $views,
+                'started' => gmdate('H:i:s', (int) $row['first_at']), 'flagged' => gmdate('H:i:s', $now),
+                'seconds_per_page' => round(($now - (int) $row['first_at']) / max(1, $views - 1), 1),
+                'rule' => $views > max(10, $maxPages) ? 'pages_per_day' : 'burst',
+            ]);
+        return true;
+    }
+
+    private function addCount(PDO $pdo, string $day, string $kind, string $dimension, int $amount): void
+    {
+        $pdo->prepare(
+            'INSERT INTO analytics_v2_counts (entry_key, day, kind, dimension, title, total) VALUES (?, ?, ?, ?, ?, ?) '
+            . 'ON CONFLICT(entry_key) DO UPDATE SET total = total + excluded.total'
+        )->execute([$day . '|' . $kind . '|' . hash('sha256', $dimension), $day, $kind, $dimension, '', $amount]);
+    }
+
+    /** Trafic automatisé probable, jour par jour : visiteurs et pages vues retirés des totaux. */
+    public function automatedDaily(int $days): array
+    {
+        $query = $this->database->connection()->prepare(
+            "SELECT day, SUM(CASE WHEN dimension = 'visitors' THEN total ELSE 0 END) AS visitors, "
+            . "SUM(CASE WHEN dimension = 'pages' THEN total ELSE 0 END) AS pages "
+            . "FROM analytics_v2_counts WHERE kind = 'automated' AND day >= ? GROUP BY day ORDER BY day DESC"
+        );
+        $query->execute([gmdate('Y-m-d', time() - ($days - 1) * 86400)]);
+        return $query->fetchAll();
     }
 
     /**

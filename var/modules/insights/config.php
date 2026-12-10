@@ -18,6 +18,7 @@ $audience = new DailyAudience($database);
 $settings = PortixSettings::read('insights', [
     'mode' => 'off',
     'robots' => 1,
+    'automated_pages' => 50,
     'analytics_retention_days' => 730,
     'application_retention_days' => 30,
     'audit_retention_days' => 365,
@@ -36,6 +37,7 @@ if ($view === 'settings' && isset($_POST['insights_action'])) {
             }
             $settings['mode'] = $mode;
             $settings['robots'] = isset($_POST['robots']) && $_POST['robots'] === '1' ? 1 : 0;
+            $settings['automated_pages'] = max(10, min(5000, (int) ($_POST['automated_pages'] ?? 50)));
             $settings['analytics_retention_days'] = max(30, min(3650, (int) ($_POST['analytics_days'] ?? 730)));
             $settings['application_retention_days'] = max(7, min(365, (int) ($_POST['application_days'] ?? 30)));
             $settings['audit_retention_days'] = max(30, min(3650, (int) ($_POST['audit_days'] ?? 365)));
@@ -94,6 +96,7 @@ if ($view === 'settings') {
     $template->set('insights_mode_daily', $settings['mode'] === 'daily' ? 'selected' : '');
     $template->set('insights_mode_off', $settings['mode'] !== 'daily' ? 'selected' : '');
     $template->set('insights_robots_checked', (int) ($settings['robots'] ?? 1) === 1 ? 'checked' : '');
+    $template->set('insights_automated_pages_value', (string) ($settings['automated_pages'] ?? 50));
     $template->set('insights_analytics_days', (string) $settings['analytics_retention_days']);
     $template->set('insights_application_days', (string) $settings['application_retention_days']);
     $template->set('insights_audit_days', (string) $settings['audit_retention_days']);
@@ -160,6 +163,11 @@ $robotName = static fn (string $category): string => $translator->text('insights
 foreach ($audience->ranking('source', $days) as $row) {
     $template->addRow('insightsource', ['name' => $sourceName((string) $row['dimension']), 'total' => (string) $row['total']]);
 }
+$automatedDays = $audience->automatedDaily($days);
+foreach ($automatedDays as $row) {
+    $template->addRow('insightautomated', ['day' => (string) $row['day'], 'visitors' => (string) $row['visitors'], 'pages' => (string) $row['pages']]);
+}
+$template->set('insights_has_automated', $automatedDays === [] ? '0' : '1');
 foreach ($audience->ranking('social', $days) as $row) {
     $network = (string) $row['dimension'];
     $template->addRow('insightsocial', ['name' => $translator->text('insights_social_' . $network, $network), 'total' => (string) $row['total']]);

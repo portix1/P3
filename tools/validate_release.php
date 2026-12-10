@@ -44,6 +44,7 @@ echo "Environnement PHP : OK\n";
 $tests = [
     '../var/modules/insights/tests/smoke_test_daily_audience.php',
     '../var/modules/insights/tests/smoke_test_sources_and_robots.php',
+    '../var/modules/insights/tests/smoke_test_automated_traffic.php',
     '../var/modules/articles/tests/smoke_test_byline.php',
     '../var/modules/articles/tests/smoke_test_share_media.php',
     '../var/modules/articles/tests/smoke_test_category_share_image.php',

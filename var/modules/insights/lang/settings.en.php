@@ -13,6 +13,14 @@ return [
     'setting_insights_robots_question' => "Do you also want to know which robots visit your site?",
     'setting_insights_robots_help' => "Search engine and AI assistant robots are counted separately, never mixed with visitors.",
     'setting_insights_robots_teaching' => "Many visits to a site are not people but robots: search engines, artificial intelligence assistants, monitoring tools. Ticking this box counts them separately, so you know who is interested in your pages without distorting the number of readers.\n\nThis count adds a little work for your hosting. On a small, busy shared host, untick it.\n\nIf in doubt, leave it ticked.",
+    'setting_insights_automated_pages_label' => "Pages per day before a visitor is judged automated",
+    'setting_insights_automated_pages_question' => "How many pages per day for a single visitor?",
+    'setting_insights_automated_pages_help' => "Beyond this, the visitor is set aside from the totals and counted separately (10 to 5000). A burst of ten or more pages less than five seconds apart is also set aside.",
+    'setting_insights_automated_pages_teaching' => "An ordinary reader opens a few pages. A visitor who opens dozens in a day, or about ten within seconds, is almost always a robot posing as a browser. P3 then sets it aside from visitors and page views and counts it separately under “Probable automated traffic”.
+
+The 50 pages per day limit suits most sites. Raise it if your site has long article series that readers go through in one sitting; lower it if you still see page-view spikes with no new visitors.
+
+If in doubt, keep 50.",
     'setting_insights_analytics_days_label' => "Keep statistics (days)",
     'setting_insights_analytics_days_question' => "How long should your visit statistics be kept?",
     'setting_insights_analytics_days_help' => "From 30 to 3650 days.",

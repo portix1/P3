@@ -22,6 +22,7 @@ $insightsTracker = static function () use ($database, $pageMetadata, $request, &
         $settings = PortixSettings::read('insights', [
             'mode' => 'off',
             'robots' => 1,
+            'automated_pages' => 50,
             'analytics_retention_days' => 730,
             'application_retention_days' => 30,
             'audit_retention_days' => 365,
