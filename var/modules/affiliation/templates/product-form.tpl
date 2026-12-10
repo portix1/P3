@@ -15,7 +15,7 @@
         <h2>{{ affiliation_product_details }}</h2>
         <div class="form-grid">
             <label><span>{{ affiliation_name }}</span><input type="text" name="name" maxlength="200" required value="{{ affiliation_form_name }}" autocomplete="off"></label>
-            <label><span>{{ affiliation_image }}</span><input type="text" name="image_url" maxlength="500" value="{{ affiliation_form_image }}"><small>{{ affiliation_image_help }}</small></label>
+            <label><span>{{ affiliation_image }}</span><input type="text" name="image_url" maxlength="500" value="{{ affiliation_form_image }}" data-p3-image-field><small>{{ affiliation_image_help }}</small></label>
         </div>
         <label><span>{{ affiliation_description }}</span><textarea name="description" rows="4" maxlength="1000">{{ affiliation_form_description }}</textarea><small>{{ affiliation_product_description_help }}</small></label>
         <label class="checkbox-line"><input type="checkbox" name="enabled" value="1" {{ affiliation_form_enabled }}> <span>{{ affiliation_active }}</span></label>

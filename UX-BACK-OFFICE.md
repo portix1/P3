@@ -118,3 +118,7 @@ Deuxième écran traité par l'ergonomie du back-office, à la suite de Composer
 - Les formulaires continuent de poster vers `Admin-config-modules.html`, quelle que soit la fiche affichée (même principe que Composer l'accueil) : la page affichée après l'action dépend de ce qui vient de se passer, pas de l'adresse du formulaire.
 - Nouveau refus serveur : activer ou désactiver un module du moteur par POST direct est désormais refusé, en cohérence avec le refus déjà en place pour sa désinstallation.
 - Maquette (trois écrans cliquables) validée par Marc le 3 décembre 2026 avant tout développement. Mécanismes serveur inchangés hormis le nouveau refus ci-dessus.
+
+## Champs image — 1.4.2
+
+Tout champ qui attend une image porte `data-p3-image-field` et offre trois possibilités : taper ou coller l'adresse (le champ reste un champ texte), « Importer depuis mon ordinateur » (l'image entre dans la médiathèque) et « Choisir dans la médiathèque », plus « Retirer l'image » et un aperçu des images du site. Le composant est `var/admin/image-field.js` ; il réutilise l'API de la Médiathèque et n'ajoute aucun contrôle serveur propre. Un réglage déclaré avec le type `image` (moteur ou `<SettingsPanels>` d'un module) le reçoit automatiquement. `data-p3-image-local="1"` restreint l'aide aux images du site (zones de l'accueil). Tout nouveau champ image d'un module doit porter le marqueur : `tools/smoke_test_image_fields.php` le vérifie.

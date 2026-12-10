@@ -29,7 +29,7 @@
     <textarea id="category-description" name="description" rows="3" maxlength="170" aria-describedby="category-description-help">{{ articles_category_description_value }}</textarea>
     <small id="category-description-help">{{ articles_category_description_help }}</small>
     <label for="category-share-image">{{ articles_category_share_image }}</label>
-    <input id="category-share-image" type="text" name="share_image" value="{{ articles_category_share_image_value }}" maxlength="500" aria-describedby="category-share-image-help" />
+    <input id="category-share-image" type="text" name="share_image" value="{{ articles_category_share_image_value }}" maxlength="500" data-p3-image-field aria-describedby="category-share-image-help" />
     <small id="category-share-image-help">{{ articles_category_share_image_help }}</small>
     <div class="form-actions news-form-actions">
         <button type="submit">{{ ui_save }}</button>

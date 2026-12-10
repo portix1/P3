@@ -1,9 +1,3 @@
-.home-image-controls img{display:block;max-width:180px;max-height:110px;object-fit:contain;margin-bottom:.5rem}
-.home-dialog{width:min(1200px,95vw);max-width:95vw;max-height:90vh;overflow:auto;border:1px solid #888;border-radius:.5rem;padding:1.25rem}
-.home-dialog::backdrop{background:#0008}
-.home-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem}
-.home-media-grid button{display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere}
-.home-media-grid img{width:100%;height:110px;object-fit:contain}
 
 .home-order-toolbar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;margin:.75rem 0}
 .home-order-list{list-style:none;margin:0 0 1rem;padding:0;display:flex;flex-direction:column;gap:.5rem}

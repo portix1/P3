@@ -17,7 +17,7 @@
         {% endfor %}
         </select>{% endif %}
         {% if field.is_toggle %}<input type="hidden" name="{{ field.name }}" value="0" /><input type="checkbox" name="{{ field.name }}" value="1" {% if field.checked %}checked="checked"{% endif %} aria-describedby="{{ field.id }}-help" />{% endif %}
-        {% if field.is_input %}<input type="{{ field.input_type }}" name="{{ field.name }}" value="{{ field.value }}"{% if field.maxlength %} maxlength="{{ field.maxlength }}"{% endif %}{% if field.placeholder %} placeholder="{{ field.placeholder }}"{% endif %}{% if field.required %} required{% endif %} aria-describedby="{{ field.id }}-help" />{% endif %}
+        {% if field.is_input %}<input type="{{ field.input_type }}" name="{{ field.name }}" value="{{ field.value }}"{% if field.maxlength %} maxlength="{{ field.maxlength }}"{% endif %}{% if field.placeholder %} placeholder="{{ field.placeholder }}"{% endif %}{% if field.required %} required{% endif %}{% if field.is_image %} data-p3-image-field{% endif %} aria-describedby="{{ field.id }}-help" />{% endif %}
         <small id="{{ field.id }}-help">{{ field.help }}</small>
         {% if field.has_error %}<small class="field-error" role="alert">{{ field.error }}</small>{% endif %}
     </label>{% endif %}

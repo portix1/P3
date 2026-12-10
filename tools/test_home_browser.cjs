@@ -319,11 +319,16 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.waitForURL(new RegExp('Admin-home-edit-' + firstId + '\\.html'));
         await tab.locator('[name=title]').fill('Draft browser edit');
         await tab.route('**/Admin-media-api.html',route=>route.fulfill({json:{ok:true,result:[{family:'image',public_path:'var/uploads/images/home-test.webp',original_name:'Home test image'}]}}));
-        await tab.locator('[data-home-pick]').click();
+        // 1.4.2 : champ image commun (adresse tapée, import, médiathèque).
+        await tab.getByRole('button',{name:'Choisir dans la médiathèque',exact:true}).click();
         await tab.getByRole('button',{name:'Choisir Home test image',exact:true}).click();
         assert.equal(await tab.locator('[name=image_path]').inputValue(),'var/uploads/images/home-test.webp');
-        await tab.locator('[data-home-clear]').click();
+        assert.equal(await tab.getByRole('button',{name:'Importer depuis mon ordinateur',exact:true}).count(),1,'Upload button next to the image field');
+        await tab.getByRole('button',{name:'Retirer l’image',exact:true}).click();
         assert.equal(await tab.locator('[name=image_path]').inputValue(),'');
+        await tab.locator('[name=image_path]').fill('var/uploads/images/typed.webp');
+        assert.equal(await tab.locator('[name=image_path]').inputValue(),'var/uploads/images/typed.webp','Image path can still be typed');
+        await tab.locator('[name=image_path]').fill('');
         await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
         assert.equal(await tab.locator('[data-home-order-item] >> text=Draft browser edit').count(), 1, 'Edited title appears back on the overview');
 

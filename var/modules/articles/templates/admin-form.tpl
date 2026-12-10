@@ -91,7 +91,7 @@
             <small>{{ articles_field_author_help }}</small>
         </label>
         <label class="form-grid-wide">{{ articles_field_featured_image }}
-            <input type="text" name="featured_image" value="{{ articles_featured_image_value }}" maxlength="500" placeholder="var/uploads/images/image.webp" />
+            <input type="text" name="featured_image" value="{{ articles_featured_image_value }}" maxlength="500" placeholder="var/uploads/images/image.webp" data-p3-image-field />
             <small>{{ articles_field_featured_image_help }}</small>
         </label>
         <label class="form-grid-wide">{{ articles_field_share_media }}

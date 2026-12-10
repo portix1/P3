@@ -167,11 +167,6 @@ if ($homeView==='settings') {
     }
     if ($stickySection!==null) { $section=$stickySection+$section; }
     $id=(int)$section['id'];
-    $images=[''=>$t('home_no_image')];
-    if ($homeRepository->installed('media_items')) { foreach ($database->connection()->query("SELECT public_path,original_name FROM media_items WHERE family='image' ORDER BY id DESC") as $image) {
-        if (Image::path($image['public_path'])!=='') { $images[$image['public_path']]=$image['original_name']; }
-    } }
-    if ($section['image_path']!=='' && !isset($images[$section['image_path']])) { $images[$section['image_path']]=$section['image_path']; }
     $kindHelp=['articles'=>$t('home_kind_help_articles'),'latest'=>$t('home_kind_help_latest'),'news'=>$t('home_kind_help_news'),'affiliation'=>$t('home_kind_help_affiliation'),'text'=>$t('home_kind_help_text')];
 
     $html.='<p><a class="button-quiet" href="Admin-home.html">'.$e($t('home_back')).'</a></p>';
@@ -192,9 +187,9 @@ if ($homeView==='settings') {
 
     $html.='<fieldset class="form-grid"><legend>'.$e($t('home_layout')).'</legend>';
     $html.=$select('home_layout','layout',['feature'=>$t('home_feature'),'category'=>$t('home_category_layout'),'cards'=>$t('home_cards'),'text'=>$t('home_text_layout')],$section['layout']);
-    $html.=$select('home_image','image_path',$images,$section['image_path']);
-    $html.='<div class="home-image-controls"><img data-home-image-preview alt=""'.($section['image_path']!==''?' src="'.$e($section['image_path']).'"':' hidden').'><button type="button" data-home-pick>'.$e($t('home_pick')).'</button><button type="button" data-home-clear>'.$e($t('home_remove_image')).'</button></div>';
-    if (\Portix\Media\MediaBridge::active()) { $html.='<label>'.$e($t('home_upload')).'<input type="file" name="home_image" accept="image/jpeg,image/png,image/webp"></label>'; }
+    // 1.4.2 : champ image commun du back-office (adresse, import, médiathèque) ;
+    // une zone de l'accueil n'accepte que les images du site (vignette générée).
+    $html.=$input('home_image','image_path',(string)$section['image_path'],'text','maxlength="500" placeholder="var/uploads/images/image.webp" data-p3-image-field data-p3-image-local="1"');
     $html.=$input('home_alt','image_alt',$section['image_alt'],'text','maxlength="300"');
     $html.='<p>'.$e($t('home_image_help')).'</p>';
     $html.='<label class="form-grid-wide">'.$e($t('home_body')).'<textarea name="body" maxlength="10000" rows="4">'.$e($section['body']).'</textarea></label>';
@@ -211,7 +206,7 @@ if ($homeView==='settings') {
         // must not block the save form above's native validation (precedent: Sécurité → Rollback).
         $html.='<details class="home-delete"><summary>'.$e($t('home_delete')).'</summary><form method="post" action="Admin-home.html">'.$csrf.'<input type="hidden" name="id" value="'.$id.'"><p><label><input type="checkbox" name="confirm_delete" value="1" required> '.$e($t('home_delete_confirm')).'</label></p><button class="button-danger" name="home_action" value="delete">'.$e($t('home_delete_forever')).'</button></form></details>';
     }
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.2.0" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.0">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.2.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.2">';
 } else {
     $sections=$homeRepository->sections(true);
     $shown=array_map('intval',array_column($homeRepository->selection($homeSettings,time(),true),'id'));
@@ -255,7 +250,7 @@ if ($homeView==='settings') {
         $html.='</ul>';
     }
     $html.='<button type="submit" title="'.$e($t('home_order_save')).'">'.$e($t('home_order_save')).'</button></form>';
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.2.0" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.0">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.2.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.2">';
 }
 $template->set('home_admin_html',\Portix\View\Html::trusted($html));
 $template->setSlot('main',__DIR__.'/templates/admin.tpl');

@@ -130,6 +130,7 @@ final class SettingsForm
                 'is_select' => in_array($definition->type, ['choice', 'theme'], true) ? '1' : '',
                 'is_toggle' => $definition->type === 'toggle' ? '1' : '',
                 'is_choices' => $definition->type === 'choices' ? '1' : '',
+                'is_image' => $definition->type === 'image' ? '1' : '',
                 'is_input' => in_array($definition->type, ['choice', 'choices', 'theme', 'textarea', 'toggle'], true) ? '' : '1',
                 'options' => $options,
                 'error' => $errors[$definition->name] ?? '',

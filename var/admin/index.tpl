@@ -11,9 +11,27 @@
 <script src="var/modules/articles/article-autosave.js?v={{ asset_version }}" defer></script>
 <script src="var/editor/portix-editor.js?v={{ asset_version }}&amp;media=4" defer></script>
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
+<script src="var/admin/image-field.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=3" defer></script>
 </head>
 <body class="{{ admin_area_class }}" data-portix-media="{{ media_enabled }}" data-media-csrf="{{ csrf_token }}"
+    data-image-field-upload="{{ image_field_upload }}"
+    data-image-field-library="{{ image_field_library }}"
+    data-image-field-clear="{{ image_field_clear }}"
+    data-image-field-uploading="{{ image_field_uploading }}"
+    data-image-field-uploaded="{{ image_field_uploaded }}"
+    data-image-field-picked="{{ image_field_picked }}"
+    data-image-field-refused="{{ image_field_refused }}"
+    data-image-field-unavailable="{{ image_field_unavailable }}"
+    data-image-field-dialog-title="{{ image_field_dialog_title }}"
+    data-image-field-search="{{ image_field_search }}"
+    data-image-field-choose="{{ image_field_choose }}"
+    data-image-field-loading="{{ image_field_loading }}"
+    data-image-field-select="{{ image_field_select }}"
+    data-image-field-empty="{{ image_field_empty }}"
+    data-image-field-close="{{ image_field_close }}"
+    data-image-field-hint="{{ image_field_hint }}"
+    data-image-field-hint-local="{{ image_field_hint_local }}"
     data-editor-invalid-image-format="{{ editor_invalid_image_format }}"
     data-editor-image-too-large="{{ editor_image_too_large }}"
     data-editor-incomplete-form="{{ editor_incomplete_form }}"
