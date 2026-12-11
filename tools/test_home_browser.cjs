@@ -167,8 +167,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
           // 1.4.3 (lot 2) : « Que voulez-vous faire ? », tâches selon le rôle.
           assert.equal(await tab.locator('main h1').textContent(), 'Que voulez-vous faire ?');
           const tasks = await tab.locator('main .home-tasks .management-card strong').allTextContents();
-          assert.equal(tasks[0], 'Écrire un article', actor + ' starts with writing');
-          assert(tasks.length <= 6, 'At most six visible tasks');
+          assert.equal(tasks[0], actor === 'admin' ? 'Régler le site pas à pas' : 'Écrire un article', actor + ' starts with the guide (administrators) or writing');
+          assert(tasks.length <= 7, 'At most seven visible tasks (1.4.4)');
           assert.equal(tasks.includes('Inviter quelqu’un'), actor === 'admin', 'Only administrators are offered to invite');
           assert.equal(await tab.locator('main details.home-more-tasks').count(), actor === 'admin' ? 1 : 0, 'Other tasks folded for administrators');
           assert.equal(await tab.locator('main a[href="Admin-writing.html"], main a[href="Admin-configuration.html"]').count(), 0, 'Spaces leave the home screen');
