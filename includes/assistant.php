@@ -150,7 +150,15 @@ $assistantCheck = static function (\Portix\Configuration\SettingsPanel $panel, a
     }
     return $messages;
 };
-$assistantTitle = static fn (\Portix\Configuration\SettingsPanel $panel): string => $assistantText($panel->titleKey, $panel->id);
+// 1.4.3 (demande de Marc du 11 décembre 2026) : un écran dont la page figure au menu porte le même nom.
+$assistantMenuLabels = [];
+foreach (\Portix\Navigation\AdminNavigation::taskCatalog() as $assistantArea) {
+    foreach ($assistantArea as $assistantUrl => [, $assistantLabelKey]) {
+        $assistantMenuLabels[$assistantUrl] = $translator->text($assistantLabelKey, '');
+    }
+}
+$assistantTitle = static fn (\Portix\Configuration\SettingsPanel $panel): string => ($assistantMenuLabels[$panel->action] ?? '') !== ''
+    ? $assistantMenuLabels[$panel->action] : $assistantText($panel->titleKey, $panel->id);
 $assistantStepNumbers = [];
 foreach ($assistantRoute as $assistantIndex => $assistantStep) { $assistantStepNumbers[$assistantStep->id] = $assistantIndex + 1; }
 $assistantMessage = '';

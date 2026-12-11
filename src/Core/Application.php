@@ -294,6 +294,9 @@ final class Application
         if (!$isAdministrationRequest) {
             $html = \Portix\Seo\PageMetadata::withSocialTags($html, (string) @file_get_contents($templateFile), $socialTags);
         }
+        if ($isAdministrationRequest) {
+            $html = \Portix\Navigation\AdminNavigation::withPageHeading($html, (string) $template->get('ux_page_heading', ''));
+        }
         echo \Portix\Media\MediaBridge::versionHtml($html);
     }
 

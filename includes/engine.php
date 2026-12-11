@@ -550,6 +550,10 @@ if ($route === 'Admin') {
                 $activeArea = $section;
                 $activeEntry = $entry['name'];
             }
+            // 1.4.3 : la page principale d'une fonction porte le libellé du menu comme titre.
+            if ($entry['url'] === implode('-', $argument) . '.html' && in_array($request->method(), ['GET', 'HEAD'], true)) {
+                $template->set('ux_page_heading', $entry['name']);
+            }
         }
     }
     $breadcrumbGroup = null;

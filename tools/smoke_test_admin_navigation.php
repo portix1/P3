@@ -178,6 +178,12 @@ try {
     }
     navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], ['Admin', 'config', 'themes'], 'GET'), 'Les autres pages de Configuration restent fermées en lecture');
 
+    // Titre de page = libellé du menu (1.4.3) : seul le premier <h1> du contenu change, attributs gardés.
+    $page = '<header><h1>P3</h1></header><main class="admin-content" id="admin-content"><h1 data-admin-icon="activity">Diagnostics</h1><h1>Autre</h1></main>';
+    $titled = AdminNavigation::withPageHeading($page, 'Voir la santé du site & <test>');
+    navigationCheck(str_contains($titled, '<h1 data-admin-icon="activity">Voir la santé du site &amp; &lt;test&gt;</h1>'), 'Titre remplacé et échappé, attributs gardés');
+    navigationCheck(str_contains($titled, '<header><h1>P3</h1></header>') && str_contains($titled, '<h1>Autre</h1>'), 'Seul le premier titre du contenu change');
+    navigationCheck(AdminNavigation::withPageHeading($page, '') === $page && AdminNavigation::withPageHeading('<h1>X</h1>', 'Y') === '<h1>X</h1>', 'Rien ne change sans libellé ni zone de contenu');
     // Tâches de l'accueil : selon le rôle et les fonctions actives.
     $adminTasks = array_column(AdminNavigation::tasks($sections, true, $translator), 'url');
     navigationCheck(array_slice($adminTasks, 0, 2) === ['Admin-articles-new.html', 'Admin-news-new.html'], 'Écrire vient en premier');

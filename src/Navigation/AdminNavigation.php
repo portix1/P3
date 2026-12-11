@@ -335,6 +335,31 @@ final class AdminNavigation
         return $tasks;
     }
 
+    /**
+     * Titre de page aligné sur le libellé du menu (demande de Marc du 11 décembre 2026) : sur la page
+     * principale d'une fonction du menu, le premier titre <h1> du contenu prend le libellé du menu.
+     * Les sous-pages (fiche, formulaire de modification…) gardent leur propre titre.
+     */
+    public static function withPageHeading(string $html, string $heading): string
+    {
+        if ($heading === '') {
+            return $html;
+        }
+        $main = strpos($html, 'id="admin-content"');
+        if ($main === false) {
+            return $html;
+        }
+        if (preg_match('~<h1\b[^>]*>~', $html, $open, PREG_OFFSET_CAPTURE, $main) !== 1) {
+            return $html;
+        }
+        $start = $open[0][1] + strlen($open[0][0]);
+        $end = strpos($html, '</h1>', $start);
+        if ($end === false) {
+            return $html;
+        }
+        return substr($html, 0, $start) . htmlspecialchars($heading, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . substr($html, $end);
+    }
+
     /** Regroupe l'inventaire d'un espace par tâche, sans changer les adresses des fonctions. */
     public static function workspaceGroups(array $entries, array $arguments, string $area): array
     {
