@@ -872,6 +872,7 @@ $_LANG['modules_retained_section'] = 'Retained data';
 $_LANG['modules_retained_empty'] = 'No retained data from removed modules.';
 $_LANG['modules_see_retained'] = 'See retained data';
 $_LANG['modules_bundled_locked'] = 'Engine modules always stay enabled.';
+$_LANG['modules_bundled_disabled_help'] = 'This engine module should stay active: turn it back on.';
 $_LANG['modules_removed_title'] = 'Module removed';
 $_LANG['modules_detail_uninstall_heading'] = 'Remove this module';
 $_LANG['modules_detail_uninstall_help'] = 'The module will be removed from the site. You will then choose what happens to its data.';

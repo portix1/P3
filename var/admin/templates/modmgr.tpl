@@ -38,6 +38,7 @@
 <div class="module-identity">
 <strong>{{ engine_module.name }}</strong>
 <small class="module-version">{{ modules_version_label }} {{ engine_module.version }}</small>
+{% if engine_module.enabled == "0" %}<form action="Admin-config-modules.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="module_action" value="enable" /><input type="hidden" name="prefix" value="{{ engine_module.prefix }}" /><small>{{ modules_bundled_disabled_help }}</small> <button type="submit" class="button-enable">{{ modules_enable }}</button></form>{% endif %}
 {% if engine_module.update_url %}<a href="{{ engine_module.update_url }}">{{ extension_updates_download }} {{ engine_module.update_version }}</a>{% endif %}
 </div>
 </div>

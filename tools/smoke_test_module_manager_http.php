@@ -143,6 +143,16 @@ try {
         $check((int) ($repos->modules()->findByPrefix($bundled)['enabled'] ?? 0) === $before, 'Module livré « ' . $bundled . ' » désactivé par POST direct.');
     }
     $check($tableExists(), 'Des données ont disparu après une tentative sur un module livré.');
+    // 1.4.3 : un module du moteur trouvé désactivé (copie de données, site ancien) se réactive,
+    // avec un bouton sur l'aperçu ; il ne se désactive toujours pas.
+    $pdo->exec("UPDATE modules SET enabled = 0 WHERE prefix = 'home'");
+    $overview = $page()[1];
+    $check(str_contains($overview, 'name="prefix" value="home"') && str_contains($overview, 'value="enable"'), 'Bouton « Activer » absent pour un module du moteur désactivé.');
+    $check(!str_contains($overview, 'name="prefix" value="articles"'), 'Bouton proposé pour un module du moteur déjà actif.');
+    $post(['module_action' => 'enable', 'prefix' => 'home']);
+    $check((int) ($repos->modules()->findByPrefix('home')['enabled'] ?? 0) === 1, 'Module du moteur désactivé non réactivable.');
+    $post(['module_action' => 'disable', 'prefix' => 'home']);
+    $check((int) ($repos->modules()->findByPrefix('home')['enabled'] ?? 0) === 1, 'Module du moteur désactivé après réactivation.');
     $check(!str_contains($post(['module_action' => 'uninstall', 'prefix' => 'articles'])[1], 'name="data" value="erase"'), 'Écran de désinstallation proposé pour un module livré.');
 
     // 3. Désinstaller : un seul écran de confirmation avec le choix du sort des données, sans rien toucher.

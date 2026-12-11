@@ -80,9 +80,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $renderView = 'module';
             $renderPrefix = $prefix;
-            if (ModuleManifest::isBundled($prefix)) {
-                // Les modules du moteur n'ont plus de bouton d'activation dans l'interface ;
-                // ce contrôle empêche aussi un POST direct de les désactiver.
+            if (ModuleManifest::isBundled($prefix) && $action === 'disable') {
+                // Les modules du moteur restent actifs : ce contrôle empêche aussi un POST direct
+                // de les désactiver. 1.4.3 : un module du moteur trouvé désactivé (site ancien,
+                // copie de données) peut être réactivé, sinon il restait bloqué sans bouton.
                 throw new RuntimeException($translator->text('modules_bundled_locked'));
             }
             $modulesDatabase->setEnabled($prefix, $action === 'enable');

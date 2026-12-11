@@ -872,6 +872,7 @@ $_LANG['modules_retained_section'] = 'Données conservées';
 $_LANG['modules_retained_empty'] = 'Aucune donnée conservée de module retiré.';
 $_LANG['modules_see_retained'] = 'Voir les données conservées';
 $_LANG['modules_bundled_locked'] = 'Les modules du moteur restent toujours actifs.';
+$_LANG['modules_bundled_disabled_help'] = 'Ce module du moteur devrait rester actif : réactivez-le.';
 $_LANG['modules_removed_title'] = 'Module retiré';
 $_LANG['modules_detail_uninstall_heading'] = 'Retirer ce module';
 $_LANG['modules_detail_uninstall_help'] = 'Le module sera retiré du site. Vous choisirez ensuite ce qu’il advient de ses données.';
