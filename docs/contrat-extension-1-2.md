@@ -25,7 +25,7 @@ Ne pas confondre avec l'élément `<Settings>` déjà existant, qui liste les **
 | `id` | identifiant local (`a-z`, chiffres, tiret bas). L'identifiant complet est `<préfixe>_<id>` (par exemple `insights_audience`) |
 | `kind` | `settings` (des champs que P3 génère, c'est le défaut) ou `editor` (un écran propre au module, que l'assistant ne remplace pas : il l'explique et y renvoie) |
 | `file` | fichier de réglages où écrire (`settings` seulement). Par défaut le préfixe du module ; il doit faire partie des fichiers que le module possède |
-| `page` | page complète du module (`Admin-….html`), vers laquelle l'assistant renvoie par « Voir tous les réglages » ; obligatoire pour `editor` |
+| `page` | page complète du module (`Admin-….html`), vers laquelle renvoie le bouton « Ouvrir la page » d'un écran d'information ; obligatoire pour `editor` (depuis 1.4.3, « Voir tous les réglages » reste dans l'assistant) |
 | `store` | facultatif : fichier PHP du module (`src/….php`) qui lit et écrit les réglages quand ils ne sont pas dans un fichier `var/sys/*.json` (base de données…). Il retourne `['read' => fn (PDO $pdo, string $root): array, 'write' => fn (PDO $pdo, string $root, array $valeurs): void, 'validate' => fn (array $valeurs): array]` ; `validate`, facultatif, rend les erreurs par nom de champ (clés de message) avant toute écriture. Exemples : Accueil et Partage social |
 | `icon`, `order` | icône ; ordre de l'assistant. Ordre de mise en route : identité 10, apparence 20, modules 30, messagerie 40, modules livrés 110 à 170, autres modules 180 et suivants (défaut), référencement 190, personnes 300, santé 400, mises à jour 410 |
 

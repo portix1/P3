@@ -123,7 +123,7 @@ Tout est dans `src/`, `includes/` et `var/admin/` : la règle permanente sur les
 - Récapitulatif : seuls les réglages dont la réponse diffère de la valeur en cours. Un seul réglage changé donne une seule ligne.
 - Enregistrement : `PortixSecurity::requireIntervention()` au moment du POST du récapitulatif, et pas avant. Le mot de passe est demandé dans le pied de ce même écran. Le journal reçoit `config_wizard.applied` avec la liste des réglages touchés.
 - Les écrans `action` (invitations, e-mail d'essai) agissent immédiatement et le disent : un e-mail envoyé ne s'annule pas. Ils ne demandent pas le mode intervention, pas plus que les mêmes actions ailleurs dans l'administration.
-- Les pages de Configuration gagnent un lien « Me guider » vers l'écran d'assistant du même panneau, et chaque écran d'assistant un lien « Voir tous les réglages » vers la page. Les deux sens, pour que l'assistant ne soit jamais un passage obligé.
+- Les pages de Configuration gagnent un lien « Me guider » vers l'écran d'assistant du même panneau, et chaque écran d'assistant un lien « Voir tous les réglages » (depuis 1.4.3 : une page de l'assistant qui liste tous les réglages, sans en sortir ; décision de Marc du 11 décembre 2026). Les deux sens, pour que l'assistant ne soit jamais un passage obligé.
 
 ## 9. Pièges relevés dans le code existant
 

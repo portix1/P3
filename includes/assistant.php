@@ -268,6 +268,57 @@ if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
     return;
 }
 
+if ($assistantScreen === 'all') {
+    // 1.4.3 (demande de Marc du 11 décembre 2026) : « Voir tous les réglages » montre vraiment tous les
+    // réglages, sans quitter l'assistant. Une réponse saisie mais pas encore enregistrée est signalée.
+    $assistantEmpty = $assistantText('assistant_empty_value');
+    $assistantReturn = (string) ($_GET['retour'] ?? '');
+    if (SettingsCatalog::find($assistantSteps, $assistantReturn) === null) {
+        $assistantReturn = '';
+    }
+    foreach ($assistantSteps as $assistantPanel) {
+        $assistantConfig = $assistantCurrent($assistantPanel);
+        $assistantPending = $assistantState->answersFor($assistantPanel->id);
+        $assistantItems = [];
+        foreach ($assistantPanel->settings as $assistantSetting) {
+            $assistantSaved = SettingsForm::currentValue($assistantSetting, $assistantConfig);
+            $assistantSaved = is_bool($assistantSaved) ? ($assistantSaved ? '1' : '0') : (string) $assistantSaved;
+            $assistantHasPending = array_key_exists($assistantSetting->name, $assistantPending);
+            $assistantValue = $assistantHasPending ? (string) $assistantPending[$assistantSetting->name] : $assistantSaved;
+            if ($assistantSetting->type === 'toggle') {
+                $assistantValue = in_array(strtolower($assistantValue), ['1', 'on', 'true', 'yes'], true) ? '1' : '0';
+                $assistantDisplay = $assistantValue === '1' ? $assistantText('assistant_yes') : $assistantText('assistant_no');
+            } elseif (in_array($assistantSetting->type, ['choice', 'choices'], true) && is_array($assistantSetting->options)) {
+                $assistantLabels = array_map(static fn (string $item): string => $assistantForm->text($assistantSetting->textKey('option_' . $item), $item), SettingsForm::split($assistantValue));
+                $assistantDisplay = $assistantLabels === [] ? $assistantEmpty : implode(', ', $assistantLabels);
+            } else {
+                $assistantDisplay = $assistantValue === '' ? $assistantEmpty : $assistantValue;
+            }
+            $assistantItems[] = [
+                'label' => $assistantForm->text($assistantSetting->textKey('label'), $assistantSetting->name),
+                'value' => $assistantDisplay,
+                'pending' => $assistantHasPending && $assistantValue !== $assistantSaved ? '1' : '',
+            ];
+        }
+        $template->addRow('all_sections', [
+            'title' => $assistantTitle($assistantPanel),
+            'url' => 'Admin-assistant-' . $assistantPanel->id . '.html',
+            'items' => $assistantItems,
+        ]);
+    }
+    $template->setSlot('main', './var/admin/templates/assistant-all.tpl');
+    $template->set('all_title', $assistantText('assistant_all_settings'));
+    $template->set('all_intro', $assistantText('assistant_all_intro'));
+    $template->set('all_pending', $assistantText('assistant_all_pending'));
+    $template->set('all_edit', $assistantText('assistant_all_edit'));
+    $template->set('all_return_url', $assistantReturn !== '' ? 'Admin-assistant-' . $assistantReturn . '.html' : '');
+    $template->set('all_return_label', $assistantText('assistant_all_return'));
+    $template->set('all_summary_url', ConfigurationAssistant::SUMMARY !== '' ? 'Admin-assistant-' . ConfigurationAssistant::SUMMARY . '.html' : '');
+    $template->set('all_has_pending', $assistantState->hasAnswers() ? '1' : '');
+    $template->set('all_summary_label', $assistantText('assistant_summary_link'));
+    return;
+}
+
 if ($assistantScreen === 'handover') {
     // Fiche de passation : lecture seule des réglages en cours, sans mot de passe ni donnée privée.
     $assistantEmpty = $assistantText('assistant_empty_value');
@@ -430,10 +481,11 @@ $template->set('assistant_skip_url', 'Admin-assistant-' . $assistantNext . '.htm
 $template->set('assistant_previous_label', $assistantText('assistant_previous'));
 $template->set('assistant_previous_url', $assistantPrevious !== '' ? 'Admin-assistant-' . $assistantPrevious . '.html' : 'Admin-assistant.html');
 $template->set('assistant_all_label', $assistantText('assistant_all_settings'));
-$template->set('assistant_all_url', $assistantPanel->action);
+$template->set('assistant_all_url', 'Admin-assistant-all.html?retour=' . rawurlencode($assistantPanel->id));
 $template->set('assistant_is_dedicated', $assistantIsDedicated ? '1' : '');
 $template->set('assistant_dedicated_help', $assistantText('assistant_dedicated_help'));
 $template->set('assistant_dedicated_open', $assistantText('assistant_dedicated_open'));
 $template->set('assistant_continue_label', $assistantText($assistantInfoText !== '' ? 'assistant_continue_plain' : 'assistant_continue_next'));
-$template->set('assistant_has_all_url', $assistantPanel->action !== '' ? '1' : '');
+$template->set('assistant_has_all_url', '1');
+$template->set('assistant_page_url', $assistantPanel->action);
 $template->set('assistant_kept_note', $assistantState->answersFor($assistantPanel->id) !== [] ? $assistantText('assistant_kept') : '');

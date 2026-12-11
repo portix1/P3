@@ -1120,3 +1120,5 @@ input[type="submit"]:hover,
 .home-status-item.is-update .home-status-state{background:#fff4dc;color:#7a4b00;font-weight:600}
 .home-status-item.is-unknown .home-status-state{background:#eef0f3;color:#4a525b}
 .home-status p{margin:0;font-size:.92rem}
+.assistant-all-section h2{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.assistant-pending{color:#7a4b00;font-weight:600}

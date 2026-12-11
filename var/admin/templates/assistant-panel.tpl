@@ -8,7 +8,7 @@
 {% endfor %}</tbody></table>{% endif %}
 {% if assistant_can_check %}<form action="Admin-assistant-{{ assistant_panel_id }}.html" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button type="submit" name="assistant_action" value="check" data-admin-icon="circle-check">{{ assistant_check_label }}</button></form>{% endif %}
 <div class="form-actions"><a class="button-link" href="{{ assistant_skip_url }}">{{ assistant_continue_label }}</a>
-<a class="button-link" href="{{ assistant_all_url }}">{{ assistant_dedicated_open }}</a>
+<a class="button-link" href="{{ assistant_page_url }}">{{ assistant_dedicated_open }}</a>
 <a class="button-link" href="{{ assistant_previous_url }}">{{ assistant_previous_label }}</a>
 <a class="button-link" href="Admin-assistant.html">{{ assistant_back_to_list }}</a></div>
 {% else %}
