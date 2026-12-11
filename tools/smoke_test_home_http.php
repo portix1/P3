@@ -211,23 +211,26 @@ try {
         } else {
             $check($configArea[0]===403, 'Only administrators enter Configuration');
         }
-        $check(str_contains($configArea[1], 'href="Admin-home-settings.html"')===($actor==='admin'), 'Only administrators find Home settings in Configuration');
+        // 1.4.3 : Configuration est regroupée par tâche ; les réglages de l'accueil, le menu et le bas de page sont dans « Changer l'apparence ».
+        $check(str_contains($configArea[1], 'href="Admin-configuration-appearance.html"')===($actor==='admin'), 'Only administrators find the appearance group in Configuration');
+        $appearance=$request('/Admin-configuration-appearance.html','GET','',$headers);
+        $check(str_contains($appearance[1], 'href="Admin-home-settings.html"')===($actor==='admin'), 'Only administrators find Home settings in Configuration');
         $management=$request('/Admin-management.html','GET','',$headers);
         $check($management[0]===($actor==='admin'?200:403), 'Only administrators enter Administration');
-        $check(str_contains($management[1], 'href="Admin-management-module-home.html"')===($actor==='admin'), 'Only administrators find Home composition and report in Administration');
-        $check(str_contains($configArea[1], 'href="Admin-menu.html"')===($actor==='admin'),
+        $check(str_contains($management[1], 'href="Admin-management-home.html"')===($actor==='admin'), 'Only administrators find Home composition and report in Administration');
+        $check(str_contains($appearance[1], 'href="Admin-menu.html"')===($actor==='admin'),
             'Main menu appears only in Configuration for administrators');
-        $check(str_contains($configArea[1], 'href="Admin-footer.html"')===($actor==='admin'),
+        $check(str_contains($appearance[1], 'href="Admin-footer.html"')===($actor==='admin'),
             'Footer menu appears only in Configuration for administrators');
         $check(!str_contains($management[1], 'href="Admin-menu.html"'),
             'Main menu absent from Administration');
         $check(!str_contains($management[1], 'href="Admin-footer.html"'),
             'Footer menu absent from Administration');
-        foreach (['Admin-configuration-site.html', 'Admin-configuration-module-safety.html'] as $entry) {
+        foreach (['Admin-configuration-site.html', 'Admin-configuration-features.html'] as $entry) {
             $check(str_contains($configArea[1], 'href="' . $entry . '"') === ($actor === 'admin'), 'Configuration entry: '.$entry);
             $check(!str_contains($management[1], 'href="' . $entry . '"'), 'Entry absent from Administration: '.$entry);
         }
-        foreach (['Admin-management-module-home.html', 'Admin-configuration-module-safety.html', 'Admin-configuration-site.html', 'Admin-management-module-articles.html'] as $menuRoute) {
+        foreach (['Admin-management-home.html', 'Admin-configuration-features.html', 'Admin-configuration-site.html', 'Admin-management-articles.html'] as $menuRoute) {
             $menu = $request('/' . $menuRoute, 'GET', '', $headers);
             $check($menu[0] === ($actor === 'admin' ? 200 : 403), 'Configuration menu permissions: ' . $menuRoute);
             $posted = $request('/' . $menuRoute, 'POST', '{}', [...$headers, 'Accept: application/json']);
@@ -235,27 +238,27 @@ try {
             $check($request('/' . $menuRoute)[0] === 403, 'Anonymous configuration menu refused');
         }
         if ($actor === 'admin') {
-            $check(substr_count($management[1], 'href="Admin-management-module-articles.html"') === 2, 'Article group appears once on page and once in sidebar');
+            $check(substr_count($management[1], 'href="Admin-management-articles.html"') === 2, 'Article group appears once on page and once in sidebar');
             $check(!str_contains($management[1], 'href="Admin-articles-categories.html"'), 'Category leaf is hidden from workspace root');
-            $articleMenu = $request('/Admin-management-module-articles.html', 'GET', '', $headers);
-            $check(str_contains($articleMenu[1], '<h1>Gestion des articles</h1>'), 'Article management menu title');
+            $articleMenu = $request('/Admin-management-articles.html', 'GET', '', $headers);
+            $check(str_contains($articleMenu[1], '<h1>Organiser les articles</h1>'), 'Article management menu title');
             foreach (['categories', 'series', 'order'] as $action) {
                 $check(str_contains($articleMenu[1], 'href="Admin-articles-' . $action . '.html"'), 'Existing article action linked: ' . $action);
                 $leaf = $request('/Admin-articles-' . $action . '.html', 'GET', '', $headers);
-                $check($leaf[0] === 200 && str_contains($leaf[1], 'href="Admin-management-module-articles.html"'), 'Article leaf returns to group: ' . $action);
+                $check($leaf[0] === 200 && str_contains($leaf[1], 'href="Admin-management-articles.html"'), 'Article leaf returns to group: ' . $action);
             }
             $check($request('/Admin-management-module-missing.html', 'GET', '', $headers)[0] === 404, 'Unknown management menu returns 404');
         }
         if ($actor === 'admin') {
-            $menu = $request('/Admin-management-module-home.html', 'GET', '', $headers);
+            $menu = $request('/Admin-management-home.html', 'GET', '', $headers);
             $document = new DOMDocument();
             @$document->loadHTML($menu[1]);
             $xpath = new DOMXPath($document);
             $cards = $xpath->query('//main//a[contains(@class,"management-card")]');
             $labels = [];
             foreach ($cards as $card) { $labels[] = trim($card->textContent); }
-            $check($labels === ['Composer l’accueil', 'Résultats de l’accueil'], 'Home management menu exposes composition and results');
-            $sidebar = $xpath->query('//aside//a[contains(@href,"Admin-management-module-home")]');
+            $check($labels === ['Composer l’accueil', 'Voir les résultats de l’accueil'], 'Home management menu exposes composition and results');
+            $sidebar = $xpath->query('//aside//a[contains(@href,"Admin-management-home.html")]');
             $check($sidebar->length === 1, 'Home appears once in the Administration sidebar');
             $check($request('/Admin-configuration-module-missing.html', 'GET', '', $headers)[0] === 404,
                 'Unknown configuration module is not a menu');

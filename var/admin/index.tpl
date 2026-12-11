@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light" />
 <base href="{{ base_url }}/" />
-<title>{% if can_access_admin != "1" %}{{ admin_login_required }}{% else %}{% if ux_breadcrumb_leaf %}{{ ux_breadcrumb_leaf }}{% else %}{% if ux_active_label %}{{ ux_active_label }}{% else %}{{ ui_dashboard }}{% endif %}{% endif %}{% endif %} — {{ title }}</title>
+<title>{% if can_access_admin != "1" %}{{ admin_login_required }}{% else %}{% if ux_breadcrumb_leaf %}{{ ux_breadcrumb_leaf }}{% else %}{% if ux_active_label %}{{ ux_active_label }}{% else %}{{ ui_admin_home }}{% endif %}{% endif %}{% endif %} — {{ title }}</title>
 <link rel="stylesheet" href="var/admin/style.css?v={{ asset_version }}" media="screen" />
 <link rel="stylesheet" href="var/admin/icons.css?v={{ asset_version }}&amp;icons=3" media="screen" />
 <script src="var/modules/articles/article-autosave.js?v={{ asset_version }}" defer></script>
@@ -178,7 +178,7 @@
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="{{ ui_admin_navigation }}">
         <nav>
             <ul class="admin-nav">
-                <li><a class="{{ ux_home_current }}"{% if ux_home_current == "is-current" %} aria-current="page"{% endif %} href="Admin.html" data-admin-icon="layout-dashboard">{{ ui_dashboard }}</a></li>
+                <li><a class="{{ ux_home_current }}"{% if ux_home_current == "is-current" %} aria-current="page"{% endif %} href="Admin.html" data-admin-icon="layout-dashboard">{{ ui_admin_home }}</a></li>
             </ul>
             {% if ux_show_writing == "1" %}
             <p class="nav-heading">{{ ux_writing }}</p>
@@ -221,7 +221,7 @@
         </div>
         {% endif %}
         {% if ux_active_area %}
-        <nav class="ux-breadcrumb" aria-label="{{ ui_breadcrumb }}"><a href="Admin.html">{{ ui_dashboard }}</a><span aria-hidden="true">›</span><a href="Admin-{{ ux_active_area }}.html">{{ ux_active_label }}</a>{% if ux_breadcrumb_group_url %}<span aria-hidden="true">›</span><a href="{{ ux_breadcrumb_group_url }}">{{ ux_breadcrumb_group_label }}</a>{% endif %}{% if ux_breadcrumb_leaf %}<span aria-hidden="true">›</span><span>{{ ux_breadcrumb_leaf }}</span>{% endif %}</nav>
+        <nav class="ux-breadcrumb" aria-label="{{ ui_breadcrumb }}"><a href="Admin.html">{{ ui_admin_home }}</a><span aria-hidden="true">›</span><a href="Admin-{{ ux_active_area }}.html">{{ ux_active_label }}</a>{% if ux_breadcrumb_group_url %}<span aria-hidden="true">›</span><a href="{{ ux_breadcrumb_group_url }}">{{ ux_breadcrumb_group_label }}</a>{% endif %}{% if ux_breadcrumb_leaf %}<span aria-hidden="true">›</span><span>{{ ux_breadcrumb_leaf }}</span>{% endif %}</nav>
         {% endif %}
         {% slot main %}
     </main>

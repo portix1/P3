@@ -1,6 +1,6 @@
 # Guide de l’administrateur P3
 
-Connectez-vous à `login.html` avec votre identifiant ou votre adresse e-mail. Le **Tableau de bord** donne accès aux trois espaces.
+Connectez-vous à `login.html` avec votre identifiant ou votre adresse e-mail. L’accueil de l’administration demande **« Que voulez-vous faire ? »** : six tâches courantes, puis « Autres tâches » (P3 1.4.3). Un encart **À faire** signale les articles à relire et les améliorations disponibles. La version, les fonctions et le thème sont dans **Santé du site** (Configuration → Entretenir le site). Les trois espaces restent accessibles par les boutons du haut ; leurs menus sont rangés par tâche : Administration (Les personnes, Organiser les articles, Composer l’accueil, Suivre le site, Proposer des produits et des fichiers) et Configuration (Régler le site, Changer l’apparence, Régler les fonctions, Entretenir le site).
 
 | Espace | Où intervenir |
 | --- | --- |
@@ -42,7 +42,7 @@ Depuis la 1.4.0, on se connecte avec son identifiant **ou** son adresse e-mail (
 
 Certaines actions peuvent abîmer le site. Pour les faire, ouvrez le **Mode intervention** et ressaisissez votre mot de passe : le mode reste ouvert 15 minutes, un bandeau rouge rappelle le temps restant, et **Quitter** le referme tout de suite. Il se referme aussi à la déconnexion et au changement de mot de passe. L’ouverture et la fermeture sont inscrites dans le journal d’audit. Il n’y a pas de super-administrateur : tout administrateur peut ouvrir le mode.
 
-**Toutes les pages de la Configuration** sont derrière le mode intervention : le tableau de la Configuration, l’identité du site, les modules, les thèmes, les mises à jour, le référencement, les e-mails, les diagnostics, la Protection des contenus, les menus et les réglages propres à chaque fonction, y compris ceux que des modules ajouteront. Si vous ouvrez l’une de ces pages sans le mode, P3 vous propose de l’ouvrir, puis vous ramène à la page demandée. La page du mode intervention elle-même reste toujours accessible. Hors Configuration, le mode est aussi demandé pour supprimer une personne et retirer le rôle d’administrateur. Ne demandent pas le mode : Rédaction, Administration (les personnes, les articles, les messages, l’accueil, les téléchargements…) et le tableau de bord. Si le mode se referme pendant que vous remplissez un formulaire de Configuration, l’enregistrement n’est pas exécuté : rouvrez le mode et recommencez.
+**Toutes les pages de la Configuration** sont derrière le mode intervention : le tableau de la Configuration, l’identité du site, les modules, les thèmes, les mises à jour, le référencement, les e-mails, la santé du site, la Protection des contenus, les menus et les réglages propres à chaque fonction, y compris ceux que des modules ajouteront. Si vous ouvrez l’une de ces pages sans le mode, P3 vous propose de l’ouvrir, puis vous ramène à la page demandée. La page du mode intervention elle-même reste toujours accessible. Hors Configuration, le mode est aussi demandé pour supprimer une personne et retirer le rôle d’administrateur. Ne demandent pas le mode : Rédaction, Administration (les personnes, les articles, les messages, l’accueil, les téléchargements…) et le tableau de bord. Si le mode se referme pendant que vous remplissez un formulaire de Configuration, l’enregistrement n’est pas exécuté : rouvrez le mode et recommencez.
 
 Chaque utilisateur modifie ensuite ses propres informations depuis la page de son compte. Pour changer son adresse e-mail ou son mot de passe, il doit saisir son mot de passe actuel : quelqu’un qui utiliserait une session restée ouverte ne peut donc pas s’approprier le compte. Une adresse déjà utilisée par un autre compte est refusée, y compris quand l’administrateur crée ou modifie un compte : chaque compte doit avoir sa propre adresse pour pouvoir retrouver son mot de passe. Chaque changement d’adresse ou de mot de passe est inscrit dans le journal d’audit.
 
@@ -56,7 +56,7 @@ Dans **Rédaction → Articles**, utilisez **Voir les demandes** ou filtrez les 
 
 1. Sauvegardez les fichiers du site et la base SQLite. Conservez une copie hors de l’hébergement et repérez les règles HTTP propres au site.
 2. Ouvrez **Configuration → Mises à jour**. Si P3 propose une version, lancez l’installation et attendez son résultat.
-3. Contrôlez la version affichée dans le tableau de bord, puis vérifiez l’accueil, un article et la connexion au back-office. Réouvrez les formulaires commencés avant la mise à jour.
+3. Contrôlez la version affichée dans Santé du site, puis vérifiez l’accueil, un article et la connexion au back-office. Réouvrez les formulaires commencés avant la mise à jour.
 
 Si la vérification des mises à jour est indisponible, notez le message exact. En cas de refus lié à la signature ou à la clé, vérifiez la distribution avec la [procédure de signature](../SIGNED-RELEASES.md#vérifier-une-distribution-téléchargée).
 
@@ -86,13 +86,13 @@ Dans Configuration, ouvrir **Menu et affichage des articles**, rubrique **Auteur
 
 Dans Configuration › Référencement et partages, le champ **Compte X du site** est facultatif. Saisissez le nom du compte (par exemple `UniversGuitare`, avec ou sans @, 15 caractères au plus : lettres, chiffres et tiret bas). Il alimente la balise `twitter:site` des cartes X ; laissé vide, la balise n’est pas émise. P3 ajoute aussi, sans réglage, la langue du site (`og:locale`), le texte alternatif et les dimensions de l’image de partage, ainsi que les dates de publication et de mise à jour des articles. L’image par défaut reste celle déjà configurée.
 
-## Gestion des articles
+## Organiser les articles
 
-Dans Administration, ouvrir **Gestion des articles**. Cette page-menu donne accès aux catégories, aux séries et à l’ordre des articles. Le menu latéral conserve une seule entrée pour ces fonctions ; le fil d’Ariane permet de revenir à leur page-menu. Les anciennes adresses restent utilisables. La rédaction et la relecture restent accessibles depuis Rédaction selon les droits existants.
+Dans Administration, ouvrir **Organiser les articles**. Cette page-menu donne accès aux catégories, aux séries et à l’ordre des articles. Le menu latéral conserve une seule entrée pour ces fonctions ; le fil d’Ariane permet de revenir à leur page-menu. Les anciennes adresses restent utilisables. La rédaction et la relecture restent accessibles depuis Rédaction selon les droits existants.
 
 ## Gérer les modules
 
-**Configuration → Gestion des modules** liste les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
+**Configuration → Entretenir le site → Ajouter ou retirer des fonctions** liste les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
 
 - **Installer** : importez le ZIP du module (ou choisissez-le au catalogue). Avant toute installation, P3 contrôle automatiquement le module. Les fautes graves (manifeste invalide, fichier exécutable interdit, erreur de syntaxe PHP, table du moteur réutilisée, etc.) le **refusent**, avec le nom du fichier en cause ; les points douteux (appel risqué, écriture hors du dossier du module, texte non traduit…) sont **signalés** sans bloquer l'installation. Les mêmes règles valent pour un ZIP manuel et pour le catalogue.
 - **Mettre à jour** : réimportez le ZIP d'une version plus récente ; la version ne peut pas reculer et le contrôle de conformité s'applique de la même façon.

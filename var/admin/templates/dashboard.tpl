@@ -1,24 +1,43 @@
-<header class="page-heading"><h1>{{ ui_dashboard }}</h1><p>{{ ux_overview_help }}</p></header>
-<section class="dashboard-grid" aria-label="{{ dashboard_site_status }}">
-<article class="metric-card"><span class="metric-value">{{ portix_version }}</span><h2>{{ dashboard_portix_version }}</h2>
-{% if admin_core_update %}<p><a href="Admin-config-updates.html#core-update">{{ core_update_action }} {{ admin_core_update }}</a></p>{% endif %}
-{% if admin_core_status %}<p>{{ admin_core_status }}</p>{% endif %}</article>
-<article class="metric-card"><span class="metric-value">{{ admin_enabled_module_count }}</span><h2>{{ dashboard_active_modules }}</h2><p>{{ admin_module_count }} {{ dashboard_installed_modules }}</p>
-{% if admin_module_has_updates == "1" %}<p><a href="Admin-config-modules.html#module-list">{{ admin_module_updates }}</a></p>{% endif %}
-{% if admin_module_has_updates == "0" %}<p>{{ admin_module_updates }}</p>{% endif %}</article>
-<article class="metric-card"><span class="metric-value">{{ admin_public_theme }}</span><h2>{{ ux_active_theme }}</h2>
-{% if admin_theme_has_updates == "1" %}<p><a href="Admin-config-themes.html#theme-inventory-title">{{ admin_theme_updates }}</a></p>{% endif %}
-{% if admin_theme_has_updates == "0" %}<p>{{ admin_theme_updates }}</p>{% endif %}</article>
-</section>
+<header class="page-heading"><h1>{{ home_question }}</h1></header>
+{% if home_todo_visible == "1" %}
+<section class="home-todo" aria-labelledby="home-todo-heading">
+<h2 id="home-todo-heading">{{ home_todo }}</h2>
 {% if dashboard_review_visible == "1" %}
-<section class="dashboard-review-notice" aria-labelledby="dashboard-review-heading">
-<h2 id="dashboard-review-heading">{{ dashboard_review_heading }}</h2>
+<div class="dashboard-review-notice">
 <p>{{ dashboard_review_message }}</p>
 <p><a href="Admin-articles.html?state=pending">{{ dashboard_review_action }}</a></p>
+</div>
+{% endif %}
+{% if home_update_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_todo_update }}</p>
+<p><a href="Admin-config-updates.html">{{ home_todo_update_action }}</a></p>
+</div>
+{% endif %}
+{% if home_fix_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_fix_message }}</p>
+</div>
+{% endif %}
 </section>
 {% endif %}
-<nav class="management-grid" aria-label="{{ ux_navigation }}">
-{% if ux_has_writing == "1" %}<a class="management-card action-content" href="Admin-writing.html" data-admin-icon="pencil"><strong>{{ ux_writing }}</strong><span>{{ ux_writing_help }}</span></a>{% endif %}
-{% if ux_has_management == "1" %}<a class="management-card action-management" href="Admin-management.html" data-admin-icon="users"><strong>{{ ux_management }}</strong><span>{{ ux_management_help }}</span></a>{% endif %}
-{% if ux_has_configuration == "1" %}<a class="management-card action-configuration" href="Admin-configuration.html" data-admin-icon="settings"><strong>{{ ux_configuration }}</strong><span>{{ ux_configuration_help }}</span></a>{% endif %}
+{% if home_drafts_visible == "1" %}
+<section class="home-drafts" aria-labelledby="home-drafts-heading">
+<h2 id="home-drafts-heading">{{ home_my_drafts }}</h2>
+<ul>
+{% for draft in home_drafts %}<li><a href="{{ draft.url }}">{{ draft.title }}</a>{% if draft.note %} <small>{{ home_reviewer_note }} {{ draft.note }}</small>{% endif %}</li>{% endfor %}
+</ul>
+<p><a href="Admin-articles.html">{{ home_my_drafts_all }}</a></p>
+</section>
+{% endif %}
+<nav class="management-grid home-tasks" aria-label="{{ home_question }}">
+{% for task in home_tasks %}<a class="management-card {{ task.color }}" href="{{ task.url }}" data-admin-icon="{{ task.icon }}"><strong>{{ task.label }}</strong>{% if task.help %}<span>{{ task.help }}</span>{% endif %}</a>{% endfor %}
 </nav>
+{% if home_has_more_tasks == "1" %}
+<details class="home-more-tasks">
+<summary>{{ home_more_tasks }}</summary>
+<nav class="management-grid" aria-label="{{ home_more_tasks }}">
+{% for task in home_extra_tasks %}<a class="management-card {{ task.color }}" href="{{ task.url }}" data-admin-icon="{{ task.icon }}"><strong>{{ task.label }}</strong>{% if task.help %}<span>{{ task.help }}</span>{% endif %}</a>{% endfor %}
+</nav>
+</details>
+{% endif %}

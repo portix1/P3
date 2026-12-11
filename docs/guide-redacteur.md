@@ -1,6 +1,6 @@
 # Guide du rédacteur P3
 
-Si vous avez reçu une invitation par e-mail, ouvrez le lien (valable 7 jours, une seule fois) : choisissez votre identifiant et votre mot de passe, saisi deux fois, puis votre compte est créé et vous êtes connecté. Ensuite, ouvrez `login.html` sur votre site et connectez-vous avec votre identifiant ou votre adresse e-mail. Dans le tableau de bord, ouvrez **Rédaction**. Les outils proposés dépendent des droits de votre compte et des modules activés.
+Si vous avez reçu une invitation par e-mail, ouvrez le lien (valable 7 jours, une seule fois) : choisissez votre identifiant et votre mot de passe, saisi deux fois, puis votre compte est créé et vous êtes connecté. Ensuite, ouvrez `login.html` sur votre site et connectez-vous avec votre identifiant ou votre adresse e-mail. L’accueil vous demande **« Que voulez-vous faire ? »** : écrire un article, écrire une actualité, ajouter des images ou des fichiers, voir vos articles. Vos articles renvoyés pour correction et vos brouillons apparaissent en tête. Les outils proposés dépendent des droits de votre compte et des modules activés.
 
 ## Préparer un article
 

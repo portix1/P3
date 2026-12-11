@@ -227,58 +227,94 @@ if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     }
 }
 
+// 1.4.3 : l'état technique (version, modules, thème, mises à jour) est préparé pour « Santé du site » ;
+// l'accueil n'en garde qu'une alerte quand une action est attendue (règle d'AGENTS.md).
+$p3SiteStatus = static function () use ($template, $translator, $modules, $isAdmin, $CONFIG): array {
+    $visibleModuleCount = 0;
+    $enabledModuleCount = 0;
+    foreach ($modules as $currentModule) {
+        $modulePath = basename((string) $currentModule['path']);
+        if (is_file('./var/modules/' . $modulePath . '/AUTH')) {
+            continue;
+        }
+        $visibleModuleCount++;
+        if (!empty($currentModule['enabled'])) {
+            $enabledModuleCount++;
+        }
+    }
+    $updates = [];
+    $coreUpdate = '';
+    if ($isAdmin) {
+        $root = dirname(__DIR__);
+        $version = trim((string) file_get_contents($root . '/VERSION'));
+        $themes = (new \Portix\Theme\ThemeCatalog($root, $version))->all(verifyFiles: false);
+        $updates = \Portix\Maintenance\ExtensionUpdates::dashboard($root, $modules, $themes);
+        $coreUpdate = \Portix\Maintenance\ExtensionUpdates::core($version);
+    }
+    $pending = $coreUpdate !== '';
+    foreach (['module', 'theme'] as $kind) {
+        $count = count($updates[$kind] ?? []);
+        $pending = $pending || $count > 0;
+        $template->set('admin_' . $kind . '_has_updates', $count > 0 ? '1' : '0');
+        $template->set('admin_' . $kind . '_updates', $count > 0
+            ? sprintf($translator->text($count === 1 ? 'dashboard_update_one' : 'dashboard_update_many'), $count)
+            : ($isAdmin ? $translator->text(isset($_SESSION['p3_update_catalogue']['json'])
+                ? 'dashboard_updates_none' : 'dashboard_updates_unavailable') : ''));
+    }
+    // Une vérification qui n'a pas abouti n'est jamais présentée comme « à jour ».
+    $checkFailed = $isAdmin && !$pending && (($_SESSION['p3_core_release']['version'] ?? '') === ''
+        || !isset($_SESSION['p3_update_catalogue']['json']));
+    $template->set('admin_core_status', $isAdmin && $coreUpdate === ''
+        ? $translator->text(($_SESSION['p3_core_release']['version'] ?? '') !== ''
+            ? 'dashboard_updates_none' : 'dashboard_updates_unavailable')
+        : '');
+    $template->set('extension_updates_download', $translator->text('extension_updates_download'));
+    $template->set('core_update_action', $translator->text('core_update_action'));
+    $template->set('admin_core_update', $coreUpdate);
+    $template->set('admin_module_count', (string) $visibleModuleCount);
+    $template->set('admin_enabled_module_count', (string) $enabledModuleCount);
+    $themeInfo = (new \Portix\Theme\ThemeCatalog(dirname(__DIR__), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))))->inspect(basename((string) $CONFIG['template']));
+    $template->set('admin_public_theme', $themeInfo['name']);
+    return ['pending' => $pending, 'check_failed' => $checkFailed];
+};
+
 if ($canAccessAdmin && $route === 'Admin') {
     switch ($adminRoute) {
         case '':
-            $visibleModuleCount = 0;
-            $enabledModuleCount = 0;
-            foreach ($modules as $currentModule) {
-                $modulePath = basename((string) $currentModule['path']);
-                if (is_file('./var/modules/' . $modulePath . '/AUTH')) {
-                    continue;
-                }
-                $visibleModuleCount++;
-                if (!empty($currentModule['enabled'])) {
-                    $enabledModuleCount++;
-                }
+            // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
+            $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
+                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
+            );
+            $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
+            foreach ($homeTasks as $index => $task) {
+                $template->addRow($index < 6 ? 'home_tasks' : 'home_extra_tasks', $task);
             }
-            $updates = [];
-            $coreUpdate = '';
+            $template->set('home_has_more_tasks', count($homeTasks) > 6 ? '1' : '0');
+            $todo = 0;
+            $template->set('home_update_visible', '0');
+            $template->set('home_update_failed', '0');
             if ($isAdmin) {
-                $root = dirname(__DIR__);
-                $version = trim((string) file_get_contents($root . '/VERSION'));
-                $themes = (new \Portix\Theme\ThemeCatalog($root, $version))->all(verifyFiles: false);
-                $updates = \Portix\Maintenance\ExtensionUpdates::dashboard($root, $modules, $themes);
-                $coreUpdate = \Portix\Maintenance\ExtensionUpdates::core($version);
+                $status = $p3SiteStatus();
+                if ($status['pending']) {
+                    $template->set('home_update_visible', '1');
+                    $todo++;
+                }
             }
-            foreach (['module', 'theme'] as $kind) {
-                $count = count($updates[$kind] ?? []);
-                $template->set('admin_' . $kind . '_has_updates', $count > 0 ? '1' : '0');
-                $template->set('admin_' . $kind . '_updates', $count > 0
-                    ? sprintf($translator->text($count === 1 ? 'dashboard_update_one' : 'dashboard_update_many'), $count)
-                    : ($isAdmin ? $translator->text(isset($_SESSION['p3_update_catalogue']['json'])
-                        ? 'dashboard_updates_none' : 'dashboard_updates_unavailable') : ''));
-            }
-            $template->set('admin_core_status', $isAdmin && $coreUpdate === ''
-                ? $translator->text(($_SESSION['p3_core_release']['version'] ?? '') !== ''
-                    ? 'dashboard_updates_none' : 'dashboard_updates_unavailable')
-                : '');
-            $template->set('extension_updates_download', $translator->text('extension_updates_download'));
-            $template->set('core_update_action', $translator->text('core_update_action'));
-            $template->set('admin_core_update', $coreUpdate);
-            $template->set('admin_module_count', (string) $visibleModuleCount);
-            $template->set('admin_enabled_module_count', (string) $enabledModuleCount);
             // The alert is only prepared for administrators and for an enabled Articles module.
             // Read the current database state on each dashboard request: no stale badge cache.
             $template->set('dashboard_review_heading', $translator->text('dashboard_review_heading'));
             $template->set('dashboard_review_action', $translator->text('dashboard_review_action'));
             $template->set('dashboard_review_visible', '0');
-            if ($isAdmin) {
-                $articlesModule = $repositories->modules()->findByPrefix('articles');
-                if (is_array($articlesModule) && !empty($articlesModule['enabled'])) {
-                    require_once dirname(__DIR__) . '/var/modules/articles/src/ArticleRepository.php';
-                    $pendingReview = (new \PortixModule\Articles\ArticleRepository($database->connection()))->countPendingReview();
+            $template->set('home_fix_visible', '0');
+            $template->set('home_drafts_visible', '0');
+            $articlesModule = $repositories->modules()->findByPrefix('articles');
+            if (is_array($articlesModule) && !empty($articlesModule['enabled'])) {
+                require_once dirname(__DIR__) . '/var/modules/articles/src/ArticleRepository.php';
+                $articleRepository = new \PortixModule\Articles\ArticleRepository($database->connection());
+                if ($isAdmin) {
+                    $pendingReview = $articleRepository->countPendingReview();
                     if ($pendingReview > 0) {
+                        $todo++;
                         $template->set('dashboard_review_visible', '1');
                         $template->set('dashboard_review_count', (string) $pendingReview);
                         $template->set('dashboard_review_message', sprintf(
@@ -286,12 +322,28 @@ if ($canAccessAdmin && $route === 'Admin') {
                             $pendingReview
                         ));
                     }
+                } else {
+                    // Le rédacteur retrouve d'abord ses articles renvoyés, puis ses brouillons.
+                    $drafts = $articleRepository->draftsBy($user->pseudo(), 5);
+                    $returned = $articleRepository->countReturnedTo($user->pseudo());
+                    if ($returned > 0) {
+                        $todo++;
+                        $template->set('home_fix_visible', '1');
+                        $template->set('home_fix_message', sprintf(
+                            $translator->text($returned === 1 ? 'home_todo_fix_one' : 'home_todo_fix_many'), $returned
+                        ));
+                    }
+                    foreach ($drafts as $draft) {
+                        $template->addRow('home_drafts', [
+                            'title' => (string) $draft['title'],
+                            'url' => 'Admin-articles-edit-' . (int) $draft['id'] . '.html',
+                            'note' => (string) $draft['review_note'],
+                        ]);
+                    }
+                    $template->set('home_drafts_visible', $drafts !== [] ? '1' : '0');
                 }
             }
-            $template->set('admin_news_count', $adminNewsEnabled ? (string) $repositories->news()->countAll() : '0');
-            $template->set('admin_published_news_count', $adminNewsEnabled ? (string) $repositories->news()->countPublished() : '0');
-            $themeInfo = (new \Portix\Theme\ThemeCatalog(dirname(__DIR__), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))))->inspect(basename((string) $CONFIG['template']));
-            $template->set('admin_public_theme', $themeInfo['name']);
+            $template->set('home_todo_visible', $todo > 0 ? '1' : '0');
             $template->setSlot('main', './var/admin/templates/dashboard.tpl');
             break;
 
@@ -392,6 +444,7 @@ if ($canAccessAdmin && $route === 'Admin') {
                 $template->setSlot('main', './var/admin/templates/access-denied.tpl');
                 break;
             }
+            $p3SiteStatus();
             (new \Portix\Controller\Admin\DiagnosticAdminController(
                 new \Portix\Diagnostics\DiagnosticRunner(dirname(__DIR__), $database->connection()),
                 new \Portix\Observability\EventLogger($database->connection()),

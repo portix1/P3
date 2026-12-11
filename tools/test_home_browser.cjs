@@ -159,10 +159,25 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         assert.equal((await tab.goto(base + url)).status(), 200);
         assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), url + ' fits at 320 px');
         // #70 : chaque espace a son propre titre d'onglet.
-        const expectedTitle = {'/Admin.html': 'Tableau de bord', '/Admin-writing.html': 'Rédaction',
+        const expectedTitle = {'/Admin.html': 'Accueil', '/Admin-writing.html': 'Rédaction',
           '/Admin-management.html': 'Administration', '/Admin-configuration.html': 'Configuration'}[url];
         const pageTitle = await tab.title();
         assert(pageTitle.startsWith(expectedTitle + ' — '), url + ' title: ' + pageTitle);
+        if (url === '/Admin.html') {
+          // 1.4.3 (lot 2) : « Que voulez-vous faire ? », tâches selon le rôle.
+          assert.equal(await tab.locator('main h1').textContent(), 'Que voulez-vous faire ?');
+          const tasks = await tab.locator('main .home-tasks .management-card strong').allTextContents();
+          assert.equal(tasks[0], 'Écrire un article', actor + ' starts with writing');
+          assert(tasks.length <= 6, 'At most six visible tasks');
+          assert.equal(tasks.includes('Inviter quelqu’un'), actor === 'admin', 'Only administrators are offered to invite');
+          assert.equal(await tab.locator('main details.home-more-tasks').count(), actor === 'admin' ? 1 : 0, 'Other tasks folded for administrators');
+          assert.equal(await tab.locator('main a[href="Admin-writing.html"], main a[href="Admin-configuration.html"]').count(), 0, 'Spaces leave the home screen');
+          if (process.env.HOME_SCREENSHOT_DIR) {
+            await tab.setViewportSize({width: 1280, height: 900});
+            await tab.screenshot({path: path.join(process.env.HOME_SCREENSHOT_DIR, 'accueil-' + actor + '.png'), fullPage: true});
+            await tab.setViewportSize({width: 320, height: 800});
+          }
+        }
         const toggle = tab.locator('.admin-nav-toggle');
         await toggle.press('Enter');
         assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
@@ -183,11 +198,12 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       }
       if (actor === 'admin') {
         await tab.goto(base + '/Admin-management.html');
-        assert.equal(await tab.locator('main a[href="Admin-management-module-articles.html"]').count(), 1);
-        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-management-module-articles.html"]').count(), 1);
+        // 1.4.3 : groupes par tâche, libellés en verbes.
+        assert.equal(await tab.locator('main a[href="Admin-management-articles.html"]').count(), 1);
+        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-management-articles.html"]').count(), 1);
         assert.equal(await tab.locator('main a[href="Admin-articles-categories.html"]').count(), 0);
-        await tab.locator('main').getByRole('link', {name: 'Gestion des articles', exact: true}).press('Enter');
-        await tab.waitForURL('**/Admin-management-module-articles.html');
+        await tab.locator('main').getByRole('link', {name: 'Organiser les articles', exact: true}).press('Enter');
+        await tab.waitForURL('**/Admin-management-articles.html');
         await tab.locator('main .management-card svg').first().waitFor();
         for (const width of [1280, 375, 320]) {
           await tab.setViewportSize({width, height: 850});
@@ -200,27 +216,30 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         }
         await tab.locator('main a[href="Admin-articles-categories.html"]').press('Enter');
         await tab.waitForURL('**/Admin-articles-categories.html');
-        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-management-module-articles.html"]').getAttribute('aria-current'), 'location');
-        await tab.locator('.ux-breadcrumb a[href="Admin-management-module-articles.html"]').press('Enter');
-        await tab.waitForURL('**/Admin-management-module-articles.html');
+        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-management-articles.html"]').getAttribute('aria-current'), 'location');
+        await tab.locator('.ux-breadcrumb a[href="Admin-management-articles.html"]').press('Enter');
+        await tab.waitForURL('**/Admin-management-articles.html');
         await tab.goto(base + '/Admin-configuration.html');
         const configurationCards = tab.locator('main .management-card');
         const componentUrls = await configurationCards.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
         assert.equal(componentUrls.length, new Set(componentUrls).size, 'Configuration has unique component entries');
-        assert.equal(await tab.locator('main a[href="Admin-home-settings.html"]').count(), 1, 'Home settings appear once in Configuration');
-        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-home-settings.html"]').count(), 1, 'Home settings appear once in the Configuration sidebar');
+        assert.deepEqual(componentUrls, ['Admin-configuration-site.html', 'Admin-configuration-appearance.html',
+          'Admin-configuration-features.html', 'Admin-configuration-upkeep.html'], 'Configuration lists its four task groups');
+        await tab.locator('main a[href="Admin-configuration-appearance.html"]').press('Enter');
+        await tab.waitForURL('**/Admin-configuration-appearance.html');
+        assert.equal(await tab.locator('main a[href="Admin-home-settings.html"]').count(), 1, 'Home settings appear once in Change the look');
         await tab.locator('main a[href="Admin-home-settings.html"]').press('Enter');
         await tab.waitForURL('**/Admin-home-settings.html');
-        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-home-settings.html"]').getAttribute('aria-current'), 'location');
+        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-configuration-appearance.html"]').getAttribute('aria-current'), 'location');
         await tab.goto(base + '/Admin-management.html');
-        assert.equal(await tab.locator('main a[href="Admin-management-module-home.html"]').count(), 1, 'One Home entry in Administration');
-        await tab.locator('main a[href="Admin-management-module-home.html"]').press('Enter');
-        await tab.waitForURL('**/Admin-management-module-home.html');
-        assert.deepEqual(await tab.locator('main .management-card strong').allTextContents(), ['Composer l’accueil', 'Résultats de l’accueil']);
+        assert.equal(await tab.locator('main a[href="Admin-management-home.html"]').count(), 1, 'One Home entry in Administration');
+        await tab.locator('main a[href="Admin-management-home.html"]').press('Enter');
+        await tab.waitForURL('**/Admin-management-home.html');
+        assert.deepEqual(await tab.locator('main .management-card strong').allTextContents(), ['Composer l’accueil', 'Voir les résultats de l’accueil']);
         for (const [url, count] of [
-          ['Admin-management-module-home.html', 2],
-          ['Admin-configuration-module-safety.html', 2],
-          ['Admin-configuration-site.html', 9]
+          ['Admin-management-home.html', 2],
+          ['Admin-configuration-site.html', 4],
+          ['Admin-configuration-upkeep.html', 4]
         ]) {
           for (const width of [1280, 375, 320]) {
             await tab.setViewportSize({width, height: 850});

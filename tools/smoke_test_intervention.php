@@ -143,7 +143,7 @@ try {
         $check($sentToIntervention($get, $page), 'page de Configuration fermée sans le mode : ' . $page);
     }
     foreach (['Admin.html', 'Admin-writing.html', 'Admin-management.html', 'Admin-users.html', 'Admin-intervention.html',
-        'Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-module-safety.html', 'Admin-assistant.html'] as $page) {
+        'Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-features.html', 'Admin-assistant.html'] as $page) {
         $get = $request('/' . $page, 'GET', '', $auth);
         $check($get[0] === 200, 'page hors Configuration ouverte sans le mode : ' . $page);
     }

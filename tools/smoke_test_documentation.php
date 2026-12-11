@@ -125,7 +125,7 @@ try {
     ]);
 
     documentationRequires($articles, 'diagnostics-de-portix-3', [
-        'Configuration → Diagnostics',
+        'Configuration → Entretenir le site → Voir la santé du site',
         'Tests rapides',
         'Suite de tests complète',
         'Copier le rapport',

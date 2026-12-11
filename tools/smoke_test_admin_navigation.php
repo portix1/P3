@@ -106,7 +106,7 @@ try {
     navigationCheck(!in_array('Admin-footer.html', array_column($sections['management'], 'url'), true), 'Menu de bas de page absent d’Administration');
     navigationCheck(!in_array('Admin-menu.html', array_column($sections['writing'], 'url'), true), 'Menu principal exclu de Rédaction');
     navigationCheck(!in_array('Admin-menu.html', array_column($sections['management'], 'url'), true), 'Menu principal absent d’Administration');
-    navigationCheck(in_array('Admin-diagnostics.html', array_column($sections['configuration'], 'url'), true), 'Diagnostics dans Configuration');
+    navigationCheck(in_array('Admin-diagnostics.html', array_column($sections['configuration'], 'url'), true), 'Santé du site dans Configuration');
     $homeDisabled = array_map(static function (array $module): array { if ($module['prefix'] === 'home') { $module['enabled'] = false; } return $module; }, $modules);
     $homeHidden = AdminNavigation::sections($root, $homeDisabled, true, false, ['Admin'], $translator);
     foreach ($homeHidden as $entries) { foreach ($entries as $entry) { navigationCheck(!str_starts_with($entry['url'], 'Admin-home'), 'Accueil désactivé masqué dans tous les espaces'); } }
@@ -122,44 +122,64 @@ try {
     $anonymous = AdminNavigation::sections($root, $modules, false, false, ['Admin'], $translator);
     navigationCheck($anonymous === ['writing' => [], 'management' => [], 'configuration' => []], 'Visiteur sans navigation privée');
     navigationCheck(in_array('Admin-config-themes.html', array_column($sections['configuration'], 'url'), true), 'Thèmes dans Configuration');
-    navigationCheck(!in_array('Admin-diagnostics.html', array_column($sections['management'], 'url'), true), 'Diagnostics exclus d’Administration');
+    navigationCheck(!in_array('Admin-diagnostics.html', array_column($sections['management'], 'url'), true), 'Santé du site exclue d’Administration');
     navigationCheck($editor['management'] === [] && $editor['configuration'] === [], 'Rédacteur cantonné à Rédaction');
+    // 1.4.3 (lot 2, décision de Marc du 11 décembre 2026) : regroupement par tâche, libellés en verbes.
     $groups = AdminNavigation::configurationGroups($sections['configuration'], ['Admin', 'configuration']);
-    $owners = array_column($groups, 'module');
-    navigationCheck(count($owners) === count(array_unique($owners)), 'Une entrée par composant dans Configuration');
-    navigationCheck(count($groups) < count($sections['configuration']), 'Les actions sont regroupées');
-    $homeSettings = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === 'home'))[0];
-    navigationCheck($homeSettings['url'] === 'Admin-home-settings.html' && $homeSettings['children'] === [],
-        'Réglages accueil directement accessibles dans Configuration');
-    $safetyGroup = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === 'safety'))[0];
-    navigationCheck(count($safetyGroup['children']) === 2, 'Protection des contenus regroupée aussi');
-    $coreGroup = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === ''))[0];
-    navigationCheck(count($coreGroup['children']) === 9, 'Fonctions du moteur regroupées');
-    $single = array_values(array_filter($groups, static fn (array $group): bool => $group['module'] === 'menu'))[0];
-    navigationCheck($single['url'] === 'Admin-menu.html' && $single['children'] === [], 'Fonction unique accessible directement');
+    $byUrl = array_column($groups, null, 'url');
+    navigationCheck(array_keys($byUrl) === ['Admin-configuration-site.html', 'Admin-configuration-appearance.html',
+        'Admin-configuration-features.html', 'Admin-configuration-upkeep.html'], 'Quatre groupes de tâche dans Configuration, dans l’ordre');
+    navigationCheck(array_column($groups, 'name') === ['Régler le site', 'Changer l’apparence', 'Régler les fonctions', 'Entretenir le site'], 'Noms des groupes en verbes');
+    navigationCheck(array_column($byUrl['Admin-configuration-site.html']['children'], 'url') === ['Admin-assistant.html', 'Admin-config.html',
+        'Admin-config-seo.html', 'Admin-config-mail.html'], 'Régler le site : Me guider d’abord');
+    navigationCheck(array_column($byUrl['Admin-configuration-appearance.html']['children'], 'url') === ['Admin-config-themes.html', 'Admin-menu.html',
+        'Admin-footer.html', 'Admin-articles-menu.html', 'Admin-home-settings.html'], 'Changer l’apparence : thème, menus, affichage');
+    navigationCheck(array_column($byUrl['Admin-configuration-upkeep.html']['children'], 'name') === ['Voir la santé du site', 'Mettre à jour',
+        'Ajouter ou retirer des fonctions', 'Passer en mode intervention'], 'Entretenir le site : libellés en verbes');
+    $totalChildren = array_sum(array_map(static fn (array $group): int => max(1, count($group['children'])), $groups));
+    navigationCheck($totalChildren === count($sections['configuration']), 'Aucune fonction perdue au regroupement');
     $activeGroups = AdminNavigation::configurationGroups(
         AdminNavigation::sections($root, $modules, true, false, ['Admin', 'home', 'settings'], $translator)['configuration'],
         ['Admin', 'home', 'settings']
     );
-    $activeHome = array_values(array_filter($activeGroups, static fn (array $group): bool => $group['module'] === 'home'))[0];
-    navigationCheck($activeHome['current'] === 'is-current', 'Le composant reste sélectionné sur une fonction interne');
+    $activeAppearance = array_values(array_filter($activeGroups, static fn (array $group): bool => $group['url'] === 'Admin-configuration-appearance.html'))[0];
+    navigationCheck($activeAppearance['current'] === 'is-current', 'Le groupe reste sélectionné sur une fonction interne');
     $hiddenGroups = AdminNavigation::configurationGroups($homeHidden['configuration'], ['Admin', 'configuration']);
-    navigationCheck(!in_array('home', array_column($hiddenGroups, 'module'), true), 'Le groupe disparaît à la désactivation');
+    foreach ($hiddenGroups as $group) {
+        foreach ($group['children'] ?: [$group] as $child) {
+            navigationCheck(!str_starts_with($child['url'], 'Admin-home'), 'La fonction disparaît à la désactivation');
+        }
+    }
     navigationCheck(AdminNavigation::configurationGroups($editor['configuration'], ['Admin', 'configuration']) === [],
         'Aucun groupe pour le rédacteur');
     navigationCheck(AdminNavigation::configurationGroups($anonymous['configuration'], ['Admin', 'configuration']) === [],
         'Aucun groupe pour le visiteur');
     $managementGroups = AdminNavigation::workspaceGroups($articlesMenu['management'], ['Admin', 'articles', 'order'], 'management');
-    $articleGroup = array_values(array_filter($managementGroups, static fn (array $group): bool => $group['module'] === 'articles'))[0];
-    navigationCheck($articleGroup['name'] === 'Gestion des articles', 'Titre du menu de gestion des articles');
-    navigationCheck($articleGroup['url'] === 'Admin-management-module-articles.html', 'Route du menu de gestion');
-    navigationCheck(array_column($articleGroup['children'], 'url') === ['Admin-articles-categories.html', 'Admin-articles-series.html', 'Admin-articles-order.html'], 'Trois fonctions existantes regroupées');
+    $articleGroup = array_values(array_filter($managementGroups, static fn (array $group): bool => $group['url'] === 'Admin-management-articles.html'))[0];
+    navigationCheck($articleGroup['name'] === 'Organiser les articles', 'Titre du groupe d’organisation des articles');
+    navigationCheck(array_column($articleGroup['children'], 'name') === ['Classer en catégories', 'Regrouper en séries', 'Changer l’ordre des articles'], 'Trois fonctions existantes regroupées, en verbes');
     navigationCheck($articleGroup['current'] === 'is-current', 'Le parent reste actif sur Organisation');
-    navigationCheck(count(array_column($managementGroups, 'module')) === count(array_unique(array_column($managementGroups, 'module'))), 'Une entrée par module en Administration');
+    $people = array_values(array_filter($managementGroups, static fn (array $group): bool => $group['url'] === 'Admin-users.html'))[0];
+    navigationCheck($people['children'] === [] && $people['name'] === 'Gérer les personnes', 'Fonction unique accessible directement');
     navigationCheck(AdminNavigation::workspaceGroups($editor['management'], ['Admin', 'management'], 'management') === [], 'Pas de gestion pour les rédacteurs');
     $disabledArticles = array_map(static function (array $module): array { if ($module['prefix'] === 'articles') { $module['enabled'] = false; } return $module; }, $modules);
     $withoutArticles = AdminNavigation::sections($root, $disabledArticles, true, false, ['Admin', 'management'], $translator);
-    navigationCheck(!in_array('articles', array_column(AdminNavigation::workspaceGroups($withoutArticles['management'], ['Admin', 'management'], 'management'), 'module'), true), 'Groupe retiré si Articles est désactivé');
+    navigationCheck(!in_array('Admin-management-articles.html', array_column(AdminNavigation::workspaceGroups($withoutArticles['management'], ['Admin', 'management'], 'management'), 'url'), true), 'Groupe retiré si Articles est désactivé');
+    $editorWriting = array_column($editor['writing'], 'name');
+    navigationCheck(in_array('Gérer les articles', $editorWriting, true), 'Rédaction en verbes pour le rédacteur');
+
+    // Tâches de l'accueil : selon le rôle et les fonctions actives.
+    $adminTasks = array_column(AdminNavigation::tasks($sections, true, $translator), 'url');
+    navigationCheck(array_slice($adminTasks, 0, 2) === ['Admin-articles-new.html', 'Admin-news-new.html'], 'Écrire vient en premier');
+    navigationCheck(in_array('Admin-users-invite.html', $adminTasks, true) && in_array('Admin-diagnostics.html', $adminTasks, true), 'Tâches de l’administrateur');
+    $editorTasks = array_column(AdminNavigation::tasks($editor, false, $translator), 'url');
+    navigationCheck(!array_intersect($editorTasks, ['Admin-users-invite.html', 'Admin-menu.html', 'Admin-home.html', 'Admin-diagnostics.html', 'Admin-config-themes.html']), 'Aucune tâche structurelle pour le rédacteur');
+    navigationCheck(in_array('Admin-articles-new.html', $editorTasks, true), 'Le rédacteur peut écrire un article');
+    navigationCheck(!in_array('Admin-news-new.html', array_column(AdminNavigation::tasks($hidden, true, $translator), 'url'), true), 'Pas d’actualité si le module est désactivé');
+    navigationCheck(AdminNavigation::tasks($anonymous, false, $translator) === [], 'Aucune tâche pour le visiteur');
+    foreach (AdminNavigation::tasks($sections, true, $translator) as $task) {
+        navigationCheck(in_array($task['color'], ['action-content', 'action-management', 'action-configuration'], true), 'Couleur d’espace sur chaque tâche');
+    }
     echo "Navigation complète des modules, Actualités, rôles et désactivation : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n");

@@ -47,7 +47,7 @@ Sur le site public, le personnel connecté dispose d’un lien unique « Tableau
 
 ## Règle permanente
 
-Cette organisation est obligatoire pour toute création ou modification de module, de plugin ou du moteur. Elle est inscrite dans AGENTS.md et dans le guide de développement des modules. Le menu latéral est limité à l’espace courant. Le tableau de bord reste une page d’état et un carrefour vers les trois espaces.
+Cette organisation est obligatoire pour toute création ou modification de module, de plugin ou du moteur. Elle est inscrite dans AGENTS.md et dans le guide de développement des modules. Le menu latéral est limité à l’espace courant. Depuis 1.4.3, l’accueil propose des tâches (« Que voulez-vous faire ? ») et l’état technique est dans « Santé du site ».
 
 Le thème actif figure dans une carte d’état avec son nom en bleu. Les liens de mise à jour sont affichés uniquement si une version supérieure a été détectée. Une vérification indisponible doit être distinguée d’une absence de mise à jour.
 
@@ -122,3 +122,9 @@ Deuxième écran traité par l'ergonomie du back-office, à la suite de Composer
 ## Champs image — 1.4.2
 
 Tout champ qui attend une image porte `data-p3-image-field` et offre trois possibilités : taper ou coller l'adresse (le champ reste un champ texte), « Importer depuis mon ordinateur » (l'image entre dans la médiathèque) et « Choisir dans la médiathèque », plus « Retirer l'image » et un aperçu des images du site. Le composant est `var/admin/image-field.js` ; il réutilise l'API de la Médiathèque et n'ajoute aucun contrôle serveur propre. Un réglage déclaré avec le type `image` (moteur ou `<SettingsPanels>` d'un module) le reçoit automatiquement. `data-p3-image-local="1"` restreint l'aide aux images du site (zones de l'accueil). Tout nouveau champ image d'un module doit porter le marqueur : `tools/smoke_test_image_fields.php` le vérifie.
+
+## Lot 2 — « Que voulez-vous faire ? » et menus par tâche (1.4.3)
+
+Décisions de Marc du 11 décembre 2026. L’accueil (`Admin.html`, libellé « Accueil » dans l’administration ; le lien public des thèmes garde « Tableau de bord ») affiche, dans l’ordre : un encart **À faire** quand une action est attendue (administrateur : articles à relire, amélioration disponible ; rédacteur : articles renvoyés pour correction), les **brouillons** du rédacteur (5 au plus, renvoyés d’abord), puis **Que voulez-vous faire ?** : six cartes dans un ordre fixe et le reste replié sous « Autres tâches ». Chaque carte porte la couleur de l’espace de sa fonction. Les tâches viennent de `AdminNavigation::tasks()` ; une tâche n’apparaît que si sa fonction est dans l’inventaire de la personne (rôle, module actif). Les cartes Rédaction / Administration / Configuration quittent l’accueil : les espaces restent dans la barre du haut. La version, les modules et le thème passent dans « Santé du site » (ancien « Diagnostics », route inchangée).
+
+Menus : voir la règle « Menus regroupés par tâche » d’AGENTS.md. Rédaction : Gérer les articles, Gérer les actualités, Gérer les images et fichiers. Administration : Les personnes, Organiser les articles, Composer l’accueil, Suivre le site, Proposer des produits et des fichiers. Configuration : Régler le site, Changer l’apparence, Régler les fonctions, Entretenir le site. Tests : `tools/smoke_test_admin_navigation.php` (groupes, libellés, tâches par rôle, module désactivé), `tools/test_home_browser.cjs` (accueil administrateur et rédacteur, pages-menus à 1280, 375 et 320 px).

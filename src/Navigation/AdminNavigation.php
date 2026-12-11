@@ -113,6 +113,41 @@ final class AdminNavigation
             }
         }
 
+        // 1.4.3 (lot 2, décision de Marc du 11 décembre 2026) : chaque fonction connue reçoit
+        // un libellé en verbe et un groupe de tâche ; une fonction inconnue (module tiers) garde
+        // son nom et le regroupement par module.
+        $catalog = self::taskCatalog();
+        foreach ($sections as $section => &$entries) {
+            foreach ($entries as &$entry) {
+                $known = $catalog[$section][$entry['url']] ?? null;
+                if ($known !== null) {
+                    $entry['group'] = $known[0];
+                    $entry['name'] = $translator->text($known[1], $entry['name']);
+                    $entry['order'] = $known[2];
+                } else {
+                    $entry['group'] = $entry['module'] === '' ? 'site' : 'module:' . $entry['module'];
+                    $entry['order'] = 1000;
+                }
+            }
+            unset($entry);
+            usort($entries, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+        }
+        unset($entries);
+        $groupNames = [];
+        foreach (self::GROUPS as $area => $groups) {
+            foreach ($groups as $group => $icon) {
+                $groupNames[$area][$group] = [$translator->text('navgroup_' . $area . '_' . $group, $group), $icon];
+            }
+        }
+        foreach ($sections as $section => &$entries) {
+            foreach ($entries as &$entry) {
+                [$entry['group_name'], $entry['group_icon']] = $groupNames[$section][$entry['group']]
+                    ?? [$entry[$section . '_name'] ?? $entry['name'], $entry['icon']];
+            }
+            unset($entry);
+        }
+        unset($entries);
+
         $route = implode('-', $arguments);
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
@@ -174,7 +209,123 @@ final class AdminNavigation
         return self::workspaceGroups($entries, $arguments, 'configuration');
     }
 
-    /** Reuse module grouping in administrative workspaces without changing leaf routes. */
+    /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */
+    public const GROUPS = [
+        'management' => [
+            'people' => 'users', 'articles' => 'folder', 'home' => 'layout-dashboard',
+            'follow' => 'chart-bar', 'offer' => 'download',
+        ],
+        'configuration' => [
+            'site' => 'settings', 'appearance' => 'images', 'features' => 'boxes', 'upkeep' => 'activity',
+        ],
+    ];
+
+    /**
+     * Correspondance centrale des fonctions connues : adresse → [groupe, libellé, ordre].
+     * Rédaction n'a pas de groupes. Une adresse absente de cette table (module tiers) garde
+     * son libellé et son regroupement par module.
+     *
+     * @return array<string, array<string, array{0:string,1:string,2:int}>>
+     */
+    public static function taskCatalog(): array
+    {
+        return [
+            'writing' => [
+                'Admin-articles.html' => ['', 'nav_manage_articles', 10],
+                'Admin-news.html' => ['', 'nav_manage_news', 20],
+                'Admin-media.html' => ['', 'nav_manage_media', 30],
+            ],
+            'management' => [
+                'Admin-users.html' => ['people', 'nav_manage_people', 10],
+                'Admin-articles-categories.html' => ['articles', 'nav_articles_categories', 20],
+                'Admin-articles-series.html' => ['articles', 'nav_articles_series', 21],
+                'Admin-articles-order.html' => ['articles', 'nav_articles_order', 22],
+                'Admin-home.html' => ['home', 'nav_home_compose', 30],
+                'Admin-home-report.html' => ['home', 'nav_home_report', 31],
+                'Admin-insights.html' => ['follow', 'nav_insights', 40],
+                'Admin-search.html' => ['follow', 'nav_search', 41],
+                'Admin-contact.html' => ['follow', 'nav_contact', 42],
+                'Admin-affiliation.html' => ['offer', 'nav_affiliation', 50],
+                'Admin-dwl.html' => ['offer', 'nav_downloads', 51],
+            ],
+            'configuration' => [
+                'Admin-assistant.html' => ['site', 'nav_assistant', 10],
+                'Admin-config.html' => ['site', 'nav_identity', 11],
+                'Admin-config-seo.html' => ['site', 'nav_seo', 12],
+                'Admin-config-mail.html' => ['site', 'nav_mail', 13],
+                'Admin-config-themes.html' => ['appearance', 'nav_themes', 20],
+                'Admin-menu.html' => ['appearance', 'nav_menu', 21],
+                'Admin-footer.html' => ['appearance', 'nav_footer', 22],
+                'Admin-articles-menu.html' => ['appearance', 'nav_articles_display', 23],
+                'Admin-home-settings.html' => ['appearance', 'nav_home_settings', 24],
+                'Admin-contact-settings.html' => ['features', 'nav_contact_settings', 30],
+                'Admin-affiliation-settings.html' => ['features', 'nav_affiliation_settings', 31],
+                'Admin-insights-settings.html' => ['features', 'nav_insights_settings', 32],
+                'Admin-share.html' => ['features', 'nav_share', 33],
+                'Admin-safety.html' => ['features', 'nav_safety', 34],
+                'Admin-safety-settings.html' => ['features', 'nav_safety_settings', 35],
+                'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
+                'Admin-config-updates.html' => ['upkeep', 'nav_updates', 41],
+                'Admin-config-modules.html' => ['upkeep', 'nav_modules', 42],
+                'Admin-intervention.html' => ['upkeep', 'nav_intervention', 43],
+            ],
+        ];
+    }
+
+    /**
+     * Tâches de l'écran « Que voulez-vous faire ? » : [clé de libellé, adresse, icône, adresse de
+     * la fonction dont elle dépend]. Une tâche n'est proposée que si cette fonction figure dans
+     * l'inventaire de la personne (module actif, rôle). Les six premières sont visibles, le reste
+     * va dans « Autres tâches ».
+     *
+     * @return list<array{label:string,url:string,icon:string,help:string,color:string}>
+     */
+    public static function tasks(array $sections, bool $isAdmin, Translator $translator): array
+    {
+        // La carte prend la couleur de l'espace de la fonction (la couleur accompagne le libellé).
+        $colors = ['writing' => 'action-content', 'management' => 'action-management', 'configuration' => 'action-configuration'];
+        $available = [];
+        foreach ($sections as $section => $entries) {
+            foreach ($entries as $entry) {
+                $available[$entry['url']] = $colors[$section] ?? '';
+            }
+        }
+        $catalog = $isAdmin ? [
+            ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
+            ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
+            ['task_compose_home', 'Admin-home.html', 'layout-dashboard', 'Admin-home.html'],
+            ['task_edit_menu', 'Admin-menu.html', 'menu', 'Admin-menu.html'],
+            ['task_invite', 'Admin-users-invite.html', 'users', 'Admin-users.html'],
+            ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
+            ['task_visits', 'Admin-insights.html', 'chart-bar', 'Admin-insights.html'],
+            ['task_messages', 'Admin-contact.html', 'mail', 'Admin-contact.html'],
+            ['task_appearance', 'Admin-config-themes.html', 'images', 'Admin-config-themes.html'],
+            ['task_guide', 'Admin-assistant.html', 'list', 'Admin-assistant.html'],
+            ['task_health', 'Admin-diagnostics.html', 'activity', 'Admin-diagnostics.html'],
+            ['task_updates', 'Admin-config-updates.html', 'settings', 'Admin-config-updates.html'],
+        ] : [
+            ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
+            ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
+            ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
+            ['task_my_articles', 'Admin-articles.html', 'file-text', 'Admin-articles.html'],
+        ];
+        $tasks = [];
+        foreach ($catalog as [$label, $url, $icon, $requires]) {
+            if (!isset($available[$requires])) {
+                continue;
+            }
+            $tasks[] = [
+                'label' => $translator->text($label, $label),
+                'help' => $translator->text($label . '_help', ''),
+                'url' => $url,
+                'icon' => $icon,
+                'color' => $available[$requires],
+            ];
+        }
+        return $tasks;
+    }
+
+    /** Regroupe l'inventaire d'un espace par tâche, sans changer les adresses des fonctions. */
     public static function workspaceGroups(array $entries, array $arguments, string $area): array
     {
         if (!in_array($area, ['configuration', 'management'], true)) {
@@ -182,28 +333,39 @@ final class AdminNavigation
         }
         $groups = [];
         foreach ($entries as $entry) {
-            $key = $entry['module'] === '' ? 'site' : 'module:' . $entry['module'];
-            $groups[$key][] = $entry;
+            $groups[(string) ($entry['group'] ?? 'site')][] = $entry;
         }
+        // Les groupes de tâche suivent l'ordre déclaré, puis les groupes des modules tiers.
+        $ordered = [];
+        foreach (array_keys(self::GROUPS[$area]) as $group) {
+            if (isset($groups[$group])) {
+                $ordered[$group] = $groups[$group];
+                unset($groups[$group]);
+            }
+        }
+        $groups = $ordered + $groups;
         $route = implode('-', $arguments) . '.html';
         $result = [];
-        foreach ($groups as $items) {
+        foreach ($groups as $key => $items) {
             $first = $items[0];
             if (count($items) === 1) {
                 $result[] = [...$first, 'children' => []];
                 continue;
             }
-            $url = $first['module'] === '' ? 'Admin-' . $area . '-site.html'
-                : 'Admin-' . $area . '-module-' . $first['module'] . '.html';
-            $current = $route === $url || in_array('is-current', array_column($items, 'current'), true);
-            foreach ($items as &$item) {
-                $item['name'] = $area === 'configuration' ? ($item['configuration_action_name'] ?? $item['name']) : $item['name'];
+            $url = str_starts_with((string) $key, 'module:')
+                ? 'Admin-' . $area . '-module-' . substr((string) $key, 7) . '.html'
+                : 'Admin-' . $area . '-' . $key . '.html';
+            if (str_starts_with((string) $key, 'module:') && $area === 'configuration') {
+                foreach ($items as &$item) {
+                    $item['name'] = $item['configuration_action_name'] ?? $item['name'];
+                }
+                unset($item);
             }
-            unset($item);
+            $current = $route === $url || in_array('is-current', array_column($items, 'current'), true);
             $result[] = [
-                'name' => $first[$area . '_name'],
+                'name' => $first['group_name'] ?? $first['name'],
                 'url' => $url,
-                'icon' => $first['icon'],
+                'icon' => $first['group_icon'] ?? $first['icon'],
                 'module' => $first['module'],
                 'current' => $current ? 'is-current' : '',
                 'children' => $items,

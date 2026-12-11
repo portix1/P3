@@ -33,6 +33,36 @@ final class ArticleRepository
         return (int) $this->pdo->query("SELECT COUNT(*) FROM articles WHERE status = 'pending'")->fetchColumn();
     }
 
+    /**
+     * Brouillons d'une personne pour l'accueil (P3 1.4.3) : articles renvoyés pour correction
+     * d'abord, puis les plus récents.
+     *
+     * @return list<array{id:int,title:string,review_note:string}>
+     */
+    public function draftsBy(string $pseudo, int $limit): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT id, title, COALESCE(review_note, '') AS review_note FROM articles WHERE status = 'draft' AND created_by = :pseudo "
+            . "ORDER BY (COALESCE(review_note, '') <> '') DESC, updated_at DESC, id DESC LIMIT :limit"
+        );
+        $statement->bindValue(':pseudo', $pseudo);
+        $statement->bindValue(':limit', max(1, $limit), \PDO::PARAM_INT);
+        $statement->execute();
+        return array_map(static fn (array $row): array => [
+            'id' => (int) $row['id'], 'title' => (string) $row['title'], 'review_note' => (string) $row['review_note'],
+        ], $statement->fetchAll(\PDO::FETCH_ASSOC));
+    }
+
+    /** Articles renvoyés pour correction à une personne (brouillon portant une note de relecture). */
+    public function countReturnedTo(string $pseudo): int
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM articles WHERE status = 'draft' AND created_by = :pseudo AND COALESCE(review_note, '') <> ''"
+        );
+        $statement->execute(['pseudo' => $pseudo]);
+        return (int) $statement->fetchColumn();
+    }
+
     public function countPublished(): int
     {
         return (int) $this->pdo->query("SELECT COUNT(*) FROM articles WHERE status = 'published'")->fetchColumn();

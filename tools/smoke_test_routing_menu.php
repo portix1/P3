@@ -188,7 +188,7 @@ try {
     assertSameValue(
         true,
         str_contains($navigationSource, 'Admin-diagnostics.html')
-            && str_contains($dashboardSource, 'Admin-management.html')
+            && str_contains($dashboardSource, 'home_tasks') && !str_contains($dashboardSource, 'Admin-management.html')
             && str_contains($adminLayoutSource, 'ux_nav_management'),
         'accès Diagnostics présent dans la navigation administrateur'
     );
@@ -214,9 +214,10 @@ try {
     assertSameValue(
         true,
         str_contains($navigationSource, 'Admin-users.html')
-            && str_contains($dashboardTemplate, 'Admin-writing.html')
-            && str_contains($dashboardTemplate, 'Admin-configuration.html'),
-        'navigation administrative centralisée sur le tableau de bord'
+            && str_contains($administrationLayout, 'ux_nav_writing')
+            && str_contains($administrationLayout, 'ux_nav_configuration')
+            && str_contains($dashboardTemplate, 'home_tasks'),
+        'navigation administrative centralisée (menu) et accueil par tâches (1.4.3)'
     );
     assertSameValue(
         true,
@@ -348,7 +349,7 @@ try {
     assertSameValue(
         true,
         str_contains($adminShellTemplate, 'href="Admin.html"')
-            && str_contains($adminShellTemplate, '{{ ui_dashboard }}'),
+            && str_contains($adminShellTemplate, '{{ ui_admin_home }}'),
         'retour global au tableau de bord depuis les pages administratives'
     );
     assertSameValue(true, is_file($root . '/src/Seo/PageMetadata.php'), 'service de métadonnées central');
@@ -473,9 +474,10 @@ try {
     assertSameValue(false, str_contains($dashboardTemplate, 'admin_news_count'), 'pas de compteur éditorial en haut du tableau de bord');
     foreach (['writing', 'management', 'configuration'] as $area) {
         assertSameValue(true, str_contains($administrationLayout, 'Admin-' . $area . '.html'), 'raccourci vers chaque espace');
-        assertSameValue(true, str_contains($dashboardTemplate, 'Admin-' . $area . '.html'), 'destination du raccourci');
+        // 1.4.3 : les espaces restent dans la barre du haut et le menu, ils quittent l'accueil.
+        assertSameValue(false, str_contains($dashboardTemplate, 'Admin-' . $area . '.html'), 'espaces hors de l’accueil');
     }
-    assertSameValue(true, str_contains($dashboardTemplate, 'action-content') && str_contains($dashboardTemplate, 'action-management') && str_contains($dashboardTemplate, 'action-configuration'), 'code couleur du tableau de bord');
+    assertSameValue(true, str_contains($dashboardTemplate, '{{ task.color }}') && str_contains($navigationSource, "'action-content'") && str_contains($navigationSource, "'action-management'") && str_contains($navigationSource, "'action-configuration'"), 'code couleur des tâches de l’accueil (couleur de l’espace)');
 
     $active = [];
     foreach ($sections as $section => $entries) {

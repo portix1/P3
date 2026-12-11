@@ -6,6 +6,19 @@
 
 {% if diagnostics_message %}<p class="status-message" role="status">{{ diagnostics_message }}</p>{% endif %}
 
+<section class="dashboard-grid health-status" aria-labelledby="health-status-title">
+<h2 id="health-status-title" class="visually-hidden">{{ health_status_heading }}</h2>
+<article class="metric-card"><span class="metric-value">{{ portix_version }}</span><h3>{{ dashboard_portix_version }}</h3>
+{% if admin_core_update %}<p><a href="Admin-config-updates.html#core-update">{{ core_update_action }} {{ admin_core_update }}</a></p>{% endif %}
+{% if admin_core_status %}<p>{{ admin_core_status }}</p>{% endif %}</article>
+<article class="metric-card"><span class="metric-value">{{ admin_enabled_module_count }}</span><h3>{{ dashboard_active_modules }}</h3><p>{{ admin_module_count }} {{ dashboard_installed_modules }}</p>
+{% if admin_module_has_updates == "1" %}<p><a href="Admin-config-modules.html#module-list">{{ admin_module_updates }}</a></p>{% endif %}
+{% if admin_module_has_updates == "0" %}<p>{{ admin_module_updates }}</p>{% endif %}</article>
+<article class="metric-card"><span class="metric-value">{{ admin_public_theme }}</span><h3>{{ ux_active_theme }}</h3>
+{% if admin_theme_has_updates == "1" %}<p><a href="Admin-config-themes.html#theme-inventory-title">{{ admin_theme_updates }}</a></p>{% endif %}
+{% if admin_theme_has_updates == "0" %}<p>{{ admin_theme_updates }}</p>{% endif %}</article>
+</section>
+
 <section class="diagnostics-summary">
     <div>
         <h2 id="diagnostics-environment-title">{{ diagnostics_environment_title }}</h2>
