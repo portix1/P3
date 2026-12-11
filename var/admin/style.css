@@ -1131,8 +1131,8 @@ input[type="submit"]:hover,
     .admin-brand > span:last-child { display: none; }
     .topbar-actions { gap: .35rem; }
     .topbar-actions .button, .topbar-actions button { min-height: 36px; padding: .3rem .6rem; font-size: .85rem; }
-    .ux-area-shortcuts { gap: .35rem; flex-wrap: nowrap; }
-    .ux-area-shortcuts > a { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: .3rem .3rem; font-size: .76rem; white-space: nowrap; }
+    .ux-area-shortcuts { gap: .35rem; flex-wrap: wrap; }
+    .ux-area-shortcuts > a { flex: 1 1 auto; min-height: 36px; padding: .3rem .3rem; font-size: .76rem; white-space: nowrap; }
     .ux-area-shortcuts > a::before, .ux-area-shortcuts > a svg { display: none; }
     .intervention-banner { gap: .4rem .6rem; margin: 0 0 .6rem; padding: .45rem .7rem; font-size: .85rem; }
     .intervention-banner button { min-height: 32px; padding: .2rem .6rem; }
