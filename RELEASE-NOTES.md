@@ -1,6 +1,6 @@
 # P3 1.4.4 — première utilisation : correctifs issus de l'audit du back-office
 
-**État au 11 décembre 2026** : testée par Marc sur XAMPP et fusionnée dans main ; publication en attente. Origine : audit UI/UX du back-office par un néophyte (11 décembre 2026). Versions : moteur 1.4.4, Articles 1.6.5, Accueil 1.2.3. Aucune table ni colonne ajoutée.
+**État au 11 décembre 2026** : testée par Marc sur XAMPP et fusionnée dans main ; publication en attente. Origine : audit UI/UX du back-office par un néophyte (11 décembre 2026). Versions : moteur 1.4.4, Articles 1.6.5, Accueil 1.2.3. Aucune table ni colonne ajoutée ; schéma en version 17 (mise à jour des guides).
 
 - **Messages de confirmation** : après l'enregistrement, la publication, le renvoi en brouillon, la relecture demandée ou la mise à la corbeille d'un article ou d'une actualité, un bandeau vert l'annonce en haut de la page suivante (`Flash`).
 - **Corbeille** : la confirmation de suppression des actualités et des articles (quand la protection des contenus est active) dit « Mettre à la corbeille », plus « définitivement ».
@@ -12,7 +12,7 @@
 - **Assistant « Me guider »** : « Ouvrir » (et non « Régler ») sur les cartes qui n'ont rien à régler ; phrase d'introduction qui ne cite plus un bouton absent.
 - **Éditeur** : infobulles françaises pour sens d'écriture, code, bloc de code, vidéo et formule.
 - **Formulaires** : la bulle de validation n'est plus cachée sous l'en-tête fixe.
-- **Guides intégrés** : la phrase « six tâches courantes » du guide d'administration reste à mettre à jour avec l'historique des guides (étiquettes de version indisponibles dans ce clone) ; à faire avant la publication.
+- **Guides intégrés** : le guide d'administration annonce « Régler le site pas à pas » en premier et l'arrivée sur l'accueil après connexion ; migration 17 (`DefaultContentRefresher`) pour les sites existants, seuls les guides restés tels que livrés sont remplacés.
 - **Reporté** : mode intervention pour les gestes courants (menu) et rangement des espaces, à décider avec Marc.
 
 Tests : `tools/smoke_test_first_use_144.php` (nouveau), navigation, invitation et connexion adaptés.
