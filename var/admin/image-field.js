@@ -116,7 +116,6 @@
     function enhance(input) {
         if (input.dataset.p3ImageReady === '1') return;
         input.dataset.p3ImageReady = '1';
-        const localOnly = input.getAttribute('data-p3-image-local') === '1';
         const tools = document.createElement('span');
         tools.className = 'image-field-tools';
         const preview = document.createElement('img');
@@ -174,12 +173,7 @@
         tools.append(preview, actions, status);
         input.insertAdjacentElement('afterend', tools);
 
-        const hint = document.createElement('small');
-        hint.className = 'image-field-hint';
-        hint.textContent = localOnly
-            ? text('hint-local', 'Tapez le chemin d’une image du site (var/uploads/images/…), ou utilisez les boutons.')
-            : text('hint', 'Utilisez les boutons, ou tapez le chemin d’une image du site.');
-        tools.append(hint);
+        // 1.4.3 (recette) : l'aide propre à chaque champ suffit ; plus de seconde ligne d'aide ici.
 
         function refresh() {
             const value = input.value.trim();

@@ -74,6 +74,11 @@ final class UserAdminController
                     $permissions = \Portix\Domain\ArticlePermissions::withPublicationChoice($permissions, $publication);
                 }
                 if (isset($_POST['permissions_reset'])) { $permissions = []; }
+                // 1.4.3 (recette du 11 décembre 2026) : enregistrer sans rien changer ne touche plus au
+                // compte, sinon la personne était déconnectée pour rien (auth_version incrémentée).
+                if (\Portix\Domain\ArticlePermissions::decode((string) json_encode($permissions)) == $account->articlePermissions()) {
+                    $this->redirect('Admin-users-edit-' . rawurlencode($pseudo) . '.html?status=updated');
+                }
                 $this->users->saveArticlePermissions($pseudo, $permissions);
                 if ($pseudo === $actor->pseudo()) { $_SESSION['auth_version'] = $this->users->find($pseudo)->authVersion(); }
                 $this->logger->audit($actor->pseudo(), 'user.article_permissions', $pseudo, $permissions, $this->requestId);

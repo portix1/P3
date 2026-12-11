@@ -20,7 +20,7 @@ $_LANG += [
 'home_exploration'=>'Part de hasard uniforme (20 à 100 %)', 'home_refresh'=>'Renouvellement (5 à 1 440 minutes)',
 'home_tracking'=>'Mesurer les affichages visibles et les clics des articles',
 'home_settings_help'=>'Le tirage des produits affiliés reste uniforme. Sans statistiques actives, les articles sont tirés au hasard. La mesure complémentaire exige le module Statistiques actif et sa collecte activée. Les exclusions du personnel connecté, de DNT et des robots reconnus sont conservées.',
-'home_install_help'=>'Pour utiliser cette page à la racine du site, choisissez home.html comme page d’accueil dans Configuration → Identité. L’activation du module ne remplace pas votre accueil actuel.',
+'home_install_help'=>'Pour utiliser cette page à la racine du site, choisissez home.html comme page par défaut dans Configuration › Régler le site › Changer l’identité du site. L’activation du module ne remplace pas votre accueil actuel.',
 'home_report_help'=>'28 derniers jours. Une carte est comptée visible après 800 ms à moitié dans l’écran. Les clics et affichages sont dédupliqués par chargement de page, sans identifiant persistant. Ces observations ne certifient pas une présence humaine. Les faibles effectifs ne permettent pas de classer les articles.',
 'home_views'=>'Pages d’accueil observées','home_converted'=>'Pages avec au moins un clic article','home_visible'=>'Cartes visibles','home_clicks'=>'Clics','home_rate'=>'Clics / affichages visibles','home_slot'=>'Zone / article / position',
 'home_no_metrics'=>'Aucune mesure disponible.','home_upload'=>'Ajouter une image à la médiathèque','home_no_image'=>'Sans image','home_error'=>'Impossible d’enregistrer cette modification.',

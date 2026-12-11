@@ -15,7 +15,7 @@ $_LANG += [
 'home_new'=>'New section','home_add'=>'Add a section','home_back'=>'Back to the layout','home_preview'=>'View home page','home_days'=>'View period (7–90 days)','home_exploration'=>'Uniform random share (20–100%)','home_refresh'=>'Refresh (5–1,440 minutes)',
 'home_tracking'=>'Measure visible article cards and clicks',
 'home_settings_help'=>'Affiliate products always use uniform selection. Without active analytics, articles use uniform selection too. Additional measurement requires an enabled Statistics module with collection enabled. Signed-in staff, DNT and recognized bots are excluded.',
-'home_install_help'=>'To use this page at the site root, choose home.html as the home page in Configuration → Identity. Enabling this module does not replace the existing home page.',
+'home_install_help'=>'To use this page at the site root, choose home.html as the default page in Configuration › Set up the site › Change the site identity. Enabling this module does not replace the existing home page.',
 'home_report_help'=>'Last 28 days. A card is visible after 800 ms with half its area in view. Clicks and views are deduplicated per page load, without a persistent identifier. These observations do not certify human traffic. Small samples cannot reliably rank articles.',
 'home_views'=>'Observed home page loads','home_converted'=>'Page loads with an article click','home_visible'=>'Visible cards','home_clicks'=>'Clicks','home_rate'=>'Clicks / visible cards','home_slot'=>'Section / article / position','home_no_metrics'=>'No measurements yet.',
 'home_upload'=>'Add an image to the media library','home_no_image'=>'No image','home_error'=>'Unable to save this change.',

@@ -388,6 +388,13 @@ if ($authRoute === 'invitation') {
     );
 }
 
+// 1.4.3 (recette du 11 décembre 2026) : « Mon compte » sans être connecté montrait une page vide ;
+// la personne est envoyée vers la connexion.
+if ($authRoute === 'personnal' && !$authenticated) {
+    header('Location: login.html', true, 303);
+    exit;
+}
+
 if ($authRoute === 'login') {
     if ($authenticated) {
         header('Location: ./');

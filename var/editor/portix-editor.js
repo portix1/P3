@@ -3056,6 +3056,9 @@
         Quill.register(new Parchment.Attributor('alt', 'alt', { scope: Parchment.Scope.INLINE }), true);
         Quill.register(new Parchment.Attributor('image-wrap', 'data-wrap', { scope: Parchment.Scope.INLINE, whitelist: ['square', 'none'] }), true);
         Quill.register(new Parchment.Attributor('image-width', 'data-portix-image-width', { scope: Parchment.Scope.INLINE }), true);
+        // 1.4.3 (recette du 11 décembre 2026) : format déclaré dans « formats » mais jamais enregistré ;
+        // Quill l'ignorait, et cocher « Image décorative » après coup ne s'appliquait pas.
+        Quill.register(new Parchment.Attributor('image-decorative', 'data-decorative', { scope: Parchment.Scope.INLINE, whitelist: ['1'] }), true);
         class Divider extends BlockEmbed { static value() { return true; } html() { return '<hr>'; } }
         Divider.blotName = 'portix-divider'; Divider.tagName = 'HR';
         Quill.register(Divider, true);

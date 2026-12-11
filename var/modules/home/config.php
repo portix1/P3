@@ -112,7 +112,8 @@ if ($homeView==='edit') { $zoneId=$renderId>0?$renderId:max(0,(int)($argument[3]
 if ($homeView==='edit' && $zoneId<1) { http_response_code(404); $template->setSlot('main','./var/admin/templates/not-found.tpl'); return; }
 
 $title=$t(match($homeView){'settings'=>'home_settings','report'=>'home_report','edit'=>'home_admin','new'=>'home_admin',default=>'home_admin'});
-$html='<header class="page-heading"><h1 data-admin-icon="house">'.$e($title).'</h1><p>'.$e($t('home_help')).'</p></header>';
+// 1.4.3 (recette) : l'aide « Réorganisez vos zones… » ne concerne que la composition, pas les réglages ni les résultats.
+$html='<header class="page-heading"><h1 data-admin-icon="house">'.$e($title).'</h1>'.(in_array($homeView,['','edit','new'],true)?'<p>'.$e($t('home_help')).'</p>':'').'</header>';
 $html.='<p><a href="home.html" target="_blank" rel="noopener">'.$e($t('home_preview')).'</a></p>';
 if ($homeView!=='edit' && $homeView!=='new') {
     $html.='<p role="status">'.$e($message).'</p>';

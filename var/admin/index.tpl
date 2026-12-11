@@ -30,8 +30,6 @@
     data-image-field-select="{{ image_field_select }}"
     data-image-field-empty="{{ image_field_empty }}"
     data-image-field-close="{{ image_field_close }}"
-    data-image-field-hint="{{ image_field_hint }}"
-    data-image-field-hint-local="{{ image_field_hint_local }}"
     data-editor-invalid-image-format="{{ editor_invalid_image_format }}"
     data-editor-image-too-large="{{ editor_image_too_large }}"
     data-editor-incomplete-form="{{ editor_incomplete_form }}"

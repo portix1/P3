@@ -2,7 +2,7 @@
 // Textes des réglages du module home (fr) : libellé, question de l'assistant, aide, texte didactique.
 return [
     'setting_panel_home_settings_title' => "Le tirage de l’accueil",
-    'setting_panel_home_settings_intro' => "Votre page d’accueil peut mettre en avant des articles tirés au sort, en favorisant ceux que vos visiteurs regardent le plus. Ces réglages décident comment ce tirage se fait. La composition de l’accueil (quelles zones, dans quel ordre) se fait au quotidien dans Administration → Accueil.",
+    'setting_panel_home_settings_intro' => "Votre page d’accueil peut mettre en avant des articles tirés au sort, en favorisant ceux que vos visiteurs regardent le plus. Ces réglages décident comment ce tirage se fait. La composition de l’accueil (quelles zones, dans quel ordre) se fait au quotidien dans Administration › Préparer l’accueil › Composer l’accueil.",
     'setting_home_days_label' => "Période observée (jours)",
     'setting_home_days_question' => "Sur combien de jours regarder ce que vos visiteurs lisent ?",
     'setting_home_days_help' => "Entre 7 et 90 jours. 28 jours conviennent à la plupart des sites.",

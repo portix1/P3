@@ -1,4 +1,4 @@
-<header class="page-heading"><p class="eyebrow">{{ ux_management }}</p><h1>{{ ux_updates }}</h1></header>
+<header class="page-heading"><p class="eyebrow">{{ ux_configuration }}</p><h1>{{ ux_updates }}</h1></header>
 <section id="core-update" aria-labelledby="core-update-title">
     <h2 id="core-update-title">{{ core_update_heading }}</h2>
     <p>{{ core_update_current }} : <strong>{{ core_update_installed }}</strong></p>

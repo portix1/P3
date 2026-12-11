@@ -2,7 +2,7 @@
 // Settings texts of module home (en).
 return [
     'setting_panel_home_settings_title' => "Home page draw",
-    'setting_panel_home_settings_intro' => "Your home page can feature articles drawn at random, favouring those your visitors read most. These settings decide how that draw works. The home page layout itself (which zones, in which order) is managed day to day in Administration → Home.",
+    'setting_panel_home_settings_intro' => "Your home page can feature articles drawn at random, favouring those your visitors read most. These settings decide how that draw works. The home page layout itself (which zones, in which order) is managed day to day in Administration › Prepare the home page › Compose the home page.",
     'setting_home_days_label' => "Observed period (days)",
     'setting_home_days_question' => "Over how many days should we look at what your visitors read?",
     'setting_home_days_help' => "Between 7 and 90 days. 28 days suits most sites.",

@@ -156,10 +156,13 @@ final class AdminNavigation
         $longest = -1;
         foreach ($sections as $section => $entries) {
             foreach ($entries as $index => $entry) {
-                $match = $entry['match'];
-                if (($route === $match || str_starts_with($route, $match . '-')) && strlen($match) > $longest) {
-                    $active = [$section, $index];
-                    $longest = strlen($match);
+                // 1.4.3 (recette) : certaines sous-pages n'ont pas l'adresse de leur fonction en préfixe
+                // (« Admin-articles-category-new » relève de « Classer en catégories », pas de Rédaction).
+                foreach (array_merge([$entry['match']], self::MATCH_ALIASES[$entry['url']] ?? []) as $match) {
+                    if (($route === $match || str_starts_with($route, $match . '-')) && strlen($match) > $longest) {
+                        $active = [$section, $index];
+                        $longest = strlen($match);
+                    }
                 }
             }
         }
@@ -214,6 +217,9 @@ final class AdminNavigation
     {
         return self::workspaceGroups($entries, $arguments, 'configuration');
     }
+
+    /** Préfixes d'adresse supplémentaires rattachés à une fonction du menu. */
+    public const MATCH_ALIASES = ['Admin-articles-categories.html' => ['Admin-articles-category']];
 
     /** Pages de Configuration consultables sans le mode intervention (lecture seule, GET et HEAD). */
     public const READ_ONLY_ROUTES = ['Admin-diagnostics', 'Admin-config-updates'];
