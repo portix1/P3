@@ -59,9 +59,10 @@ if (isset($_POST['pseudo'], $_POST['pass'])) {
         );
     } else {
         // The field takes the username or the e-mail address (unique addresses only).
+        // L'identifiant exact d'abord, puis sans tenir compte des majuscules (« Marc » = « marc », 1.4.3).
         $candidate = str_contains($candidatePseudo, '@')
             ? ($repositories->users()->findUniqueByEmail($candidatePseudo) ?? $repositories->users()->find($candidatePseudo))
-            : $repositories->users()->find($candidatePseudo);
+            : ($repositories->users()->find($candidatePseudo) ?? $repositories->users()->findCaseInsensitive($candidatePseudo));
         if ($candidate === null || $candidate->hasLegacyPasswordHash()) {
             // Same cost whether the account exists or not.
             PortixSecurity::equalizePasswordWork((string) $_POST['pass']);
