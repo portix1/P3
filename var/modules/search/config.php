@@ -46,8 +46,8 @@ $defaults = [
     'search_admin_title' => 'Moteur de recherche',
     'search_admin_help' => 'La recherche indexe les articles et actualités publiés. L’index se resynchronise automatiquement lorsque les contenus changent.',
     'search_admin_mode_label' => 'Moteur',
-    'search_admin_mode_fts5' => 'SQLite FTS5',
-    'search_admin_mode_fallback' => 'Compatibilité sans FTS5',
+    'search_admin_mode_fts5' => 'Recherche rapide',
+    'search_admin_mode_fallback' => 'Recherche simple (mode compatibilité)',
     'search_admin_mode_error' => 'Indisponible',
     'search_admin_indexed_label' => 'Contenus indexés',
     'search_admin_articles_label' => 'Articles publiés',
@@ -73,7 +73,7 @@ $template->set('search_admin_news', (string) $stats['news']);
 $template->set(
     'search_admin_last_sync',
     $stats['last_sync'] !== ''
-        ? (string) $stats['last_sync']
+        ? \Portix\Support\HumanDate::format((string) $stats['last_sync'], $translator)
         : $translator->text('search_admin_never', 'Jamais')
 );
 $template->set('search_admin_message', $message);

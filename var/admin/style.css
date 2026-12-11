@@ -1122,3 +1122,21 @@ input[type="submit"]:hover,
 .home-status p{margin:0;font-size:.92rem}
 .assistant-all-section h2{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
 .assistant-pending{color:#7a4b00;font-weight:600}
+
+/* En-tête compact sur téléphone (recette 1.4.3) : une rangée pour la marque et les actions,
+   une rangée pour les trois espaces, et l'en-tête ne reste plus collé en haut de l'écran. */
+@media (max-width: 600px) {
+    .admin-topbar { position: static; min-height: 0; gap: .45rem; padding: .5rem .75rem; }
+    .admin-brand-mark { width: 36px; height: 36px; border-radius: 9px; font-size: 1.05rem; }
+    .admin-brand > span:last-child { display: none; }
+    .topbar-actions { gap: .35rem; }
+    .topbar-actions .button, .topbar-actions button { min-height: 36px; padding: .3rem .6rem; font-size: .85rem; }
+    .ux-area-shortcuts { gap: .35rem; flex-wrap: nowrap; }
+    .ux-area-shortcuts > a { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: .3rem .3rem; font-size: .76rem; white-space: nowrap; }
+    .ux-area-shortcuts > a::before, .ux-area-shortcuts > a svg { display: none; }
+    .intervention-banner { gap: .4rem .6rem; margin: 0 0 .6rem; padding: .45rem .7rem; font-size: .85rem; }
+    .intervention-banner button { min-height: 32px; padding: .2rem .6rem; }
+}
+.field-optional { margin: .25rem 0 1rem; }
+.field-optional summary { cursor: pointer; font-weight: 600; }
+.field-optional[open] summary { margin-bottom: .5rem; }

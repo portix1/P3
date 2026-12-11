@@ -3,7 +3,8 @@
     <h1>{{ affiliation_settings }}</h1>
     <p>{{ affiliation_settings_help }}</p>
 </header>
-{% include "var/modules/affiliation/templates/nav.tpl" %}
+<style>@import url("var/modules/affiliation/assets/admin.css?v={{ asset_version }}");</style>
+<script src="var/modules/affiliation/assets/admin.js?v={{ asset_version }}&amp;affiliation=1.1.2" defer></script>
 {% if affiliation_message %}<p class="status-message" role="status">{{ affiliation_message }}</p>{% endif %}
 <form method="post" action="Admin-affiliation-settings.html" class="settings-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

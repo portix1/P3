@@ -6,6 +6,7 @@ namespace Portix\Controller\Admin;
 use Portix\Diagnostics\DiagnosticRunner;
 use Portix\Domain\UserAccount;
 use Portix\Observability\EventLogger;
+use Portix\Support\HumanDate;
 use Portix\Support\Translator;
 use Portix\View\Template;
 use RuntimeException;
@@ -101,10 +102,11 @@ final class DiagnosticAdminController
         if (!is_array($data)) {
             return $this->translator->text('diagnostics_never_run');
         }
+        $mode = (string) ($data['mode'] ?? '');
         return sprintf(
-            '%s — %s — %d/%d OK',
-            (string) ($data['run_at'] ?? ''),
-            strtoupper((string) ($data['mode'] ?? '')),
+            $this->translator->text('diagnostics_last_format', '%1$s — %2$s : %3$d contrôle(s) réussi(s) sur %4$d'),
+            HumanDate::format((string) ($data['run_at'] ?? ''), $this->translator),
+            $this->translator->text('diagnostics_mode_' . $mode, $mode),
             (int) ($data['pass'] ?? 0),
             (int) ($data['total'] ?? 0)
         );

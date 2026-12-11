@@ -116,7 +116,7 @@ try {
         $isClair = (bool) preg_match('/^six-cordes-ux-clair(?:-v[0-9]{1,3})?$/D', $themeName);
         $expectedCss = $isClair ? 2 : 1;
         if (substr_count($renderedTheme, 'rel="stylesheet"') !== $expectedCss
-            || ($isClair && substr_count($renderedTheme, 'var/editor/mobile-header-p1.css?v=20261112') !== 1)
+            || ($isClair && substr_count($renderedTheme, 'var/editor/mobile-header-p1.css?v=20261211') !== 1)
             || (!$isClair && str_contains($renderedTheme, 'var/editor/mobile-header-p1.css'))
             || str_contains($renderedTheme, 'portix-content.css')) {
             throw new RuntimeException('Le thème ' . $themeName . ' charge un jeu de feuilles CSS inattendu.');

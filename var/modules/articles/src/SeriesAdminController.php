@@ -40,6 +40,7 @@ final class SeriesAdminController
             $template->setSlot('main','./var/modules/articles/templates/admin-series-form.tpl');
             foreach(['title','description'] as $field)$template->set('series_'.$field.'_value',(string)$draft[$field]);
             $template->set('series_show_title_checked',$draft['show_title']?'checked':'');
+            $template->set('series_form_title',$this->translator->text($id===null?'articles_series_new':'articles_series_edit'));
             $template->set('series_action',$id===null?'Admin-articles-series-new.html':'Admin-articles-series-edit-'.$id.'.html');
             $rows=$this->articles->allForOrganization();
             usort($rows,static fn(array $a,array $b): int=>[isset($selected[(int)$a['id']])?0:1,$selected[(int)$a['id']]??PHP_INT_MAX,$a['title']]<=>[isset($selected[(int)$b['id']])?0:1,$selected[(int)$b['id']]??PHP_INT_MAX,$b['title']]);

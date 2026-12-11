@@ -23,7 +23,7 @@ $originalImage = $root . '/var/templates/six-cordes-ux-clair/assets/guitar-heade
 $before = is_file($originalImage) ? hash_file('sha256', $originalImage) : null;
 
 $rendered = MobileThemeAssets::inject($markup, $tpl, $root);
-mobileAssetAssert(str_contains($rendered, 'var/editor/mobile-header-p1.css?v=20261112'), 'feuille CSS non injectée');
+mobileAssetAssert(str_contains($rendered, 'var/editor/mobile-header-p1.css?v=20261211'), 'feuille CSS non injectée');
 mobileAssetAssert(str_contains($rendered, 'var/editor/mobile-header-p1.js?v=20261112'), 'script de navigation non injecté');
 mobileAssetAssert(!str_contains($rendered, 'reading-desktop-p2.css'),
     'l’accueil ne doit pas télécharger le CSS des articles');

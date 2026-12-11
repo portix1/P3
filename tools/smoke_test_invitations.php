@@ -33,7 +33,7 @@ try {
         . "VALUES ('marc', 'x', 'marc@example.org', 'M', 'Marc', 1, 0, '{}'), ('atypique', 'y', 'a@example.org', 'A', 'Anne', 0, 1, '{\"edit_others\":true}')");
     (new Migrator($old))->migrate();
     (new Migrator($old))->migrate(); // second run is a no-op
-    invAssert((int) $pdo->query('PRAGMA user_version')->fetchColumn() === 15, 'schema 15');
+    invAssert((int) $pdo->query('PRAGMA user_version')->fetchColumn() === 16, 'schema 16');
     $columns = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
     invAssert(in_array('last_login_at', $columns, true), 'colonne last_login_at ajoutée');
     invAssert((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === 2, 'comptes conservés');

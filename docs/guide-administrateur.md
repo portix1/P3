@@ -62,7 +62,7 @@ Si la vérification des mises à jour est indisponible, notez le message exact. 
 
 ## Restaurer après une mise à jour
 
-Dans **Configuration → Protection des contenus → Rollback**, choisissez le point voulu et cliquez sur **Restaurer ce point**. Le point complet rétablit les fichiers applicatifs, la base, la configuration et les médias sauvegardés. Les modifications effectuées depuis ce point peuvent être perdues. P3 crée un point de secours de l’état courant avant la restauration.
+Dans **Configuration → Protéger les contenus → Récupérer ou restaurer un contenu**, onglet **Points de restauration**, choisissez le point voulu et cliquez sur **Restaurer ce point**. Le point complet rétablit les fichiers applicatifs, la base, la configuration et les médias sauvegardés. Les modifications effectuées depuis ce point peuvent être perdues. P3 crée un point de secours de l’état courant avant la restauration.
 
 Si un écran 503 empêche l’accès au back-office après une interruption, utilisez la [procédure de reprise par FTP ou depuis le panneau de l’hébergeur](installation-et-maintenance.md#reprendre-un-site-bloqué-en-maintenance).
 

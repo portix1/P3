@@ -604,7 +604,7 @@ if ($route === 'Admin') {
                 $areaEntries = [];
             } else {
                 $template->set('ux_area_title', $menu['name']);
-                $template->set('ux_area_help', '');
+                $template->set('ux_area_help', $translator->text('navgroup_' . $adminRoute . '_' . (string) $argument[2] . '_help', ''));
                 $template->set('ux_breadcrumb_group_url', '');
                 $template->set('ux_breadcrumb_group_label', '');
                 $template->set('ux_breadcrumb_leaf', $menu['name']);

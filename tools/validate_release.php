@@ -53,6 +53,8 @@ $tests = [
     'smoke_test_admin_home.php',
     'smoke_test_profile_password.php',
     'smoke_test_assistant_walk.php',
+    'smoke_test_default_content_refresh.php',
+    'smoke_test_human_date.php',
     'check_php_syntax.php',
     'smoke_test_database.php',
     'smoke_test_routing_menu.php',

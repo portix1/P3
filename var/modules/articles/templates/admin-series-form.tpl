@@ -1,4 +1,4 @@
-<header class="page-heading"><h1>{{ articles_series }}</h1></header>
+<header class="page-heading"><p class="eyebrow">{{ articles_series }}</p><h1>{{ series_form_title }}</h1></header>
 {% if articles_message %}<p role="status">{{ articles_message }}</p>{% endif %}
 <form method="post" action="{{ series_action }}" data-unsaved-warning="1">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">

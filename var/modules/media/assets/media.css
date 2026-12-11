@@ -14,3 +14,5 @@
 .media-alt-issue{padding:.7rem 0;border-bottom:1px solid #e3e8ee;overflow-wrap:anywhere}
 .media-alt-issue h3{font-size:1rem;margin:0 0 .35rem}
 .media-alt-issue p{margin:.3rem 0;font-size:.9rem}
+
+.media-maintenance{margin:.8rem 0;padding:.6rem .8rem;border:1px solid #d6dce3;border-radius:4px}.media-maintenance summary{cursor:pointer;font-weight:700}.media-maintenance p{margin:.5rem 0}

@@ -86,6 +86,10 @@ body.theme-six-cordes-clair .p3-mobile-search-toggle { display: none; }
     padding: 0 !important;
     margin: 0 !important;
   }
+  /* Personne connectée : nom, accès à l'administration et déconnexion passent à la ligne
+     plutôt que de pousser le bouton du menu hors de l'écran (recette P3 1.4.3). */
+  body.theme-six-cordes-clair.is-authenticated .site-header .site-header-tools { flex: 1 1 100%; }
+  body.theme-six-cordes-clair.is-authenticated .site-header .site-header-actions { flex-wrap: wrap; justify-content: flex-end; flex: 1 1 auto; }
   body.theme-six-cordes-clair .site-header .nav-toggle {
     box-sizing: border-box;
     display: inline-flex !important;

@@ -43,13 +43,13 @@ $template->set('safety_message',$message);
 $typeLabel=static fn(string $type):string=>$translator->text('safety_'.$type,$type);
 if ($view==='revisions') {
     $template->setSlot('main','var/modules/safety/templates/revisions.tpl'); $rows=$safety->revisions(); $template->set('safety_has_revisions',$rows ? '1':'0');
-    foreach($rows as $r) $template->addRow('revisionrow',['id'=>(string)$r['id'],'type'=>$typeLabel((string)$r['content_type']),'title'=>(string)$r['title'],'date'=>(string)$r['created_at'],'actor'=>(string)$r['created_by']]); return;
+    foreach($rows as $r) $template->addRow('revisionrow',['id'=>(string)$r['id'],'type'=>$typeLabel((string)$r['content_type']),'title'=>(string)$r['title'],'date'=>\Portix\Support\HumanDate::format((string)$r['created_at'],$translator),'actor'=>(string)$r['created_by']]); return;
 }
 if ($view==='settings') {
     $set=$safety->settings(); $template->setSlot('main','var/modules/safety/templates/settings.tpl'); $template->set('safety_trash_days_value',(string)$set['trash_retention_days']); $template->set('safety_trash_never_checked',$set['trash_never_auto']?'checked':''); $template->set('safety_revision_limit_value',(string)$set['revision_limit']); return;
 }
 if ($view==='rollback') {
-    $template->setSlot('main','var/modules/safety/templates/rollback.tpl'); $rows=UpdateSafety::listRollbackPoints(dirname(__DIR__,3)); $template->set('safety_has_points',$rows?'1':'0'); foreach($rows as $r) $template->addRow('rollbackrow',['name'=>$r['name'],'version'=>$r['version'],'date'=>$r['date']]); return;
+    $template->setSlot('main','var/modules/safety/templates/rollback.tpl'); $rows=UpdateSafety::listRollbackPoints(dirname(__DIR__,3)); $template->set('safety_has_points',$rows?'1':'0'); foreach($rows as $r) $template->addRow('rollbackrow',['name'=>$r['name'],'version'=>$r['version'],'date'=>\Portix\Support\HumanDate::format((string)$r['date'],$translator)]); return;
 }
-$template->setSlot('main','var/modules/safety/templates/trash.tpl'); $rows=$safety->trash(); $template->set('safety_has_trash',$rows?'1':'0'); foreach($rows as $r) $template->addRow('trashrow',['id'=>(string)$r['id'],'type'=>$typeLabel((string)$r['content_type']),'title'=>(string)$r['title'],'date'=>(string)$r['deleted_at'],'actor'=>(string)$r['deleted_by']]);
+$template->setSlot('main','var/modules/safety/templates/trash.tpl'); $rows=$safety->trash(); $template->set('safety_has_trash',$rows?'1':'0'); foreach($rows as $r) $template->addRow('trashrow',['id'=>(string)$r['id'],'type'=>$typeLabel((string)$r['content_type']),'title'=>(string)$r['title'],'date'=>\Portix\Support\HumanDate::format((string)$r['deleted_at'],$translator),'actor'=>(string)$r['deleted_by']]);
 

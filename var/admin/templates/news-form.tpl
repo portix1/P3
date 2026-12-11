@@ -12,14 +12,10 @@
         <label>{{ news_admin_title }}
             <input type="text" name="title" value="{{ news_title }}" maxlength="250" required />
         </label>
-        <label>{{ news_admin_public_url }}
-            <span class="slug-field"><span>/</span><input type="text" name="slug" value="{{ news_slug }}" maxlength="180" placeholder="{{ news_admin_slug_placeholder }}" /><span>.html</span></span>
-            <small>{{ news_admin_slug_help }}</small>
-        </label>
         <label>{{ news_admin_status }}
             <select name="status">
-                <option value="draft" {{ news_draft_selected }}>{{ news_admin_draft }}</option>
-                {% if news_can_publish == "1" %}<option value="published" {{ news_published_selected }}>{{ news_admin_published }}</option>{% endif %}
+                <option value="draft" {{ news_draft_selected }}>{{ news_admin_option_draft }}</option>
+                {% if news_can_publish == "1" %}<option value="published" {{ news_published_selected }}>{{ news_admin_option_published }}</option>{% endif %}
             </select>
         </label>
         {% if news_can_pin == "1" %}<label class="news-pin-option">
@@ -27,6 +23,13 @@
             <span><input type="checkbox" name="is_pinned" value="1" {{ news_pinned_checked }} /> {{ news_admin_pin_help }}</span>
         </label>{% endif %}
     </div>
+    <details class="field-optional">
+        <summary>{{ news_admin_public_url }}</summary>
+        <label><span class="visually-hidden">{{ news_admin_public_url }}</span>
+            <span class="slug-field"><span>/</span><input type="text" name="slug" value="{{ news_slug }}" maxlength="180" placeholder="{{ news_admin_slug_placeholder }}" /><span>.html</span></span>
+        </label>
+        <small>{{ news_admin_slug_help }}</small>
+    </details>
 
     <label for="news-intro">{{ news_admin_intro }}</label>
     <p class="portix-editor-help" id="news-intro-help">{{ news_admin_intro_help }}</p>

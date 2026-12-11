@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modules>
 <Name>Protection des contenus</Name>
-	<Version>1.0.1</Version>
+	<Version>1.0.2</Version>
 <Prefix>safety</Prefix>
 <Type>plugin</Type>
 <Priority>9</Priority>

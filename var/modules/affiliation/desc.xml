@@ -2,7 +2,7 @@
 <modules>
     <Name>Affiliation</Name>
     <Prefix>affiliation</Prefix>
-    <Version>1.1.5</Version>
+    <Version>1.1.6</Version>
     <Type>plugin</Type>
     <Priority>9</Priority>
     <DefLang>fr</DefLang>

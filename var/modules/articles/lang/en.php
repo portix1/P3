@@ -40,12 +40,14 @@ $_LANG = array_merge($_LANG, array(
 
     'articles_form_new' => 'New article',
     'articles_form_edit' => 'Edit article',
-    'articles_form_help' => 'The title suggests the public address. The slug may remain unchanged when the title changes.',
+    'articles_form_help' => 'Write the title and the text, then save the draft or publish the article.',
     'articles_field_title' => 'Title',
-    'articles_field_url' => 'Public address',
+    'articles_field_url' => 'Page address (optional)',
     'articles_slug_placeholder' => 'generated from the title',
-    'articles_slug_help' => 'Leave blank to generate the slug automatically.',
-    'articles_field_status' => 'Status',
+    'articles_slug_help' => 'Created automatically from the title. It does not change if you edit the title later.',
+    'articles_field_status' => 'Visibility',
+    'articles_status_option_draft' => 'Draft (not visible)',
+    'articles_status_option_published' => 'Published on the site',
     'articles_field_category' => 'Category',
     'articles_field_author' => 'Author',
     'articles_field_author_help' => 'Optional. The site-wide default author is used when this field is empty.',
@@ -61,8 +63,8 @@ $_LANG = array_merge($_LANG, array(
     'articles_body_help' => 'The complete article content. Images are optimised and stored locally.',
 
     'articles_menu_settings' => 'Article menu and display',
-    'articles_menu_introduction' => 'Each top-level category can become a header menu entry, with subcategories across several levels.',
-    'articles_menu_header_title' => 'Header display',
+    'articles_menu_introduction' => 'Each top-level category can become an entry of the menu at the top of the site, with subcategories across several levels.',
+    'articles_menu_header_title' => 'Display in the menu at the top of the site',
     'articles_menu_header_enabled' => 'Show top-level categories in the menu',
     'articles_menu_header_help' => 'Their order follows the position defined in category management.',
     'articles_menu_show_articles' => 'Show published articles in submenus',
@@ -123,6 +125,7 @@ $_LANG['articles_table_scroll'] = 'Table: scroll horizontally';
 
 $_LANG['articles_series'] = 'Article series';
 $_LANG['articles_series_new'] = 'Create a series';
+$_LANG['articles_series_edit'] = 'Edit the series';
 $_LANG['articles_series_delete'] = 'Delete series';
 $_LANG['articles_series_description'] = 'Optional description';
 $_LANG['articles_series_show_title'] = 'Display the series title in articles';

@@ -5,7 +5,7 @@ $_LANG = array_merge($_LANG, [
     'safety_nav' => 'Navigation de la protection des contenus',
     'safety_trash' => 'Corbeille',
     'safety_revisions' => 'Révisions',
-    'safety_rollback' => 'Rollback',
+    'safety_rollback' => 'Points de restauration',
     'safety_settings' => 'Réglages',
     'safety_restore' => 'Restaurer',
     'safety_delete_forever' => 'Supprimer définitivement',
@@ -13,7 +13,7 @@ $_LANG = array_merge($_LANG, [
     'safety_no_revisions' => 'Aucune révision enregistrée.',
     'safety_type' => 'Type',
     'safety_title_col' => 'Titre',
-    'safety_date' => 'Date UTC',
+    'safety_date' => 'Date',
     'safety_actor' => 'Auteur',
     'safety_settings_saved' => 'Réglages enregistrés.',
     'safety_trash_days' => 'Durée avant effacement automatique',
@@ -40,6 +40,6 @@ $_LANG = array_merge($_LANG, [
     'safety_delete_point_warning' => 'La suppression efface uniquement le point choisi et libère son espace disque. Le site actuel et les autres points sont conservés. Aucune suppression automatique n’est effectuée.',
     'safety_restore_point_warning' => 'Cette opération restaure les fichiers applicatifs, la base, la configuration et les médias de ce point. Un point de secours de l’état actuel est créé avant restauration.',
     'safety_point_restored' => 'Point de restauration appliqué. Rechargez l’administration.',
-    'safety_rollback_help' => 'Créez un point complet avant de copier une mise à jour manuelle. Les sauvegardes automatiques historiques, qui ne contiennent que les données, ne sont pas proposées ici comme rollback complet.',
+    'safety_rollback_help' => 'Créez un point complet avant de copier une mise à jour manuelle. Les sauvegardes automatiques historiques, qui ne contiennent que les données, ne sont pas proposées ici comme points de restauration complets.',
 ]);
 

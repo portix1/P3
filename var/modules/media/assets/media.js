@@ -197,7 +197,7 @@
                 var line=document.createElement('p');line.textContent=error;list.appendChild(line);
             });
             output.hidden=false;
-            report('Audit terminé. Aucun article n’a été modifié.');
+            report('Vérification terminée. Aucun article n’a été modifié.');
         });});
     }
     section.querySelector('[data-media-family]').addEventListener('change',function(){run(load);});
@@ -205,19 +205,19 @@
     if(admin){
         section.querySelector('[data-media-webp]').addEventListener('click',function(){run(async function(){
             var pending=await api('webp_candidates');
-            if(!pending.length){report('Aucun PNG à migrer.');return;}
-            if(!confirm('Convertir '+pending.length+' PNG sans perte et mettre à jour leurs utilisations ?\nLes originaux et leurs anciennes URL seront conservés.')){return;}
+            if(!pending.length){report('Aucune image PNG à alléger.');return;}
+            if(!confirm('Alléger '+pending.length+' image(s) PNG, sans perte de qualité, et mettre à jour les pages qui les utilisent ?\nLes originaux et leurs anciennes adresses sont conservés.')){return;}
             var done=0, errors=[];
             for(var item of pending){
-                report('Migration '+(done+errors.length+1)+'/'+pending.length+'…');
+                report('Image '+(done+errors.length+1)+' sur '+pending.length+'…');
                 try {await api('webp_migrate',{id:item.id});done++;}
                 catch(error){errors.push(item.public_path.split('/').pop()+' : '+error.message);}
             }
-            analysis=null;await load();report(done+' PNG migré(s). '+errors.length+' échec(s). '+errors.join('; '));
+            analysis=null;await load();report(done+' image(s) allégée(s). '+errors.length+' échec(s). '+errors.join('; '));
         });});
-        section.querySelector('[data-media-inventory]').addEventListener('click',function(){run(async function(){var result=await api('inventory');analysis=null;await load();report(result.added+' fichier(s) répertorié(s). Non reconnus : '+result.unknown.join(', '));});});
-        section.querySelector('[data-media-analyse]').addEventListener('click',function(){run(async function(){report('Analyse en cours…');analysis=await api('analyse');await load();report('Candidats affichés ; aucune suppression effectuée. Une analyse incomplète bloque la suppression.');});});
-        section.querySelector('[data-media-recover]').addEventListener('click',function(){run(async function(){await api('recover');await load();report('Récupération terminée.');});});
+        section.querySelector('[data-media-inventory]').addEventListener('click',function(){run(async function(){var result=await api('inventory');analysis=null;await load();report(result.added+' fichier(s) ajouté(s) à la médiathèque.'+(result.unknown.length?' Non reconnus : '+result.unknown.join(', '):''));});});
+        section.querySelector('[data-media-analyse]').addEventListener('click',function(){run(async function(){report('Analyse en cours…');analysis=await api('analyse');await load();report('Les fichiers inutilisés sont signalés dans la liste. Rien n’a été supprimé.');});});
+        section.querySelector('[data-media-recover]').addEventListener('click',function(){run(async function(){await api('recover');await load();report('Opération terminée.');});});
     }
     run(load);
 })();

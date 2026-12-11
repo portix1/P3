@@ -5,7 +5,7 @@ Si vous avez reçu une invitation par e-mail, ouvrez le lien (valable 7 jours, u
 ## Préparer un article
 
 1. Ouvrez **Articles → Nouvel article** et renseignez le **Titre**.
-2. Choisissez une catégorie parmi celles proposées. Laissez **Adresse publique** vide si vous souhaitez que P3 la génère à partir du titre.
+2. Choisissez une catégorie parmi celles proposées. L’adresse de la page est créée à partir du titre : la rubrique **Adresse de la page (facultatif)** reste fermée, sauf si vous voulez une adresse plus courte. La liste **Visibilité** indique si l’article reste un brouillon (non visible) ou est publié sur le site.
 3. Saisissez le texte dans **Contenu**. Utilisez les niveaux de titre pour structurer l’article. Pour chaque image informative, décrivez ce qu’elle apporte dans le champ de texte alternatif.
 4. Si nécessaire, renseignez la **Description pour Google et les partages**. Elle est facultative et accepte jusqu’à 170 caractères.
 5. Utilisez **Aperçu** pour vérifier le rendu privé dans le thème du site, puis revenez au formulaire et enregistrez le brouillon. L’aperçu ouvre un nouvel onglet. Il ne sauvegarde pas le formulaire.

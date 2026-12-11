@@ -29,5 +29,5 @@
         <input type="password" id="profile-confirm-password" name="pass2" minlength="12" autocomplete="new-password" />
     </div>
 </fieldset>
-<button type="submit">{{ submit }}</button>
+<button type="submit">{{ ui_save }}</button>
 </form>

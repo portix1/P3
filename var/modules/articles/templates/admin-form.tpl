@@ -20,18 +20,21 @@
         <label>{{ articles_field_title }}
             <input type="text" name="title" value="{{ articles_title_value }}" maxlength="250" required />
         </label>
-        <label>{{ articles_field_url }}
-            <span class="slug-field"><span>/</span><input type="text" name="slug" value="{{ articles_slug_value }}" maxlength="180" placeholder="{{ articles_slug_placeholder }}" /><span>.html</span></span>
-            <small>{{ articles_slug_help }}</small>
-        </label>
         <label>{{ articles_field_status }}
             <select name="status">
-                <option value="draft" {{ articles_draft_selected }}>{{ articles_status_draft }}</option>
+                <option value="draft" {{ articles_draft_selected }}>{{ articles_status_option_draft }}</option>
                 
-                {% if articles_can_publish == "1" %}<option value="published" {{ articles_published_selected }}>{{ articles_status_published }}</option>{% endif %}
+                {% if articles_can_publish == "1" %}<option value="published" {{ articles_published_selected }}>{{ articles_status_option_published }}</option>{% endif %}
             </select>
         </label>
     </div>
+    <details class="field-optional">
+        <summary>{{ articles_field_url }}</summary>
+        <label><span class="visually-hidden">{{ articles_field_url }}</span>
+            <span class="slug-field"><span>/</span><input type="text" name="slug" value="{{ articles_slug_value }}" maxlength="180" placeholder="{{ articles_slug_placeholder }}" /><span>.html</span></span>
+        </label>
+        <small>{{ articles_slug_help }}</small>
+    </details>
     {% if review_required == "1" %}<p class="field-help">{{ articles_review_next_step }}</p>{% endif %}
 
     <label>{{ articles_field_category }}

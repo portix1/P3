@@ -51,12 +51,14 @@ $_LANG = array_merge($_LANG, array(
 
     'articles_form_new' => 'Nouvel article',
     'articles_form_edit' => 'Modifier l’article',
-    'articles_form_help' => 'Le titre sert à proposer une adresse pour l’article. Vous pouvez garder cette adresse même si le titre change.',
+    'articles_form_help' => 'Écrivez le titre et le texte, puis enregistrez le brouillon ou publiez l’article.',
     'articles_field_title' => 'Titre',
-    'articles_field_url' => 'Adresse publique',
+    'articles_field_url' => 'Adresse de la page (facultatif)',
     'articles_slug_placeholder' => 'générée depuis le titre',
-    'articles_slug_help' => 'Laissez vide pour créer automatiquement l’adresse de la page.',
-    'articles_field_status' => 'État',
+    'articles_slug_help' => 'Créée automatiquement à partir du titre. Elle ne change pas si vous modifiez le titre plus tard.',
+    'articles_field_status' => 'Visibilité',
+    'articles_status_option_draft' => 'Brouillon (non visible)',
+    'articles_status_option_published' => 'Publié sur le site',
     'articles_field_category' => 'Catégorie',
     'articles_field_author' => 'Auteur',
     'articles_field_author_help' => 'Optionnel. À défaut, l’auteur général configuré pour le site est utilisé.',
@@ -72,8 +74,8 @@ $_LANG = array_merge($_LANG, array(
     'articles_body_help' => 'Le contenu complet de l’article. Les images sont optimisées et stockées localement.',
 
     'articles_menu_settings' => 'Menu et affichage des articles',
-    'articles_menu_introduction' => 'Chaque catégorie principale peut devenir une entrée du menu du header, avec ses sous-catégories sur plusieurs niveaux.',
-    'articles_menu_header_title' => 'Affichage dans le header',
+    'articles_menu_introduction' => 'Chaque catégorie principale peut devenir une entrée du menu en haut du site, avec ses sous-catégories sur plusieurs niveaux.',
+    'articles_menu_header_title' => 'Affichage dans le menu en haut du site',
     'articles_menu_header_enabled' => 'Afficher les catégories principales dans le menu',
     'articles_menu_header_help' => 'Leur ordre reprend la position définie dans la gestion des catégories.',
     'articles_menu_show_articles' => 'Afficher les articles publiés dans les sous-menus',
@@ -134,6 +136,7 @@ $_LANG['articles_table_scroll'] = 'Tableau : défilement horizontal';
 
 $_LANG['articles_series'] = 'Séries d’articles';
 $_LANG['articles_series_new'] = 'Créer une série';
+$_LANG['articles_series_edit'] = 'Modifier la série';
 $_LANG['articles_series_delete'] = 'Supprimer la série';
 $_LANG['articles_series_description'] = 'Description facultative';
 $_LANG['articles_series_show_title'] = 'Afficher le titre de la série dans les articles';
