@@ -137,7 +137,7 @@ try {
             'pass' => 'test-install-password', 'retour' => 'Admin-configuration.html',
         ]);
         installRouteCheck($opened[0] === 303, 'Administrator opens the intervention mode.');
-        foreach (['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-features.html'] as $route) {
+        foreach (['Admin-configuration.html', 'Admin-configuration-site.html', 'Admin-configuration-services.html'] as $route) {
             installRouteCheck($request('/' . $route)[0] === 200, 'Administrator can open ' . $route . ' in intervention mode');
         }
         // Audit du 1er décembre 2026 : changer l'adresse e-mail exige le mot de passe actuel.

@@ -24,17 +24,18 @@ Rappel de l'audit des parcours (7 décembre 2026) : lot 2 = accueil « Que voule
 
 Le regroupement **par module** (règle du 20 novembre 2026) devient un regroupement **par tâche**, pour Administration et Configuration. Une page-menu par groupe de plus d'une fonction (`Admin-<espace>-<groupe>.html`), une fonction seule reste directe ; fil d'Ariane et entrée sélectionnée comme aujourd'hui. Les adresses des fonctions ne changent pas. Correspondance centrale dans `AdminNavigation` (route → groupe + libellé) ; une fonction d'un module tiers inconnu tombe dans « Autres fonctions » de son espace.
 
-| Espace | Groupe | Fonctions (nouveaux libellés) |
+| Espace | Groupe | Fonctions (libellés révisés le 11 décembre 2026) |
 |---|---|---|
-| Rédaction | (pas de groupe) | Gérer les articles · Gérer les actualités · Gérer les images et fichiers |
-| Administration | Les personnes | Gérer les personnes |
+| Rédaction | (pas de groupe) | Écrire des articles · Écrire des actualités · Ranger les images et fichiers |
+| Administration | Les personnes | Donner accès au site |
 | | Organiser les articles | Classer en catégories · Regrouper en séries · Changer l'ordre des articles |
-| | Composer l'accueil | Composer l'accueil · Voir les résultats de l'accueil |
+| | Préparer l'accueil | Composer l'accueil · Voir les résultats de l'accueil |
 | | Suivre le site | Voir les visites · Voir les recherches · Lire les messages reçus |
-| | Proposer des produits et des fichiers | Gérer l'affiliation · Gérer les téléchargements |
+| | Proposer des produits et des fichiers | Proposer des produits affiliés · Proposer des fichiers à télécharger |
 | Configuration | Régler le site | Me guider · Changer l'identité du site · Régler le référencement et les partages · Régler l'envoi des e-mails |
-| | Changer l'apparence | Changer de thème · Modifier le menu principal · Modifier le bas de page · Régler l'affichage des articles · Régler le tirage de l'accueil |
-| | Régler les fonctions | Régler le formulaire de contact · Régler l'affiliation · Régler les statistiques · Régler le partage social · Protéger les contenus · Régler la conservation des contenus |
+| | Présenter le site | Changer de thème · Modifier le menu principal · Modifier le bas de page · Régler l'affichage des articles · Régler le tirage de l'accueil |
+| | Régler les services | Régler le formulaire de contact · Régler l'affiliation · Régler les statistiques · Régler le partage social |
+| | Protéger les contenus | Récupérer ou restaurer un contenu · Régler la conservation des contenus |
 | | Entretenir le site | Voir la santé du site · Mettre à jour · Ajouter ou retirer des fonctions · Passer en mode intervention |
 
 Le mode intervention reste exigé par toute page de Configuration (la règle s'appuie sur l'inventaire, pas sur les groupes) ; les pages-menus restent en lecture seule (GET/HEAD).
@@ -46,3 +47,14 @@ Le mode intervention reste exigé par toute page de Configuration (la règle s'a
 ## 4. Tests
 
 `tools/smoke_test_admin_navigation.php` mis à jour (groupes par tâche, administrateur / rédacteur / visiteur, module actif et désactivé, refus GET/POST des opérations structurelles pour le rédacteur) ; nouveau `tools/smoke_test_admin_tasks.php` (tâches selon le rôle et les modules, encart « À faire ») ; test navigateur de l'accueil adapté. Validation complète, routes d'installation et test navigateur avant poussée ; essai de Marc sur XAMPP (test du canapé) avant fusion.
+
+## 5. Révision du 11 décembre 2026 (après l'avis critique demandé par Marc)
+
+Accord de Marc sur les points suivants :
+
+- **Libellés** : « Gérer » remplacé par des verbes concrets ; aucun groupe ne porte le nom d'une de ses fonctions (« Préparer l'accueil ») ; « Régler les fonctions » scindé en « Régler les services » et « Protéger les contenus » ; « Changer l'apparence » devient « Présenter le site », qui accueille logiquement le tirage de l'accueil.
+- **Finitions** : plus de code mort (avertissement de vérification préparé mais jamais affiché) ; plus d'alerte rouge pour une mise à jour.
+- **Tableau de bord des mises à jour** (demande de Marc) : bande « État du site » sur l'accueil de l'administrateur, trois lignes (P3, fonctions, thème), chacune « À jour » (vert), « N mises à jour disponibles » ou « Version X disponible » (ambre, avec lien) ou « Vérification impossible pour le moment » (gris). Lien vers Santé du site. L'encart « À faire » ne répète plus les mises à jour.
+- **Point 3** : Santé du site et Mettre à jour se consultent sans le mode intervention (GET/HEAD, `AdminNavigation::READ_ONLY_ROUTES`) ; lancer un contrôle ou installer une mise à jour (POST) le demande toujours. Par défaut, sans méthode connue, la règle reste la plus restrictive.
+
+Reste en feuille de route : laisser un module tiers déclarer le groupe de tâche de ses fonctions (extension du contrat).

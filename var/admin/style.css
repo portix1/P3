@@ -1109,3 +1109,14 @@ input[type="submit"]:hover,
 .home-more-tasks{margin-top:1.25rem}
 .home-more-tasks summary{cursor:pointer;font-weight:600;margin-bottom:.75rem}
 .health-status{margin:0 0 1.5rem}
+/* Bande « État du site » de l'accueil (1.4.3) : vert à jour, ambre mise à jour, gris vérification impossible */
+.home-status{margin:0 0 1.5rem;padding:.75rem 1rem;border:1px solid var(--line,#d8dde3);border-radius:8px;background:#fff}
+.home-status h2{font-size:1rem;margin:0 0 .5rem}
+.home-status ul{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0 0 .5rem;padding:0;list-style:none}
+.home-status-item{display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline}
+.home-status-label{color:var(--muted,#5c6670)}
+.home-status-state{padding:.05rem .5rem;border-radius:999px;font-size:.9rem}
+.home-status-item.is-ok .home-status-state{background:#e6f4ea;color:#1e6b34}
+.home-status-item.is-update .home-status-state{background:#fff4dc;color:#7a4b00;font-weight:600}
+.home-status-item.is-unknown .home-status-state{background:#eef0f3;color:#4a525b}
+.home-status p{margin:0;font-size:.92rem}

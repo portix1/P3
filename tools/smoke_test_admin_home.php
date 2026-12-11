@@ -43,17 +43,19 @@ try {
     homeCheck($repository->countReturnedTo('lea') === 1 && $repository->countReturnedTo('sam') === 1 && $repository->countReturnedTo('zoe') === 0, 'articles renvoyés comptés par personne');
 
     $dashboard = (string) file_get_contents($root . '/var/admin/templates/dashboard.tpl');
-    foreach (['home_question', 'home_tasks', 'home_extra_tasks', 'home_todo_visible', 'dashboard_review_visible', 'home_update_visible', 'home_fix_visible', 'home_drafts', '<details class="home-more-tasks">'] as $needle) {
+    $engine = (string) file_get_contents($root . '/includes/engine.php');
+    foreach (['home_question', 'home_tasks', 'home_extra_tasks', 'home_todo_visible', 'dashboard_review_visible', 'home_status_items', 'is-{{ item.state }}', 'home_fix_visible', 'home_drafts', '<details class="home-more-tasks">'] as $needle) {
         homeCheck(str_contains($dashboard, $needle), 'accueil : ' . $needle);
     }
-    homeCheck(!str_contains($dashboard, 'portix_version') && !str_contains($dashboard, 'admin_public_theme'), 'l’état technique a quitté l’accueil');
+    homeCheck(!str_contains($dashboard, 'portix_version') && !str_contains($dashboard, 'admin_public_theme'), 'les cartes techniques détaillées restent dans Santé du site');
+    homeCheck(str_contains($dashboard, 'home_status_visible') && str_contains($dashboard, 'href="Admin-diagnostics.html"'), 'bande « État du site » de l’accueil, avec lien vers Santé du site');
+    homeCheck(str_contains($engine, "['ok', ") && str_contains($engine, "['unknown', ") && str_contains($engine, "['update', "), 'trois états : à jour, mise à jour, vérification impossible');
     $health = (string) file_get_contents($root . '/var/admin/templates/diagnostics.tpl');
     homeCheck(str_contains($health, 'portix_version') && str_contains($health, 'admin_public_theme') && str_contains($health, 'admin_module_updates'), 'état technique dans Santé du site');
-    $engine = (string) file_get_contents($root . '/includes/engine.php');
     homeCheck(substr_count($engine, '$p3SiteStatus()') === 2, 'état du site préparé pour l’accueil et pour Santé du site');
     foreach (['fr', 'en'] as $language) {
         $messages = (static function (string $file): array { $_LANG = []; require $file; return $_LANG; })($root . '/var/lang/' . $language . '.php');
-        foreach (['home_question', 'home_more_tasks', 'home_todo', 'home_todo_update', 'home_todo_fix_one', 'home_todo_fix_many', 'home_my_drafts', 'ui_admin_home', 'health_status_heading'] as $key) {
+        foreach (['home_question', 'home_more_tasks', 'home_todo', 'home_status', 'home_status_ok', 'home_status_update_one', 'home_status_update_many', 'home_status_core_update', 'home_todo_update_check_failed', 'home_todo_fix_one', 'home_todo_fix_many', 'home_my_drafts', 'ui_admin_home', 'health_status_heading'] as $key) {
             homeCheck(trim((string) ($messages[$key] ?? '')) !== '', "texte $key ($language)");
         }
         homeCheck($messages['ui_dashboard'] !== $messages['ui_admin_home'], 'le lien public des thèmes garde son libellé (' . $language . ')');

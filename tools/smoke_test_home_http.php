@@ -212,8 +212,8 @@ try {
             $check($configArea[0]===403, 'Only administrators enter Configuration');
         }
         // 1.4.3 : Configuration est regroupée par tâche ; les réglages de l'accueil, le menu et le bas de page sont dans « Changer l'apparence ».
-        $check(str_contains($configArea[1], 'href="Admin-configuration-appearance.html"')===($actor==='admin'), 'Only administrators find the appearance group in Configuration');
-        $appearance=$request('/Admin-configuration-appearance.html','GET','',$headers);
+        $check(str_contains($configArea[1], 'href="Admin-configuration-presentation.html"')===($actor==='admin'), 'Only administrators find the appearance group in Configuration');
+        $appearance=$request('/Admin-configuration-presentation.html','GET','',$headers);
         $check(str_contains($appearance[1], 'href="Admin-home-settings.html"')===($actor==='admin'), 'Only administrators find Home settings in Configuration');
         $management=$request('/Admin-management.html','GET','',$headers);
         $check($management[0]===($actor==='admin'?200:403), 'Only administrators enter Administration');
@@ -226,11 +226,11 @@ try {
             'Main menu absent from Administration');
         $check(!str_contains($management[1], 'href="Admin-footer.html"'),
             'Footer menu absent from Administration');
-        foreach (['Admin-configuration-site.html', 'Admin-configuration-features.html'] as $entry) {
+        foreach (['Admin-configuration-site.html', 'Admin-configuration-services.html'] as $entry) {
             $check(str_contains($configArea[1], 'href="' . $entry . '"') === ($actor === 'admin'), 'Configuration entry: '.$entry);
             $check(!str_contains($management[1], 'href="' . $entry . '"'), 'Entry absent from Administration: '.$entry);
         }
-        foreach (['Admin-management-home.html', 'Admin-configuration-features.html', 'Admin-configuration-site.html', 'Admin-management-articles.html'] as $menuRoute) {
+        foreach (['Admin-management-home.html', 'Admin-configuration-services.html', 'Admin-configuration-site.html', 'Admin-management-articles.html'] as $menuRoute) {
             $menu = $request('/' . $menuRoute, 'GET', '', $headers);
             $check($menu[0] === ($actor === 'admin' ? 200 : 403), 'Configuration menu permissions: ' . $menuRoute);
             $posted = $request('/' . $menuRoute, 'POST', '{}', [...$headers, 'Accept: application/json']);

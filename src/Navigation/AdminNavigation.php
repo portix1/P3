@@ -175,12 +175,18 @@ final class AdminNavigation
      *
      * @param list<array<string, mixed>> $configurationEntries The "configuration" entries of sections().
      * @param list<string> $arguments The request path split on "-" ("Admin", "config", "themes"...).
+     * @param string $method Méthode HTTP de la requête ; par défaut la plus restrictive.
      */
-    public static function requiresIntervention(array $configurationEntries, array $arguments): bool
+    public static function requiresIntervention(array $configurationEntries, array $arguments, string $method = 'POST'): bool
     {
         $route = implode('-', $arguments);
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
+        }
+        // 1.4.3 (décision de Marc du 11 décembre 2026) : la santé du site et la liste des mises à jour
+        // se consultent sans le mode ; lancer un contrôle ou installer une mise à jour (POST) le demande.
+        if (in_array($route, self::READ_ONLY_ROUTES, true) && in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
+            return false;
         }
         if ($route === 'Admin-intervention' || $route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-')) {
             return false;
@@ -209,6 +215,9 @@ final class AdminNavigation
         return self::workspaceGroups($entries, $arguments, 'configuration');
     }
 
+    /** Pages de Configuration consultables sans le mode intervention (lecture seule, GET et HEAD). */
+    public const READ_ONLY_ROUTES = ['Admin-diagnostics', 'Admin-config-updates'];
+
     /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */
     public const GROUPS = [
         'management' => [
@@ -216,7 +225,8 @@ final class AdminNavigation
             'follow' => 'chart-bar', 'offer' => 'download',
         ],
         'configuration' => [
-            'site' => 'settings', 'appearance' => 'images', 'features' => 'boxes', 'upkeep' => 'activity',
+            'site' => 'settings', 'presentation' => 'images', 'services' => 'boxes',
+            'protection' => 'triangle-alert', 'upkeep' => 'activity',
         ],
     ];
 
@@ -253,17 +263,17 @@ final class AdminNavigation
                 'Admin-config.html' => ['site', 'nav_identity', 11],
                 'Admin-config-seo.html' => ['site', 'nav_seo', 12],
                 'Admin-config-mail.html' => ['site', 'nav_mail', 13],
-                'Admin-config-themes.html' => ['appearance', 'nav_themes', 20],
-                'Admin-menu.html' => ['appearance', 'nav_menu', 21],
-                'Admin-footer.html' => ['appearance', 'nav_footer', 22],
-                'Admin-articles-menu.html' => ['appearance', 'nav_articles_display', 23],
-                'Admin-home-settings.html' => ['appearance', 'nav_home_settings', 24],
-                'Admin-contact-settings.html' => ['features', 'nav_contact_settings', 30],
-                'Admin-affiliation-settings.html' => ['features', 'nav_affiliation_settings', 31],
-                'Admin-insights-settings.html' => ['features', 'nav_insights_settings', 32],
-                'Admin-share.html' => ['features', 'nav_share', 33],
-                'Admin-safety.html' => ['features', 'nav_safety', 34],
-                'Admin-safety-settings.html' => ['features', 'nav_safety_settings', 35],
+                'Admin-config-themes.html' => ['presentation', 'nav_themes', 20],
+                'Admin-menu.html' => ['presentation', 'nav_menu', 21],
+                'Admin-footer.html' => ['presentation', 'nav_footer', 22],
+                'Admin-articles-menu.html' => ['presentation', 'nav_articles_display', 23],
+                'Admin-home-settings.html' => ['presentation', 'nav_home_settings', 24],
+                'Admin-contact-settings.html' => ['services', 'nav_contact_settings', 30],
+                'Admin-affiliation-settings.html' => ['services', 'nav_affiliation_settings', 31],
+                'Admin-insights-settings.html' => ['services', 'nav_insights_settings', 32],
+                'Admin-share.html' => ['services', 'nav_share', 33],
+                'Admin-safety.html' => ['protection', 'nav_safety', 34],
+                'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
                 'Admin-config-updates.html' => ['upkeep', 'nav_updates', 41],
                 'Admin-config-modules.html' => ['upkeep', 'nav_modules', 42],

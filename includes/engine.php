@@ -222,14 +222,14 @@ if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
         dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
     );
-    if (\Portix\Navigation\AdminNavigation::requiresIntervention($adminSectionsEarly['configuration'], $argument)) {
+    if (\Portix\Navigation\AdminNavigation::requiresIntervention($adminSectionsEarly['configuration'], $argument, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))) {
         PortixSecurity::requireIntervention($user);
     }
 }
 
 // 1.4.3 : l'état technique (version, modules, thème, mises à jour) est préparé pour « Santé du site » ;
 // l'accueil n'en garde qu'une alerte quand une action est attendue (règle d'AGENTS.md).
-$p3SiteStatus = static function () use ($template, $translator, $modules, $isAdmin, $CONFIG): array {
+$p3SiteStatus = static function () use ($template, $translator, $modules, $isAdmin, $CONFIG): void {
     $visibleModuleCount = 0;
     $enabledModuleCount = 0;
     foreach ($modules as $currentModule) {
@@ -251,19 +251,14 @@ $p3SiteStatus = static function () use ($template, $translator, $modules, $isAdm
         $updates = \Portix\Maintenance\ExtensionUpdates::dashboard($root, $modules, $themes);
         $coreUpdate = \Portix\Maintenance\ExtensionUpdates::core($version);
     }
-    $pending = $coreUpdate !== '';
     foreach (['module', 'theme'] as $kind) {
         $count = count($updates[$kind] ?? []);
-        $pending = $pending || $count > 0;
         $template->set('admin_' . $kind . '_has_updates', $count > 0 ? '1' : '0');
         $template->set('admin_' . $kind . '_updates', $count > 0
             ? sprintf($translator->text($count === 1 ? 'dashboard_update_one' : 'dashboard_update_many'), $count)
             : ($isAdmin ? $translator->text(isset($_SESSION['p3_update_catalogue']['json'])
                 ? 'dashboard_updates_none' : 'dashboard_updates_unavailable') : ''));
     }
-    // Une vérification qui n'a pas abouti n'est jamais présentée comme « à jour ».
-    $checkFailed = $isAdmin && !$pending && (($_SESSION['p3_core_release']['version'] ?? '') === ''
-        || !isset($_SESSION['p3_update_catalogue']['json']));
     $template->set('admin_core_status', $isAdmin && $coreUpdate === ''
         ? $translator->text(($_SESSION['p3_core_release']['version'] ?? '') !== ''
             ? 'dashboard_updates_none' : 'dashboard_updates_unavailable')
@@ -275,7 +270,37 @@ $p3SiteStatus = static function () use ($template, $translator, $modules, $isAdm
     $template->set('admin_enabled_module_count', (string) $enabledModuleCount);
     $themeInfo = (new \Portix\Theme\ThemeCatalog(dirname(__DIR__), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))))->inspect(basename((string) $CONFIG['template']));
     $template->set('admin_public_theme', $themeInfo['name']);
-    return ['pending' => $pending, 'check_failed' => $checkFailed];
+    // 1.4.3 (demande de Marc du 11 décembre 2026) : bande « État du site » de l'accueil, pour voir
+    // d'un coup d'œil si une mise à jour attend. Trois états : à jour, mise à jour, vérification impossible.
+    $catalogueKnown = isset($_SESSION['p3_update_catalogue']['json']);
+    $coreKnown = ($_SESSION['p3_core_release']['version'] ?? '') !== '';
+    $state = static function (int $count, bool $known, string $updateText) use ($translator): array {
+        if ($count > 0) {
+            return ['update', $updateText];
+        }
+        return $known ? ['ok', $translator->text('home_status_ok')] : ['unknown', $translator->text('home_todo_update_check_failed')];
+    };
+    $countText = static fn (int $count): string => $count === 1
+        ? $translator->text('home_status_update_one')
+        : sprintf($translator->text('home_status_update_many'), $count);
+    $moduleCount = count($updates['module'] ?? []);
+    $themeCount = count($updates['theme'] ?? []);
+    $rows = [
+        ['home_status_core', trim((string) file_get_contents(dirname(__DIR__) . '/VERSION')),
+            $state($coreUpdate !== '' ? 1 : 0, $coreKnown, sprintf($translator->text('home_status_core_update'), $coreUpdate)),
+            'Admin-config-updates.html#core-update'],
+        ['home_status_modules', (string) $enabledModuleCount, $state($moduleCount, $catalogueKnown, $countText($moduleCount)),
+            'Admin-config-modules.html#module-list'],
+        ['home_status_theme', (string) $themeInfo['name'], $state($themeCount, $catalogueKnown, $countText($themeCount)),
+            'Admin-config-themes.html#theme-inventory-title'],
+    ];
+    foreach ($rows as [$label, $value, [$stateName, $stateText], $url]) {
+        $template->addRow('home_status_items', [
+            'label' => $translator->text($label), 'value' => $value, 'state' => $stateName,
+            'text' => $stateText, 'url' => $stateName === 'update' ? $url : '',
+        ]);
+    }
+    // Une vérification qui n'a pas abouti n'est jamais présentée comme « à jour » (état « unknown »).
 };
 
 if ($canAccessAdmin && $route === 'Admin') {
@@ -291,14 +316,10 @@ if ($canAccessAdmin && $route === 'Admin') {
             }
             $template->set('home_has_more_tasks', count($homeTasks) > 6 ? '1' : '0');
             $todo = 0;
-            $template->set('home_update_visible', '0');
-            $template->set('home_update_failed', '0');
+            // La bande « État du site » montre les mises à jour ; l'encart « À faire » ne les répète pas.
+            $template->set('home_status_visible', $isAdmin ? '1' : '0');
             if ($isAdmin) {
-                $status = $p3SiteStatus();
-                if ($status['pending']) {
-                    $template->set('home_update_visible', '1');
-                    $todo++;
-                }
+                $p3SiteStatus();
             }
             // The alert is only prepared for administrators and for an enabled Articles module.
             // Read the current database state on each dashboard request: no stale badge cache.

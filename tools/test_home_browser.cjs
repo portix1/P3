@@ -172,6 +172,11 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
           assert.equal(tasks.includes('Inviter quelqu’un'), actor === 'admin', 'Only administrators are offered to invite');
           assert.equal(await tab.locator('main details.home-more-tasks').count(), actor === 'admin' ? 1 : 0, 'Other tasks folded for administrators');
           assert.equal(await tab.locator('main a[href="Admin-writing.html"], main a[href="Admin-configuration.html"]').count(), 0, 'Spaces leave the home screen');
+          assert.equal(await tab.locator('main .home-status-item').count(), actor === 'admin' ? 3 : 0, 'Site status band (P3, features, theme) for administrators only');
+          if (actor === 'admin') {
+            const states = await tab.locator('main .home-status-item').evaluateAll(nodes => nodes.map(node => node.className));
+            assert(states.every(name => /is-(ok|update|unknown)/.test(name)), 'Each status line has a state');
+          }
           if (process.env.HOME_SCREENSHOT_DIR) {
             await tab.setViewportSize({width: 1280, height: 900});
             await tab.screenshot({path: path.join(process.env.HOME_SCREENSHOT_DIR, 'accueil-' + actor + '.png'), fullPage: true});
@@ -223,14 +228,14 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         const configurationCards = tab.locator('main .management-card');
         const componentUrls = await configurationCards.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
         assert.equal(componentUrls.length, new Set(componentUrls).size, 'Configuration has unique component entries');
-        assert.deepEqual(componentUrls, ['Admin-configuration-site.html', 'Admin-configuration-appearance.html',
-          'Admin-configuration-features.html', 'Admin-configuration-upkeep.html'], 'Configuration lists its four task groups');
-        await tab.locator('main a[href="Admin-configuration-appearance.html"]').press('Enter');
-        await tab.waitForURL('**/Admin-configuration-appearance.html');
-        assert.equal(await tab.locator('main a[href="Admin-home-settings.html"]').count(), 1, 'Home settings appear once in Change the look');
+        assert.deepEqual(componentUrls, ['Admin-configuration-site.html', 'Admin-configuration-presentation.html',
+          'Admin-configuration-services.html', 'Admin-configuration-protection.html', 'Admin-configuration-upkeep.html'], 'Configuration lists its five task groups');
+        await tab.locator('main a[href="Admin-configuration-presentation.html"]').press('Enter');
+        await tab.waitForURL('**/Admin-configuration-presentation.html');
+        assert.equal(await tab.locator('main a[href="Admin-home-settings.html"]').count(), 1, 'Home settings appear once in Present the site');
         await tab.locator('main a[href="Admin-home-settings.html"]').press('Enter');
         await tab.waitForURL('**/Admin-home-settings.html');
-        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-configuration-appearance.html"]').getAttribute('aria-current'), 'location');
+        assert.equal(await tab.locator('#admin-sidebar a[href="Admin-configuration-presentation.html"]').getAttribute('aria-current'), 'location');
         await tab.goto(base + '/Admin-management.html');
         assert.equal(await tab.locator('main a[href="Admin-management-home.html"]').count(), 1, 'One Home entry in Administration');
         await tab.locator('main a[href="Admin-management-home.html"]').press('Enter');

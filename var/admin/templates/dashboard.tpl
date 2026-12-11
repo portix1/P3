@@ -1,4 +1,13 @@
 <header class="page-heading"><h1>{{ home_question }}</h1></header>
+{% if home_status_visible == "1" %}
+<section class="home-status" aria-labelledby="home-status-heading">
+<h2 id="home-status-heading">{{ home_status }}</h2>
+<ul>
+{% for item in home_status_items %}<li class="home-status-item is-{{ item.state }}"><span class="home-status-label">{{ item.label }}</span> <strong>{{ item.value }}</strong> <span class="home-status-state">{% if item.url %}<a href="{{ item.url }}">{{ item.text }}</a>{% else %}{{ item.text }}{% endif %}</span></li>{% endfor %}
+</ul>
+<p><a href="Admin-diagnostics.html">{{ home_status_details }}</a></p>
+</section>
+{% endif %}
 {% if home_todo_visible == "1" %}
 <section class="home-todo" aria-labelledby="home-todo-heading">
 <h2 id="home-todo-heading">{{ home_todo }}</h2>
@@ -6,12 +15,6 @@
 <div class="dashboard-review-notice">
 <p>{{ dashboard_review_message }}</p>
 <p><a href="Admin-articles.html?state=pending">{{ dashboard_review_action }}</a></p>
-</div>
-{% endif %}
-{% if home_update_visible == "1" %}
-<div class="dashboard-review-notice">
-<p>{{ home_todo_update }}</p>
-<p><a href="Admin-config-updates.html">{{ home_todo_update_action }}</a></p>
 </div>
 {% endif %}
 {% if home_fix_visible == "1" %}

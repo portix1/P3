@@ -127,13 +127,14 @@ try {
     // 1.4.3 (lot 2, décision de Marc du 11 décembre 2026) : regroupement par tâche, libellés en verbes.
     $groups = AdminNavigation::configurationGroups($sections['configuration'], ['Admin', 'configuration']);
     $byUrl = array_column($groups, null, 'url');
-    navigationCheck(array_keys($byUrl) === ['Admin-configuration-site.html', 'Admin-configuration-appearance.html',
-        'Admin-configuration-features.html', 'Admin-configuration-upkeep.html'], 'Quatre groupes de tâche dans Configuration, dans l’ordre');
-    navigationCheck(array_column($groups, 'name') === ['Régler le site', 'Changer l’apparence', 'Régler les fonctions', 'Entretenir le site'], 'Noms des groupes en verbes');
+    navigationCheck(array_keys($byUrl) === ['Admin-configuration-site.html', 'Admin-configuration-presentation.html',
+        'Admin-configuration-services.html', 'Admin-configuration-protection.html', 'Admin-configuration-upkeep.html'], 'Cinq groupes de tâche dans Configuration, dans l’ordre');
+    navigationCheck(array_column($groups, 'name') === ['Régler le site', 'Présenter le site', 'Régler les services', 'Protéger les contenus', 'Entretenir le site'], 'Noms des groupes en verbes');
+    navigationCheck(array_column($byUrl['Admin-configuration-protection.html']['children'], 'name') === ['Récupérer ou restaurer un contenu', 'Régler la conservation des contenus'], 'Protection : pas de doublon avec le nom du groupe');
     navigationCheck(array_column($byUrl['Admin-configuration-site.html']['children'], 'url') === ['Admin-assistant.html', 'Admin-config.html',
         'Admin-config-seo.html', 'Admin-config-mail.html'], 'Régler le site : Me guider d’abord');
-    navigationCheck(array_column($byUrl['Admin-configuration-appearance.html']['children'], 'url') === ['Admin-config-themes.html', 'Admin-menu.html',
-        'Admin-footer.html', 'Admin-articles-menu.html', 'Admin-home-settings.html'], 'Changer l’apparence : thème, menus, affichage');
+    navigationCheck(array_column($byUrl['Admin-configuration-presentation.html']['children'], 'url') === ['Admin-config-themes.html', 'Admin-menu.html',
+        'Admin-footer.html', 'Admin-articles-menu.html', 'Admin-home-settings.html'], 'Présenter le site : thème, menus, affichage, tirage de l’accueil');
     navigationCheck(array_column($byUrl['Admin-configuration-upkeep.html']['children'], 'name') === ['Voir la santé du site', 'Mettre à jour',
         'Ajouter ou retirer des fonctions', 'Passer en mode intervention'], 'Entretenir le site : libellés en verbes');
     $totalChildren = array_sum(array_map(static fn (array $group): int => max(1, count($group['children'])), $groups));
@@ -142,7 +143,7 @@ try {
         AdminNavigation::sections($root, $modules, true, false, ['Admin', 'home', 'settings'], $translator)['configuration'],
         ['Admin', 'home', 'settings']
     );
-    $activeAppearance = array_values(array_filter($activeGroups, static fn (array $group): bool => $group['url'] === 'Admin-configuration-appearance.html'))[0];
+    $activeAppearance = array_values(array_filter($activeGroups, static fn (array $group): bool => $group['url'] === 'Admin-configuration-presentation.html'))[0];
     navigationCheck($activeAppearance['current'] === 'is-current', 'Le groupe reste sélectionné sur une fonction interne');
     $hiddenGroups = AdminNavigation::configurationGroups($homeHidden['configuration'], ['Admin', 'configuration']);
     foreach ($hiddenGroups as $group) {
@@ -160,13 +161,22 @@ try {
     navigationCheck(array_column($articleGroup['children'], 'name') === ['Classer en catégories', 'Regrouper en séries', 'Changer l’ordre des articles'], 'Trois fonctions existantes regroupées, en verbes');
     navigationCheck($articleGroup['current'] === 'is-current', 'Le parent reste actif sur Organisation');
     $people = array_values(array_filter($managementGroups, static fn (array $group): bool => $group['url'] === 'Admin-users.html'))[0];
-    navigationCheck($people['children'] === [] && $people['name'] === 'Gérer les personnes', 'Fonction unique accessible directement');
+    navigationCheck($people['children'] === [] && $people['name'] === 'Donner accès au site', 'Fonction unique accessible directement');
     navigationCheck(AdminNavigation::workspaceGroups($editor['management'], ['Admin', 'management'], 'management') === [], 'Pas de gestion pour les rédacteurs');
     $disabledArticles = array_map(static function (array $module): array { if ($module['prefix'] === 'articles') { $module['enabled'] = false; } return $module; }, $modules);
     $withoutArticles = AdminNavigation::sections($root, $disabledArticles, true, false, ['Admin', 'management'], $translator);
     navigationCheck(!in_array('Admin-management-articles.html', array_column(AdminNavigation::workspaceGroups($withoutArticles['management'], ['Admin', 'management'], 'management'), 'url'), true), 'Groupe retiré si Articles est désactivé');
     $editorWriting = array_column($editor['writing'], 'name');
-    navigationCheck(in_array('Gérer les articles', $editorWriting, true), 'Rédaction en verbes pour le rédacteur');
+    navigationCheck(in_array('Écrire des articles', $editorWriting, true), 'Rédaction en verbes pour le rédacteur');
+    $homeGroup = array_values(array_filter(AdminNavigation::workspaceGroups($sections['management'], ['Admin', 'management'], 'management'), static fn (array $group): bool => $group['url'] === 'Admin-management-home.html'))[0];
+    navigationCheck($homeGroup['name'] === 'Préparer l’accueil' && !in_array($homeGroup['name'], array_column($homeGroup['children'], 'name'), true), 'Aucun groupe ne porte le nom d’une de ses fonctions');
+    // Santé du site et mises à jour : consultables sans le mode intervention, actions protégées.
+    foreach ([['Admin', 'diagnostics'], ['Admin', 'config', 'updates']] as $readOnly) {
+        navigationCheck(!AdminNavigation::requiresIntervention($sections['configuration'], $readOnly, 'GET'), 'Consultation libre : ' . implode('-', $readOnly));
+        navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], $readOnly, 'POST'), 'Action protégée : ' . implode('-', $readOnly));
+        navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], $readOnly), 'Protégée par défaut sans méthode : ' . implode('-', $readOnly));
+    }
+    navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], ['Admin', 'config', 'themes'], 'GET'), 'Les autres pages de Configuration restent fermées en lecture');
 
     // Tâches de l'accueil : selon le rôle et les fonctions actives.
     $adminTasks = array_column(AdminNavigation::tasks($sections, true, $translator), 'url');
