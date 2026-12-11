@@ -161,7 +161,7 @@ try {
     navigationCheck(array_column($articleGroup['children'], 'name') === ['Classer en catégories', 'Regrouper en séries', 'Changer l’ordre des articles'], 'Trois fonctions existantes regroupées, en verbes');
     navigationCheck($articleGroup['current'] === 'is-current', 'Le parent reste actif sur Organisation');
     $people = array_values(array_filter($managementGroups, static fn (array $group): bool => $group['url'] === 'Admin-users.html'))[0];
-    navigationCheck($people['children'] === [] && $people['name'] === 'Donner accès au site', 'Fonction unique accessible directement');
+    navigationCheck($people['children'] === [] && $people['name'] === 'Gestion des utilisateurs', 'Fonction unique accessible directement');
     navigationCheck(AdminNavigation::workspaceGroups($editor['management'], ['Admin', 'management'], 'management') === [], 'Pas de gestion pour les rédacteurs');
     $disabledArticles = array_map(static function (array $module): array { if ($module['prefix'] === 'articles') { $module['enabled'] = false; } return $module; }, $modules);
     $withoutArticles = AdminNavigation::sections($root, $disabledArticles, true, false, ['Admin', 'management'], $translator);

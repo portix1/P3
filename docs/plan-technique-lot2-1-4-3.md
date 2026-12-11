@@ -27,7 +27,7 @@ Le regroupement **par module** (règle du 20 novembre 2026) devient un regroupem
 | Espace | Groupe | Fonctions (libellés révisés le 11 décembre 2026) |
 |---|---|---|
 | Rédaction | (pas de groupe) | Écrire des articles · Écrire des actualités · Ranger les images et fichiers |
-| Administration | Les personnes | Donner accès au site |
+| Administration | Les personnes | Gestion des utilisateurs (choix de Marc : « Donner accès au site » laissait penser aux visiteurs) |
 | | Organiser les articles | Classer en catégories · Regrouper en séries · Changer l'ordre des articles |
 | | Préparer l'accueil | Composer l'accueil · Voir les résultats de l'accueil |
 | | Suivre le site | Voir les visites · Voir les recherches · Lire les messages reçus |
