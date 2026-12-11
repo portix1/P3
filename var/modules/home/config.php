@@ -8,6 +8,13 @@ if (!$user->isAdmin()) { http_response_code(403); $template->setSlot('main','./v
 $homeView=(string)($argument[2]??'');
 if (!in_array($homeView,['','settings','report','edit','new'],true)) { http_response_code(404); $template->setSlot('main','./var/admin/templates/not-found.tpl'); return; }
 $e=Renderer::e(...); $t=static fn(string $key):string=>$translator->text($key);
+// 1.4.4 : dire clairement si cette composition est réellement l'accueil du site.
+$homeIsDefault=in_array(strtolower(trim((string)($CONFIG['defaultpage']??''))),['home','home.html'],true);
+$homeStatusNotice=static function() use ($homeIsDefault,$t,$e):string{
+    return $homeIsDefault
+        ? '<p class="flash-notice" role="status">'.$e($t('home_is_default')).'</p>'
+        : '<p class="flash-notice flash-warning" role="status"><strong>'.$e($t('home_not_default_title')).'</strong> '.$e($t('home_not_default')).' <a href="Admin-config.html">'.$e($t('home_not_default_link')).'</a></p>';
+};
 $message='';
 // Sticky re-render target: on a failed single-zone save/delete, redisplay the edit/new form
 // (with the submitted values) instead of falling through to the overview list.
@@ -213,7 +220,7 @@ if ($homeView==='settings') {
     $shown=array_map('intval',array_column($homeRepository->selection($homeSettings,time(),true),'id'));
     $kindIcon=['articles'=>'file-text','latest'=>'layers','news'=>'megaphone','affiliation'=>'percent','text'=>'align-left'];
     $kindLabel=['articles'=>$t('home_articles'),'latest'=>$t('home_latest'),'news'=>$t('home_news'),'affiliation'=>$t('home_affiliation'),'text'=>$t('home_text')];
-    $html.='<p>'.$e($t('home_install_help')).'</p>';
+    $html.=$homeStatusNotice();
     $html.='<div class="home-order-toolbar"><a class="button" href="Admin-home-new.html" data-admin-icon="plus">'.$e($t('home_add')).'</a></div>';
     $html.='<form method="post" action="Admin-home.html" data-home-order-form>'.$csrf.'<input type="hidden" name="home_action" value="reorder"><input type="hidden" name="sections" data-home-sections-field>';
     if ($sections===[]) {

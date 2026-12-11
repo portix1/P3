@@ -14,7 +14,7 @@ Rappel de l'audit des parcours (7 décembre 2026) : lot 2 = accueil « Que voule
 1. **À faire** (n'apparaît que s'il y a quelque chose) :
    - administrateur : articles en attente de relecture ; mise à jour disponible du moteur, d'un module ou d'un thème (« Une amélioration de votre site est disponible ») ;
    - rédacteur : ses articles renvoyés pour correction (brouillon avec `review_note`), puis ses brouillons (5 au plus, lien « Voir tous mes articles »).
-2. **Que voulez-vous faire ?** : six cartes en verbes, puis « Autres tâches » replié (`<details>`). Une tâche n'apparaît que si sa page est accessible à la personne (module actif, rôle) : elle est tirée de l'inventaire `AdminNavigation`, jamais écrite en dur dans le gabarit.
+2. **Que voulez-vous faire ?** : six cartes en verbes (sept depuis la 1.4.4, « Régler le site pas à pas » en tête), puis « Autres tâches » replié (`<details>`). Une tâche n'apparaît que si sa page est accessible à la personne (module actif, rôle) : elle est tirée de l'inventaire `AdminNavigation`, jamais écrite en dur dans le gabarit.
    - Administrateur : Écrire un article · Écrire une actualité · Composer l'accueil · Modifier le menu · Inviter quelqu'un · Ajouter des images ou des fichiers. Autres : Voir les visites · Lire les messages reçus · Changer l'apparence · Régler le site (Me guider) · Voir la santé du site · Mettre à jour.
    - Rédacteur : Écrire un article · Écrire une actualité · Ajouter des images ou des fichiers · Voir mes articles.
 3. Les trois espaces restent accessibles par le menu ; les cartes Rédaction / Administration / Configuration quittent l'accueil.

@@ -1051,6 +1051,10 @@ input[type="submit"]:hover,
 
 .intervention-banner { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 0 0 1rem; padding: .75rem 1rem; border: 2px solid #8a1c1c; border-radius: 6px; background: #fdecec; color: #5c0f0f; }
 .intervention-banner form { margin: 0; }
+/* 1.4.4 : la bulle de validation ne se cache plus sous l’en-tête fixe. */
+input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
+.flash-notice.flash-warning { background: #fff4e0; border-color: #b85c00; color: #5c2e00; }
+.flash-notice { margin: 0 0 1rem; padding: .75rem 1rem; border: 2px solid #17633a; border-radius: 6px; background: #e9f7ef; color: #0f4727; font-weight: 700; }
 .intervention-banner button { cursor: pointer; }
 
 /* Lot 1 : rôles, invitations, fiche d'une personne */

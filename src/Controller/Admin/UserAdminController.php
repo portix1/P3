@@ -169,7 +169,7 @@ final class UserAdminController
             $template->addRow('userrow', [
                 'role' => $role,
                 'role_name' => $this->translator->text('role_name_' . $role),
-                'last_visit' => $lastLogin === '' ? $this->translator->text('users_never') : substr($lastLogin, 0, 10),
+                'last_visit' => $lastLogin === '' ? $this->translator->text('users_never') : \Portix\Support\HumanDate::format($lastLogin, $this->translator),
                 'mail_warning' => $email === '' ? '1' : '0',
                 'pseudo' => $pseudo,
                 'pseudo_url' => rawurlencode($pseudo),

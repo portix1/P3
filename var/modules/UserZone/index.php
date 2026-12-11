@@ -91,7 +91,8 @@ if (isset($_POST['pseudo'], $_POST['pass'])) {
             PortixSecurity::clearLoginFailures($candidatePseudo);
             $portixEventLogger->audit($accountPseudo, 'user.login', 'session', [], $requestId);
             if ($authRoute === 'login') {
-                header('Location: ./');
+                // 1.4.4 : les personnes qui gèrent le site arrivent sur leur tableau de bord, pas sur le site public.
+                header('Location: ' . (($candidate->isAdmin() || $candidate->isRedactor()) ? 'Admin.html' : './'));
                 exit;
             }
         } else {

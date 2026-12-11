@@ -163,6 +163,9 @@ $template->set('is_redactor', $isRedactor ? '1' : '0');
 $template->set('can_access_admin', $canAccessAdmin ? '1' : '0');
 $interventionLeft = $isAdmin ? PortixSecurity::interventionRemaining($user) : 0;
 $template->set('intervention_banner_on', $interventionLeft > 0 ? '1' : '0');
+$flashMessage = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pull() : '';
+$template->set('flash_on', $flashMessage !== '' ? '1' : '0');
+$template->set('flash_message', $flashMessage);
 $template->set('intervention_minutes', (string) (int) ceil($interventionLeft / 60));
 foreach (['banner', 'close', 'link'] as $interventionLabel) {
     $template->set('intervention_banner_' . $interventionLabel, $translator->text('intervention_banner_' . $interventionLabel));
@@ -312,9 +315,9 @@ if ($canAccessAdmin && $route === 'Admin') {
             );
             $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
             foreach ($homeTasks as $index => $task) {
-                $template->addRow($index < 6 ? 'home_tasks' : 'home_extra_tasks', $task);
+                $template->addRow($index < 7 ? 'home_tasks' : 'home_extra_tasks', $task);
             }
-            $template->set('home_has_more_tasks', count($homeTasks) > 6 ? '1' : '0');
+            $template->set('home_has_more_tasks', count($homeTasks) > 7 ? '1' : '0');
             $todo = 0;
             // La bande « État du site » montre les mises à jour ; l'encart « À faire » ne les répète pas.
             $template->set('home_status_visible', $isAdmin ? '1' : '0');

@@ -51,6 +51,7 @@ $tests = [
     'smoke_test_indexnow.php',
     'smoke_test_image_fields.php',
     'smoke_test_admin_home.php',
+    'smoke_test_first_use_144.php',
     'smoke_test_profile_password.php',
     'smoke_test_assistant_walk.php',
     'smoke_test_default_content_refresh.php',
