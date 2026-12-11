@@ -88,10 +88,10 @@ try {
         true
     );
     assertSameValue(2, $repositories->users()->count(), 'création d’un rédacteur');
-    assertSameValue(2, $repositories->users()->countRedactors(), 'comptage des rédacteurs');
+    assertSameValue(1, $repositories->users()->countRedactors(), 'comptage des rédacteurs (1.4.4 : un administrateur n’est pas compté)');
     assertSameValue(1, count($repositories->users()->searchForAdministration('EDITOR@EXAMPLE')), 'recherche partielle insensible à la casse');
     assertSameValue(1, count($repositories->users()->searchForAdministration('', 'admin')), 'filtre des administrateurs');
-    assertSameValue(2, count($repositories->users()->searchForAdministration('', 'redactor')), 'filtre des rédacteurs');
+    assertSameValue(1, count($repositories->users()->searchForAdministration('', 'redactor')), 'filtre des rédacteurs (1.4.4 : sans les administrateurs)');
     assertSameValue(0, count($repositories->users()->searchForAdministration('editor', 'admin')), 'recherche combinée au filtre');
     $editorBeforePassword = $repositories->users()->find('editor');
     $repositories->users()->updatePassword(

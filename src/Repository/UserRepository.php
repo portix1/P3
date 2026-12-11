@@ -106,7 +106,8 @@ final class UserRepository
         if ($role === 'admin') {
             $conditions[] = 'is_admin = 1';
         } elseif ($role === 'redactor') {
-            $conditions[] = 'is_redactor = 1';
+            // Un administrateur peut aussi écrire, mais il est présenté comme administrateur.
+            $conditions[] = 'is_redactor = 1 AND is_admin = 0';
         }
         if ($query !== '') {
             $escaped = strtr($query, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']);
@@ -118,7 +119,7 @@ final class UserRepository
             $parameters['pattern'] = '%' . $escaped . '%';
         }
 
-        $sql = 'SELECT pseudo, email, first_name, last_name, is_admin, is_redactor FROM users';
+        $sql = 'SELECT pseudo, email, first_name, last_name, is_admin, is_redactor, last_login_at FROM users';
         if ($conditions !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
@@ -159,7 +160,7 @@ final class UserRepository
 
     public function countRedactors(): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM users WHERE is_redactor = 1')->fetchColumn();
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM users WHERE is_redactor = 1 AND is_admin = 0')->fetchColumn();
     }
 
     public function create(

@@ -77,7 +77,7 @@ final class NewsAdminController
                     ? $this->translator->text('news_admin_published')
                     : $this->translator->text('news_admin_draft'),
                 'status_class' => $published ? 'state-enabled' : 'state-draft',
-                'date' => (string) ($row['published_at'] ?: $row['updated_at']),
+                'date' => \Portix\Support\HumanDate::format((string) ($row['published_at'] ?: $row['updated_at']), $this->translator),
                 'public_url' => $published ? (string) $row['slug'] . '.html' : '',
                 'is_pinned' => !empty($row['is_pinned']) ? '1' : '0',
                 'pin_label' => !empty($row['is_pinned'])
@@ -140,6 +140,7 @@ final class NewsAdminController
                     $this->news->update($id, $title, $slug, $intro, $body, $status, $publishedAt, $now);
                     if (NewsPermissions::allows($user, 'pin')) { $this->news->setPinned($id, $pinned); }
                 }
+                \Portix\Support\Flash::set($this->translator->text($status === 'published' ? 'news_flash_published' : 'news_flash_draft_saved'));
                 header('Location: Admin-news.html');
                 exit;
             } catch (RuntimeException $error) {
@@ -239,6 +240,7 @@ final class NewsAdminController
         }
         $this->safety->moveToTrash('news', $id, (string) $existing['title'], $existing, $user->pseudo());
         $this->news->delete($id);
+        \Portix\Support\Flash::set($this->translator->text('news_flash_trashed'));
         header('Location: Admin-news.html');
         exit;
     }

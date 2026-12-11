@@ -291,7 +291,7 @@ final class AdminNavigation
     /**
      * Tâches de l'écran « Que voulez-vous faire ? » : [clé de libellé, adresse, icône, adresse de
      * la fonction dont elle dépend]. Une tâche n'est proposée que si cette fonction figure dans
-     * l'inventaire de la personne (module actif, rôle). Les six premières sont visibles, le reste
+     * l'inventaire de la personne (module actif, rôle). Les sept premières sont visibles (1.4.4 : « Régler le site pas à pas » en tête), le reste
      * va dans « Autres tâches ».
      *
      * @return list<array{label:string,url:string,icon:string,help:string,color:string}>
@@ -307,6 +307,7 @@ final class AdminNavigation
             }
         }
         $catalog = $isAdmin ? [
+            ['task_guide', 'Admin-assistant.html', 'list', 'Admin-assistant.html'],
             ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
             ['task_compose_home', 'Admin-home.html', 'layout-dashboard', 'Admin-home.html'],
@@ -316,7 +317,6 @@ final class AdminNavigation
             ['task_visits', 'Admin-insights.html', 'chart-bar', 'Admin-insights.html'],
             ['task_messages', 'Admin-contact.html', 'mail', 'Admin-contact.html'],
             ['task_appearance', 'Admin-config-themes.html', 'images', 'Admin-config-themes.html'],
-            ['task_guide', 'Admin-assistant.html', 'list', 'Admin-assistant.html'],
             ['task_health', 'Admin-diagnostics.html', 'activity', 'Admin-diagnostics.html'],
             ['task_updates', 'Admin-config-updates.html', 'settings', 'Admin-config-updates.html'],
         ] : [

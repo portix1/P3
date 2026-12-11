@@ -91,7 +91,8 @@ try {
     // List shows the pending invitation.
     $list = $request('/Admin-users.html', 'GET', '', $auth);
     $check(str_contains($list[1], 'bea@example.test') && str_contains($list[1], 'Invitations en attente'), 'invitation en attente listée');
-    $check(str_contains($list[1], 'Jamais'), 'dernière visite « Jamais »');
+    // 1.4.4 (X2) : la colonne affichait « Jamais » pour tout le monde ; alice vient de se connecter.
+    $check(!str_contains($list[1], 'Jamais'), 'dernière visite affichée pour une personne déjà connectée');
 
     // Inviting an administrator demands the intervention mode.
     $denied = $invite(['first_name' => 'Zoé', 'email' => 'zoe@example.test', 'role' => 'admin']);

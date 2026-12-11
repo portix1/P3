@@ -186,7 +186,7 @@ try {
     navigationCheck(AdminNavigation::withPageHeading($page, '') === $page && AdminNavigation::withPageHeading('<h1>X</h1>', 'Y') === '<h1>X</h1>', 'Rien ne change sans libellé ni zone de contenu');
     // Tâches de l'accueil : selon le rôle et les fonctions actives.
     $adminTasks = array_column(AdminNavigation::tasks($sections, true, $translator), 'url');
-    navigationCheck(array_slice($adminTasks, 0, 2) === ['Admin-articles-new.html', 'Admin-news-new.html'], 'Écrire vient en premier');
+    navigationCheck($adminTasks[0] === 'Admin-assistant.html' && array_slice($adminTasks, 1, 2) === ['Admin-articles-new.html', 'Admin-news-new.html'], 'Le guide pas à pas ouvre la liste, puis Écrire (1.4.4)');
     navigationCheck(in_array('Admin-users-invite.html', $adminTasks, true) && in_array('Admin-diagnostics.html', $adminTasks, true), 'Tâches de l’administrateur');
     $editorTasks = array_column(AdminNavigation::tasks($editor, false, $translator), 'url');
     navigationCheck(!array_intersect($editorTasks, ['Admin-users-invite.html', 'Admin-menu.html', 'Admin-home.html', 'Admin-diagnostics.html', 'Admin-config-themes.html']), 'Aucune tâche structurelle pour le rédacteur');

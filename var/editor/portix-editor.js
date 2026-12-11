@@ -2901,7 +2901,12 @@
             ['.ql-link', 'editor-link', 'Link'],
             ['.ql-image', 'editor-image', 'Insert image'],
             ['.ql-align', 'editor-alignment', 'Alignment'],
-            ['.ql-clean', 'editor-clear-formatting', 'Clear formatting']
+            ['.ql-clean', 'editor-clear-formatting', 'Clear formatting'],
+            ['.ql-direction', 'editor-direction', 'Text direction'],
+            ['.ql-code', 'editor-code', 'Inline code'],
+            ['.ql-code-block', 'editor-code-block', 'Code block'],
+            ['.ql-video', 'editor-video', 'Insert video'],
+            ['.ql-formula', 'editor-formula', 'Insert formula']
         ].forEach(function (definition) {
             toolbar.querySelectorAll(definition[0]).forEach(function (control) {
                 var label = message(definition[1], definition[2]);

@@ -109,6 +109,11 @@ final class ArticleAdminController
             fn (array $row): bool => $this->allowed($user, 'edit', $row, $row['category_id'] === null ? null : (int)$row['category_id'])
         ));
         $template->set('articles_total', (string) count($visibleRows));
+        if ($this->safety !== null) {
+            // Avec la protection des contenus, supprimer met l'article à la corbeille : le dire.
+            $template->set('articles_delete_description', $this->translator->text('articles_delete_description_trash'));
+            $template->set('articles_delete_confirm', $this->translator->text('articles_delete_confirm_trash'));
+        }
         $template->set('articles_published', (string) count(array_filter($visibleRows, static fn (array $row): bool => $row['status'] === 'published')));
         $pendingCount = count(array_filter($visibleRows, static fn (array $row): bool => $row['status'] === 'pending'));
         $template->set('review_pending_count', (string) $pendingCount);
@@ -189,7 +194,7 @@ final class ArticleAdminController
                 'status' => $this->translator->text('articles_status_' . $status, $status),
                 'status_class' => $pending ? 'state-pending' : ($published ? 'state-enabled' : 'state-draft'),
                 'row_class' => $pending ? 'article-row-pending' : '',
-                'date' => (string) $row['updated_at'],
+                'date' => \Portix\Support\HumanDate::format((string) $row['updated_at'], $this->translator),
                 'public_url' => $published ? (string) $row['slug'] . '.html' : '',
                 'can_delete' => $this->allowed($user, 'delete', $row, $categoryId) ? '1' : '0',
                 'can_publish' => $canAct ? '1' : '0',
@@ -414,6 +419,11 @@ final class ArticleAdminController
                 });
                 // Saving the article replaces its private recovery copy.
                 $this->articles->autosaves()->delete($user->pseudo(), $id ?? 0);
+                \Portix\Support\Flash::set($this->translator->text(match (true) {
+                    $requestReview => 'articles_flash_review',
+                    $status === 'published' => 'articles_flash_published',
+                    default => 'articles_flash_draft_saved',
+                }));
                 header('Location: ' . ($requestReview ? 'Admin-articles.html?state=pending' : $returnUrl), true, 303);
                 exit;
             } catch (RuntimeException $error) {
@@ -587,6 +597,7 @@ final class ArticleAdminController
             $this->safety->moveToTrash('article', $id, (string) $existing['title'], $existing, $user->pseudo());
         }
         $this->articles->deleteArticle($id);
+        \Portix\Support\Flash::set($this->translator->text($this->safety !== null ? 'articles_flash_trashed' : 'articles_flash_deleted'));
         header('Location: Admin-articles.html');
         exit;
     }
@@ -630,6 +641,11 @@ final class ArticleAdminController
             $template->setSlot('main', './var/modules/articles/templates/review-conflict.tpl');
             return;
         }
+        \Portix\Support\Flash::set($this->translator->text(match ($status) {
+            'published' => 'articles_flash_published',
+            'pending' => 'articles_flash_review',
+            default => 'articles_flash_back_to_draft',
+        }));
         header('Location: Admin-articles.html');
         exit;
     }

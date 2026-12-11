@@ -385,7 +385,7 @@ if ($assistantScreen === '') {
             'url' => 'Admin-assistant-' . $assistantPanel->id . '.html',
             'is_step' => $assistantIsStep ? '1' : '',
             'status' => $assistantIsStep ? (in_array($assistantPanel->id, $assistantSeen, true) ? $assistantText('assistant_done') : $assistantText('assistant_todo')) : $assistantText('assistant_dedicated'),
-            'action_label' => $assistantText('assistant_open'),
+            'action_label' => $assistantText($assistantIsStep ? 'assistant_open' : 'assistant_open_page'),
         ]);
     }
     $assistantFirst = $assistantRoute[0]->id ?? '';

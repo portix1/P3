@@ -69,6 +69,11 @@
     data-editor-image="{{ editor_image }}"
     data-editor-alignment="{{ editor_alignment }}"
     data-editor-clear-formatting="{{ editor_clear_formatting }}"
+    data-editor-direction="{{ editor_direction }}"
+    data-editor-code="{{ editor_code }}"
+    data-editor-code-block="{{ editor_code_block }}"
+    data-editor-video="{{ editor_video }}"
+    data-editor-formula="{{ editor_formula }}"
  data-editor-rich-tools="{{ editor_rich_tools }}"
  data-editor-table="{{ editor_table }}"
  data-editor-table-insert="{{ editor_table_insert }}"
@@ -217,6 +222,9 @@
         <div class="intervention-banner" role="status"><strong>{{ intervention_banner_banner }}</strong> {{ intervention_minutes }} min
             <form action="Admin-intervention.html" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="intervention_action" value="close" /><button type="submit">{{ intervention_banner_close }}</button></form>
         </div>
+        {% endif %}
+        {% if flash_on == "1" %}
+        <div class="flash-notice" role="status">{{ flash_message }}</div>
         {% endif %}
         {% if ux_active_area %}
         <nav class="ux-breadcrumb" aria-label="{{ ui_breadcrumb }}"><a href="Admin.html">{{ ui_admin_home }}</a><span aria-hidden="true">›</span><a href="Admin-{{ ux_active_area }}.html">{{ ux_active_label }}</a>{% if ux_breadcrumb_group_url %}<span aria-hidden="true">›</span><a href="{{ ux_breadcrumb_group_url }}">{{ ux_breadcrumb_group_label }}</a>{% endif %}{% if ux_breadcrumb_leaf %}<span aria-hidden="true">›</span><span>{{ ux_breadcrumb_leaf }}</span>{% endif %}</nav>

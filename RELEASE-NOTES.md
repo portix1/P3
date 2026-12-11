@@ -1,3 +1,24 @@
+# P3 1.4.4 — première utilisation : correctifs issus de l'audit du back-office
+
+**État au 11 décembre 2026** : testée par Marc sur XAMPP et fusionnée dans main ; publication en attente. Origine : audit UI/UX du back-office par un néophyte (11 décembre 2026). Versions : moteur 1.4.4, Articles 1.6.5, Accueil 1.2.3. Aucune table ni colonne ajoutée.
+
+- **Messages de confirmation** : après l'enregistrement, la publication, le renvoi en brouillon, la relecture demandée ou la mise à la corbeille d'un article ou d'une actualité, un bandeau vert l'annonce en haut de la page suivante (`Flash`).
+- **Corbeille** : la confirmation de suppression des actualités et des articles (quand la protection des contenus est active) dit « Mettre à la corbeille », plus « définitivement ».
+- **Composer l'accueil** : un avis dit si la composition est réellement l'accueil du site ; sinon, un avertissement orange renvoie vers l'identité du site.
+- **Connexion** : les administrateurs et rédacteurs arrivent directement sur le tableau de bord.
+- **Accueil de l'administration** : « Régler le site pas à pas » devient la première carte ; sept cartes visibles au lieu de six.
+- **Liste des personnes** : la dernière visite s'affiche enfin (la colonne disait « Jamais » pour tout le monde) ; un administrateur n'est plus compté parmi les rédacteurs.
+- **Dates** : les listes d'articles et d'actualités et la dernière visite sont affichées à l'heure locale.
+- **Assistant « Me guider »** : « Ouvrir » (et non « Régler ») sur les cartes qui n'ont rien à régler ; phrase d'introduction qui ne cite plus un bouton absent.
+- **Éditeur** : infobulles françaises pour sens d'écriture, code, bloc de code, vidéo et formule.
+- **Formulaires** : la bulle de validation n'est plus cachée sous l'en-tête fixe.
+- **Guides intégrés** : la phrase « six tâches courantes » du guide d'administration reste à mettre à jour avec l'historique des guides (étiquettes de version indisponibles dans ce clone) ; à faire avant la publication.
+- **Reporté** : mode intervention pour les gestes courants (menu) et rangement des espaces, à décider avec Marc.
+
+Tests : `tools/smoke_test_first_use_144.php` (nouveau), navigation, invitation et connexion adaptés.
+
+---
+
 # P3 1.4.3 — lot 2 du back-office : « Que voulez-vous faire ? » et menus par tâche
 
 **État au 11 décembre 2026** : testée par Marc sur XAMPP, recette automatique du back-office et points arbitrés réglés ; fusionnée dans `main` sur son accord (commit `c177236`, CI verte, run 48789290494) ; release `v1.4.3` publiée le 11 décembre 2026 (archive signée par Marc ; signature, empreinte et contenu de l'archive vérifiés par Claude). L'audit UI/UX planifié par Marc sera traité dans une version suivante. Décisions de Marc du 11 décembre 2026 : même accueil pour tous (version courte pour le rédacteur), six tâches dans un ordre fixe plus « Autres tâches », menus regroupés par tâche et renommés en verbes, plan court puis code. Plan : `docs/plan-technique-lot2-1-4-3.md`. Versions : moteur 1.4.3, Articles 1.6.4, Médiathèque 0.1.3, Recherche 1.0.9, Protection des contenus 1.0.2, Formulaire de contact 1.1.4, Affiliation 1.1.6. Aucune table ni colonne ajoutée ; la migration 16 met à jour les guides intégrés restés tels que livrés.
