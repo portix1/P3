@@ -1,3 +1,16 @@
+# P3 1.5.0 — configuration pré-enregistrée (en préparation) : étape 1, confirmation par mot de passe
+
+**État au 13 décembre 2026** : étape 1 sur six du [plan technique](docs/plan-technique-1-5-0.md), sur la branche `feature/1.5.0` ; rien n'est publié (version du moteur inchangée, 1.4.4).
+
+- **Mode intervention supprimé** : plus de fenêtre de 15 minutes, plus de bandeau rouge, plus de page ni d'entrée de menu (l'ancienne adresse `Admin-intervention.html` revient au tableau de bord).
+- **Consulter est libre** : toutes les pages de la Configuration s'ouvrent sans mot de passe (décision B1 de Marc, 11 décembre 2026).
+- **Mot de passe pour chaque geste sensible** : tout envoi vers une page de la Configuration ouvre une fenêtre intégrée (`var/admin/confirm.js`) ; le mot de passe est vérifié en arrière-plan (`Admin-confirm.html`, jeton CSRF, limiteur de tentatives de la connexion), puis le formulaire part tel quel, fichiers compris : plus de double saisie. Mot de passe faux : la fenêtre reste ouverte, la saisie est intacte. Le jeton est à usage unique, valable deux minutes, lié au compte, à la session et à l'action. Journal : `confirm.ok`, `confirm.failed`.
+- **Règle par défaut** : tout formulaire d'une page de la Configuration, y compris d'un module tiers, est protégé sans rien changer à son code. Sans effet donc libres : l'aperçu de Composer l'accueil, l'écran de confirmation du retrait d'un module, l'annulation d'une analyse de thème. L'installation d'un thème reçoit le mot de passe de l'analyse (une seule saisie).
+- **Hors Configuration** : supprimer un compte, donner ou retirer le rôle d'administrateur et inviter un administrateur demandent le mot de passe à chaque fois (fenêtre sur les formulaires concernés). Compatibilité : `PortixSecurity::requireIntervention()` reste un alias déprécié de `requireConfirmation()`.
+- **Assistant « Me guider »** : le mot de passe du récapitulatif ne « ouvre » plus rien, il confirme cet enregistrement.
+- **Tests** : `smoke_test_confirmation.php` remplace `smoke_test_intervention.php` ; `tools/fixtures/confirm_password.php` remplace la fixture d'ouverture du mode ; test navigateur de la fenêtre (mauvais mot de passe puis bon) ; recette automatique adaptée.
+- **À venir (étapes 2 à 6)** : réglages pré-enregistrés avec bandeau et récapitulatif (migration 18, qui mettra aussi à jour le guide intégré encore rédigé pour le mode intervention), pages de réglages des modules, assistant sur le stockage commun, rangement des espaces (G4).
+
 # P3 1.4.4 — première utilisation : correctifs issus de l'audit du back-office
 
 **État au 11 décembre 2026** : testée par Marc sur XAMPP et fusionnée dans main ; publication en attente. Origine : audit UI/UX du back-office par un néophyte (11 décembre 2026). Versions : moteur 1.4.4, Articles 1.6.5, Accueil 1.2.3. Aucune table ni colonne ajoutée ; schéma en version 17 (mise à jour des guides).

@@ -75,7 +75,6 @@ if (isset($_POST['ux_section']) || array_intersect_key($_POST, array_flip($scope
     }
     try {
         PortixSecurity::requirePostWithCsrf();
-        if ($configSection === 'mail') { PortixSecurity::requireIntervention($user); }
         $settingsResult = $settingsForm->validate($settingsScope, $_POST, $CONFIG);
         $settingsErrors = $settingsResult['errors'];
         if ($settingsErrors !== []) {

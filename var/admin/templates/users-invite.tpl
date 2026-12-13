@@ -4,7 +4,7 @@
     <p>{{ invite_intro }}</p>
 </header>
 {% if inv_error %}<p role="alert" class="error-box">{{ inv_error }}</p>{% endif %}
-<form method="post" action="Admin-users-invite.html" class="admin-section invite-form">
+<form method="post" action="Admin-users-invite.html" class="admin-section invite-form" data-p3-confirm="user.invite_admin" data-p3-confirm-if="role=admin">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
     <p><label for="invite-first-name">{{ invite_first_name }}</label><br />
     <input id="invite-first-name" name="first_name" value="{{ inv_first_name }}" maxlength="100" autocomplete="off" /></p>

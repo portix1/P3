@@ -119,10 +119,10 @@ try {
     $location = static fn (array $r): string => $locationOf($r);
     $auth = $signIn('alice');
 
-    // 1. Accessible sans le mode intervention.
+    // 1. Accessible librement.
     $page = $request('/Admin-assistant.html', 'GET', '', $auth);
     $check($page[0] === 200 && str_contains($page[1], 'Admin-assistant-identity.html') && str_contains($page[1], 'Admin-assistant-contact_messages.html'), 'sommaire accessible sans le mode, panneaux du moteur et des modules');
-    $check(!str_contains($page[1], 'intervention-banner'), 'pas de bandeau : le mode n’est pas ouvert');
+    $check(!str_contains($page[1], 'intervention-banner'), 'plus de bandeau du mode intervention');
     $screen = $request('/Admin-assistant-identity.html', 'GET', '', $auth);
     $check($screen[0] === 200 && str_contains($screen[1], 'Titre initial') && str_contains($screen[1], 'setting-teaching'), 'écran prérempli, texte pédagogique présent');
     $check($request('/Admin-assistant-inconnu.html', 'GET', '', $auth)[0] === 404, 'panneau inconnu : 404');
@@ -147,14 +147,13 @@ try {
     $check($answer[0] === 200 && str_contains($answer[1], 'Nouveau titre') && str_contains($answer[1], 'Tapez votre mot de passe'), 'sans mot de passe : invitation à le taper, réponses gardées');
     $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => 'faux'], $auth);
     $check($answer[0] === 200 && $conf('title') === 'Titre initial', 'mauvais mot de passe : rien d’écrit');
-    $check($db_count('intervention.failed') === 1, 'journal : l’échec est consigné (pas l’oubli)');
+    $check($db_count('confirm.failed') === 1, 'journal : l’échec est consigné (pas l’oubli)');
     $pdo->exec('DELETE FROM rate_limits');
 
     // 5. Bon mot de passe : un seul clic, exactement les réglages annoncés, journal sans valeurs.
     $before = $conf('site_description');
     $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => $good], $auth);
-    $check($db_count('intervention.open') === 1, 'mode intervention ouvert par le récapitulatif');
-    $check($answer[0] === 303 && str_contains($location($answer), 'fin=ok'), 'enregistrement accepté avec le mode');
+    $check($answer[0] === 303 && str_contains($location($answer), 'fin=ok'), 'enregistrement accepté avec le mot de passe');
     $check($conf('title') === 'Nouveau titre' && $conf('site_description') === $before, 'réglage annoncé écrit, les autres intacts');
     $check($contactValue('notification_email') === 'alerte@example.test' && $contactValue('trash_retention_days') === '45', 'réglages du module écrits');
     $check($db_count('config_wizard.applied') === 1, 'journal : un enregistrement');
@@ -164,7 +163,7 @@ try {
 
     // 6. Un seul réglage : seul celui-là change.
     $post('/Admin-assistant-identity.html', ['site_description' => 'Une seule ligne'], $auth);
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => $good], $auth);
     $check($conf('site_description') === 'Une seule ligne' && $conf('title') === 'Nouveau titre', 'écran seul : seul son réglage change');
 
     // 7. Abandon et session perdue : rien de modifié.
@@ -209,7 +208,7 @@ try {
     $check($answer[0] === 303, 'personnes : invitation gardée');
     $summary = $request('/Admin-assistant-summary.html', 'GET', '', $auth)[1];
     $check(str_contains($summary, 'eve@example.test') && str_contains($summary, 'Rédacteur autonome') && str_contains($summary, 'Bluesky, Courriel'), 'récapitulatif : invitation et réseaux en clair');
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => $good], $auth);
     $check($answer[0] === 303, 'enregistrement du parcours complet');
     $check($pdo->query("SELECT enabled FROM modules WHERE prefix = 'share'")->fetchColumn() == 1, 'module activé au récapitulatif');
     $shareStored = $pdo->query("SELECT setting_value FROM share_settings WHERE setting_key = 'networks'")->fetchColumn();
@@ -229,7 +228,7 @@ try {
     $check($articles[0] === 200 && str_contains($articles[1], 'name="navigation_mode"') && str_contains($articles[1], 'name="show_author"'), 'articles : affichage réglé dans l’assistant');
     $answer = $post('/Admin-assistant-articles_display.html', ['header_enabled' => '1', 'show_articles' => '0', 'navigation_mode' => 'category', 'show_author' => '0', 'show_published' => '1', 'show_updated' => '1'], $auth);
     $check($answer[0] === 303, 'articles : réponse gardée');
-    $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => $good], $auth);
     $articleSettings = $pdo->query("SELECT setting_key, setting_value FROM article_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
     $check(($articleSettings['navigation_mode'] ?? '') === 'category' && ($articleSettings['show_author'] ?? '') === '0' && ($articleSettings['show_articles'] ?? '') === '0', 'articles : affichage enregistré au récapitulatif');
     $sheet = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
@@ -253,5 +252,5 @@ try {
     };
     $remove($fixture);
 }
-if ($status === 0) { echo "Assistant de configuration : sommaire, écrans préremplis, rien d’écrit avant le récapitulatif, mode intervention seulement à l’enregistrement, réglages annoncés uniquement, journal OK.\n"; }
+if ($status === 0) { echo "Assistant de configuration : sommaire, écrans préremplis, rien d’écrit avant le récapitulatif, mot de passe seulement à l’enregistrement, réglages annoncés uniquement, journal OK.\n"; }
 exit($status);

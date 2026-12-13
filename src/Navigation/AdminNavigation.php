@@ -40,7 +40,6 @@ final class AdminNavigation
             $add('configuration', 'ux_mail', 'Admin-config-mail.html', 'mail');
             $add('configuration', 'ux_assistant', 'Admin-assistant.html', 'list');
             $add('configuration', 'diagnostics_nav', 'Admin-diagnostics.html', 'activity');
-            $add('configuration', 'intervention_nav', 'Admin-intervention.html', 'triangle-alert');
         }
 
         $places = [
@@ -173,38 +172,51 @@ final class AdminNavigation
     }
 
     /**
-     * True when the requested administration page belongs to the Configuration space and therefore needs
-     * the intervention mode. The opening screen itself is never covered, or nobody could reach it.
+     * True when the request sends data (POST...) to a page of the Configuration space: such a request is a
+     * sensitive action and needs the password (P3 1.5.0, decision B1: consulting is free, changing is not).
+     * Reading (GET and HEAD) is never covered. The assistant ("Me guider") asks the password itself, on its
+     * summary screen; the home composer's preview rolls its transaction back and changes nothing.
      *
      * @param list<array<string, mixed>> $configurationEntries The "configuration" entries of sections().
      * @param list<string> $arguments The request path split on "-" ("Admin", "config", "themes"...).
-     * @param string $method Méthode HTTP de la requête ; par défaut la plus restrictive.
+     * @param string $method HTTP method of the request; the strictest one by default.
+     * @param array<string, mixed> $post Posted fields (to recognise the actions without effect).
      */
-    public static function requiresIntervention(array $configurationEntries, array $arguments, string $method = 'POST'): bool
+    public static function requiresConfirmation(array $configurationEntries, array $arguments, string $method = 'POST', array $post = []): bool
+    {
+        if (in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
+            return false;
+        }
+        $route = implode('-', $arguments);
+        if ($route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-') || $route === 'Admin-confirm') {
+            return false;
+        }
+        if (($arguments[1] ?? '') === 'configuration') {
+            return false;
+        }
+        if ($route === 'Admin-modmgr') {
+            $route = 'Admin-config-modules';
+        }
+        foreach (self::CONFIRM_EXEMPT[$route] ?? [] as [$field, $value]) {
+            if (($post[$field] ?? null) === $value) {
+                return false;
+            }
+        }
+        return self::isConfigurationPage($configurationEntries, $arguments);
+    }
+
+    /** True for a page of the Configuration inventory (also the pages of its menus are excluded: they only list links). */
+    public static function isConfigurationPage(array $configurationEntries, array $arguments): bool
     {
         $route = implode('-', $arguments);
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
         }
-        // 1.4.3 (décision de Marc du 11 décembre 2026) : la santé du site et la liste des mises à jour
-        // se consultent sans le mode ; lancer un contrôle ou installer une mise à jour (POST) le demande.
-        if (in_array($route, self::READ_ONLY_ROUTES, true) && in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
-            return false;
-        }
-        if ($route === 'Admin-intervention' || $route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-')) {
-            return false;
-        }
-        if (($arguments[1] ?? '') === 'configuration') {
-            // The Configuration page and its menu pages only list links: they stay open, so that the
-            // assistant ("Me guider") can be reached without the mode, as Marc decided. Every page they
-            // lead to is still covered below.
+        if (($arguments[1] ?? '') === 'configuration' || $route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-')) {
             return false;
         }
         foreach ($configurationEntries as $entry) {
             $match = (string) $entry['match'];
-            if ($match === 'Admin-intervention' || $match === 'Admin-assistant') {
-                continue;
-            }
             if ($route === $match || str_starts_with($route, $match . '-')) {
                 return true;
             }
@@ -221,8 +233,18 @@ final class AdminNavigation
     /** Préfixes d'adresse supplémentaires rattachés à une fonction du menu. */
     public const MATCH_ALIASES = ['Admin-articles-categories.html' => ['Admin-articles-category']];
 
-    /** Pages de Configuration consultables sans le mode intervention (lecture seule, GET et HEAD). */
-    public const READ_ONLY_ROUTES = ['Admin-diagnostics', 'Admin-config-updates'];
+    /**
+     * Envois vers la Configuration qui ne changent rien et ne demandent donc pas le mot de passe :
+     * route => liste de [champ, valeur]. Chaque entrée est justifiée ici.
+     * Composer l'accueil : l'aperçu exécute la composition dans une transaction qu'il annule.
+     * Gestion des modules : « uninstall » n'affiche que l'écran de confirmation du retrait ; le retrait
+     * lui-même (« uninstall_confirm ») demande le mot de passe.
+     */
+    public const CONFIRM_EXEMPT = [
+        'Admin-home' => [['home_action', 'preview']],
+        'Admin-config-modules' => [['module_action', 'uninstall']],
+        'Admin-config-themes' => [['themes_action', 'cancel']],
+    ];
 
     /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */
     public const GROUPS = [
@@ -283,7 +305,6 @@ final class AdminNavigation
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
                 'Admin-config-updates.html' => ['upkeep', 'nav_updates', 41],
                 'Admin-config-modules.html' => ['upkeep', 'nav_modules', 42],
-                'Admin-intervention.html' => ['upkeep', 'nav_intervention', 43],
             ],
         ];
     }

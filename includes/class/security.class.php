@@ -31,85 +31,164 @@ final class PortixSecurity
         return (string) $scope . ':' . hash('sha256', (string) $value);
     }
 
-    /** How long the intervention mode stays open, with no automatic extension. */
-    public const INTERVENTION_SECONDS = 900;
+    /** Validity of a password confirmation that was given in the background (single use). */
+    public const CONFIRMATION_SECONDS = 120;
+    /** Validity of the follow-up of a two-step gesture (analyse then install, remove then confirm). */
+    public const FOLLOW_UP_SECONDS = 600;
 
     /**
-     * Intervention mode (like "sudo"): risky actions need the password to have been typed again
-     * in the last 15 minutes. The state lives in the session and is tied to the account and to
-     * its auth_version, so signing out or changing the password closes it.
+     * Password confirmation (P3 1.5.0, replaces the intervention mode of 1.4.0): a sensitive action is
+     * run only if the password was typed for this very action. Two ways to prove it, both single use:
+     * - p3_confirm: a token delivered by Admin-confirm.html after a correct password (the window of
+     *   var/admin/confirm.js asks it in the background, then sends the form unchanged);
+     * - p3_confirm_password: the password itself, sent with the form (tests, scripts).
+     * Nothing stays open afterwards: the next sensitive action asks again.
      */
-    public static function interventionRemaining($user): int
+    public static function verifyPassword($user, string $password): bool
     {
-        $state = $_SESSION['intervention'] ?? null;
-        if (!is_array($state) || !is_object($user) || !method_exists($user, 'pseudo') || !method_exists($user, 'authVersion')) {
-            return 0;
+        if ($password === '' || !is_object($user) || !method_exists($user, 'verifyPassword')) {
+            return false;
         }
-        if (($state['pseudo'] ?? null) !== $user->pseudo() || (int) ($state['auth_version'] ?? 0) !== $user->authVersion()) {
-            return 0;
-        }
-        return max(0, (int) ($state['until'] ?? 0) - time());
+        return (bool) $user->verifyPassword($password);
     }
 
-    public static function interventionIsOpen($user): bool
+    /**
+     * Checks the password with the attempt limiter shared with the login screen.
+     *
+     * @throws \RuntimeException confirmation_wait:<seconds> or confirmation_bad_password
+     */
+    public static function checkPasswordLimited($user, string $password): void
     {
-        return self::interventionRemaining($user) > 0;
+        $scope = 'confirm:' . (is_object($user) && method_exists($user, 'pseudo') ? $user->pseudo() : '');
+        $wait = self::reserveLoginAttempt($scope);
+        if ($wait > 0) {
+            throw new \RuntimeException('confirmation_wait:' . $wait);
+        }
+        if (!self::verifyPassword($user, $password)) {
+            self::recordLoginFailure($scope);
+            throw new \RuntimeException('confirmation_bad_password');
+        }
+        self::clearLoginFailures($scope);
     }
 
-    /** Call only after the password has been checked. */
-    public static function openIntervention($user): void
+    /** Gives a single-use authorization for $action; returns its token. Call only after the password was checked. */
+    public static function issueConfirmation($user, string $action): string
     {
-        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
-            session_regenerate_id(true);
+        $token = bin2hex(random_bytes(24));
+        $now = time();
+        $kept = [];
+        foreach ((array) ($_SESSION['confirmations'] ?? []) as $key => $entry) {
+            if (is_array($entry) && (int) ($entry['until'] ?? 0) > $now) { $kept[$key] = $entry; }
         }
-        $_SESSION['intervention'] = [
-            'pseudo' => $user->pseudo(),
-            'auth_version' => $user->authVersion(),
-            'until' => time() + self::INTERVENTION_SECONDS,
+        $kept[$token] = [
+            'pseudo' => $user->pseudo(), 'auth_version' => $user->authVersion(), 'action' => $action,
+            'until' => $now + self::CONFIRMATION_SECONDS,
         ];
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            self::rotateCsrfToken();
-        }
+        $_SESSION['confirmations'] = array_slice($kept, -20, null, true);
+        return $token;
     }
 
-    public static function closeIntervention(): void
+    private static function consumeToken($user, string $action, string $token): bool
     {
-        unset($_SESSION['intervention']);
-    }
-
-    /** Back-office addresses only (relative, never an external site). */
-    public static function safeInterventionReturn($url): string
-    {
-        $url = is_string($url) ? trim($url) : '';
-        if (preg_match('/^Admin(?:-[A-Za-z0-9_%.]+)*\.html(?:\?[A-Za-z0-9_=&.%-]*)?(?:#[A-Za-z0-9_-]*)?$/D', $url) !== 1) {
-            return 'Admin.html';
-        }
-        return $url;
-    }
-
-    public static function interventionUrl($returnUrl = ''): string
-    {
-        return 'Admin-intervention.html?retour=' . rawurlencode(self::safeInterventionReturn($returnUrl));
+        $entry = $_SESSION['confirmations'][$token] ?? null;
+        unset($_SESSION['confirmations'][$token]);
+        return is_array($entry) && $entry['action'] === $action && (int) $entry['until'] >= time()
+            && $entry['pseudo'] === $user->pseudo() && (int) $entry['auth_version'] === $user->authVersion();
     }
 
     /**
-     * Stops a risky action unless the intervention mode is open. On the web the person is sent to
-     * the opening screen (the action is not run and is to be started again afterwards); in tests
-     * (CLI) an exception is thrown instead.
+     * Second step of a gesture whose first step was confirmed (theme: analysis, then installation): the
+     * next POST of this page that carries $field = $value passes the gate without a new password, once,
+     * within ten minutes.
      */
-    public static function requireIntervention($user, $returnUrl = '')
+    public static function grantFollowUp($user, string $routeId, string $field, string $value): void
     {
-        if (self::interventionIsOpen($user)) {
+        $_SESSION['confirm_follow_up'] = [[
+            'route' => $routeId, 'field' => $field, 'value' => $value,
+            'pseudo' => $user->pseudo(), 'auth_version' => $user->authVersion(),
+            'until' => time() + self::FOLLOW_UP_SECONDS,
+        ]];
+    }
+
+    private static function consumeFollowUp($user, string $routeId): bool
+    {
+        foreach ((array) ($_SESSION['confirm_follow_up'] ?? []) as $index => $entry) {
+            if (is_array($entry) && ($entry['route'] ?? '') === $routeId && (int) ($entry['until'] ?? 0) >= time()
+                && ($_POST[(string) $entry['field']] ?? null) === $entry['value']
+                && $entry['pseudo'] === $user->pseudo() && (int) $entry['auth_version'] === $user->authVersion()) {
+                unset($_SESSION['confirm_follow_up'][$index]);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Stops a sensitive action unless the password was confirmed for it.
+     *
+     * @throws \RuntimeException confirmation_required, confirmation_bad_password or confirmation_wait:<seconds>
+     */
+    public static function requireConfirmation($user, string $action = 'config.post'): void
+    {
+        $granted = false;
+        $token = $_POST['p3_confirm'] ?? '';
+        if (is_object($user) && method_exists($user, 'authVersion')) {
+            if (is_string($token) && $token !== '') {
+                $granted = self::consumeToken($user, $action, $token);
+            } elseif (is_string($_POST['p3_confirm_password'] ?? null) && $_POST['p3_confirm_password'] !== '') {
+                self::checkPasswordLimited($user, (string) $_POST['p3_confirm_password']);
+                $granted = true;
+            }
+        }
+        if (!$granted) {
+            throw new \RuntimeException('confirmation_required');
+        }
+    }
+
+    /**
+     * Gate of the engine for a POST on a Configuration page. A page that confirms by itself (module,
+     * theme, safety...) names its action: its token or follow-up is left for it and checked there. Any other
+     * page is a sensitive action named "config.post", confirmed here (single use).
+     *
+     * @throws \RuntimeException when nothing proves that the password was typed
+     */
+    public static function requireGate($user, string $routeId = ''): void
+    {
+        if (!is_object($user) || !method_exists($user, 'authVersion')) {
+            throw new \RuntimeException('confirmation_required');
+        }
+        $token = $_POST['p3_confirm'] ?? '';
+        if (is_string($token) && $token !== '') {
+            $entry = $_SESSION['confirmations'][$token] ?? null;
+            if (is_array($entry) && ($entry['action'] ?? '') !== 'config.post' && (int) ($entry['until'] ?? 0) >= time()
+                && $entry['pseudo'] === $user->pseudo() && (int) $entry['auth_version'] === $user->authVersion()) {
+                return;
+            }
+            self::requireConfirmation($user, 'config.post');
             return;
         }
-        if (PHP_SAPI === 'cli') {
-            throw new \RuntimeException('intervention_required');
+        if (self::consumeFollowUp($user, $routeId)) {
+            return;
         }
-        if ($returnUrl === '') {
-            $returnUrl = basename((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH));
-        }
-        header('Location: ' . self::interventionUrl((string) $returnUrl), true, 303);
-        exit;
+        self::requireConfirmation($user, 'config.post');
+    }
+
+    /** @deprecated 1.5.0: kept one version for third-party modules; asks the password for every call. */
+    public static function requireIntervention($user, $returnUrl = '')
+    {
+        self::requireConfirmation($user, 'config.post');
+    }
+
+    /** @deprecated 1.5.0: there is no intervention mode any more. */
+    public static function interventionIsOpen($user): bool
+    {
+        return false;
+    }
+
+    /** @deprecated 1.5.0 */
+    public static function interventionRemaining($user): int
+    {
+        return 0;
     }
 
     public static function csrfToken()

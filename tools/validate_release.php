@@ -78,7 +78,7 @@ $tests = [
     'smoke_test_invitations.php',
     'smoke_test_login_email.php',
     'smoke_test_invitation_flow.php',
-    'smoke_test_intervention.php',
+    'smoke_test_confirmation.php',
     'smoke_test_config_wizard.php',
     'smoke_test_settings_catalog.php',
     'smoke_test_settings_form.php',

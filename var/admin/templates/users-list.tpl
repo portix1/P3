@@ -97,7 +97,7 @@
         <div class="user-row-actions">
             <a class="button" href="Admin-users-edit-{{ userrow.pseudo_url }}.html">{{ users_manage_account }}</a>
             {% if userrow.can_delete == "1" %}
-            <form method="post" action="Admin-users-delete-{{ userrow.pseudo_url }}.html" class="inline-action" data-confirm-delete data-confirm-title="{{ userrow.pseudo }}" data-confirm-prefix="{{ users_delete_prefix }}" data-confirm-suffix="{{ users_delete_suffix }}">
+            <form method="post" action="Admin-users-delete-{{ userrow.pseudo_url }}.html" class="inline-action" data-p3-confirm="user.delete" data-confirm-delete data-confirm-title="{{ userrow.pseudo }}" data-confirm-prefix="{{ users_delete_prefix }}" data-confirm-suffix="{{ users_delete_suffix }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
                 <button type="submit" class="button-danger">{{ ui_delete }}</button>
             </form>

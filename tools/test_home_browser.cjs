@@ -140,16 +140,26 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       const csrf = await tab.locator('input[name="csrf_token"]').first().inputValue();
       await ctx.request.post(base + '/login.html', {form: {pseudo: actor, pass: 'test-home-password', csrf_token: csrf}});
       if (actor === 'admin') {
-        // Les menus de la Configuration restent ouverts (accès à l'assistant) ; ses pages exigent le mode intervention (1.4.0).
+        // 1.5.0 : toute la Configuration se consulte librement ; seul un envoi demande le mot de passe.
         const menu = await ctx.request.get(base + '/Admin-configuration.html', {maxRedirects: 0});
-        assert.equal(menu.status(), 200, 'The Configuration menu opens without the intervention mode');
-        const closed = await ctx.request.get(base + '/Admin-config.html', {maxRedirects: 0});
-        assert.equal(closed.status(), 303, 'Configuration pages are closed without the intervention mode');
-        const gate = await ctx.request.get(base + '/Admin-intervention.html');
-        const gateToken = (await gate.text()).match(/name="csrf_token" value="([^"]+)"/)[1];
-        const opened = await ctx.request.post(base + '/Admin-intervention.html', {maxRedirects: 0,
-          form: {csrf_token: gateToken, intervention_action: 'open', pass: 'test-home-password', retour: 'Admin.html'}});
-        assert.equal(opened.status(), 303, 'The administrator opens the intervention mode');
+        assert.equal(menu.status(), 200, 'The Configuration menu opens freely');
+        const open = await ctx.request.get(base + '/Admin-config.html', {maxRedirects: 0});
+        assert.equal(open.status(), 200, 'Configuration pages can be read without any password');
+        // La fenêtre de mot de passe : un mauvais mot de passe laisse la saisie intacte, le bon enregistre.
+        await tab.goto(base + '/Admin-config-mail.html');
+        await tab.fill('input[name=mail_sender_name]', 'Atelier du test');
+        await tab.locator('main form button[type=submit]').first().click();
+        await tab.waitForSelector('#p3-confirm-dialog[open]');
+        await tab.fill('#p3-confirm-password', 'faux');
+        await tab.click('[data-p3-confirm-ok]');
+        await tab.waitForFunction(() => !document.querySelector('[data-p3-confirm-error]').hidden);
+        assert(await tab.evaluate(() => document.getElementById('p3-confirm-dialog').open), 'A wrong password keeps the window open');
+        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'A wrong password keeps what was typed');
+        await tab.evaluate(() => fetch('Admin.html')); // laisse passer le délai éventuel du limiteur
+        await tab.waitForTimeout(1500);
+        await tab.fill('#p3-confirm-password', 'test-home-password');
+        await Promise.all([tab.waitForNavigation(), tab.click('[data-p3-confirm-ok]')]);
+        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'The confirmed form was saved as typed');
       }
       await tab.setViewportSize({width: 320, height: 800});
       const pages = actor === 'admin'
@@ -244,7 +254,7 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         for (const [url, count] of [
           ['Admin-management-home.html', 2],
           ['Admin-configuration-site.html', 4],
-          ['Admin-configuration-upkeep.html', 4]
+          ['Admin-configuration-upkeep.html', 3]
         ]) {
           for (const width of [1280, 375, 320]) {
             await tab.setViewportSize({width, height: 850});

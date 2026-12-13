@@ -136,7 +136,7 @@ try {
     navigationCheck(array_column($byUrl['Admin-configuration-presentation.html']['children'], 'url') === ['Admin-config-themes.html', 'Admin-menu.html',
         'Admin-footer.html', 'Admin-articles-menu.html', 'Admin-home-settings.html'], 'Présenter le site : thème, menus, affichage, tirage de l’accueil');
     navigationCheck(array_column($byUrl['Admin-configuration-upkeep.html']['children'], 'name') === ['Voir la santé du site', 'Mettre à jour',
-        'Ajouter ou retirer des fonctions', 'Passer en mode intervention'], 'Entretenir le site : libellés en verbes');
+        'Ajouter ou retirer des fonctions'], 'Entretenir le site : libellés en verbes');
     $totalChildren = array_sum(array_map(static fn (array $group): int => max(1, count($group['children'])), $groups));
     navigationCheck($totalChildren === count($sections['configuration']), 'Aucune fonction perdue au regroupement');
     $activeGroups = AdminNavigation::configurationGroups(
@@ -170,13 +170,23 @@ try {
     navigationCheck(in_array('Écrire des articles', $editorWriting, true), 'Rédaction en verbes pour le rédacteur');
     $homeGroup = array_values(array_filter(AdminNavigation::workspaceGroups($sections['management'], ['Admin', 'management'], 'management'), static fn (array $group): bool => $group['url'] === 'Admin-management-home.html'))[0];
     navigationCheck($homeGroup['name'] === 'Préparer l’accueil' && !in_array($homeGroup['name'], array_column($homeGroup['children'], 'name'), true), 'Aucun groupe ne porte le nom d’une de ses fonctions');
-    // Santé du site et mises à jour : consultables sans le mode intervention, actions protégées.
-    foreach ([['Admin', 'diagnostics'], ['Admin', 'config', 'updates']] as $readOnly) {
-        navigationCheck(!AdminNavigation::requiresIntervention($sections['configuration'], $readOnly, 'GET'), 'Consultation libre : ' . implode('-', $readOnly));
-        navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], $readOnly, 'POST'), 'Action protégée : ' . implode('-', $readOnly));
-        navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], $readOnly), 'Protégée par défaut sans méthode : ' . implode('-', $readOnly));
+    // 1.5.0 : toute la Configuration se consulte librement ; tout envoi demande le mot de passe.
+    foreach ([['Admin', 'diagnostics'], ['Admin', 'config', 'updates'], ['Admin', 'config', 'themes'], ['Admin', 'config'], ['Admin', 'modmgr'], ['Admin', 'safety', 'trash']] as $page) {
+        navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], $page, 'GET'), 'Consultation libre : ' . implode('-', $page));
+        navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], $page, 'HEAD'), 'Consultation libre (HEAD) : ' . implode('-', $page));
+        navigationCheck(AdminNavigation::requiresConfirmation($sections['configuration'], $page, 'POST'), 'Action protégée : ' . implode('-', $page));
+        navigationCheck(AdminNavigation::requiresConfirmation($sections['configuration'], $page), 'Protégée par défaut sans méthode : ' . implode('-', $page));
     }
-    navigationCheck(AdminNavigation::requiresIntervention($sections['configuration'], ['Admin', 'config', 'themes'], 'GET'), 'Les autres pages de Configuration restent fermées en lecture');
+    navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], ['Admin', 'assistant', 'summary'], 'POST'), 'L’assistant demande lui-même le mot de passe');
+    navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], ['Admin', 'configuration', 'site'], 'POST'), 'Une page-menu ne reçoit rien');
+    navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], ['Admin', 'modmgr'], 'POST', ['module_action' => 'uninstall']), 'L’écran de confirmation du retrait est libre');
+    navigationCheck(AdminNavigation::requiresConfirmation($sections['configuration'], ['Admin', 'modmgr'], 'POST', ['module_action' => 'uninstall_confirm']), 'Le retrait lui-même est protégé');
+    navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], ['Admin', 'config', 'themes'], 'POST', ['themes_action' => 'cancel']), 'Annuler une analyse de thème est libre');
+    navigationCheck(AdminNavigation::requiresConfirmation($sections['configuration'], ['Admin', 'config', 'themes'], 'POST', ['themes_action' => 'install']), 'Installer un thème est protégé');
+    navigationCheck(!AdminNavigation::isConfigurationPage($sections['configuration'], ['Admin', 'users']), 'Les personnes ne sont pas une page de Configuration');
+    navigationCheck(AdminNavigation::isConfigurationPage($sections['configuration'], ['Admin', 'config', 'themes']), 'Les thèmes sont une page de Configuration');
+    $allUrls = array_column(array_merge(...array_values($sections)), 'url');
+    navigationCheck(!in_array('Admin-intervention.html', $allUrls, true), 'Plus d’entrée du mode intervention dans les menus');
 
     // Titre de page = libellé du menu (1.4.3) : seul le premier <h1> du contenu change, attributs gardés.
     $page = '<header><h1>P3</h1></header><main class="admin-content" id="admin-content"><h1 data-admin-icon="activity">Diagnostics</h1><h1>Autre</h1></main>';

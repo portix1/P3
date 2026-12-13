@@ -144,7 +144,7 @@ return [
     'assistant_dedicated_open' => "Open this page",
     'assistant_continue_next' => "Continue without going there",
     'assistant_password_label' => "Your password, to confirm",
-    'assistant_password_help' => "Changing the site settings is a sensitive action: your password confirms it is really you. It opens intervention mode for 15 minutes.",
+    'assistant_password_help' => "Changing the site settings is a sensitive action: your password confirms it is really you. It is asked for this action only.",
     'assistant_summary_intro' => "This is exactly what will change. Nothing is saved yet. To confirm, type your password below and click “Save these changes”.",
     'assistant_password_missing' => "Type your password to confirm saving.",
     'assistant_module_question' => "“%s”: turn this feature on?",

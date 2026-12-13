@@ -28,14 +28,14 @@ Les deux usages (valider les modifications en attente, confirmer une action sens
 - En cas de succès, elle crée une **autorisation à usage unique** dans la session : `$_SESSION['confirmations'][<jeton aléatoire>] = [identifiant, auth_version, action, expiration = maintenant + 120 s]`, et renvoie le jeton.
 - `PortixSecurity::requireConfirmation($user, string $action): void` remplace `requireIntervention()`. Elle accepte soit un champ `p3_confirm` portant un jeton valide (même compte, même `auth_version`, même action, non expiré, puis effacé), soit un champ `p3_confirm_password` correct envoyé avec le formulaire (repli sans JavaScript, et chemin des tests en ligne de commande). Sinon : exception `confirmation_required`, message clair, aucune action.
 - **Ne pas régénérer le jeton CSRF ni l'identifiant de session** à la confirmation, contrairement à `openIntervention()` : le formulaire déjà affiché porte l'ancien jeton CSRF et serait refusé.
-- Parcours en deux temps (thème : analyser puis installer ; module : retirer puis confirmer le retrait) : le jeton de la première étape est consommé, et le serveur délivre pour la seconde une autorisation liée à la même cible (paquet analysé, préfixe du module), valable 10 minutes. Un seul mot de passe par geste.
+- Parcours en deux temps (réalisé à l'étape 1) : pour un module, l'écran qui ne fait qu'afficher la confirmation du retrait (`module_action=uninstall`) est libre (`CONFIRM_EXEMPT`), le retrait lui-même demande le mot de passe. Pour un thème, l'analyse demande le mot de passe et accorde (`PortixSecurity::grantFollowUp()`) l'installation de ce thème : une autorisation unique, valable dix minutes, liée à la page et au couple champ/valeur `themes_action=install`, que le moteur consomme. Un seul mot de passe par geste.
 
 **Côté navigateur.**
 
 - `var/admin/confirm.js` et un gabarit commun de fenêtre (`<dialog>` HTML, accessible au clavier, libellés traduits) chargés par `var/admin/index.tpl`.
 - Tout formulaire marqué `data-p3-confirm="<action>"` est intercepté : la fenêtre s'ouvre, le mot de passe part en arrière-plan vers `Admin-confirm.html`, puis le jeton est ajouté au formulaire et le formulaire est envoyé normalement (`form.requestSubmit()`, fichiers compris). Mot de passe faux ou attente imposée : message dans la fenêtre, rien d'autre ne bouge.
 - **Règle par défaut** : dans une page de la Configuration, tout formulaire POST qui n'est marqué ni `data-p3-draft` (pré-enregistrement) ni `data-p3-confirm` est traité comme une action sensible (action `config.post`). Les pages pas encore converties, et celles des modules tiers, restent donc protégées sans rien changer à leur code.
-- Sans JavaScript : la fenêtre est remplacée par un champ mot de passe dans le formulaire (`<noscript>`), qui passe par `p3_confirm_password`.
+- Sans JavaScript : le geste sensible est refusé avec un message clair et rien n'est modifié (réalisé à l'étape 1 ; le champ `p3_confirm_password` reste accepté pour les scripts et les tests). Un repli `<noscript>` n'a pas été jugé utile : l'éditeur de l'administration demande déjà JavaScript.
 
 **Contrôle du moteur (`includes/engine.php`).** Le bloc qui appelle `AdminNavigation::requiresIntervention()` devient `AdminNavigation::requiresConfirmation()` :
 

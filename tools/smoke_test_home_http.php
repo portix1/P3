@@ -81,8 +81,8 @@ try {
     $auth=['Content-Type: application/x-www-form-urlencoded','Cookie: '.($cookie[1]??'')];
     $logged=$request('/login.html','POST',http_build_query(['pseudo'=>'admin','pass'=>'test-home-password','csrf_token'=>$token[1]??'']),$auth);
     if (preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi',implode("\n",$logged[2]),$cookie)) { $auth[1]='Cookie: '.$cookie[1]; }
-    require __DIR__.'/fixtures/open_intervention.php';
-    p3OpenIntervention($request,$auth,'test-home-password');
+    require __DIR__.'/fixtures/confirm_password.php';
+    $passwordedRequest=p3PasswordedRequest($request,'test-home-password');
     $categoryId = $repos->downloads()->createCategory('Guides', 'guides', '');
     $downloadSource = $fixture . '/tmp/download-fixture.pdf';
     file_put_contents($downloadSource, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
@@ -132,11 +132,11 @@ try {
         $zip->close();return (string)file_get_contents($file);
     };
     $homeVersion=trim((string)file_get_contents($source.'/var/modules/home/MODULE-VERSION'));
-    $upload=static function(string $bytes,string $csrf)use($request,$auth,$homeVersion):array {
+    $upload=static function(string $bytes,string $csrf)use($passwordedRequest,$auth,$homeVersion):array {
         $boundary='p3'.bin2hex(random_bytes(12));$body='';
         foreach (['module_action'=>'upload','csrf_token'=>$csrf] as $key=>$value) { $body.='--'.$boundary."\r\nContent-Disposition: form-data; name=\"".$key."\"\r\n\r\n".$value."\r\n"; }
         $body.='--'.$boundary."\r\nContent-Disposition: form-data; name=\"userfile\"; filename=\"P3-Accueil-".$homeVersion.".zip\"\r\nContent-Type: application/zip\r\n\r\n".$bytes."\r\n--".$boundary."--\r\n";
-        return $request('/Admin-config-modules.html','POST',$body,['Content-Type: multipart/form-data; boundary='.$boundary,$auth[1]]);
+        return $passwordedRequest('/Admin-config-modules.html','POST',$body,['Content-Type: multipart/form-data; boundary='.$boundary,$auth[1]]);
     };
     $archive=$makeZip('home-install.zip');
     $installed=$upload($archive,$token[1]??'');
@@ -202,12 +202,9 @@ try {
         }
         $configArea=$request('/Admin-configuration.html','GET','',$headers);
         if ($actor==='admin') {
-            $check($configArea[0]===200, 'Configuration menu opens without the intervention mode');
+            $check($configArea[0]===200, 'Configuration menu opens freely');
             $configPage=$request('/Admin-config.html','GET','',$headers);
-            $check($configPage[0]===303 && preg_grep('/^Location: Admin-intervention\.html/i',$configPage[2])!==[], 'Configuration pages need the intervention mode');
-            p3OpenIntervention($request,$headers,'test-home-password','Admin-configuration.html');
-            $configArea=$request('/Admin-configuration.html','GET','',$headers);
-            $check($configArea[0]===200, 'Administrator enters Configuration once the intervention mode is open');
+            $check($configPage[0]===200, 'Configuration pages can be read without any password (1.5.0)');
         } else {
             $check($configArea[0]===403, 'Only administrators enter Configuration');
         }

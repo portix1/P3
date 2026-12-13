@@ -161,15 +161,9 @@ $canAccessAdmin = $isAdmin || $isRedactor;
 $template->set('is_admin', $isAdmin ? '1' : '0');
 $template->set('is_redactor', $isRedactor ? '1' : '0');
 $template->set('can_access_admin', $canAccessAdmin ? '1' : '0');
-$interventionLeft = $isAdmin ? PortixSecurity::interventionRemaining($user) : 0;
-$template->set('intervention_banner_on', $interventionLeft > 0 ? '1' : '0');
 $flashMessage = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pull() : '';
 $template->set('flash_on', $flashMessage !== '' ? '1' : '0');
 $template->set('flash_message', $flashMessage);
-$template->set('intervention_minutes', (string) (int) ceil($interventionLeft / 60));
-foreach (['banner', 'close', 'link'] as $interventionLabel) {
-    $template->set('intervention_banner_' . $interventionLabel, $translator->text('intervention_banner_' . $interventionLabel));
-}
 $isAuthenticated = !($user instanceof \Portix\Domain\AnonymousUser);
 $template->set('is_authenticated', $isAuthenticated ? '1' : '0');
 $template->set('has_auxiliary_sidebar', ($template->rows('menu1') !== [] || $template->rows('menu2') !== []) ? '1' : '0');
@@ -181,7 +175,7 @@ $adminAreaClass = 'admin-area-dashboard';
 if ($route === 'Admin' && $adminRoute !== '') {
     if ($adminRoute === 'news') {
         $adminAreaClass = 'admin-area-content';
-    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'intervention', 'assistant'], true)) {
+    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'assistant'], true)) {
         $adminAreaClass = 'admin-area-config';
     } else {
         $adminAreaModule = $repositories->modules()->findByPrefix($adminRoute);
@@ -218,16 +212,29 @@ if (!$canAccessAdmin && $route === 'Admin') {
     $template->setSlot('main', './var/admin/templates/login-required.tpl');
 }
 
-// Every page of the Configuration space needs the intervention mode (P3 1.4.0). The list of pages comes
-// from the same inventory as the menus, so pages added by modules are covered without any change.
+// P3 1.5.0 : consulter la Configuration est libre ; tout envoi (POST) vers une de ses pages est une action
+// sensible, confirmée par le mot de passe saisi pour cette action. La liste des pages vient du même
+// inventaire que les menus : les pages ajoutées par un module sont couvertes sans rien changer.
 $adminSectionsEarly = null;
+$confirmationDenied = '';
+$template->set('p3_protected', '0');
+foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
+    $template->set('confirm_' . $confirmLabel, $translator->text('confirm_' . $confirmLabel));
+}
 if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
         dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
     );
-    if (\Portix\Navigation\AdminNavigation::requiresIntervention($adminSectionsEarly['configuration'], $argument, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'))) {
-        PortixSecurity::requireIntervention($user);
+    if (\Portix\Navigation\AdminNavigation::requiresConfirmation($adminSectionsEarly['configuration'], $argument, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $_POST)) {
+        try {
+            PortixSecurity::requireGate($user, implode('-', $argument));
+        } catch (RuntimeException $confirmationError) {
+            http_response_code(403);
+            $confirmationDenied = $translator->exception($confirmationError);
+        }
     }
+    // Le script de confirmation intercepte les formulaires des pages de la Configuration.
+    $template->set('p3_protected', \Portix\Navigation\AdminNavigation::isConfigurationPage($adminSectionsEarly['configuration'], $argument) ? '1' : '0');
 }
 
 // 1.4.3 : l'état technique (version, modules, thème, mises à jour) est préparé pour « Santé du site » ;
@@ -306,7 +313,12 @@ $p3SiteStatus = static function () use ($template, $translator, $modules, $isAdm
     // Une vérification qui n'a pas abouti n'est jamais présentée comme « à jour » (état « unknown »).
 };
 
-if ($canAccessAdmin && $route === 'Admin') {
+if ($confirmationDenied !== '') {
+    $template->set('confirmation_message', $confirmationDenied);
+    $template->set('confirm_required_title', $translator->text('confirm_required_title'));
+    $template->set('confirm_required_help', $translator->text('confirm_required_help'));
+    $template->setSlot('main', './var/admin/templates/confirmation-required.tpl');
+} elseif ($canAccessAdmin && $route === 'Admin') {
     switch ($adminRoute) {
         case '':
             // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
@@ -453,14 +465,19 @@ if ($canAccessAdmin && $route === 'Admin') {
             }
             break;
 
-        case 'intervention':
+        case 'confirm':
             if ($isAdmin) {
-                include './includes/intervention.php';
+                include './includes/confirm.php';
             } else {
                 http_response_code(403);
                 $template->setSlot('main', './var/admin/templates/access-denied.tpl');
             }
             break;
+
+        case 'intervention':
+            // Le mode intervention n'existe plus (1.5.0) : les anciens liens et signets reviennent au tableau de bord.
+            header('Location: Admin.html', true, 303);
+            exit;
 
         case 'diagnostics':
             if (!$isAdmin) {

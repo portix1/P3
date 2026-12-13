@@ -147,7 +147,7 @@ return [
     'assistant_dedicated_open' => "Ouvrir cette page",
     'assistant_continue_next' => "Continuer sans y aller",
     'assistant_password_label' => "Votre mot de passe, pour confirmer",
-    'assistant_password_help' => "Changer les réglages du site est un geste sensible : votre mot de passe confirme que c’est bien vous. Il ouvre le mode intervention pour 15 minutes.",
+    'assistant_password_help' => "Changer les réglages du site est un geste sensible : votre mot de passe confirme que c’est bien vous. Il n’est demandé que pour ce geste.",
     'assistant_summary_intro' => "Voici exactement ce qui va changer. Rien n’est encore enregistré. Pour valider, tapez votre mot de passe ci-dessous puis cliquez sur « Enregistrer ces changements ».",
     'assistant_password_missing' => "Tapez votre mot de passe pour confirmer l’enregistrement.",
     'assistant_module_question' => "« %s » : activer cette fonction ?",
