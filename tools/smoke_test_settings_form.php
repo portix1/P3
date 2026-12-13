@@ -99,7 +99,8 @@ try {
     $_LANG = [];
     require $root . '/var/lang/fr.php';
     $translator = new Translator($_LANG);
-    $user = new class { public function isAdmin(): bool { return true; } };
+    require_once $root . '/tools/fixtures/pending_harness.php';
+    [$database, $user] = p3PendingHarness('');
     $_SESSION['csrf_token'] = 'form-token';
     $CONFIG = $configuration->all();
     $argument = ['Admin', 'config', 'seo'];

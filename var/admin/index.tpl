@@ -231,6 +231,7 @@
     </dialog>
     {% endif %}
     <main class="admin-content" id="admin-content" tabindex="-1">
+{% if pending_banner %}<div class="pending-banner" role="status"><span>{{ pending_banner_text }}</span> <a class="button-link" href="Admin-config-pending.html">{{ pending_banner_link }}</a></div>{% endif %}
         {% if flash_on == "1" %}
         <div class="flash-notice" role="status">{{ flash_message }}</div>
         {% endif %}

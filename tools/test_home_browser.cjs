@@ -145,21 +145,27 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         assert.equal(menu.status(), 200, 'The Configuration menu opens freely');
         const open = await ctx.request.get(base + '/Admin-config.html', {maxRedirects: 0});
         assert.equal(open.status(), 200, 'Configuration pages can be read without any password');
-        // La fenêtre de mot de passe : un mauvais mot de passe laisse la saisie intacte, le bon enregistre.
+        // Enregistrer met en attente sans rien demander ; la fenêtre de mot de passe s'ouvre à la validation.
         await tab.goto(base + '/Admin-config-mail.html');
         await tab.fill('input[name=mail_sender_name]', 'Atelier du test');
-        await tab.locator('main form button[type=submit]').first().click();
+        await Promise.all([tab.waitForNavigation(), tab.locator('main form button[type=submit]').first().click()]);
+        assert.equal(await tab.locator('#p3-confirm-dialog[open]').count(), 0, 'Saving a setting opens no password window');
+        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'The pending value stays in the field');
+        assert((await tab.locator('.pending-banner').count()) === 1, 'The pending banner is shown');
+        await tab.goto(base + '/Admin-config-pending.html');
+        await tab.click('form[data-p3-confirm="settings.apply"] button[type=submit]');
         await tab.waitForSelector('#p3-confirm-dialog[open]');
         await tab.fill('#p3-confirm-password', 'faux');
         await tab.click('[data-p3-confirm-ok]');
         await tab.waitForFunction(() => !document.querySelector('[data-p3-confirm-error]').hidden);
         assert(await tab.evaluate(() => document.getElementById('p3-confirm-dialog').open), 'A wrong password keeps the window open');
-        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'A wrong password keeps what was typed');
         await tab.evaluate(() => fetch('Admin.html')); // laisse passer le délai éventuel du limiteur
         await tab.waitForTimeout(1500);
         await tab.fill('#p3-confirm-password', 'test-home-password');
         await Promise.all([tab.waitForNavigation(), tab.click('[data-p3-confirm-ok]')]);
-        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'The confirmed form was saved as typed');
+        await tab.goto(base + '/Admin-config-mail.html');
+        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'The confirmed setting was applied');
+        assert.equal(await tab.locator('.pending-banner').count(), 0, 'No banner once everything is confirmed');
       }
       await tab.setViewportSize({width: 320, height: 800});
       const pages = actor === 'admin'

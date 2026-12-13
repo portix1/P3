@@ -243,7 +243,12 @@ final class AdminNavigation
     public const CONFIRM_EXEMPT = [
         'Admin-home' => [['home_action', 'preview']],
         'Admin-config-modules' => [['module_action', 'uninstall']],
-        'Admin-config-themes' => [['themes_action', 'cancel']],
+        'Admin-config-themes' => [['themes_action', 'cancel'], ['ux_section', 'appearance']],
+        // 1.5.0 : enregistrer un réglage le met seulement en attente ; le mot de passe est demandé à la validation.
+        'Admin-config' => [['ux_section', 'identity']],
+        'Admin-config-seo' => [['ux_section', 'seo']],
+        'Admin-config-mail' => [['ux_section', 'mail']],
+        'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove']],
     ];
 
     /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */

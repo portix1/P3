@@ -1,6 +1,6 @@
-# P3 1.5.0 — configuration pré-enregistrée (en préparation) : étape 1, confirmation par mot de passe
+# P3 1.5.0 — configuration pré-enregistrée (en préparation) : étapes 1 et 2
 
-**État au 13 décembre 2026** : étape 1 sur six du [plan technique](docs/plan-technique-1-5-0.md), sur la branche `feature/1.5.0` ; rien n'est publié (version du moteur inchangée, 1.4.4).
+**État au 13 décembre 2026** : étapes 1 et 2 sur six du [plan technique](docs/plan-technique-1-5-0.md), sur la branche `feature/1.5.0` ; rien n'est publié (version du moteur inchangée, 1.4.4).
 
 - **Mode intervention supprimé** : plus de fenêtre de 15 minutes, plus de bandeau rouge, plus de page ni d'entrée de menu (l'ancienne adresse `Admin-intervention.html` revient au tableau de bord).
 - **Consulter est libre** : toutes les pages de la Configuration s'ouvrent sans mot de passe (décision B1 de Marc, 11 décembre 2026).
@@ -9,7 +9,9 @@
 - **Hors Configuration** : supprimer un compte, donner ou retirer le rôle d'administrateur et inviter un administrateur demandent le mot de passe à chaque fois (fenêtre sur les formulaires concernés). Compatibilité : `PortixSecurity::requireIntervention()` reste un alias déprécié de `requireConfirmation()`.
 - **Assistant « Me guider »** : le mot de passe du récapitulatif ne « ouvre » plus rien, il confirme cet enregistrement.
 - **Tests** : `smoke_test_confirmation.php` remplace `smoke_test_intervention.php` ; `tools/fixtures/confirm_password.php` remplace la fixture d'ouverture du mode ; test navigateur de la fenêtre (mauvais mot de passe puis bon) ; recette automatique adaptée.
-- **À venir (étapes 2 à 6)** : réglages pré-enregistrés avec bandeau et récapitulatif (migration 18, qui mettra aussi à jour le guide intégré encore rédigé pour le mode intervention), pages de réglages des modules, assistant sur le stockage commun, rangement des espaces (G4).
+- **Étape 2, réglages pré-enregistrés** : enregistrer l'identité du site, le référencement, les e-mails ou le choix du thème ne change plus rien sur le site et ne demande aucun mot de passe ; la modification est mise en attente (table `config_pending`, migration 18, un brouillon par administrateur). Un bandeau violet « n'importe où dans l'administration » annonce les réglages en attente ; la page `Admin-config-pending.html` les récapitule (valeur actuelle, nouvelle valeur), permet de retirer une ligne ou tout abandonner (sans mot de passe) et de **tout valider d'un coup avec le mot de passe** (action `settings.apply`, jeton à usage unique). Si un autre administrateur a changé le même réglage entre-temps, le conflit est signalé et rien n'est fusionné automatiquement. Une valeur invalide est refusée dès l'enregistrement. Le journal garde `config.pending.applied` et `config.pending.discarded`.
+- **Étape 2, tests** : `smoke_test_pending_settings.php` (rien avant validation, isolation entre administrateurs, conflit, retrait, validation avec jeton, journal, migration depuis la version 17) ; les tests qui enregistraient directement passent par `tools/fixtures/pending_harness.php`. Le test navigateur couvre maintenant : enregistrer sans fenêtre, bandeau, puis fenêtre de mot de passe à la validation.
+- **À venir (étapes 3 à 6)** : pages de réglages des modules, assistant sur le stockage commun, rangement des espaces (G4).
 
 # P3 1.4.4 — première utilisation : correctifs issus de l'audit du back-office
 

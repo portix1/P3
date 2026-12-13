@@ -147,8 +147,6 @@ try {
         ['/Admin-safety-trash.html', ['safety_action' => 'delete_trash', 'id' => '1'], 'vidage de la corbeille'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'restore_point', 'name' => 'x'], 'restauration d’un point'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'delete_point', 'name' => 'x', 'confirm_delete_point' => 'yes'], 'suppression d’un point'],
-        ['/Admin-config-mail.html', ['ux_section' => 'mail', 'langage' => 'fr', 'mail_sender_name' => 'Pirate', 'mail_sender_email' => 'pirate@example.test'], 'réglage des e-mails'],
-        ['/Admin-config.html', ['ux_section' => 'identity', 'conftitle' => 'Pirate'], 'identité du site'],
         ['/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], 'contrôle de la santé du site'],
         ['/Admin-config-updates.html', ['check_extension_updates' => '1'], 'vérification des mises à jour'],
         ['/Admin-config-updates.html', ['install_core_update' => '1', 'confirm_core_update' => '1', 'core_target_version' => '9.9.9'], 'installation d’une mise à jour'],
@@ -157,8 +155,6 @@ try {
         $answer = $post($path, $fields, $auth);
         $check($answer[0] === 403 && $refused($answer), $label . ' refusé sans mot de passe (code ' . $answer[0] . ')');
     }
-    $check(Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') !== 'pirate@example.test', 'réglage des e-mails inchangé');
-    $check(Portix\Configuration\SiteConfiguration::load($fixture)->get('title', '') === 'Confirmation test', 'identité inchangée');
     // Ce qui n'a aucun effet reste libre : l'écran de confirmation du retrait d'un module.
     $answer = $post('/Admin-config-modules.html', ['module_action' => 'uninstall', 'prefix' => 'dwl'], $auth);
     $check($answer[0] === 200 && !$refused($answer), 'l’écran de confirmation du retrait ne demande pas le mot de passe');
@@ -200,21 +196,30 @@ try {
     $check(in_array($answer[0], [302, 303], true) && !$repos->users()->find('carol')->isAdmin(), 'retrait du rôle d’administrateur accepté avec le jeton');
     // Une page de la Configuration sans action propre : jeton « config.post », consommé par le moteur.
     [, $configJson] = $confirm('config.post', $good, $auth);
-    $mail = ['ux_section' => 'mail', 'langage' => 'fr', 'mail_sender_name' => 'Atelier', 'mail_sender_email' => 'atelier@example.test'];
-    $answer = $post('/Admin-config-mail.html', $mail + ['p3_confirm' => (string) $configJson['token']], $auth);
-    $check(Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') === 'atelier@example.test', 'réglage des e-mails accepté avec le jeton');
-    $replay = $post('/Admin-config-mail.html', ['mail_sender_email' => 'rejoue@example.test'] + $mail + ['p3_confirm' => (string) $configJson['token']], $auth);
-    $check($replay[0] === 403 && Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') === 'atelier@example.test', 'jeton rejoué refusé sur la Configuration');
+    $setDwl = static function (bool $enabled) use ($repos): void { $repos->modules()->setEnabled('dwl', $enabled); };
+    $dwlOn = static fn (): bool => !empty($repos->modules()->findByPrefix('dwl')['enabled']);
+    $setDwl(false);
+    $enable = ['module_action' => 'enable', 'prefix' => 'dwl'];
+    $answer = $post('/Admin-config-modules.html', $enable + ['p3_confirm' => (string) $configJson['token']], $auth);
+    $check($dwlOn(), 'activation d’un module acceptée avec le jeton');
+    $setDwl(false);
+    $replay = $post('/Admin-config-modules.html', $enable + ['p3_confirm' => (string) $configJson['token']], $auth);
+    $check($replay[0] === 403 && !$dwlOn(), 'jeton rejoué refusé sur la Configuration');
     // Le mot de passe peut aussi accompagner le formulaire (sans JavaScript, scripts).
     $pdo->exec('DELETE FROM rate_limits');
-    $answer = $post('/Admin-config-mail.html', ['mail_sender_email' => 'direct@example.test'] + $mail + ['p3_confirm_password' => 'faux'], $auth);
-    $check($answer[0] === 403 && Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') === 'atelier@example.test', 'mot de passe faux joint au formulaire refusé');
+    $answer = $post('/Admin-config-modules.html', $enable + ['p3_confirm_password' => 'faux'], $auth);
+    $check($answer[0] === 403 && !$dwlOn(), 'mot de passe faux joint au formulaire refusé');
     $pdo->exec('DELETE FROM rate_limits');
-    $answer = $post('/Admin-config-mail.html', ['mail_sender_email' => 'direct@example.test'] + $mail + ['p3_confirm_password' => $good], $auth);
-    $check(Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') === 'direct@example.test', 'mot de passe joint au formulaire accepté');
+    $answer = $post('/Admin-config-modules.html', $enable + ['p3_confirm_password' => $good], $auth);
+    $check($dwlOn(), 'mot de passe joint au formulaire accepté');
     // Rien ne reste ouvert : le geste suivant demande de nouveau le mot de passe.
-    $answer = $post('/Admin-config-mail.html', ['mail_sender_email' => 'encore@example.test'] + $mail, $auth);
-    $check($answer[0] === 403 && Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') === 'direct@example.test', 'rien ne reste ouvert après un geste confirmé');
+    $setDwl(false);
+    $answer = $post('/Admin-config-modules.html', $enable, $auth);
+    $check($answer[0] === 403 && !$dwlOn(), 'rien ne reste ouvert après un geste confirmé');
+    // 1.5.0 : enregistrer un réglage d’identité, de référencement ou d’e-mail ne demande rien et ne change rien.
+    $mail = ['ux_section' => 'mail', 'langage' => 'fr', 'mail_sender_name' => 'Atelier', 'mail_sender_email' => 'atelier@example.test'];
+    $answer = $post('/Admin-config-mail.html', $mail, $auth);
+    $check($answer[0] === 200 && Portix\Configuration\SiteConfiguration::load($fixture)->get('mail_sender_email', '') !== 'atelier@example.test', 'réglage des e-mails mis en attente sans rien changer');
 
     // 5. Une autre session, ou un compte dont le mot de passe a changé, ne profite pas d'un jeton.
     [, $stolen] = $confirm('user.delete', $good, $auth);
@@ -272,7 +277,7 @@ try {
         }
         @rmdir($path);
     };
-    $remove($fixture);
+    if (getenv("P3_KEEP")) { fwrite(STDERR, @file_get_contents($fixture . "/server.log")); } else { $remove($fixture); }
 }
 if ($status === 0) { echo "Confirmation par mot de passe : consultation libre, actions sensibles refusées sans mot de passe et acceptées avec un jeton à usage unique, lié au compte, à la session et à l’action, journal OK.\n"; }
 exit($status);

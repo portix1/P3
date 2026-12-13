@@ -22,6 +22,8 @@ function themeAdminRender(string $root, array $post = [], string $method = 'POST
     $translator = new Portix\Support\Translator($_LANG);
     $user = new class($admin) { public function __construct(private bool $admin) {} public function isAdmin(): bool { return $this->admin; } public function pseudo(): string { return 'fixture-admin'; } public function authVersion(): int { return 1; } };
     $CONFIG = ['lang' => $lang, 'template' => 'six-cordes', 'defaultpage' => 'news.html', 'title' => 'Test thèmes'];
+    require_once __DIR__ . '/fixtures/pending_harness.php';
+    [$database] = p3PendingHarness('');
     $template = new Portix\View\Template($root . '/var/admin/templates/themes.tpl');
     foreach ($_LANG as $key => $value) { $template->set($key, $value); }
     $template->set('csrf_token', 'fixture-token');

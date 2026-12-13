@@ -1144,3 +1144,7 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .field-optional { margin: .25rem 0 1rem; }
 .field-optional summary { cursor: pointer; font-weight: 600; }
 .field-optional[open] summary { margin-bottom: .5rem; }
+
+.pending-banner { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid #7c3aed; border-radius: 8px; background: #f5f3ff; color: #3b0764; }
+.pending-banner a { font-weight: 700; }
+.pending-field { color: #5b21b6; font-size: .85rem; font-weight: 600; }

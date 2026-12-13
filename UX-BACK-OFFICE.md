@@ -132,3 +132,5 @@ Menus : voir la règle « Menus regroupés par tâche » d’AGENTS.md. Rédacti
 ## 1.4.4 — première utilisation
 
 Après connexion, les personnes qui gèrent le site arrivent sur le tableau de bord. « Régler le site pas à pas » est la première des sept cartes visibles. Chaque enregistrement, publication, renvoi en brouillon ou mise à la corbeille d'un article ou d'une actualité est confirmé par un bandeau vert (`Flash`) ; « Composer l'accueil » indique si la composition est réellement l'accueil du site. Les actions de suppression parlent de corbeille quand le contenu y est envoyé.
+
+**Réglages en attente (P3 1.5.0, étape 2).** Enregistrer l'identité, le référencement, les e-mails ou le thème met la modification en attente (bandeau violet, mention « En attente de validation » sous le champ) ; la validation, groupée et avec le mot de passe, se fait depuis la page de récapitulatif. Retirer une ligne ou tout abandonner ne demande rien : rien ne devient moins protégé.

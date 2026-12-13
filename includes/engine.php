@@ -237,6 +237,22 @@ if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $template->set('p3_protected', \Portix\Navigation\AdminNavigation::isConfigurationPage($adminSectionsEarly['configuration'], $argument) ? '1' : '0');
 }
 
+$template->set('pending_banner', '');
+$template->set('pending_banner_text', '');
+$template->set('pending_banner_link', '');
+$pendingTotal = 0;
+if ($isAdmin && $route === 'Admin') {
+    // 1.5.0 : bandeau des réglages en attente (propres à cet administrateur), affiché sur toutes les pages d'administration.
+    try {
+        $pendingTotal = (new \Portix\Configuration\PendingSettings($database->connection()))->count($user->pseudo());
+    } catch (Throwable) {
+        $pendingTotal = 0;
+    }
+    $template->set('pending_banner', $pendingTotal > 0 && ($argument[2] ?? '') !== 'pending' ? '1' : '');
+    $template->set('pending_banner_text', $pendingTotal > 0 ? sprintf($translator->text('config_pending_banner'), $pendingTotal) : '');
+    $template->set('pending_banner_link', $translator->text('config_pending_banner_link'));
+}
+
 // 1.4.3 : l'état technique (version, modules, thème, mises à jour) est préparé pour « Santé du site » ;
 // l'accueil n'en garde qu'une alerte quand une action est attendue (règle d'AGENTS.md).
 $p3SiteStatus = static function () use ($template, $translator, $modules, $isAdmin, $CONFIG): void {
@@ -448,6 +464,7 @@ if ($confirmationDenied !== '') {
                     'modules' => './includes/modmgr.php',
                     'themes' => './includes/themes.php',
                     'updates' => './includes/updates.php',
+                    'pending' => './includes/pending.php',
                     default => './includes/config.php',
                 };
             } else {

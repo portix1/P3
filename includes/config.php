@@ -66,6 +66,9 @@ $settingsForm = new \Portix\Configuration\SettingsForm($settingsTexts, $settings
 $configurationMessage = '';
 $settingsDraft = [];
 $settingsErrors = [];
+// 1.5.0 : enregistrer ne change rien sur le site, la modification est mise en attente jusqu'à la validation
+// (récapitulatif et mot de passe). Chaque champ en attente reste affiché avec sa valeur saisie.
+$pendingSettings = new \Portix\Configuration\PendingSettings($database->connection());
 $scopeNames = array_map(static fn (\Portix\Configuration\SettingDefinition $setting): string => $setting->name, $settingsScope);
 if (isset($_POST['ux_section']) || array_intersect_key($_POST, array_flip($scopeNames)) !== []) {
     foreach ($scopeNames as $scopeName) {
@@ -75,26 +78,35 @@ if (isset($_POST['ux_section']) || array_intersect_key($_POST, array_flip($scope
     }
     try {
         PortixSecurity::requirePostWithCsrf();
-        $settingsResult = $settingsForm->validate($settingsScope, $_POST, $CONFIG);
-        $settingsErrors = $settingsResult['errors'];
-        if ($settingsErrors !== []) {
-            throw new InvalidArgumentException($translator->text('config_invalid'));
+        $recorded = ['errors' => [], 'draft' => [], 'pending' => 0];
+        $panelsToRecord = isset($_POST['ux_section']) ? [$settingsPanel] : \Portix\Configuration\SettingsCatalog::engine();
+        foreach ($panelsToRecord as $recordPanel) {
+            $recorded = $pendingSettings->record($user->pseudo(), $recordPanel, $settingsForm, $_POST, $CONFIG);
+            if ($recorded['errors'] !== []) {
+                $settingsErrors = $recorded['errors'];
+                throw new InvalidArgumentException($translator->text('config_invalid'));
+            }
         }
-        if ($settingsResult['values'] !== []) {
-            $configuration->update($settingsResult['values']);
-        }
-        $CONFIG = $configuration->all();
         $settingsDraft = [];
-        $configurationMessage = $translator->text('config_saved');
+        $configurationMessage = $translator->text('config_pending_saved');
     } catch (Throwable $error) {
         $configurationMessage = $translator->exception($error);
     }
 }
+$pendingDraft = $pendingSettings->draftFor($user->pseudo(), $configSection);
+// Le bandeau reflète l'enregistrement qui vient d'avoir lieu.
+$pendingNow = $pendingSettings->count($user->pseudo());
+$template->set('pending_banner', $pendingNow > 0 ? '1' : '');
+$template->set('pending_banner_text', $pendingNow > 0 ? sprintf($translator->text('config_pending_banner'), $pendingNow) : '');
 
 $template->setSlot('main', './var/admin/templates/config-' . $configSection . '.tpl');
 $template->set('confmessage', $configurationMessage);
 $template->set('setting_more', $settingsForm->text('setting_more', 'En savoir plus'));
-foreach ($settingsForm->rows($settingsPanel->settings, $CONFIG, 'page', $settingsDraft, $settingsErrors) as $settingsRow) {
+$settingsShown = $settingsDraft + $pendingDraft;
+foreach ($settingsForm->rows($settingsPanel->settings, $CONFIG, 'page', $settingsShown, $settingsErrors) as $settingsRow) {
+    $isPending = $settingsDraft === [] && array_key_exists($settingsRow['name'], $pendingDraft);
+    $settingsRow['pending'] = $isPending ? '1' : '';
+    $settingsRow['pending_label'] = $isPending ? $translator->text('config_pending_field') : '';
     $template->addRow('settings_rows', $settingsRow);
 }
 

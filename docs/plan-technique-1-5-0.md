@@ -194,3 +194,10 @@ Validation complète (`P3_DEVELOPMENT_VALIDATION=1 php tools/validate_release.ph
 ## 10. Décision de Marc (13 décembre 2026)
 
 **Composer l'accueil, menu et pied de page en 1.5.0 : mot de passe à chaque enregistrement.** Leur pré-enregistrement reste prévu avec le lot 4 (décision du 12 décembre). D'ici là, la règle par défaut s'applique : chaque enregistrement ouvre la fenêtre de mot de passe. Composer l'accueil, libre jusqu'à la 1.4.4, devient donc protégé dès la 1.5.0. Écartés : avancer le lot 4 dans la 1.5.0 (version plus grosse d'environ un tiers) et laisser Composer l'accueil en Administration jusqu'au lot 4.
+
+## 11. Écarts constatés à l'étape 2
+
+- Le choix du thème (panneau « appearance ») passe par le même chemin que les autres réglages du moteur : `includes/themes.php` inclut `includes/config.php`. L'enregistrement est donc mis en attente, tandis que les gestes en deux temps de la page (analyse puis installation d'un thème, restauration) gardent le mot de passe à chaque envoi.
+- Les pages de la Configuration enregistrées en attente sont exemptées du mot de passe par `AdminNavigation::CONFIRM_EXEMPT` (champ `ux_section` = identity, seo, mail, appearance) ; le mot de passe est demandé à la validation (`settings.apply`). Retirer une ligne ou tout abandonner est exempté aussi (on revient à ce qui est déjà en vigueur).
+- Une base neuve et une base migrée créent la même table `config_pending` (`createPendingSettingsSchema`). La migration 18 n'a finalement pas de guide à rafraîchir : le guide intégré ne cite pas le mode intervention.
+- Le bandeau des réglages en attente est posé par `includes/engine.php` pour toutes les pages d'administration ; `includes/config.php` le met à jour après un enregistrement.
