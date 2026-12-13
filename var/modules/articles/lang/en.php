@@ -84,6 +84,7 @@ $_LANG = array_merge($_LANG, array(
     'articles_menu_navigation_book' => 'Browse the whole top-level category like a book',
     'articles_menu_navigation_help' => 'Book mode follows category and article order, but never enters another top-level category.',
     'articles_menu_saved' => 'Menu configuration saved.',
+    'articles_menu_invalid' => 'The menu or display settings are not valid.',
     'articles_menu_toggle' => 'Open or close the “%s” submenu',
 
     'articles_categories_help' => 'Subcategories can be nested across several levels.',

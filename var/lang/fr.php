@@ -861,6 +861,7 @@ $_LANG['conformity_settings_panels_too_many'] = 'Trop de réglages déclarés : 
 $_LANG['conformity_settings_file_foreign'] = 'Le panneau de réglages écrit dans le fichier {detail}, que ce module ne possède pas.';
 $_LANG['conformity_settings_name_engine'] = 'Le réglage {detail} porte le nom d’un réglage du moteur : choisissez un autre nom.';
 $_LANG['conformity_settings_texts_missing'] = 'Textes manquants dans lang/settings.fr.php : {detail}. Les libellés retomberont sur le nom du réglage.';
+$_LANG['conformity_settings_panel_no_draft'] = 'Le panneau « {detail} » a une page mais pas d\'attribut draft : chaque enregistrement y demandera le mot de passe. Voir le contrat d\'extension 1.3.';
 $_LANG['conformity_php_syntax'] = 'Erreur de syntaxe PHP dans {file}, ligne {detail}.';
 $_LANG['conformity_file_too_large'] = 'Le fichier {file} est trop volumineux pour être analysé.';
 $_LANG['conformity_dangerous_call'] = 'Appel système sensible ({detail}) dans {file}.';

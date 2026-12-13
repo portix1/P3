@@ -84,8 +84,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // copie de données) peut être réactivé, sinon il restait bloqué sans bouton.
                 throw new RuntimeException($translator->text('modules_bundled_locked'));
             }
-            $modulesDatabase->setEnabled($prefix, $action === 'enable');
-            $message = $translator->text('modules_state_updated');
+            // 1.5.0 : activer ou désactiver un module tiers est pré-enregistré (sans effet avant la validation) ;
+            // un module du moteur ou de la zone de connexion garde le mot de passe pour cet envoi.
+            $toggleName = 'module_' . strtolower($prefix);
+            $toggleContext = \Portix\Configuration\ConfigurationContext::build(dirname(__DIR__), $modules, $configuration,
+                $database->connection(), $modulesDatabase, (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
+            $togglePanel = $toggleContext->panel('modules');
+            if ($togglePanel !== null && isset($toggleContext->toggleable[$toggleName])) {
+                $toggleResult = (new \Portix\Configuration\PendingSettings($database->connection()))->record(
+                    $user->pseudo(), $togglePanel, $toggleContext->form, [$toggleName => $action === 'enable' ? '1' : '0'], $toggleContext->current($togglePanel));
+                if ($toggleResult['errors'] !== []) {
+                    throw new RuntimeException($translator->text('modules_invalid_prefix'));
+                }
+                $message = $translator->text('config_pending_saved');
+            } else {
+                try {
+                    PortixSecurity::requireConfirmation($user, 'config.post');
+                } catch (RuntimeException $confirmationError) {
+                    http_response_code(403);
+                    throw $confirmationError;
+                }
+                $modulesDatabase->setEnabled($prefix, $action === 'enable');
+                $message = $translator->text('modules_state_updated');
+            }
         } elseif ($action === 'uninstall' || $action === 'uninstall_confirm') {
             $prefix = trim((string) ($_POST['prefix'] ?? ''));
             if (!preg_match('/^[A-Za-z0-9_]+$/', $prefix)) {
@@ -316,6 +337,7 @@ if ($renderView === 'overview') {
         $template->set('module_update_version', $updates['module'][$renderPrefix]['version'] ?? '');
         $template->set('module_enabled', !empty($moduleRow['enabled']) ? '1' : '0');
         $template->set('module_bundled', $bundled ? '1' : '0');
+        $template->set('module_toggle_draft', $bundled ? '' : 'data-p3-draft');
         $template->set('module_action', !empty($moduleRow['enabled']) ? 'disable' : 'enable');
         $template->set('module_action_label', $translator->text(!empty($moduleRow['enabled']) ? 'modules_disable' : 'modules_enable'));
         $template->set('module_action_class', !empty($moduleRow['enabled']) ? 'button-disable' : 'button-enable');

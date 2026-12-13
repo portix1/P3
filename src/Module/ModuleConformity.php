@@ -271,6 +271,9 @@ final class ModuleConformity
             } elseif (!in_array($panel->file, $ownedFiles, true) || ModuleManifest::isEngineSettings($panel->file)) {
                 $this->add(self::REFUSE, 'settings_file_foreign', 'desc.xml', $panel->file);
             }
+            if ($panel->action !== '' && $panel->draft === '') {
+                $this->add(self::WARN, 'settings_panel_no_draft', 'desc.xml', $panel->id);
+            }
             foreach ($panel->settings as $setting) {
                 $settingCount++;
                 if (isset($engineNames[$setting->name])) {

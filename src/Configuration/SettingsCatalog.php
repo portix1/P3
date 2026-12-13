@@ -155,10 +155,14 @@ final class SettingsCatalog
         if (count($names) !== count(array_unique($names))) {
             throw new \InvalidArgumentException('Réglage déclaré deux fois dans le panneau ' . $id);
         }
+        $draft = (string) ($declaration['draft'] ?? '');
+        if ($draft !== '' && $draft !== 'password' && preg_match('/\A[a-z][a-z0-9_]{0,40}=[a-z0-9_]{1,40}\z/', $draft) !== 1) {
+            throw new \InvalidArgumentException('Envoi en attente invalide : ' . $draft);
+        }
         $order = (string) ($declaration['order'] ?? '') !== '' ? (int) $declaration['order'] : self::MODULE_ORDER_BASE + $position;
         return new SettingsPanel($id, 'setting_panel_' . $id . '_title', $kind, $order, $page, $settings, $owner,
             (string) ($declaration['icon'] ?? ''), $file,
-            $store !== '' ? ($directory !== '' ? rtrim($directory, '/\\') . '/' . $store : $store) : '');
+            $store !== '' ? ($directory !== '' ? rtrim($directory, '/\\') . '/' . $store : $store) : '', $draft);
     }
 
     /**

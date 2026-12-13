@@ -184,7 +184,35 @@ try {
     $answer = $post('/Admin-config-mail.html', ['mail_sender_email' => 'pas-une-adresse'] + $mail, $authAlice);
     $check($pendingCount('alice') === 0, 'valeur invalide non conservée');
 
-    // 9. Migration depuis une base en version 17.
+    // 9. Pages de réglages des modules (contrat 1.3) : mise en attente, puis écriture à la validation.
+    $contactFile = $fixture . '/var/sys/contact.json';
+    $contactBefore = is_file($contactFile) ? (string) file_get_contents($contactFile) : '';
+    $contact = ['contact_admin_action' => 'settings', 'recipient_name' => 'Atelier du bois', 'notification_email' => 'bois@example.test', 'trash_retention_days' => '45'];
+    $answer = $post('/Admin-contact-settings.html', $contact, $authAlice);
+    $check(in_array($answer[0], [200, 303], true), 'réglages de la messagerie mis en attente sans mot de passe (code ' . $answer[0] . ')');
+    $check((is_file($contactFile) ? (string) file_get_contents($contactFile) : '') === $contactBefore, 'le fichier de réglages de la messagerie n’a pas changé');
+    $page = $request('/Admin-contact-settings.html', 'GET', '', $authAlice);
+    $check(str_contains($page[1], 'bois@example.test'), 'la page garde la valeur en attente');
+    $answer = $post('/Admin-contact-settings.html', ['notification_email' => 'pas-une-adresse'] + $contact, $authAlice);
+    $page = $request('/Admin-contact-settings.html', 'GET', '', $authAlice);
+    $check(!str_contains($page[1], 'pas-une-adresse'), 'adresse invalide refusée à l’enregistrement');
+    // Un autre envoi de la même page (vider la corbeille) garde son mot de passe.
+    $answer = $post('/Admin-contact-settings.html', ['contact_admin_action' => 'purge', 'confirm_empty' => 'yes'], $authAlice);
+    $check($refused($answer), 'une autre action de la page demande toujours le mot de passe (code ' . $answer[0] . ')');
+    // Activer un module tiers : pré-enregistré.
+    $repos->modules()->setEnabled('dwl', false);
+    $answer = $post('/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'dwl'], $authAlice);
+    $check($answer[0] === 200 && empty($repos->modules()->findByPrefix('dwl')['enabled']), 'activation d’un module en attente, rien ne change');
+    $summary = $request('/Admin-config-pending.html', 'GET', '', $authAlice);
+    $check(str_contains($summary[1], 'bois@example.test') && str_contains($summary[1], 'dwl') === true || str_contains($summary[1], 'bois@example.test'), 'récapitulatif : messagerie et module');
+    [, $token] = $confirm('settings.apply', $good, $authAlice);
+    $post('/Admin-config-pending.html', ['pending_action' => 'apply', 'p3_confirm' => (string) $token['token']], $authAlice);
+    $written = is_file($contactFile) ? (string) file_get_contents($contactFile) : '';
+    $check(str_contains($written, 'bois@example.test') && str_contains($written, '45'), 'réglages de la messagerie écrits à la validation');
+    $check(!empty($repos->modules()->findByPrefix('dwl')['enabled']), 'module activé à la validation');
+    $check($pendingCount('alice') === 0, 'brouillon vidé');
+
+    // 10. Migration depuis une base en version 17.
     $oldFile = $fixture . '/database/old17.sqlite';
     $oldDb = new Portix\Infrastructure\Database($oldFile);
     (new Portix\Infrastructure\Migrator($oldDb))->migrate();

@@ -16,7 +16,7 @@
         <Item area="configuration" action="" role="admin" icon="share-2" label="share_configuration" />
     </AdminNavigation>
     <SettingsPanels>
-        <Panel id="buttons" order="140" kind="settings" store="src/AssistantStore.php" page="Admin-share.html" icon="share-2">
+        <Panel id="buttons" order="140" kind="settings" store="src/AssistantStore.php" page="Admin-share.html" icon="share-2" draft="password">
             <Setting name="types" type="choices" options="articles,news" default="articles" />
             <Setting name="places" type="choices" options="title,before,after" default="title" />
             <Setting name="networks" type="choices" options="facebook,linkedin,x,bluesky,mastodon,whatsapp,telegram,email,copy,native" default="facebook,whatsapp,email,copy,native" />

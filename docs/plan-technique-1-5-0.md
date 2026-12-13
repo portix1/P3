@@ -201,3 +201,10 @@ Validation complète (`P3_DEVELOPMENT_VALIDATION=1 php tools/validate_release.ph
 - Les pages de la Configuration enregistrées en attente sont exemptées du mot de passe par `AdminNavigation::CONFIRM_EXEMPT` (champ `ux_section` = identity, seo, mail, appearance) ; le mot de passe est demandé à la validation (`settings.apply`). Retirer une ligne ou tout abandonner est exempté aussi (on revient à ce qui est déjà en vigueur).
 - Une base neuve et une base migrée créent la même table `config_pending` (`createPendingSettingsSchema`). La migration 18 n'a finalement pas de guide à rafraîchir : le guide intégré ne cite pas le mode intervention.
 - Le bandeau des réglages en attente est posé par `includes/engine.php` pour toutes les pages d'administration ; `includes/config.php` le met à jour après un enregistrement.
+
+## 12. Écarts constatés à l'étape 3
+
+- **Partage social** n'est pas converti : son formulaire range les moyens de partage dans un ordre choisi (champs de position), ce qu'un panneau déclaratif ne sait pas exprimer ; son panneau déclare `draft="password"` et garde le mot de passe à chaque enregistrement. À reprendre avec un type de réglage « liste ordonnée » si besoin.
+- L'exemption du mot de passe pour un envoi qui met en attente n'est pas un champ du formulaire que le client déciderait : elle vient de l'attribut `draft` du `desc.xml` (route de la page, champ et valeur attendus), lu par le moteur. Un envoi d'une autre action de la même page garde le mot de passe.
+- Activer ou désactiver : seul un module tiers est pré-enregistré ; pour un module du moteur ou de la zone de connexion, la page redemande elle-même le mot de passe (`requireConfirmation`), la route étant exemptée pour ces deux actions.
+- `SettingsPage` et `ConfigurationContext` (`src/Configuration`) portent la logique commune ; le panneau de l'assistant (invitation, personnes) n'en fait pas partie avant l'étape 4.

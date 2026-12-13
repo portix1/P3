@@ -225,7 +225,14 @@ if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
         dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
     );
-    if (\Portix\Navigation\AdminNavigation::requiresConfirmation($adminSectionsEarly['configuration'], $argument, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $_POST)) {
+    $draftPages = [];
+    foreach (\Portix\Configuration\SettingsCatalog::modulePanels(dirname(__DIR__), $modules) as $draftPanel) {
+        if (str_contains($draftPanel->draft, '=') && $draftPanel->action !== '') {
+            [$draftField, $draftValue] = explode('=', $draftPanel->draft, 2);
+            $draftPages[] = [substr($draftPanel->action, 0, -5), $draftField, $draftValue];
+        }
+    }
+    if (\Portix\Navigation\AdminNavigation::requiresConfirmation($adminSectionsEarly['configuration'], $argument, (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'), $_POST, $draftPages)) {
         try {
             PortixSecurity::requireGate($user, implode('-', $argument));
         } catch (RuntimeException $confirmationError) {
@@ -240,18 +247,6 @@ if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
 $template->set('pending_banner', '');
 $template->set('pending_banner_text', '');
 $template->set('pending_banner_link', '');
-$pendingTotal = 0;
-if ($isAdmin && $route === 'Admin') {
-    // 1.5.0 : bandeau des réglages en attente (propres à cet administrateur), affiché sur toutes les pages d'administration.
-    try {
-        $pendingTotal = (new \Portix\Configuration\PendingSettings($database->connection()))->count($user->pseudo());
-    } catch (Throwable) {
-        $pendingTotal = 0;
-    }
-    $template->set('pending_banner', $pendingTotal > 0 && ($argument[2] ?? '') !== 'pending' ? '1' : '');
-    $template->set('pending_banner_text', $pendingTotal > 0 ? sprintf($translator->text('config_pending_banner'), $pendingTotal) : '');
-    $template->set('pending_banner_link', $translator->text('config_pending_banner_link'));
-}
 
 // 1.4.3 : l'état technique (version, modules, thème, mises à jour) est préparé pour « Santé du site » ;
 // l'accueil n'en garde qu'une alerte quand une action est attendue (règle d'AGENTS.md).
@@ -671,6 +666,20 @@ if ($route === '__not_found') {
         $notFoundTemplate = './var/templates/modern/not-found.tpl';
     }
     $template->setSlot('main', $notFoundTemplate);
+}
+
+// 1.5.0 : le bandeau est calculé après la page, qui a pu mettre un réglage en attente pendant cette requête.
+$pendingTotal = 0;
+if ($isAdmin && $route === 'Admin') {
+    // 1.5.0 : bandeau des réglages en attente (propres à cet administrateur), affiché sur toutes les pages d'administration.
+    try {
+        $pendingTotal = (new \Portix\Configuration\PendingSettings($database->connection()))->count($user->pseudo());
+    } catch (Throwable) {
+        $pendingTotal = 0;
+    }
+    $template->set('pending_banner', $pendingTotal > 0 && ($argument[2] ?? '') !== 'pending' ? '1' : '');
+    $template->set('pending_banner_text', $pendingTotal > 0 ? sprintf($translator->text('config_pending_banner'), $pendingTotal) : '');
+    $template->set('pending_banner_link', $translator->text('config_pending_banner_link'));
 }
 
 include './includes/lang.php';

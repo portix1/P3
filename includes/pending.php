@@ -11,21 +11,13 @@ PortixSecurity::requireRole($user, 'admin');
 $pendingRoot = dirname(__DIR__);
 $pendingAccount = $user->pseudo();
 $pendingSettings = new PendingSettings($database->connection());
-$pendingPanels = SettingsCatalog::engine();
-$pendingLanguages = [];
-foreach (glob($pendingRoot . '/var/lang/*.php') ?: [] as $pendingFile) {
-    $pendingLanguages[] = ['value' => basename($pendingFile, '.php'), 'label' => basename($pendingFile, '.php')];
-}
-$pendingThemes = [];
-foreach (glob($pendingRoot . '/var/templates/*', GLOB_ONLYDIR) ?: [] as $pendingDirectory) {
-    if (!is_link($pendingDirectory) && is_file($pendingDirectory . '/index.tpl')) {
-        $pendingThemes[] = ['value' => basename($pendingDirectory), 'label' => basename($pendingDirectory)];
-    }
-}
-$pendingTexts = array_merge($_LANG ?? [], SettingsForm::texts($pendingRoot, (string) ($CONFIG['lang'] ?? 'fr')));
-$pendingForm = new SettingsForm($pendingTexts, ['languages' => $pendingLanguages, 'theme' => $pendingThemes]);
-$pendingStore = new SettingsStore($configuration, $pendingRoot, $database->connection());
-$pendingCurrent = static fn (\Portix\Configuration\SettingsPanel $panel): array => $pendingStore->read($panel, $pendingTexts);
+$pendingContext = \Portix\Configuration\ConfigurationContext::build($pendingRoot, $modules, $configuration, $database->connection(),
+    $repositories->modules(), (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
+$pendingPanels = $pendingContext->pendingPanels();
+$pendingTexts = $pendingContext->texts;
+$pendingForm = $pendingContext->form;
+$pendingStore = $pendingContext->store;
+$pendingCurrent = static fn (\Portix\Configuration\SettingsPanel $panel): array => $pendingContext->current($panel);
 $pendingMessage = '';
 $pendingLogger = new \Portix\Observability\EventLogger($database->connection());
 
@@ -69,7 +61,7 @@ $pendingShow = static function (\Portix\Configuration\SettingDefinition $definit
 foreach ($pendingPlan['changes'] as $pendingChange) {
     $definition = $pendingChange['definition'];
     $template->addRow('pending_changes', [
-        'panel' => $translator->text($pendingChange['panel']->titleKey, $pendingChange['panel']->id),
+        'panel' => (string) ($pendingTexts[$pendingChange['panel']->titleKey] ?? $translator->text($pendingChange['panel']->titleKey, $pendingChange['panel']->id)),
         'label' => $pendingForm->text($definition->textKey('label'), $definition->name),
         'old' => $pendingShow($definition, (string) $pendingChange['old']),
         'new' => $pendingShow($definition, (string) $pendingChange['new']),

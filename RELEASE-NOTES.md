@@ -1,6 +1,6 @@
-# P3 1.5.0 — configuration pré-enregistrée (en préparation) : étapes 1 et 2
+# P3 1.5.0 — configuration pré-enregistrée (en préparation) : étapes 1 à 3
 
-**État au 13 décembre 2026** : étapes 1 et 2 sur six du [plan technique](docs/plan-technique-1-5-0.md), sur la branche `feature/1.5.0` ; rien n'est publié (version du moteur inchangée, 1.4.4).
+**État au 13 décembre 2026** : étapes 1 à 3 sur six du [plan technique](docs/plan-technique-1-5-0.md), sur la branche `feature/1.5.0` ; rien n'est publié (version du moteur inchangée, 1.4.4).
 
 - **Mode intervention supprimé** : plus de fenêtre de 15 minutes, plus de bandeau rouge, plus de page ni d'entrée de menu (l'ancienne adresse `Admin-intervention.html` revient au tableau de bord).
 - **Consulter est libre** : toutes les pages de la Configuration s'ouvrent sans mot de passe (décision B1 de Marc, 11 décembre 2026).
@@ -11,7 +11,9 @@
 - **Tests** : `smoke_test_confirmation.php` remplace `smoke_test_intervention.php` ; `tools/fixtures/confirm_password.php` remplace la fixture d'ouverture du mode ; test navigateur de la fenêtre (mauvais mot de passe puis bon) ; recette automatique adaptée.
 - **Étape 2, réglages pré-enregistrés** : enregistrer l'identité du site, le référencement, les e-mails ou le choix du thème ne change plus rien sur le site et ne demande aucun mot de passe ; la modification est mise en attente (table `config_pending`, migration 18, un brouillon par administrateur). Un bandeau violet « n'importe où dans l'administration » annonce les réglages en attente ; la page `Admin-config-pending.html` les récapitule (valeur actuelle, nouvelle valeur), permet de retirer une ligne ou tout abandonner (sans mot de passe) et de **tout valider d'un coup avec le mot de passe** (action `settings.apply`, jeton à usage unique). Si un autre administrateur a changé le même réglage entre-temps, le conflit est signalé et rien n'est fusionné automatiquement. Une valeur invalide est refusée dès l'enregistrement. Le journal garde `config.pending.applied` et `config.pending.discarded`.
 - **Étape 2, tests** : `smoke_test_pending_settings.php` (rien avant validation, isolation entre administrateurs, conflit, retrait, validation avec jeton, journal, migration depuis la version 17) ; les tests qui enregistraient directement passent par `tools/fixtures/pending_harness.php`. Le test navigateur couvre maintenant : enregistrer sans fenêtre, bandeau, puis fenêtre de mot de passe à la validation.
-- **À venir (étapes 3 à 6)** : pages de réglages des modules, assistant sur le stockage commun, rangement des espaces (G4).
+- **Étape 3, réglages des modules** : les pages de réglages de la messagerie (Contact), des statistiques, des produits recommandés, de l'accueil (Réglages), des articles (menu et affichage) et de la corbeille et de l'historique mettent aussi leurs modifications en attente (classe `SettingsPage`, `ConfigurationContext` pour les panneaux du moteur et des modules). Activer ou désactiver un module tiers est pré-enregistré ; celui d'un module du moteur garde le mot de passe. Le récapitulatif liste désormais tous ces réglages.
+- **Étape 3, contrat d'extension 1.3** (`docs/contrat-extension-1-3.md`) : attribut `draft` d'un panneau (l'envoi qui ne fait que mettre en attente), `draft="password"` pour un choix contraire, avertissement de conformité si un panneau avec page ne dit rien. Partage social n'est pas converti (formulaire à moyens de partage ordonnés) : mot de passe à chaque enregistrement.
+- **À venir (étapes 4 à 6)** : assistant sur le stockage commun, rangement des espaces (G4).
 
 # P3 1.4.4 — première utilisation : correctifs issus de l'audit du back-office
 

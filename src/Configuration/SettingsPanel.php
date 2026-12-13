@@ -20,6 +20,8 @@ final class SettingsPanel
         public readonly string $icon = '',
         public readonly string $file = '',
         public readonly string $store = '',
+        /** « champ=valeur » d'un envoi qui ne fait que mettre en attente (contrat d'extension 1.3) : le mot de passe est demandé à la validation. */
+        public readonly string $draft = '',
     ) {
     }
 

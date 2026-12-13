@@ -141,7 +141,7 @@ try {
         ['/Admin-config-modules.html', ['module_action' => 'uninstall_confirm', 'prefix' => 'dwl'], 'retrait d’un module'],
         ['/Admin-config-modules.html', ['module_action' => 'upload'], 'envoi d’un module'],
         ['/Admin-config-modules.html', ['module_action' => 'purge', 'prefix' => 'dwl', 'confirmation' => 'x'], 'effacement des données'],
-        ['/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'dwl'], 'activation d’un module'],
+        ['/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'search'], 'réactivation d’un module du moteur'],
         ['/Admin-config-themes.html', ['themes_action' => 'analyse'], 'envoi d’un thème'],
         ['/Admin-config-themes.html', ['themes_action' => 'install', 'theme_token' => 'x', 'themes_confirm' => 'yes'], 'installation d’un thème sans analyse'],
         ['/Admin-safety-trash.html', ['safety_action' => 'delete_trash', 'id' => '1'], 'vidage de la corbeille'],
@@ -196,10 +196,10 @@ try {
     $check(in_array($answer[0], [302, 303], true) && !$repos->users()->find('carol')->isAdmin(), 'retrait du rôle d’administrateur accepté avec le jeton');
     // Une page de la Configuration sans action propre : jeton « config.post », consommé par le moteur.
     [, $configJson] = $confirm('config.post', $good, $auth);
-    $setDwl = static function (bool $enabled) use ($repos): void { $repos->modules()->setEnabled('dwl', $enabled); };
-    $dwlOn = static fn (): bool => !empty($repos->modules()->findByPrefix('dwl')['enabled']);
+    $setDwl = static function (bool $enabled) use ($repos): void { $repos->modules()->setEnabled('search', $enabled); };
+    $dwlOn = static fn (): bool => !empty($repos->modules()->findByPrefix('search')['enabled']);
     $setDwl(false);
-    $enable = ['module_action' => 'enable', 'prefix' => 'dwl'];
+    $enable = ['module_action' => 'enable', 'prefix' => 'search'];
     $answer = $post('/Admin-config-modules.html', $enable + ['p3_confirm' => (string) $configJson['token']], $auth);
     $check($dwlOn(), 'activation d’un module acceptée avec le jeton');
     $setDwl(false);

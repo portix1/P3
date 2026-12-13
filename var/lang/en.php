@@ -861,6 +861,7 @@ $_LANG['conformity_settings_panels_too_many'] = 'Too many declared settings: at 
 $_LANG['conformity_settings_file_foreign'] = 'The settings panel writes to the file {detail}, which this module does not own.';
 $_LANG['conformity_settings_name_engine'] = 'The setting {detail} uses the name of an engine setting: choose another name.';
 $_LANG['conformity_settings_texts_missing'] = 'Texts missing in lang/settings.en.php: {detail}. Labels will fall back to the setting name.';
+$_LANG['conformity_settings_panel_no_draft'] = 'Panel "{detail}" has a page but no draft attribute: every save there will ask for the password. See extension contract 1.3.';
 $_LANG['conformity_php_syntax'] = 'PHP syntax error in {file}, line {detail}.';
 $_LANG['conformity_file_too_large'] = 'The file {file} is too large to be analysed.';
 $_LANG['conformity_dangerous_call'] = 'Sensitive system call ({detail}) in {file}.';

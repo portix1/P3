@@ -182,7 +182,8 @@ final class AdminNavigation
      * @param string $method HTTP method of the request; the strictest one by default.
      * @param array<string, mixed> $post Posted fields (to recognise the actions without effect).
      */
-    public static function requiresConfirmation(array $configurationEntries, array $arguments, string $method = 'POST', array $post = []): bool
+    /** @param list<array{string, string, string}> $draftPages [route, champ, valeur] des envois de panneaux qui ne font que mettre en attente */
+    public static function requiresConfirmation(array $configurationEntries, array $arguments, string $method = 'POST', array $post = [], array $draftPages = []): bool
     {
         if (in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
             return false;
@@ -196,6 +197,11 @@ final class AdminNavigation
         }
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
+        }
+        foreach ($draftPages as [$draftRoute, $draftField, $draftValue]) {
+            if ($draftRoute === $route && ($post[$draftField] ?? null) === $draftValue) {
+                return false;
+            }
         }
         foreach (self::CONFIRM_EXEMPT[$route] ?? [] as [$field, $value]) {
             if (($post[$field] ?? null) === $value) {
@@ -242,7 +248,8 @@ final class AdminNavigation
      */
     public const CONFIRM_EXEMPT = [
         'Admin-home' => [['home_action', 'preview']],
-        'Admin-config-modules' => [['module_action', 'uninstall']],
+        // Activer ou désactiver : pré-enregistré pour un module tiers ; la page redemande le mot de passe pour les autres cas.
+        'Admin-config-modules' => [['module_action', 'uninstall'], ['module_action', 'enable'], ['module_action', 'disable']],
         'Admin-config-themes' => [['themes_action', 'cancel'], ['ux_section', 'appearance']],
         // 1.5.0 : enregistrer un réglage le met seulement en attente ; le mot de passe est demandé à la validation.
         'Admin-config' => [['ux_section', 'identity']],
