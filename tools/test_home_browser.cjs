@@ -253,14 +253,20 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.waitForURL('**/Admin-home-settings.html');
         assert.equal(await tab.locator('#admin-sidebar a[href="Admin-configuration-presentation.html"]').getAttribute('aria-current'), 'location');
         await tab.goto(base + '/Admin-management.html');
-        assert.equal(await tab.locator('main a[href="Admin-management-home.html"]').count(), 1, 'One Home entry in Administration');
-        await tab.locator('main a[href="Admin-management-home.html"]').press('Enter');
-        await tab.waitForURL('**/Admin-management-home.html');
-        assert.deepEqual(await tab.locator('main .management-card strong').allTextContents(), ['Composer l’accueil', 'Voir les résultats de l’accueil']);
+        // 1.5.0 (G4) : plus de groupe « Préparer l'accueil » ; composer l'accueil est dans « Présenter le site ».
+        assert.equal(await tab.locator('main a[href="Admin-management-home.html"]').count(), 0, 'No Prepare-the-home group in Administration');
+        assert.equal((await tab.goto(base + '/Admin-configuration-presentation.html')).status(), 200);
+        assert.equal(await tab.locator('main a[href="Admin-home.html"]').count(), 1, 'Home composition appears once in Present the site');
+        await tab.goto(base + '/Admin-management-follow.html');
+        assert.equal(await tab.locator('main a[href="Admin-home-report.html"]').count(), 1, 'Home results appear once in Follow the site');
+        await tab.goto(base + '/Admin-home.html');
+        assert.equal(await tab.locator('main a[href="Admin-home-report.html"]').count(), 1, 'Composition links to the results');
+        await tab.goto(base + '/Admin-home-report.html');
+        assert.equal(await tab.locator('main a[href="Admin-home.html"]').count(), 1, 'Results link to the composition');
         for (const [url, count] of [
-          ['Admin-management-home.html', 2],
+          ['Admin-management-follow.html', 3],
           ['Admin-configuration-site.html', 4],
-          ['Admin-configuration-upkeep.html', 3]
+          ['Admin-configuration-upkeep.html', 2]
         ]) {
           for (const width of [1280, 375, 320]) {
             await tab.setViewportSize({width, height: 850});
@@ -341,6 +347,23 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       assert.equal(adminResponse.status(), actor === 'admin' ? 200 : 403, `${actor}: Home composition permissions`);
       if (actor === 'admin') {
         const rows=()=>tab.locator('[data-home-order-item]');
+        // 1.5.0 (G4) : Composer l'accueil est une page de la Configuration ; chaque enregistrement demande le mot de passe.
+        await tab.addInitScript(() => {
+          // Remplit et valide la fenêtre de mot de passe dès qu'elle s'ouvre (comme le ferait l'administrateur).
+          const watch = () => {
+            const dialog = document.getElementById('p3-confirm-dialog');
+            if (!dialog) { return false; }
+            new MutationObserver(() => {
+              if (dialog.open && !dialog.dataset.autofilled) {
+                dialog.dataset.autofilled = '1';
+                document.getElementById('p3-confirm-password').value = 'test-home-password';
+                dialog.querySelector('[data-p3-confirm-ok]').click();
+              } else if (!dialog.open) { delete dialog.dataset.autofilled; }
+            }).observe(dialog, {attributes: true, attributeFilter: ['open']});
+            return true;
+          };
+          document.addEventListener('DOMContentLoaded', () => { watch(); });
+        });
         const before = await rows().count();
         const rejected = await ctx.request.post(base + '/Admin-home.html', {form: {home_action:'delete',id:'1',confirm_delete:'1',csrf_token:'wrong'}});
         assert.equal(rejected.status(), 403);
@@ -351,7 +374,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await rows().first().locator('[data-home-move="down"]').click();
         assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Move-down button changes the DOM order');
         await Promise.all([tab.waitForNavigation({waitUntil:'networkidle'}), tab.getByRole('button',{name:'Enregistrer l’organisation'}).click()]);
-        await tab.reload();
+        // Après un envoi confirmé, recharger renverrait un jeton périmé : on rouvre la page.
+        await tab.goto(base + '/Admin-home.html');
         assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Reorder is published');
 
         // Edit a zone: content, layout and image picker live on their own page.

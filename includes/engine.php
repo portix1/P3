@@ -215,6 +215,15 @@ if (!$canAccessAdmin && $route === 'Admin') {
 // P3 1.5.0 : consulter la Configuration est libre ; tout envoi (POST) vers une de ses pages est une action
 // sensible, confirmée par le mot de passe saisi pour cette action. La liste des pages vient du même
 // inventaire que les menus : les pages ajoutées par un module sont couvertes sans rien changer.
+// P3 1.5.0 (G4) : nombre de messages non lus, affiché à côté de « Messages reçus » (administrateur, module Contact actif).
+$p3UnreadMessages = 0;
+if ($isAdmin && $route === 'Admin') {
+    $p3ContactModule = $repositories->modules()->findByPrefix('contact');
+    if (is_array($p3ContactModule) && !empty($p3ContactModule['enabled'])) {
+        $p3UnreadMessages = (new \Portix\Repository\ContactRepository($database->connection()))->countUnread();
+    }
+}
+$p3NavBadges = $p3UnreadMessages > 0 ? ['Admin-contact.html' => $p3UnreadMessages] : [];
 $adminSectionsEarly = null;
 $confirmationDenied = '';
 $template->set('p3_protected', '0');
@@ -223,7 +232,7 @@ foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
 }
 if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
     );
     $draftPages = [];
     foreach (\Portix\Configuration\SettingsCatalog::modulePanels(dirname(__DIR__), $modules) as $draftPanel) {
@@ -334,7 +343,7 @@ if ($confirmationDenied !== '') {
         case '':
             // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
             $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
+                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
             );
             $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
             foreach ($homeTasks as $index => $task) {
@@ -389,6 +398,16 @@ if ($confirmationDenied !== '') {
                     }
                     $template->set('home_drafts_visible', $drafts !== [] ? '1' : '0');
                 }
+            }
+            $template->set('home_unread_visible', '0');
+            $template->set('home_unread_message', '');
+            $template->set('home_unread_action', $translator->text('home_unread_action'));
+            if ($p3UnreadMessages > 0) {
+                $todo++;
+                $template->set('home_unread_visible', '1');
+                $template->set('home_unread_message', sprintf(
+                    $translator->text($p3UnreadMessages === 1 ? 'home_todo_unread_one' : 'home_todo_unread_many'), $p3UnreadMessages
+                ));
             }
             $template->set('home_todo_visible', $todo > 0 ? '1' : '0');
             $template->setSlot('main', './var/admin/templates/dashboard.tpl');
@@ -564,7 +583,7 @@ if ($confirmationDenied !== '') {
 
 if ($route === 'Admin') {
     $adminSections = $adminSectionsEarly ?? \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
     );
     $configurationGroups = \Portix\Navigation\AdminNavigation::configurationGroups(
         $adminSections['configuration'], $argument
@@ -609,6 +628,12 @@ if ($route === 'Admin') {
     $template->set('ux_breadcrumb_group_url', $breadcrumbGroup['url'] ?? '');
     $template->set('ux_breadcrumb_group_label', $breadcrumbGroup['name'] ?? '');
     $template->set('ux_breadcrumb_leaf', $activeEntry);
+    // 1.5.0 (G4) : l'ancien groupe « Préparer l'accueil » n'existe plus ; son adresse mène à « Présenter le site ».
+    if ($canAccessAdmin && $isAdmin && $adminRoute === 'management' && ($argument[2] ?? '') === 'home' && count($argument) === 3
+        && in_array($request->method(), ['GET', 'HEAD'], true)) {
+        header('Location: Admin-configuration-presentation.html', true, 303);
+        exit;
+    }
     if ($canAccessAdmin && $adminRoute === 'configuration' && !$isAdmin) {
         http_response_code(403);
         $template->setSlot('main', './var/admin/templates/access-denied.tpl');

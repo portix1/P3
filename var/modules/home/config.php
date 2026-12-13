@@ -123,6 +123,12 @@ $title=$t(match($homeView){'settings'=>'home_settings','report'=>'home_report','
 // 1.4.3 (recette) : l'aide « Réorganisez vos zones… » ne concerne que la composition, pas les réglages ni les résultats.
 $html='<header class="page-heading"><h1 data-admin-icon="house">'.$e($title).'</h1>'.(in_array($homeView,['','edit','new'],true)?'<p>'.$e($t('home_help')).'</p>':'').'</header>';
 $html.='<p><a href="home.html" target="_blank" rel="noopener">'.$e($t('home_preview')).'</a></p>';
+// 1.5.0 (G4) : les deux pages se renvoient l'une à l'autre (composition dans la Configuration, résultats dans « Suivre le site »).
+if ($homeView==='') {
+    $html.='<p><a href="Admin-home-report.html">'.$e($t('home_see_results')).'</a></p>';
+} elseif ($homeView==='report') {
+    $html.='<p><a href="Admin-home.html">'.$e($t('home_compose')).'</a></p>';
+}
 if ($homeView!=='edit' && $homeView!=='new') {
     $html.='<p role="status">'.$e($message).'</p>';
 }

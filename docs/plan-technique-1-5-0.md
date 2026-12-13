@@ -215,3 +215,9 @@ Validation complète (`P3_DEVELOPMENT_VALIDATION=1 php tools/validate_release.ph
 - Une réponse de l'assistant identique à la valeur en vigueur n'est plus conservée (elle quitte l'attente) : « Continuer » au lieu de « Commencer » n'apparaît donc que s'il y a une vraie modification en attente. Les écrans déjà vus restent mémorisés en session, comme avant.
 - Un brouillon survit à la déconnexion (il vit en base) ; l'ancien test « session perdue » devient « réponses gardées pour la prochaine connexion ».
 - L'invitation (panneau « Les personnes ») se contrôle à la saisie et à la validation (adresse déjà utilisée ou invitation déjà en attente) ; elle est envoyée à la validation, par le même adaptateur qu'avant (`ConfigurationContext::withInvitations`).
+
+## 14. Écarts constatés à l'étape 5
+
+- L'entrée « Lire les messages » reste dans Administration comme fonction directe (groupe `messages` d'une seule fonction) ; la pastille se calcule dans `includes/engine.php` (un seul décompte, passé à `AdminNavigation::sections()`), pas dans le gabarit.
+- Les envois de Composer l'accueil (enregistrer une zone, publier l'ordre, supprimer) demandent maintenant le mot de passe, comme toute page de la Configuration ; seul l'aperçu en est exempté. Le rechargement d'une page après un tel envoi ne rejoue plus l'envoi (jeton à usage unique).
+- L'entrée « Ajouter ou retirer des fonctions » est classée dans « Régler les services » ; « Entretenir le site » ne garde que la santé et les mises à jour.
