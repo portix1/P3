@@ -14,8 +14,22 @@ final class ConfigurationAssistant
     public const SUMMARY = 'summary';
 
     /** @param array<string, mixed> $session tableau de session (passé par référence) */
-    public function __construct(private array &$session)
+    public function __construct(private array &$session, private readonly ?PendingSettings $pending = null, private readonly string $account = '')
     {
+    }
+
+    /** @var (callable(string, array<string, string>): void)|null enregistre les réponses d'un panneau dans les réglages en attente */
+    private $recorder = null;
+
+    /**
+     * 1.5.0 : les réponses vivent dans les réglages en attente (table config_pending), comme celles des pages ;
+     * seuls les écrans déjà vus restent en session. La fonction reçoit l'identifiant du panneau et les réponses contrôlées.
+     *
+     * @param callable(string, array<string, string>): void $recorder
+     */
+    public function recordWith(callable $recorder): void
+    {
+        $this->recorder = $recorder;
     }
 
     /** Un panneau se règle dans l'assistant s'il porte des réglages à saisir. */
@@ -36,6 +50,9 @@ final class ConfigurationAssistant
     /** @return array<string, array<string, string>> réponses saisies, par panneau puis par nom de champ */
     public function answers(): array
     {
+        if ($this->pending !== null) {
+            return $this->pending->drafts($this->account);
+        }
         $state = $this->session[self::SESSION_KEY] ?? null;
         return is_array($state) && is_array($state['answers'] ?? null) ? $state['answers'] : [];
     }
@@ -59,6 +76,17 @@ final class ConfigurationAssistant
     /** @param array<string, string> $draft */
     public function record(string $panelId, array $draft): void
     {
+        if ($this->pending !== null && $this->recorder !== null) {
+            ($this->recorder)($panelId, $draft);
+            $state = is_array($this->session[self::SESSION_KEY] ?? null) ? $this->session[self::SESSION_KEY] : ['answers' => [], 'visited' => [], 'started_at' => time()];
+            $visited = is_array($state['visited'] ?? null) ? $state['visited'] : [];
+            if (!in_array($panelId, $visited, true)) {
+                $visited[] = $panelId;
+            }
+            $state['visited'] = $visited;
+            $this->session[self::SESSION_KEY] = $state;
+            return;
+        }
         $state = is_array($this->session[self::SESSION_KEY] ?? null) ? $this->session[self::SESSION_KEY] : ['answers' => [], 'visited' => [], 'started_at' => time()];
         $state['answers'][$panelId] = $draft;
         $visited = is_array($state['visited'] ?? null) ? $state['visited'] : [];
@@ -78,6 +106,9 @@ final class ConfigurationAssistant
 
     public function reset(): void
     {
+        if ($this->pending !== null) {
+            $this->pending->discard($this->account);
+        }
         unset($this->session[self::SESSION_KEY]);
     }
 

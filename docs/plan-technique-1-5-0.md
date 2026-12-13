@@ -208,3 +208,10 @@ Validation complète (`P3_DEVELOPMENT_VALIDATION=1 php tools/validate_release.ph
 - L'exemption du mot de passe pour un envoi qui met en attente n'est pas un champ du formulaire que le client déciderait : elle vient de l'attribut `draft` du `desc.xml` (route de la page, champ et valeur attendus), lu par le moteur. Un envoi d'une autre action de la même page garde le mot de passe.
 - Activer ou désactiver : seul un module tiers est pré-enregistré ; pour un module du moteur ou de la zone de connexion, la page redemande elle-même le mot de passe (`requireConfirmation`), la route étant exemptée pour ces deux actions.
 - `SettingsPage` et `ConfigurationContext` (`src/Configuration`) portent la logique commune ; le panneau de l'assistant (invitation, personnes) n'en fait pas partie avant l'étape 4.
+
+## 13. Écarts constatés à l'étape 4
+
+- L'assistant n'a plus de récapitulatif propre : `Admin-assistant-summary.html` renvoie (303) au récapitulatif commun. Le gabarit `assistant-summary.tpl` et ses textes `assistant_summary_*` restent dans le dépôt, inutilisés, jusqu'à un nettoyage en étape 6.
+- Une réponse de l'assistant identique à la valeur en vigueur n'est plus conservée (elle quitte l'attente) : « Continuer » au lieu de « Commencer » n'apparaît donc que s'il y a une vraie modification en attente. Les écrans déjà vus restent mémorisés en session, comme avant.
+- Un brouillon survit à la déconnexion (il vit en base) ; l'ancien test « session perdue » devient « réponses gardées pour la prochaine connexion ».
+- L'invitation (panneau « Les personnes ») se contrôle à la saisie et à la validation (adresse déjà utilisée ou invitation déjà en attente) ; elle est envoyée à la validation, par le même adaptateur qu'avant (`ConfigurationContext::withInvitations`).

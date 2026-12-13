@@ -12,8 +12,11 @@ $pendingRoot = dirname(__DIR__);
 $pendingAccount = $user->pseudo();
 $pendingSettings = new PendingSettings($database->connection());
 $pendingContext = \Portix\Configuration\ConfigurationContext::build($pendingRoot, $modules, $configuration, $database->connection(),
-    $repositories->modules(), (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
+    $repositories->modules(), (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? [],
+    \Portix\Configuration\ConfigurationContext::viewModules($modules, $pendingSettings->draftFor($pendingAccount, 'modules')));
+$pendingContext->withInvitations($repositories->invitations(), $repositories->users(), $database->connection(), $translator, $requestId, $CONFIG, $user);
 $pendingPanels = $pendingContext->pendingPanels();
+$pendingCheck = static fn (\Portix\Configuration\SettingsPanel $panel, array $values): array => $pendingContext->check($panel, $values);
 $pendingTexts = $pendingContext->texts;
 $pendingForm = $pendingContext->form;
 $pendingStore = $pendingContext->store;
@@ -34,7 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $pendingMessage = $translator->text('config_pending_removed');
         } elseif ($pendingAction === 'apply') {
             PortixSecurity::requireConfirmation($user, 'settings.apply');
-            $pendingPlan = $pendingSettings->plan($pendingAccount, $pendingPanels, $pendingForm, $pendingCurrent);
+            $pendingPlan = $pendingSettings->plan($pendingAccount, $pendingPanels, $pendingForm, $pendingCurrent, $pendingCheck);
             if ($pendingPlan['errors'] !== []) {
                 throw new InvalidArgumentException($translator->text('config_pending_errors'));
             }
@@ -50,11 +53,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-$pendingPlan = $pendingSettings->plan($pendingAccount, $pendingPanels, $pendingForm, $pendingCurrent);
+$pendingPlan = $pendingSettings->plan($pendingAccount, $pendingPanels, $pendingForm, $pendingCurrent, $pendingCheck);
 $pendingEmpty = $translator->text('assistant_empty_value', '—');
 $pendingShow = static function (\Portix\Configuration\SettingDefinition $definition, string $value) use ($pendingForm, $pendingTexts, $pendingEmpty, $translator): string {
     if ($definition->type === 'toggle') {
         return $value === '1' ? $translator->text('assistant_yes', 'Oui') : $translator->text('assistant_no', 'Non');
+    }
+    if (in_array($definition->type, ['choice', 'choices'], true) && is_array($definition->options)) {
+        $labels = array_map(static fn (string $item): string => $pendingForm->text($definition->textKey('option_' . $item), $item), \Portix\Configuration\SettingsForm::split($value));
+        return $labels === [] ? $pendingEmpty : implode(', ', $labels);
     }
     return $value === '' ? $pendingEmpty : $value;
 };

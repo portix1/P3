@@ -101,7 +101,7 @@ try {
             $code = $seenLinks[$href];
             if (!in_array($code, [200, 303, 302], true)) { $note($panel, "lien « $label » → $href : code $code"); }
             if ($label === 'Voir tous les réglages' && !str_starts_with($href, 'Admin-assistant-all.html')) { $note($panel, "« Voir tous les réglages » sort de l’assistant ($href)"); }
-            if (!str_starts_with($href, 'Admin-assistant') && !in_array($label, ['Ouvrir la page', 'Ouvrir la page complète'], true)
+            if (!str_starts_with($href, 'Admin-assistant') && !in_array($label, ['Ouvrir la page', 'Ouvrir la page complète', 'Voir et valider'], true)
                 && $x->query('//main//form[contains(@class,"settings-form")]')->length > 0) {
                 $note($panel, "sortie de l’assistant par « $label » → $href");
             }
@@ -165,7 +165,9 @@ try {
         $note('tous les réglages', 'page incomplète (code ' . $all[0] . ', ' . substr_count($all[1], '<section class="assistant-all-section">') . ' sections pour ' . count($wizard) . ' écrans)');
     }
     $summary = $request('/Admin-assistant-summary.html', 'GET', '', $auth);
-    if ($summary[0] !== 200 || $badText($summary[1])) { $note('récapitulatif', 'code ' . $summary[0]); }
+    if ($summary[0] !== 303) { $note('récapitulatif', 'renvoi attendu vers le récapitulatif commun, code ' . $summary[0]); }
+    $summary = $request('/Admin-config-pending.html', 'GET', '', $auth);
+    if ($summary[0] !== 200 || $badText($summary[1])) { $note('récapitulatif commun', 'code ' . $summary[0]); }
     $handover = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
     if ($handover[0] !== 200 || $badText($handover[1])) { $note('fiche de passation', 'code ' . $handover[0]); }
     if ($filled !== []) { echo 'Champs obligatoires vides complétés : ' . implode(', ', $filled) . "\n"; }

@@ -119,16 +119,17 @@ final class PendingSettings
      *
      * @param list<SettingsPanel> $panels
      * @param callable(SettingsPanel): array<string, mixed> $current valeurs en cours d'un panneau
+     * @param (callable(SettingsPanel, array<string, mixed>): array<string, string>)|null $check contrôle propre au panneau
      * @return array{changes: list<array<string, mixed>>, errors: array<string, array<string, string>>}
      */
-    public function plan(string $account, array $panels, SettingsForm $form, callable $current): array
+    public function plan(string $account, array $panels, SettingsForm $form, callable $current, ?callable $check = null): array
     {
         $session = [];
         $assistant = new ConfigurationAssistant($session);
         foreach ($this->drafts($account) as $panelId => $draft) {
             $assistant->record((string) $panelId, $draft);
         }
-        $plan = $assistant->compute($panels, $form, $current);
+        $plan = $assistant->compute($panels, $form, $current, $check);
         $bases = $this->bases($account);
         foreach ($plan['changes'] as $index => $change) {
             $base = $bases[$change['panel']->id][$change['definition']->name] ?? null;
