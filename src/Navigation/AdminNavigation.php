@@ -9,7 +9,7 @@ use Throwable;
 
 final class AdminNavigation
 {
-    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr'): array
+    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = []): array
     {
         $sections = ['writing' => [], 'management' => [], 'configuration' => []];
         if (!$isAdmin && !$isRedactor) {
@@ -25,6 +25,8 @@ final class AdminNavigation
                 'icon' => $icon,
                 'match' => $match !== '' ? $match : basename($url, '.html'),
                 'current' => '',
+                'badge' => '',
+                'badge_label' => '',
                 'module' => $owner,
                 'configuration_name' => $ownerName,
                 'management_name' => $managementName,
@@ -40,7 +42,6 @@ final class AdminNavigation
             $add('configuration', 'ux_mail', 'Admin-config-mail.html', 'mail');
             $add('configuration', 'ux_assistant', 'Admin-assistant.html', 'list');
             $add('configuration', 'diagnostics_nav', 'Admin-diagnostics.html', 'activity');
-            $add('configuration', 'intervention_nav', 'Admin-intervention.html', 'triangle-alert');
         }
 
         $places = [
@@ -148,6 +149,19 @@ final class AdminNavigation
         }
         unset($entries);
 
+        // 1.5.0 (G4) : pastille d'une fonction (messages non lus), avec son texte pour les lecteurs d'écran.
+        foreach ($sections as $section => &$entries) {
+            foreach ($entries as &$entry) {
+                $count = (int) ($badges[$entry['url']] ?? 0);
+                if ($count > 0) {
+                    $entry['badge'] = (string) $count;
+                    $entry['badge_label'] = sprintf($translator->text($count === 1 ? 'nav_unread_one' : 'nav_unread_many'), $count);
+                }
+            }
+            unset($entry);
+        }
+        unset($entries);
+
         $route = implode('-', $arguments);
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
@@ -173,38 +187,57 @@ final class AdminNavigation
     }
 
     /**
-     * True when the requested administration page belongs to the Configuration space and therefore needs
-     * the intervention mode. The opening screen itself is never covered, or nobody could reach it.
+     * True when the request sends data (POST...) to a page of the Configuration space: such a request is a
+     * sensitive action and needs the password (P3 1.5.0, decision B1: consulting is free, changing is not).
+     * Reading (GET and HEAD) is never covered. The assistant ("Me guider") asks the password itself, on its
+     * summary screen; the home composer's preview rolls its transaction back and changes nothing.
      *
      * @param list<array<string, mixed>> $configurationEntries The "configuration" entries of sections().
      * @param list<string> $arguments The request path split on "-" ("Admin", "config", "themes"...).
-     * @param string $method Méthode HTTP de la requête ; par défaut la plus restrictive.
+     * @param string $method HTTP method of the request; the strictest one by default.
+     * @param array<string, mixed> $post Posted fields (to recognise the actions without effect).
      */
-    public static function requiresIntervention(array $configurationEntries, array $arguments, string $method = 'POST'): bool
+    /** @param list<array{string, string, string}> $draftPages [route, champ, valeur] des envois de panneaux qui ne font que mettre en attente */
+    public static function requiresConfirmation(array $configurationEntries, array $arguments, string $method = 'POST', array $post = [], array $draftPages = []): bool
+    {
+        if (in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
+            return false;
+        }
+        $route = implode('-', $arguments);
+        if ($route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-') || $route === 'Admin-confirm') {
+            return false;
+        }
+        if (($arguments[1] ?? '') === 'configuration') {
+            return false;
+        }
+        if ($route === 'Admin-modmgr') {
+            $route = 'Admin-config-modules';
+        }
+        foreach ($draftPages as [$draftRoute, $draftField, $draftValue]) {
+            if ($draftRoute === $route && ($post[$draftField] ?? null) === $draftValue) {
+                return false;
+            }
+        }
+        foreach (self::CONFIRM_EXEMPT[$route] ?? [] as [$field, $value]) {
+            if (($post[$field] ?? null) === $value) {
+                return false;
+            }
+        }
+        return self::isConfigurationPage($configurationEntries, $arguments);
+    }
+
+    /** True for a page of the Configuration inventory (also the pages of its menus are excluded: they only list links). */
+    public static function isConfigurationPage(array $configurationEntries, array $arguments): bool
     {
         $route = implode('-', $arguments);
         if ($route === 'Admin-modmgr') {
             $route = 'Admin-config-modules';
         }
-        // 1.4.3 (décision de Marc du 11 décembre 2026) : la santé du site et la liste des mises à jour
-        // se consultent sans le mode ; lancer un contrôle ou installer une mise à jour (POST) le demande.
-        if (in_array($route, self::READ_ONLY_ROUTES, true) && in_array(strtoupper($method), ['GET', 'HEAD'], true)) {
-            return false;
-        }
-        if ($route === 'Admin-intervention' || $route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-')) {
-            return false;
-        }
-        if (($arguments[1] ?? '') === 'configuration') {
-            // The Configuration page and its menu pages only list links: they stay open, so that the
-            // assistant ("Me guider") can be reached without the mode, as Marc decided. Every page they
-            // lead to is still covered below.
+        if (($arguments[1] ?? '') === 'configuration' || $route === 'Admin-assistant' || str_starts_with($route, 'Admin-assistant-')) {
             return false;
         }
         foreach ($configurationEntries as $entry) {
             $match = (string) $entry['match'];
-            if ($match === 'Admin-intervention' || $match === 'Admin-assistant') {
-                continue;
-            }
             if ($route === $match || str_starts_with($route, $match . '-')) {
                 return true;
             }
@@ -221,13 +254,29 @@ final class AdminNavigation
     /** Préfixes d'adresse supplémentaires rattachés à une fonction du menu. */
     public const MATCH_ALIASES = ['Admin-articles-categories.html' => ['Admin-articles-category']];
 
-    /** Pages de Configuration consultables sans le mode intervention (lecture seule, GET et HEAD). */
-    public const READ_ONLY_ROUTES = ['Admin-diagnostics', 'Admin-config-updates'];
+    /**
+     * Envois vers la Configuration qui ne changent rien et ne demandent donc pas le mot de passe :
+     * route => liste de [champ, valeur]. Chaque entrée est justifiée ici.
+     * Composer l'accueil : l'aperçu exécute la composition dans une transaction qu'il annule.
+     * Gestion des modules : « uninstall » n'affiche que l'écran de confirmation du retrait ; le retrait
+     * lui-même (« uninstall_confirm ») demande le mot de passe.
+     */
+    public const CONFIRM_EXEMPT = [
+        'Admin-home' => [['home_action', 'preview']],
+        // Activer ou désactiver : pré-enregistré pour un module tiers ; la page redemande le mot de passe pour les autres cas.
+        'Admin-config-modules' => [['module_action', 'uninstall'], ['module_action', 'enable'], ['module_action', 'disable']],
+        'Admin-config-themes' => [['themes_action', 'cancel'], ['ux_section', 'appearance']],
+        // 1.5.0 : enregistrer un réglage le met seulement en attente ; le mot de passe est demandé à la validation.
+        'Admin-config' => [['ux_section', 'identity']],
+        'Admin-config-seo' => [['ux_section', 'seo']],
+        'Admin-config-mail' => [['ux_section', 'mail']],
+        'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove']],
+    ];
 
     /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */
     public const GROUPS = [
         'management' => [
-            'people' => 'users', 'articles' => 'folder', 'home' => 'layout-dashboard',
+            'messages' => 'mail', 'people' => 'users', 'articles' => 'folder',
             'follow' => 'chart-bar', 'offer' => 'download',
         ],
         'configuration' => [
@@ -256,11 +305,10 @@ final class AdminNavigation
                 'Admin-articles-categories.html' => ['articles', 'nav_articles_categories', 20],
                 'Admin-articles-series.html' => ['articles', 'nav_articles_series', 21],
                 'Admin-articles-order.html' => ['articles', 'nav_articles_order', 22],
-                'Admin-home.html' => ['home', 'nav_home_compose', 30],
-                'Admin-home-report.html' => ['home', 'nav_home_report', 31],
+                'Admin-contact.html' => ['messages', 'nav_contact', 5],
                 'Admin-insights.html' => ['follow', 'nav_insights', 40],
                 'Admin-search.html' => ['follow', 'nav_search', 41],
-                'Admin-contact.html' => ['follow', 'nav_contact', 42],
+                'Admin-home-report.html' => ['follow', 'nav_home_report', 43],
                 'Admin-affiliation.html' => ['offer', 'nav_affiliation', 50],
                 'Admin-dwl.html' => ['offer', 'nav_downloads', 51],
             ],
@@ -273,7 +321,8 @@ final class AdminNavigation
                 'Admin-menu.html' => ['presentation', 'nav_menu', 21],
                 'Admin-footer.html' => ['presentation', 'nav_footer', 22],
                 'Admin-articles-menu.html' => ['presentation', 'nav_articles_display', 23],
-                'Admin-home-settings.html' => ['presentation', 'nav_home_settings', 24],
+                'Admin-home.html' => ['presentation', 'nav_home_compose', 24],
+                'Admin-home-settings.html' => ['presentation', 'nav_home_settings', 25],
                 'Admin-contact-settings.html' => ['services', 'nav_contact_settings', 30],
                 'Admin-affiliation-settings.html' => ['services', 'nav_affiliation_settings', 31],
                 'Admin-insights-settings.html' => ['services', 'nav_insights_settings', 32],
@@ -282,8 +331,7 @@ final class AdminNavigation
                 'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
                 'Admin-config-updates.html' => ['upkeep', 'nav_updates', 41],
-                'Admin-config-modules.html' => ['upkeep', 'nav_modules', 42],
-                'Admin-intervention.html' => ['upkeep', 'nav_intervention', 43],
+                'Admin-config-modules.html' => ['services', 'nav_modules', 29],
             ],
         ];
     }
@@ -294,16 +342,18 @@ final class AdminNavigation
      * l'inventaire de la personne (module actif, rôle). Les sept premières sont visibles (1.4.4 : « Régler le site pas à pas » en tête), le reste
      * va dans « Autres tâches ».
      *
-     * @return list<array{label:string,url:string,icon:string,help:string,color:string}>
+     * @return list<array{label:string,url:string,icon:string,help:string,color:string,badge:string,badge_label:string}>
      */
     public static function tasks(array $sections, bool $isAdmin, Translator $translator): array
     {
         // La carte prend la couleur de l'espace de la fonction (la couleur accompagne le libellé).
         $colors = ['writing' => 'action-content', 'management' => 'action-management', 'configuration' => 'action-configuration'];
         $available = [];
+        $badged = [];
         foreach ($sections as $section => $entries) {
             foreach ($entries as $entry) {
                 $available[$entry['url']] = $colors[$section] ?? '';
+                $badged[$entry['url']] = [(string) ($entry['badge'] ?? ''), (string) ($entry['badge_label'] ?? '')];
             }
         }
         $catalog = $isAdmin ? [
@@ -336,6 +386,8 @@ final class AdminNavigation
                 'url' => $url,
                 'icon' => $icon,
                 'color' => $available[$requires],
+                'badge' => $badged[$requires][0],
+                'badge_label' => $badged[$requires][1],
             ];
         }
         return $tasks;
@@ -409,6 +461,8 @@ final class AdminNavigation
                 'icon' => $first['group_icon'] ?? $first['icon'],
                 'module' => $first['module'],
                 'current' => $current ? 'is-current' : '',
+                'badge' => '',
+                'badge_label' => '',
                 'children' => $items,
             ];
         }

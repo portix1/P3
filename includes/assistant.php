@@ -1,7 +1,7 @@
 <?php
 // Assistant de configuration (P3 1.4.0, lot C) : les mêmes réglages que les pages de Configuration,
-// présentés écran par écran. Les réponses restent en session ; l'enregistrement n'a lieu qu'au
-// récapitulatif, avec le mode intervention.
+// présentés écran par écran. Depuis la 1.5.0, les réponses sont des réglages en attente comme ceux des pages ;
+// rien n'est écrit avant la validation du récapitulatif commun (Admin-config-pending), avec le mot de passe.
 use Portix\Configuration\ConfigurationAssistant;
 use Portix\Configuration\SettingsCatalog;
 use Portix\Configuration\SettingsForm;
@@ -11,145 +11,39 @@ PortixSecurity::requireRole($user, 'admin');
 $assistantRoot = dirname(__DIR__);
 $assistantScreen = (string) ($argument[2] ?? '');
 $assistantLanguage = (string) ($CONFIG['lang'] ?? 'fr');
-$assistantState = new ConfigurationAssistant($_SESSION);
 $assistantPdo = $database->connection();
 
-// Modules que l'on peut activer ou désactiver (ni ceux du moteur, ni la zone de connexion).
-// Un choix encore en attente compte déjà pour la suite du parcours : activer un module fait
+// 1.5.0 : l'assistant et les pages de la Configuration partagent le même stockage des réponses : les réglages en attente
+// (table config_pending). Les panneaux, textes, formulaire et écriture viennent du même contexte que le récapitulatif.
+$assistantPendingStore = new \Portix\Configuration\PendingSettings($assistantPdo);
+$assistantAccount = $user->pseudo();
+$assistantState = new ConfigurationAssistant($_SESSION, $assistantPendingStore, $assistantAccount);
+
+// Un choix d'activation encore en attente compte déjà pour la suite du parcours : activer un module fait
 // apparaître ses réglages dans les écrans suivants.
-$assistantToggleable = [];
-foreach ($modules as $assistantModule) {
-    $assistantPrefix = strtolower((string) ($assistantModule['prefix'] ?? ''));
-    $assistantPath = basename((string) ($assistantModule['path'] ?? ''));
-    if ($assistantPrefix === '' || preg_match('/\A[a-z][a-z0-9_]{0,55}\z/', $assistantPrefix) !== 1
-        || \Portix\Module\ModuleManifest::isBundled($assistantPrefix)
-        || !is_dir($assistantRoot . '/var/modules/' . $assistantPath) || is_file($assistantRoot . '/var/modules/' . $assistantPath . '/AUTH')) {
-        continue;
-    }
-    $assistantToggleable['module_' . $assistantPrefix] = $assistantModule;
-}
-$assistantPendingModules = $assistantState->answersFor('modules');
-$assistantModulesView = [];
-foreach ($modules as $assistantModule) {
-    $assistantKey = 'module_' . strtolower((string) ($assistantModule['prefix'] ?? ''));
-    if (isset($assistantToggleable[$assistantKey], $assistantPendingModules[$assistantKey])) {
-        $assistantModule['enabled'] = $assistantPendingModules[$assistantKey] === '1' ? 1 : 0;
-    }
-    $assistantModulesView[] = $assistantModule;
-}
-
-$assistantTexts = array_merge(
-    $_LANG ?? [],
-    SettingsForm::texts($assistantRoot, $assistantLanguage),
-    SettingsCatalog::moduleTexts($assistantRoot, $assistantModulesView, $assistantLanguage)
-);
+$assistantPendingModules = $assistantPendingStore->draftFor($assistantAccount, 'modules');
+$assistantModulesView = \Portix\Configuration\ConfigurationContext::viewModules($modules, $assistantPendingModules);
+$assistantContext = \Portix\Configuration\ConfigurationContext::build($assistantRoot, $modules, $configuration, $assistantPdo,
+    $repositories->modules(), $assistantLanguage, $_LANG ?? [], $assistantModulesView);
+$assistantContext->withInvitations($repositories->invitations(), $repositories->users(), $database->connection(), $translator, $requestId, $CONFIG, $user);
+$assistantTexts = $assistantContext->texts;
 $assistantText = static fn (string $key, string $fallback = ''): string => (string) ($assistantTexts[$key] ?? $fallback);
-
-// Panneaux du moteur sans page propre dans l'assistant jusqu'ici : on les rend réglables ici même.
-$assistantModuleToggles = [];
-foreach ($assistantToggleable as $assistantKey => $assistantModule) {
-    $assistantModuleToggles[] = \Portix\Configuration\SettingDefinition::fromArray(['name' => $assistantKey, 'type' => 'toggle',
-        'default' => false, 'panel' => 'modules']);
-    $assistantName = (string) ($assistantModule['name'] ?? $assistantModule['prefix']);
-    $assistantTexts['setting_' . $assistantKey . '_label'] = $assistantName;
-    $assistantTexts['setting_' . $assistantKey . '_question'] = sprintf($assistantText('assistant_module_question'), $assistantName);
-    $assistantTexts['setting_' . $assistantKey . '_help'] = $assistantText('assistant_module_help');
-}
-$assistantRoleOptions = \Portix\Domain\UserRole::CHOICES;
-foreach ($assistantRoleOptions as $assistantRole) {
-    $assistantTexts['setting_invite_role_option_' . $assistantRole] = $assistantText('role_name_' . $assistantRole, $assistantRole);
-}
-$assistantInvite = [
-    \Portix\Configuration\SettingDefinition::fromArray(['name' => 'invite_first_name', 'type' => 'text', 'maxlength' => 80, 'panel' => 'users']),
-    \Portix\Configuration\SettingDefinition::fromArray(['name' => 'invite_email', 'type' => 'email', 'maxlength' => 254, 'panel' => 'users']),
-    \Portix\Configuration\SettingDefinition::fromArray(['name' => 'invite_role', 'type' => 'choice', 'options' => $assistantRoleOptions,
-        'default' => \Portix\Domain\UserRole::REDACTOR, 'panel' => 'users']),
-];
-$assistantPanels = [];
-foreach (SettingsCatalog::all($assistantRoot, $assistantModulesView) as $assistantPanel) {
-    if ($assistantPanel->id === 'modules' && $assistantModuleToggles !== []) {
-        $assistantPanel = new \Portix\Configuration\SettingsPanel('modules', $assistantPanel->titleKey, 'modules', $assistantPanel->order,
-            $assistantPanel->action, $assistantModuleToggles);
-    } elseif ($assistantPanel->id === 'users') {
-        $assistantPanel = new \Portix\Configuration\SettingsPanel('users', $assistantPanel->titleKey, 'editor', $assistantPanel->order,
-            $assistantPanel->action, $assistantInvite);
-    }
-    $assistantPanels[] = $assistantPanel;
-}
+$assistantPanels = $assistantContext->panels;
 // Parcours : tous les panneaux, dans l'ordre d'une mise en route. Seuls l'état de santé et les
 // mises à jour ne se saisissent pas : leur écran montre un résumé, sans quitter l'assistant.
 $assistantSteps = ConfigurationAssistant::wizardPanels($assistantPanels);
 $assistantRoute = array_values(array_filter($assistantPanels, static fn (\Portix\Configuration\SettingsPanel $p): bool => ConfigurationAssistant::isWizardPanel($p) || $p->action !== ''));
-
-// Choix proposés par les listes (langues, thèmes) : les mêmes que sur la page classique.
-$assistantLanguages = [];
-foreach (glob($assistantRoot . '/var/lang/*.php') ?: [] as $assistantLanguageFile) {
-    $assistantLanguages[] = ['value' => basename($assistantLanguageFile, '.php'), 'label' => basename($assistantLanguageFile, '.php')];
-}
-$assistantThemes = [];
-$assistantBlocked = [];
-$assistantThemeCatalog = new \Portix\Theme\ThemeCatalog($assistantRoot, trim((string) file_get_contents($assistantRoot . '/VERSION')));
-$assistantThemeInfo = [];
-foreach ($assistantThemeCatalog->all() as $assistantThemeEntry) {
-    $assistantThemeInfo[$assistantThemeEntry['id']] = $assistantThemeEntry;
-    if ($assistantThemeEntry['compatible'] === false) { $assistantBlocked[] = $assistantThemeEntry['id']; }
-}
-foreach (glob($assistantRoot . '/var/templates/*', GLOB_ONLYDIR) ?: [] as $assistantThemeDirectory) {
-    if (!is_link($assistantThemeDirectory) && is_file($assistantThemeDirectory . '/index.tpl')) {
-        $assistantThemeId = basename($assistantThemeDirectory);
-        $assistantThemes[] = ['value' => $assistantThemeId, 'label' => isset($assistantThemeInfo[$assistantThemeId]) ? $assistantThemeInfo[$assistantThemeId]['name'] : ucfirst($assistantThemeId)];
+$assistantForm = $assistantContext->form;
+$assistantStore = $assistantContext->store;
+$assistantCurrent = static fn (\Portix\Configuration\SettingsPanel $panel): array => $assistantContext->current($panel);
+$assistantCheck = static fn (\Portix\Configuration\SettingsPanel $panel, array $values): array => $assistantContext->check($panel, $values);
+// Chaque écran validé met ses réponses en attente ; une réponse remise à la valeur en vigueur quitte l'attente.
+$assistantState->recordWith(static function (string $panelId, array $answers) use ($assistantPendingStore, $assistantAccount, $assistantContext): void {
+    $panel = $assistantContext->panel($panelId);
+    if ($panel !== null) {
+        $assistantPendingStore->record($assistantAccount, $panel, $assistantContext->form, $answers, $assistantContext->current($panel));
     }
-}
-$assistantForm = new SettingsForm($assistantTexts, ['languages' => $assistantLanguages, 'theme' => $assistantThemes], $assistantBlocked);
-$assistantStore = new SettingsStore($configuration, $assistantRoot, $assistantPdo);
-$assistantModuleRepository = $repositories->modules();
-$assistantStore->withAdapter('modules', [
-    'read' => static function () use ($assistantToggleable): array {
-        $values = [];
-        foreach ($assistantToggleable as $key => $module) { $values[$key] = !empty($module['enabled']); }
-        return $values;
-    },
-    'write' => static function (array $values) use ($assistantToggleable, $assistantModuleRepository): void {
-        foreach ($values as $key => $enabled) {
-            if (isset($assistantToggleable[$key])) {
-                $assistantModuleRepository->setEnabled((string) $assistantToggleable[$key]['prefix'], (bool) $enabled);
-            }
-        }
-    },
-]);
-$assistantInvitations = $repositories->invitations();
-$assistantUsers = $repositories->users();
-$assistantStore->withAdapter('users', [
-    'read' => static fn (): array => ['invite_first_name' => '', 'invite_email' => '', 'invite_role' => \Portix\Domain\UserRole::REDACTOR],
-    'validate' => static function (array $values) use ($assistantInvitations, $assistantUsers): array {
-        $email = trim((string) ($values['invite_email'] ?? ''));
-        if ($email === '') {
-            return (string) ($values['invite_first_name'] ?? '') !== '' ? ['invite_email' => 'assistant_invite_email_needed'] : [];
-        }
-        if ($assistantUsers->findUniqueByEmail($email) !== null) {
-            return ['invite_email' => 'users_invitation_email_used'];
-        }
-        return $assistantInvitations->pendingForEmail($email) !== null ? ['invite_email' => 'users_invitation_pending'] : [];
-    },
-    'write' => static function (array $values) use ($assistantInvitations, $assistantUsers, $database, $translator, $requestId, $CONFIG, $user): void {
-        $email = trim((string) ($values['invite_email'] ?? ''));
-        if ($email === '') {
-            return;
-        }
-        (new \Portix\Controller\Admin\InvitationAdminController($assistantUsers, $assistantInvitations,
-            new \Portix\Observability\EventLogger($database->connection()), $translator, $requestId, $CONFIG))
-            ->inviteFromAssistant(['first_name' => trim((string) ($values['invite_first_name'] ?? '')), 'email' => $email,
-                'role' => (string) ($values['invite_role'] ?? \Portix\Domain\UserRole::REDACTOR)], $user);
-    },
-]);
-$assistantCurrent = static fn (\Portix\Configuration\SettingsPanel $panel): array => $assistantStore->read($panel, $assistantTexts);
-$assistantCheck = static function (\Portix\Configuration\SettingsPanel $panel, array $values) use ($assistantStore, $assistantText, $translator): array {
-    $messages = [];
-    foreach ($assistantStore->validate($panel, $values) as $name => $key) {
-        $messages[$name] = $assistantText($key, $translator->text($key));
-    }
-    return $messages;
-};
+});
 // 1.4.3 (demande de Marc du 11 décembre 2026) : un écran dont la page figure au menu porte le même nom.
 $assistantMenuLabels = [];
 foreach (\Portix\Navigation\AdminNavigation::taskCatalog() as $assistantArea) {
@@ -171,109 +65,9 @@ $template->set('assistant_summary_link', $assistantText('assistant_summary_link'
 $template->set('confmessage', '');
 
 if ($assistantScreen === ConfigurationAssistant::SUMMARY) {
-    $assistantErrorRows = [];
-    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
-        try {
-            PortixSecurity::requirePostWithCsrf();
-            $assistantAction = (string) ($_POST['assistant_action'] ?? '');
-            if ($assistantAction === 'cancel') {
-                $assistantState->reset();
-                header('Location: Admin-assistant.html?fin=abandon', true, 303);
-                exit;
-            }
-            if ($assistantAction === 'apply') {
-                // Le mode intervention n'est demandé qu'ici, et sur cet écran même : le mot de passe
-                // se tape dans le récapitulatif, sans passer par une autre page.
-                if (!PortixSecurity::interventionIsOpen($user)) {
-                    if ((string) ($_POST['pass'] ?? '') === '') {
-                        throw new RuntimeException($assistantText('assistant_password_missing'));
-                    }
-                    $assistantLogger = new \Portix\Observability\EventLogger($database->connection());
-                    $assistantScope = 'intervention:' . $user->pseudo();
-                    $assistantWait = PortixSecurity::reserveLoginAttempt($assistantScope);
-                    if ($assistantWait > 0) {
-                        throw new RuntimeException($translator->text('login_wait_prefix') . $assistantWait . $translator->text('login_wait_suffix'));
-                    }
-                    $assistantAccount = $repositories->users()->find($user->pseudo());
-                    if ($assistantAccount === null || !$assistantAccount->verifyPassword((string) ($_POST['pass'] ?? ''))) {
-                        PortixSecurity::recordLoginFailure($assistantScope);
-                        $assistantLogger->audit($user->pseudo(), 'intervention.failed', 'session', [], $requestId);
-                        throw new RuntimeException($translator->text('intervention_bad_password'));
-                    }
-                    PortixSecurity::clearLoginFailures($assistantScope);
-                    PortixSecurity::openIntervention($assistantAccount);
-                    $assistantLogger->audit($user->pseudo(), 'intervention.open', 'session', [], $requestId);
-                }
-                $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent, $assistantCheck);
-                if ($assistantPlan['errors'] !== []) {
-                    throw new InvalidArgumentException($assistantText('assistant_errors_found'));
-                }
-                $assistantByPanel = [];
-                foreach ($assistantPlan['changes'] as $assistantChange) {
-                    $assistantByPanel[$assistantChange['panel']->id]['panel'] = $assistantChange['panel'];
-                    $assistantByPanel[$assistantChange['panel']->id]['values'][$assistantChange['definition']->key] = $assistantChange['value'];
-                    $assistantByPanel[$assistantChange['panel']->id]['names'][] = $assistantChange['definition']->name;
-                }
-                foreach ($assistantByPanel as $assistantEntry) {
-                    $assistantStore->write($assistantEntry['panel'], $assistantEntry['values'], $assistantEntry['panel']->settings);
-                }
-                (new \Portix\Observability\EventLogger($database->connection()))->audit(
-                    $user->pseudo(), 'config_wizard.applied', 'configuration',
-                    ['panels' => array_keys($assistantByPanel), 'settings' => array_merge([], ...array_column($assistantByPanel, 'names'))],
-                    $requestId
-                );
-                $assistantState->reset();
-                header('Location: Admin-assistant.html?fin=ok&n=' . count($assistantPlan['changes']), true, 303);
-                exit;
-            }
-        } catch (Throwable $assistantError) {
-            $assistantMessage = $translator->exception($assistantError);
-        }
-    }
-    $assistantPlan = $assistantState->compute($assistantSteps, $assistantForm, $assistantCurrent, $assistantCheck);
-    $assistantEmpty = $assistantText('assistant_empty_value');
-    $assistantShow = static function (\Portix\Configuration\SettingDefinition $definition, string $value) use ($assistantText, $assistantEmpty, $assistantForm): string {
-        if ($definition->type === 'toggle') { return $value === '1' ? $assistantText('assistant_yes') : $assistantText('assistant_no'); }
-        if (in_array($definition->type, ['choice', 'choices'], true) && is_array($definition->options)) {
-            $labels = array_map(static fn (string $item): string => $assistantForm->text($definition->textKey('option_' . $item), $item), SettingsForm::split($value));
-            return $labels === [] ? $assistantEmpty : implode(', ', $labels);
-        }
-        return $value === '' ? $assistantEmpty : $value;
-    };
-    foreach ($assistantPlan['changes'] as $assistantChange) {
-        $template->addRow('assistant_changes', [
-            'panel' => $assistantTitle($assistantChange['panel']),
-            'label' => $assistantForm->text($assistantChange['definition']->textKey('label'), $assistantChange['definition']->name),
-            'old' => $assistantShow($assistantChange['definition'], $assistantChange['old']),
-            'new' => $assistantShow($assistantChange['definition'], $assistantChange['new']),
-        ]);
-    }
-    foreach ($assistantPlan['errors'] as $assistantPanelId => $assistantFieldErrors) {
-        $assistantErrorPanel = SettingsCatalog::find($assistantSteps, (string) $assistantPanelId);
-        $template->addRow('assistant_errors', [
-            'panel' => $assistantErrorPanel !== null ? $assistantTitle($assistantErrorPanel) : (string) $assistantPanelId,
-            'url' => 'Admin-assistant-' . $assistantPanelId . '.html',
-            'messages' => implode(' ', $assistantFieldErrors),
-            'fix' => $assistantText('assistant_fix'),
-        ]);
-    }
-    $template->setSlot('main', './var/admin/templates/assistant-summary.tpl');
-    $template->set('confmessage', $assistantMessage);
-    $template->set('assistant_has_changes', $assistantPlan['changes'] !== [] ? '1' : '');
-    $template->set('assistant_can_apply', ($assistantPlan['changes'] !== [] && $assistantPlan['errors'] === []) ? '1' : '');
-    $template->set('assistant_needs_password', PortixSecurity::interventionIsOpen($user) ? '' : '1');
-    $template->set('assistant_password_label', $assistantText('assistant_password_label'));
-    $template->set('assistant_password_help', $assistantText('assistant_password_help'));
-    $template->set('assistant_has_errors', $assistantPlan['errors'] !== [] ? '1' : '');
-    $template->set('assistant_summary_title', $assistantText('assistant_summary_title'));
-    $template->set('assistant_summary_intro', $assistantText('assistant_summary_intro'));
-    $template->set('assistant_summary_none', $assistantText('assistant_summary_none'));
-    $template->set('assistant_summary_apply', $assistantText('assistant_summary_apply'));
-    $template->set('assistant_summary_cancel', $assistantText('assistant_summary_cancel'));
-    $template->set('assistant_errors_found', $assistantText('assistant_errors_found'));
-    $template->set('assistant_old', $assistantText('assistant_old'));
-    $template->set('assistant_new', $assistantText('assistant_new'));
-    return;
+    // 1.5.0 : un seul récapitulatif, celui des réglages en attente (valeurs, conflits, mot de passe à la validation).
+    header('Location: Admin-config-pending.html', true, 303);
+    exit;
 }
 
 if ($assistantScreen === 'all') {

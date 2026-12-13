@@ -5,7 +5,7 @@ Connectez-vous à `login.html` avec votre identifiant ou votre adresse e-mail. L
 | Espace | Où intervenir |
 | --- | --- |
 | **Rédaction** | Créer et relire les articles et les actualités. |
-| **Administration** | Inviter et gérer les personnes (rôles, mode intervention), traiter les messages, composer l’accueil, consulter ses résultats, gérer l’affiliation et les téléchargements. |
+| **Administration** | Inviter et gérer les personnes (rôles, mot de passe pour les gestes sensibles), traiter les messages, composer l’accueil, consulter ses résultats, gérer l’affiliation et les téléchargements. |
 | **Configuration** | Régler l’identité du site et l’accueil, modifier les menus, gérer les thèmes et les modules, lancer les diagnostics et les mises à jour. |
 
 Les fonctions proposées dépendent des modules activés. Les catégories, séries, menus et autres éléments de structure restent sous la responsabilité de l’administrateur.
@@ -38,11 +38,15 @@ Les réglages fins (relecture obligatoire ou publication directe, catégories, a
 
 Depuis la 1.4.0, on se connecte avec son identifiant **ou** son adresse e-mail (insensible à la casse). Une adresse ne peut appartenir qu’à un seul compte.
 
-## Le mode intervention
+## Le mot de passe pour les gestes sensibles (P3 1.5.0)
 
-Certaines actions peuvent abîmer le site. Pour les faire, ouvrez le **Mode intervention** et ressaisissez votre mot de passe : le mode reste ouvert 15 minutes, un bandeau rouge rappelle le temps restant, et **Quitter** le referme tout de suite. Il se referme aussi à la déconnexion et au changement de mot de passe. L’ouverture et la fermeture sont inscrites dans le journal d’audit. Il n’y a pas de super-administrateur : tout administrateur peut ouvrir le mode.
+Consulter est libre : toutes les pages de la Configuration s'ouvrent sans mot de passe, y compris Santé du site et Mettre à jour. En revanche, tout **envoi** depuis la Configuration (enregistrer l'identité du site, les e-mails, un thème, le menu, les réglages d'une fonction, installer ou retirer un module, vider la corbeille, installer une mise à jour…) ouvre une fenêtre qui demande votre mot de passe. Il est demandé **pour ce geste seulement** : rien ne reste ouvert ensuite, il n'y a plus de bandeau rouge ni de délai de 15 minutes. Si le mot de passe est faux, la fenêtre reste ouverte et ce que vous aviez saisi n'est pas perdu.
 
-**Toutes les pages de la Configuration** sont derrière le mode intervention : l’identité du site, les modules, les thèmes, le référencement, les e-mails, la Protection des contenus, les menus et les réglages propres à chaque fonction, y compris ceux que des modules ajouteront. Si vous ouvrez l’une de ces pages sans le mode, P3 vous propose de l’ouvrir, puis vous ramène à la page demandée. La page du mode intervention elle-même reste toujours accessible. Depuis P3 1.4.3, **Santé du site** et **Mettre à jour** se consultent sans le mode ; lancer un contrôle ou installer une mise à jour le demande. La page Configuration et ses pages-menus (qui ne font que lister des liens) restent aussi ouvertes. Hors Configuration, le mode est aussi demandé pour supprimer une personne et retirer le rôle d’administrateur. Ne demandent pas le mode : Rédaction, Administration (les personnes, les articles, les messages, l’accueil, les téléchargements…) et l’accueil de l’administration. Si le mode se referme pendant que vous remplissez un formulaire de Configuration, l’enregistrement n’est pas exécuté : rouvrez le mode et recommencez.
+Le mot de passe est aussi demandé, à chaque fois, pour supprimer un compte, donner ou retirer le rôle d'administrateur, et inviter un administrateur. L'assistant « Me guider » le demande une seule fois, sur son récapitulatif. Chaque confirmation, réussie ou non, est inscrite dans le journal d'audit. Il n'y a pas de super-administrateur : tout administrateur peut confirmer. Un ancien lien vers « Mode intervention » ramène au tableau de bord. Cette fenêtre a besoin de JavaScript ; sans lui, un geste sensible est refusé et rien n'est modifié.
+
+### Réglages en attente
+
+Dans Identité du site, Référencement, E-mails, Thème, ainsi que dans les réglages de la messagerie, des statistiques, des produits recommandés, de l'accueil, des articles (menu et affichage) et de la corbeille, et pour activer ou désactiver un module ajouté, **Enregistrer** ne change rien sur le site : la modification est mise de côté pour vous seul (« En attente de validation » sous le champ) et un bandeau violet vous le rappelle. Quand vous avez fini, ouvrez **Voir et valider** : la page récapitule l'ancienne et la nouvelle valeur de chaque réglage. Vous pouvez retirer une ligne, tout abandonner (sans mot de passe) ou **tout valider d'un coup** avec votre mot de passe. Si un autre administrateur a modifié le même réglage entre-temps, la page le signale : vérifiez la valeur actuelle avant de valider. Une valeur invalide est refusée dès l'enregistrement.
 
 Chaque utilisateur modifie ensuite ses propres informations depuis la page de son compte. Pour changer son adresse e-mail ou son mot de passe, il doit saisir son mot de passe actuel : quelqu’un qui utiliserait une session restée ouverte ne peut donc pas s’approprier le compte. Une adresse déjà utilisée par un autre compte est refusée, y compris quand l’administrateur crée ou modifie un compte : chaque compte doit avoir sa propre adresse pour pouvoir retrouver son mot de passe. Chaque changement d’adresse ou de mot de passe est inscrit dans le journal d’audit.
 

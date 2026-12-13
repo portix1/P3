@@ -129,7 +129,8 @@ try {
     $_LANG = [];
     require $root . '/var/lang/fr.php';
     $translator = new Translator($_LANG);
-    $user = new class { public function isAdmin(): bool { return true; } };
+    require_once $root . '/tools/fixtures/pending_harness.php';
+    [$database, $user] = p3PendingHarness('');
     $_SESSION['csrf_token'] = 'social-test-token';
     $basePost = ['langage' => 'fr', 'templ' => 'modern', 'defpage' => 'news.html', 'conftitle' => 'Test', 'site_url' => 'https://example.test',
         'site_description' => 'Description.', 'csrf_token' => 'social-test-token', 'ux_section' => 'seo'];
@@ -143,6 +144,7 @@ try {
         $_POST = $basePost + ['seo_x_account' => $account];
         $before = file_get_contents($tmp . '/var/sys/config.json');
         require $root . '/includes/config.php';
+        p3FlushPending($database, $configuration, $root);
         $saved = SiteConfiguration::load($tmp);
         $html = $template->render();
         socialCheck(str_contains($html, 'name="seo_x_account"'), 'champ « Compte X du site » dans le formulaire');

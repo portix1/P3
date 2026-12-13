@@ -28,14 +28,14 @@ Les deux usages (valider les modifications en attente, confirmer une action sens
 - En cas de succès, elle crée une **autorisation à usage unique** dans la session : `$_SESSION['confirmations'][<jeton aléatoire>] = [identifiant, auth_version, action, expiration = maintenant + 120 s]`, et renvoie le jeton.
 - `PortixSecurity::requireConfirmation($user, string $action): void` remplace `requireIntervention()`. Elle accepte soit un champ `p3_confirm` portant un jeton valide (même compte, même `auth_version`, même action, non expiré, puis effacé), soit un champ `p3_confirm_password` correct envoyé avec le formulaire (repli sans JavaScript, et chemin des tests en ligne de commande). Sinon : exception `confirmation_required`, message clair, aucune action.
 - **Ne pas régénérer le jeton CSRF ni l'identifiant de session** à la confirmation, contrairement à `openIntervention()` : le formulaire déjà affiché porte l'ancien jeton CSRF et serait refusé.
-- Parcours en deux temps (thème : analyser puis installer ; module : retirer puis confirmer le retrait) : le jeton de la première étape est consommé, et le serveur délivre pour la seconde une autorisation liée à la même cible (paquet analysé, préfixe du module), valable 10 minutes. Un seul mot de passe par geste.
+- Parcours en deux temps (réalisé à l'étape 1) : pour un module, l'écran qui ne fait qu'afficher la confirmation du retrait (`module_action=uninstall`) est libre (`CONFIRM_EXEMPT`), le retrait lui-même demande le mot de passe. Pour un thème, l'analyse demande le mot de passe et accorde (`PortixSecurity::grantFollowUp()`) l'installation de ce thème : une autorisation unique, valable dix minutes, liée à la page et au couple champ/valeur `themes_action=install`, que le moteur consomme. Un seul mot de passe par geste.
 
 **Côté navigateur.**
 
 - `var/admin/confirm.js` et un gabarit commun de fenêtre (`<dialog>` HTML, accessible au clavier, libellés traduits) chargés par `var/admin/index.tpl`.
 - Tout formulaire marqué `data-p3-confirm="<action>"` est intercepté : la fenêtre s'ouvre, le mot de passe part en arrière-plan vers `Admin-confirm.html`, puis le jeton est ajouté au formulaire et le formulaire est envoyé normalement (`form.requestSubmit()`, fichiers compris). Mot de passe faux ou attente imposée : message dans la fenêtre, rien d'autre ne bouge.
 - **Règle par défaut** : dans une page de la Configuration, tout formulaire POST qui n'est marqué ni `data-p3-draft` (pré-enregistrement) ni `data-p3-confirm` est traité comme une action sensible (action `config.post`). Les pages pas encore converties, et celles des modules tiers, restent donc protégées sans rien changer à leur code.
-- Sans JavaScript : la fenêtre est remplacée par un champ mot de passe dans le formulaire (`<noscript>`), qui passe par `p3_confirm_password`.
+- Sans JavaScript : le geste sensible est refusé avec un message clair et rien n'est modifié (réalisé à l'étape 1 ; le champ `p3_confirm_password` reste accepté pour les scripts et les tests). Un repli `<noscript>` n'a pas été jugé utile : l'éditeur de l'administration demande déjà JavaScript.
 
 **Contrôle du moteur (`includes/engine.php`).** Le bloc qui appelle `AdminNavigation::requiresIntervention()` devient `AdminNavigation::requiresConfirmation()` :
 
@@ -194,3 +194,35 @@ Validation complète (`P3_DEVELOPMENT_VALIDATION=1 php tools/validate_release.ph
 ## 10. Décision de Marc (13 décembre 2026)
 
 **Composer l'accueil, menu et pied de page en 1.5.0 : mot de passe à chaque enregistrement.** Leur pré-enregistrement reste prévu avec le lot 4 (décision du 12 décembre). D'ici là, la règle par défaut s'applique : chaque enregistrement ouvre la fenêtre de mot de passe. Composer l'accueil, libre jusqu'à la 1.4.4, devient donc protégé dès la 1.5.0. Écartés : avancer le lot 4 dans la 1.5.0 (version plus grosse d'environ un tiers) et laisser Composer l'accueil en Administration jusqu'au lot 4.
+
+## 11. Écarts constatés à l'étape 2
+
+- Le choix du thème (panneau « appearance ») passe par le même chemin que les autres réglages du moteur : `includes/themes.php` inclut `includes/config.php`. L'enregistrement est donc mis en attente, tandis que les gestes en deux temps de la page (analyse puis installation d'un thème, restauration) gardent le mot de passe à chaque envoi.
+- Les pages de la Configuration enregistrées en attente sont exemptées du mot de passe par `AdminNavigation::CONFIRM_EXEMPT` (champ `ux_section` = identity, seo, mail, appearance) ; le mot de passe est demandé à la validation (`settings.apply`). Retirer une ligne ou tout abandonner est exempté aussi (on revient à ce qui est déjà en vigueur).
+- Une base neuve et une base migrée créent la même table `config_pending` (`createPendingSettingsSchema`). La migration 18 n'a finalement pas de guide à rafraîchir : le guide intégré ne cite pas le mode intervention.
+- Le bandeau des réglages en attente est posé par `includes/engine.php` pour toutes les pages d'administration ; `includes/config.php` le met à jour après un enregistrement.
+
+## 12. Écarts constatés à l'étape 3
+
+- **Partage social** n'est pas converti : son formulaire range les moyens de partage dans un ordre choisi (champs de position), ce qu'un panneau déclaratif ne sait pas exprimer ; son panneau déclare `draft="password"` et garde le mot de passe à chaque enregistrement. À reprendre avec un type de réglage « liste ordonnée » si besoin.
+- L'exemption du mot de passe pour un envoi qui met en attente n'est pas un champ du formulaire que le client déciderait : elle vient de l'attribut `draft` du `desc.xml` (route de la page, champ et valeur attendus), lu par le moteur. Un envoi d'une autre action de la même page garde le mot de passe.
+- Activer ou désactiver : seul un module tiers est pré-enregistré ; pour un module du moteur ou de la zone de connexion, la page redemande elle-même le mot de passe (`requireConfirmation`), la route étant exemptée pour ces deux actions.
+- `SettingsPage` et `ConfigurationContext` (`src/Configuration`) portent la logique commune ; le panneau de l'assistant (invitation, personnes) n'en fait pas partie avant l'étape 4.
+
+## 13. Écarts constatés à l'étape 4
+
+- L'assistant n'a plus de récapitulatif propre : `Admin-assistant-summary.html` renvoie (303) au récapitulatif commun. Le gabarit `assistant-summary.tpl` et ses textes `assistant_summary_*` restent dans le dépôt, inutilisés, jusqu'à un nettoyage en étape 6.
+- Une réponse de l'assistant identique à la valeur en vigueur n'est plus conservée (elle quitte l'attente) : « Continuer » au lieu de « Commencer » n'apparaît donc que s'il y a une vraie modification en attente. Les écrans déjà vus restent mémorisés en session, comme avant.
+- Un brouillon survit à la déconnexion (il vit en base) ; l'ancien test « session perdue » devient « réponses gardées pour la prochaine connexion ».
+- L'invitation (panneau « Les personnes ») se contrôle à la saisie et à la validation (adresse déjà utilisée ou invitation déjà en attente) ; elle est envoyée à la validation, par le même adaptateur qu'avant (`ConfigurationContext::withInvitations`).
+
+## 14. Écarts constatés à l'étape 5
+
+- L'entrée « Lire les messages » reste dans Administration comme fonction directe (groupe `messages` d'une seule fonction) ; la pastille se calcule dans `includes/engine.php` (un seul décompte, passé à `AdminNavigation::sections()`), pas dans le gabarit.
+- Les envois de Composer l'accueil (enregistrer une zone, publier l'ordre, supprimer) demandent maintenant le mot de passe, comme toute page de la Configuration ; seul l'aperçu en est exempté. Le rechargement d'une page après un tel envoi ne rejoue plus l'envoi (jeton à usage unique).
+- L'entrée « Ajouter ou retirer des fonctions » est classée dans « Régler les services » ; « Entretenir le site » ne garde que la santé et les mises à jour.
+
+## 15. Écarts constatés à l'étape 6
+
+- La recette automatique a été rejouée sur une base neuve (jeu d'essai, pas la base de Marc) avec tous les modules livrés ; aucune page de la Configuration n'est refusée à l'administrateur. Les captures (`recette_visuel.cjs`) n'ont pas été refaites : l'essai de Marc sur XAMPP en tient lieu.
+- `assistant-summary.tpl` et les textes `assistant_summary_*` ont été supprimés ; seul `assistant_summary_link` reste (lien « Passer au récapitulatif »).

@@ -28,7 +28,7 @@
 {% if module_enabled == "1" %}<span class="state-enabled">{{ modules_enabled }}</span>{% endif %}
 {% if module_enabled == "0" %}<span class="state-disabled">{{ modules_disabled }}</span>{% endif %}
 </span></p>
-<form action="Admin-config-modules.html" method="post" class="inline-action">
+<form action="Admin-config-modules.html" method="post" class="inline-action" {{ module_toggle_draft }}>
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="{{ module_action }}" />
 <input type="hidden" name="prefix" value="{{ module_prefix }}" />
@@ -41,7 +41,7 @@
 <h2>{{ modules_detail_uninstall_heading }}</h2>
 {% if uninstall_view == "0" %}
 <p>{{ modules_detail_uninstall_help }}</p>
-<form action="Admin-config-modules.html" method="post" class="inline-action">
+<form action="Admin-config-modules.html" method="post" class="inline-action" data-p3-confirm="none">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="uninstall" />
 <input type="hidden" name="prefix" value="{{ module_prefix }}" />

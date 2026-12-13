@@ -15,7 +15,7 @@
     <PublicRouteResolver>routes.php</PublicRouteResolver>
     <PublicSitemap>sitemap.php</PublicSitemap>
 	<SettingsPanels>
-		<Panel id="display" order="110" kind="settings" store="src/AssistantStore.php" page="Admin-articles-menu.html" icon="newspaper">
+		<Panel id="display" order="110" kind="settings" store="src/AssistantStore.php" page="Admin-articles-menu.html" icon="newspaper" draft="articles_action=menu">
 			<Setting name="header_enabled" type="toggle" default="1" />
 			<Setting name="show_articles" type="toggle" default="1" />
 			<Setting name="navigation_mode" type="choice" options="off,category,book" default="book" />

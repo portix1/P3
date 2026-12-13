@@ -95,6 +95,7 @@ $_LANG = array_merge($_LANG, array(
     'articles_menu_navigation_book' => 'Parcourir toute la catégorie principale comme un livre',
     'articles_menu_navigation_help' => 'Le mode livre suit l’ordre des catégories et des articles, mais ne passe jamais dans une autre catégorie principale.',
     'articles_menu_saved' => 'Configuration du menu enregistrée.',
+    'articles_menu_invalid' => 'Les réglages du menu ou de l\'affichage ne sont pas valides.',
     'articles_menu_toggle' => 'Ouvrir ou fermer le sous-menu « %s »',
 
     'articles_categories_help' => 'Les sous-catégories peuvent être imbriquées sur plusieurs niveaux.',

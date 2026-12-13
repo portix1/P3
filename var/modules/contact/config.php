@@ -29,6 +29,8 @@ unset($_SESSION['contact_flash']);
 // Expiration happens on authenticated administration access, without cron.
 $repositories->contact()->purgeTrash((int) $settings['trash_retention_days']);
 $logger = new EventLogger($database->connection());
+$contactSettingsPage = \Portix\Configuration\SettingsPage::open('contact_messages', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
+    $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []);
 
 if (isset($_POST['contact_admin_action'])) {
     try {
@@ -36,21 +38,11 @@ if (isset($_POST['contact_admin_action'])) {
         $action = (string) $_POST['contact_admin_action'];
         if ($action === 'settings') {
             PortixSecurity::requireRole($user, 'admin');
-            $recipientName = trim((string) ($_POST['recipient_name'] ?? ''));
-            $notificationEmail = trim((string) ($_POST['notification_email'] ?? ''));
-            if ($recipientName === '' || mb_strlen($recipientName) > 120
-                || filter_var($notificationEmail, FILTER_VALIDATE_EMAIL) === false) {
+            // 1.5.0 : le réglage est mis en attente ; il s'applique à la validation (récapitulatif et mot de passe).
+            if ($contactSettingsPage->record($_POST) !== []) {
                 throw new RuntimeException($translator->text('contact_invalid_settings'));
             }
-            $settings = [
-                'recipient_name' => $recipientName,
-                'notification_email' => $notificationEmail,
-                'retention_days' => (int) ($settings['retention_days'] ?? 365),
-                'trash_retention_days' => max(1, min(3650, (int) ($_POST['trash_retention_days'] ?? 30))),
-            ];
-            PortixSettings::write('contact', $settings);
-            $logger->audit($user->pseudo(), 'contact.settings', 'contact', [], $requestId);
-            $message = $translator->text('contact_settings_saved');
+            $message = $translator->text('config_pending_saved');
         } elseif ($action === 'reply') {
             $id = filter_var($_POST['conversation_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $reply = trim((string) ($_POST['reply'] ?? ''));
@@ -140,9 +132,10 @@ $template->set('contact_can_configure', $user->isAdmin() ? '1' : '0');
 if ($view === 'settings') {
     PortixSecurity::requireRole($user, 'admin');
     $template->setSlot('main', 'var/modules/contact/templates/settings.tpl');
-    $template->set('contact_recipient_name', (string) $settings['recipient_name']);
-    $template->set('contact_notification_email', (string) $settings['notification_email']);
-    $template->set('contact_retention_days', (string) $settings['trash_retention_days']);
+    $contactShown = $contactSettingsPage->overlay($settings);
+    $template->set('contact_recipient_name', (string) $contactShown['recipient_name']);
+    $template->set('contact_notification_email', (string) $contactShown['notification_email']);
+    $template->set('contact_retention_days', (string) $contactShown['trash_retention_days']);
     return;
 }
 

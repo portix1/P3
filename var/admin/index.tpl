@@ -12,9 +12,10 @@
 <script src="var/editor/portix-editor.js?v={{ asset_version }}&amp;media=4" defer></script>
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/image-field.js?v={{ asset_version }}" defer></script>
+<script src="var/admin/confirm.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=3" defer></script>
 </head>
-<body class="{{ admin_area_class }}" data-portix-media="{{ media_enabled }}" data-media-csrf="{{ csrf_token }}"
+<body class="{{ admin_area_class }}" data-p3-protected="{{ p3_protected }}" data-portix-media="{{ media_enabled }}" data-media-csrf="{{ csrf_token }}"
     data-image-field-upload="{{ image_field_upload }}"
     data-image-field-library="{{ image_field_library }}"
     data-image-field-clear="{{ image_field_clear }}"
@@ -195,7 +196,7 @@
             <p class="nav-heading">{{ ux_management }}</p>
             <ul class="admin-nav">
                 {% for item in ux_nav_management %}
-                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}</a></li>
+                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}{% if item.badge %} <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span><span class="visually-hidden">{{ item.badge_label }}</span>{% endif %}</a></li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -203,7 +204,7 @@
             <p class="nav-heading">{{ ux_configuration }}</p>
             <ul class="admin-nav">
                 {% for item in ux_nav_configuration %}
-                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}</a></li>
+                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}{% if item.badge %} <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span><span class="visually-hidden">{{ item.badge_label }}</span>{% endif %}</a></li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -217,12 +218,20 @@
     </aside>
     {% endif %}
 
+    {% if is_admin == "1" %}
+    <dialog class="confirm-dialog" id="p3-confirm-dialog" aria-labelledby="p3-confirm-title" data-csrf="{{ csrf_token }}">
+        <form method="dialog" class="confirm-dialog-form">
+            <h2 id="p3-confirm-title">{{ confirm_title }}</h2>
+            <p>{{ confirm_intro }}</p>
+            <p role="alert" class="error-box" data-p3-confirm-error hidden></p>
+            <p><label for="p3-confirm-password">{{ confirm_password }}</label><br />
+            <input type="password" id="p3-confirm-password" autocomplete="current-password" required /></p>
+            <p class="confirm-dialog-actions"><button type="submit" value="ok" data-p3-confirm-ok>{{ confirm_ok }}</button> <button type="button" value="cancel" data-p3-confirm-cancel>{{ confirm_cancel }}</button></p>
+        </form>
+    </dialog>
+    {% endif %}
     <main class="admin-content" id="admin-content" tabindex="-1">
-        {% if intervention_banner_on == "1" %}
-        <div class="intervention-banner" role="status"><strong>{{ intervention_banner_banner }}</strong> {{ intervention_minutes }} min
-            <form action="Admin-intervention.html" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="intervention_action" value="close" /><button type="submit">{{ intervention_banner_close }}</button></form>
-        </div>
-        {% endif %}
+{% if pending_banner %}<div class="pending-banner" role="status"><span>{{ pending_banner_text }}</span> <a class="button-link" href="Admin-config-pending.html">{{ pending_banner_link }}</a></div>{% endif %}
         {% if flash_on == "1" %}
         <div class="flash-notice" role="status">{{ flash_message }}</div>
         {% endif %}

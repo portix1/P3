@@ -27,6 +27,15 @@ final class ArticleAdminController
     ) {
     }
 
+    private ?\Portix\Configuration\SettingsPage $settingsPage = null;
+
+    /** 1.5.0 : la page du menu et de l'affichage met ses réglages en attente au lieu de les écrire. */
+    public function usingSettingsPage(\Portix\Configuration\SettingsPage $page): self
+    {
+        $this->settingsPage = $page;
+        return $this;
+    }
+
     /** @param list<string> $arguments */
     public function handle(\Portix\View\Template $template, array $arguments, UserAccount $user): void
     {
@@ -213,30 +222,26 @@ final class ArticleAdminController
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             try {
                 \PortixSecurity::requirePostWithCsrf();
-                $this->articles->saveMenuSettings(
-                    isset($_POST['header_enabled']),
-                    isset($_POST['show_articles']),
-                    is_scalar($_POST['navigation_mode'] ?? null)
-                        ? (string) $_POST['navigation_mode']
-                        : ''
-                );
-                $this->articles->saveDisplaySettings(
-                    isset($_POST['show_author']),
-                    isset($_POST['show_published']),
-                    isset($_POST['show_updated'])
-                );
-                $message = $this->translator->text('articles_menu_saved');
+                if ($this->settingsPage === null || $this->settingsPage->record($_POST) !== []) {
+                    throw new RuntimeException('articles_menu_invalid');
+                }
+                $message = $this->translator->text('config_pending_saved');
             } catch (RuntimeException $error) {
                 if ($error->getMessage() === 'security_access_denied') { http_response_code(403); }
                 $message = $this->translator->exception($error);
             }
         }
         $settings = $this->articles->menuSettings();
+        $display = $this->articles->displaySettings();
+        if ($this->settingsPage !== null) {
+            $shown = $this->settingsPage->overlay($settings + $display);
+            $settings = array_intersect_key($shown, $settings) + $settings;
+            $display = array_intersect_key($shown, $display) + $display;
+        }
         $template->setSlot('main', './var/modules/articles/templates/admin-menu.tpl');
         $template->set('articles_menu_message', $message);
         $template->set('articles_menu_header_checked', $settings['header_enabled'] ? 'checked' : '');
         $template->set('articles_menu_articles_checked', $settings['show_articles'] ? 'checked' : '');
-        $display = $this->articles->displaySettings();
         foreach (['show_author', 'show_published', 'show_updated'] as $key) {
             $template->set('articles_display_' . $key . '_checked', $display[$key] ? 'checked' : '');
         }

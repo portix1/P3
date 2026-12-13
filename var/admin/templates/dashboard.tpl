@@ -17,6 +17,12 @@
 <p><a href="Admin-articles.html?state=pending">{{ dashboard_review_action }}</a></p>
 </div>
 {% endif %}
+{% if home_unread_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_unread_message }}</p>
+<p><a href="Admin-contact.html">{{ home_unread_action }}</a></p>
+</div>
+{% endif %}
 {% if home_fix_visible == "1" %}
 <div class="dashboard-review-notice">
 <p>{{ home_fix_message }}</p>
@@ -34,13 +40,13 @@
 </section>
 {% endif %}
 <nav class="management-grid home-tasks" aria-label="{{ home_question }}">
-{% for task in home_tasks %}<a class="management-card {{ task.color }}" href="{{ task.url }}" data-admin-icon="{{ task.icon }}"><strong>{{ task.label }}</strong>{% if task.help %}<span>{{ task.help }}</span>{% endif %}</a>{% endfor %}
+{% for task in home_tasks %}<a class="management-card {{ task.color }}" href="{{ task.url }}" data-admin-icon="{{ task.icon }}"><strong>{{ task.label }}{% if task.badge %} <span class="nav-badge" aria-hidden="true">{{ task.badge }}</span><span class="visually-hidden">{{ task.badge_label }}</span>{% endif %}</strong>{% if task.help %}<span>{{ task.help }}</span>{% endif %}</a>{% endfor %}
 </nav>
 {% if home_has_more_tasks == "1" %}
 <details class="home-more-tasks">
 <summary>{{ home_more_tasks }}</summary>
 <nav class="management-grid" aria-label="{{ home_more_tasks }}">
-{% for task in home_extra_tasks %}<a class="management-card {{ task.color }}" href="{{ task.url }}" data-admin-icon="{{ task.icon }}"><strong>{{ task.label }}</strong>{% if task.help %}<span>{{ task.help }}</span>{% endif %}</a>{% endfor %}
+{% for task in home_extra_tasks %}<a class="management-card {{ task.color }}" href="{{ task.url }}" data-admin-icon="{{ task.icon }}"><strong>{{ task.label }}{% if task.badge %} <span class="nav-badge" aria-hidden="true">{{ task.badge }}</span><span class="visually-hidden">{{ task.badge_label }}</span>{% endif %}</strong>{% if task.help %}<span>{{ task.help }}</span>{% endif %}</a>{% endfor %}
 </nav>
 </details>
 {% endif %}

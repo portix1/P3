@@ -110,6 +110,17 @@ try {
         return $response[0] === 303 && $locationOf($response) === 'Admin-intervention.html?retour=' . rawurlencode($returnTo);
     };
 
+    /** Confirme le mot de passe en arrière-plan, comme var/admin/confirm.js : [code, réponse décodée]. */
+    $confirm = static function (string $action, string $password, array &$auth) use ($request, $tokenOf): array {
+        $page = $request('/Admin.html', 'GET', '', $auth);
+        $answer = $request('/Admin-confirm.html', 'POST', http_build_query(['csrf_token' => $tokenOf($page[1]), 'confirm_action' => $action, 'pass' => $password]), $auth);
+        return [$answer[0], (array) json_decode($answer[1], true)];
+    };
+    /** Valide tous les réglages en attente (récapitulatif commun). */
+    $applyAll = static function (array &$auth) use ($confirm, $post, $good): array {
+        [, $token] = $confirm('settings.apply', $good, $auth);
+        return $post('/Admin-config-pending.html', ['pending_action' => 'apply', 'p3_confirm' => (string) ($token['token'] ?? '')], $auth);
+    };
     $conf = static fn (string $key): string => (string) Portix\Configuration\SiteConfiguration::load($fixture)->get($key, '');
     $contactFile = $fixture . '/var/sys/contact.json';
     $contactValue = static function (string $key) use ($contactFile): string {
@@ -119,10 +130,10 @@ try {
     $location = static fn (array $r): string => $locationOf($r);
     $auth = $signIn('alice');
 
-    // 1. Accessible sans le mode intervention.
+    // 1. Accessible librement.
     $page = $request('/Admin-assistant.html', 'GET', '', $auth);
     $check($page[0] === 200 && str_contains($page[1], 'Admin-assistant-identity.html') && str_contains($page[1], 'Admin-assistant-contact_messages.html'), 'sommaire accessible sans le mode, panneaux du moteur et des modules');
-    $check(!str_contains($page[1], 'intervention-banner'), 'pas de bandeau : le mode n’est pas ouvert');
+    $check(!str_contains($page[1], 'intervention-banner'), 'plus de bandeau du mode intervention');
     $screen = $request('/Admin-assistant-identity.html', 'GET', '', $auth);
     $check($screen[0] === 200 && str_contains($screen[1], 'Titre initial') && str_contains($screen[1], 'setting-teaching'), 'écran prérempli, texte pédagogique présent');
     $check($request('/Admin-assistant-inconnu.html', 'GET', '', $auth)[0] === 404, 'panneau inconnu : 404');
@@ -137,48 +148,51 @@ try {
     $check($conf('title') === 'Titre initial' && $contactValue('notification_email') !== 'alerte@example.test', 'rien n’est écrit avant le récapitulatif');
 
     // 3. Récapitulatif : exactement ce qui change.
-    $summary = $request('/Admin-assistant-summary.html', 'GET', '', $auth);
+    $summary = $request('/Admin-config-pending.html', 'GET', '', $auth);
     $check($summary[0] === 200 && str_contains($summary[1], 'Nouveau titre') && str_contains($summary[1], 'alerte@example.test') && str_contains($summary[1], '45'), 'récapitulatif : changements annoncés');
     $check(!str_contains($summary[1], '— Page par défaut'), 'récapitulatif : pas de ligne pour une valeur inchangée');
 
     // 4. Le mot de passe se tape dans le récapitulatif ; absent ou faux : rien n'est écrit, on reste sur place.
-    $check(str_contains($summary[1], 'name="pass"'), 'récapitulatif : champ mot de passe sur l’écran même');
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
-    $check($answer[0] === 200 && str_contains($answer[1], 'Nouveau titre') && str_contains($answer[1], 'Tapez votre mot de passe'), 'sans mot de passe : invitation à le taper, réponses gardées');
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => 'faux'], $auth);
-    $check($answer[0] === 200 && $conf('title') === 'Titre initial', 'mauvais mot de passe : rien d’écrit');
-    $check($db_count('intervention.failed') === 1, 'journal : l’échec est consigné (pas l’oubli)');
+    $check(str_contains($summary[1], 'data-p3-confirm="settings.apply"'), 'récapitulatif : validation avec la fenêtre de mot de passe');
+    $check($request('/Admin-assistant-summary.html', 'GET', '', $auth)[0] === 303, 'l’ancien récapitulatif de l’assistant renvoie au récapitulatif commun');
+    $answer = $post('/Admin-config-pending.html', ['pending_action' => 'apply'], $auth);
+    $check($answer[0] === 403 && str_contains($answer[1], 'exige votre mot de passe') && $conf('title') === 'Titre initial', 'sans mot de passe : refusé, réponses gardées');
+    [$badCode] = $confirm('settings.apply', 'faux', $auth);
+    $answer = $post('/Admin-config-pending.html', ['pending_action' => 'apply', 'p3_confirm_password' => 'faux'], $auth);
+    $check($answer[0] === 403 && $conf('title') === 'Titre initial', 'mauvais mot de passe : rien d’écrit');
+    $check($db_count('confirm.failed') === 1, 'journal : l’échec est consigné (pas l’oubli)');
     $pdo->exec('DELETE FROM rate_limits');
 
     // 5. Bon mot de passe : un seul clic, exactement les réglages annoncés, journal sans valeurs.
     $before = $conf('site_description');
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply', 'pass' => $good], $auth);
-    $check($db_count('intervention.open') === 1, 'mode intervention ouvert par le récapitulatif');
-    $check($answer[0] === 303 && str_contains($location($answer), 'fin=ok'), 'enregistrement accepté avec le mode');
+    $answer = $applyAll($auth);
+    $check($answer[0] === 200 && $conf('title') === 'Nouveau titre', 'enregistrement accepté avec le mot de passe');
     $check($conf('title') === 'Nouveau titre' && $conf('site_description') === $before, 'réglage annoncé écrit, les autres intacts');
     $check($contactValue('notification_email') === 'alerte@example.test' && $contactValue('trash_retention_days') === '45', 'réglages du module écrits');
-    $check($db_count('config_wizard.applied') === 1, 'journal : un enregistrement');
-    $log = (string) $pdo->query("SELECT context_json FROM audit_logs WHERE action = 'config_wizard.applied'")->fetchColumn();
+    $check($db_count('config.pending.applied') === 1, 'journal : un enregistrement');
+    $log = (string) $pdo->query("SELECT context_json FROM audit_logs WHERE action = 'config.pending.applied'")->fetchColumn();
     $check(!str_contains($log, 'Nouveau titre') && !str_contains($log, 'alerte@example.test'), 'journal : pas de valeurs saisies');
-    $check(str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'class="assistant-changes"') === false, 'réponses effacées après l’enregistrement');
+    $check(str_contains($request('/Admin-config-pending.html', 'GET', '', $auth)[1], 'Aucun réglage en attente'), 'réponses effacées après l’enregistrement');
 
     // 6. Un seul réglage : seul celui-là change.
     $post('/Admin-assistant-identity.html', ['site_description' => 'Une seule ligne'], $auth);
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $answer = $applyAll($auth);
     $check($conf('site_description') === 'Une seule ligne' && $conf('title') === 'Nouveau titre', 'écran seul : seul son réglage change');
 
     // 7. Abandon et session perdue : rien de modifié.
     $post('/Admin-assistant-identity.html', ['conftitle' => 'Abandonné'], $auth);
-    $post('/Admin-assistant-summary.html', ['assistant_action' => 'cancel'], $auth);
+    $post('/Admin-config-pending.html', ['pending_action' => 'discard'], $auth);
     $check($conf('title') === 'Nouveau titre', 'abandon : rien de modifié');
     $auth2 = $signIn('alice');
     $post('/Admin-assistant-identity.html', ['conftitle' => 'Perdu'], $auth2);
     $auth3 = $signIn('alice');
-    $check($conf('title') === 'Nouveau titre' && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth3)[1], 'Perdu') && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth3)[1], 'class="assistant-changes"'), 'session perdue : les réglages enregistrés restent, les réponses non validées disparaissent');
+    $check($conf('title') === 'Nouveau titre' && str_contains($request('/Admin-config-pending.html', 'GET', '', $auth3)[1], 'Perdu'), 'session perdue : les réglages enregistrés restent, les réponses non validées restent en attente pour la prochaine connexion');
+
+    $post('/Admin-config-pending.html', ['pending_action' => 'discard'], $auth);
 
     // 8. Sans jeton de sécurité : refusé ; autre rôle : refusé.
     $answer = $request('/Admin-assistant-identity.html', 'POST', http_build_query(['conftitle' => 'Pirate']), $auth);
-    $check($answer[0] !== 303 && !str_contains($request('/Admin-assistant-summary.html', 'GET', '', $auth)[1], 'Pirate'), 'sans jeton : réponse refusée');
+    $check($answer[0] !== 303 && !str_contains($request('/Admin-config-pending.html', 'GET', '', $auth)[1], 'Pirate'), 'sans jeton : réponse refusée');
 
     // 9. Tout se règle sans quitter l'assistant : modules, accueil, partage, personnes, santé, mises à jour.
     $home = $request('/Admin-assistant.html', 'GET', '', $auth)[1];
@@ -207,10 +221,10 @@ try {
     $check($answer[0] === 200 && str_contains($answer[1], 'field-error'), 'personnes : adresse déjà utilisée refusée');
     $answer = $post('/Admin-assistant-users.html', ['invite_first_name' => 'Eve', 'invite_email' => 'eve@example.test', 'invite_role' => 'autonomous'], $auth);
     $check($answer[0] === 303, 'personnes : invitation gardée');
-    $summary = $request('/Admin-assistant-summary.html', 'GET', '', $auth)[1];
-    $check(str_contains($summary, 'eve@example.test') && str_contains($summary, 'Rédacteur autonome') && str_contains($summary, 'Bluesky, Courriel'), 'récapitulatif : invitation et réseaux en clair');
-    $answer = $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
-    $check($answer[0] === 303, 'enregistrement du parcours complet');
+    $summary = $request('/Admin-config-pending.html', 'GET', '', $auth)[1];
+    $check(str_contains($summary, 'eve@example.test') && str_contains($summary, 'Rédacteur autonome') && str_contains($summary, 'Bluesky, Courriel'), 'récapitulatif : invitation et réseaux en clair ' . json_encode([str_contains($summary, 'eve@example.test'), str_contains($summary, 'Rédacteur autonome'), str_contains($summary, 'Bluesky, Courriel'), preg_match_all('~<td[^>]*>([^<]*)</td>~', $summary, $tdm) ? array_slice($tdm[1], 0, 40) : []], JSON_UNESCAPED_UNICODE));
+    $answer = $applyAll($auth);
+    $check($answer[0] === 200 && str_contains($answer[1], 'appliqué'), 'enregistrement du parcours complet');
     $check($pdo->query("SELECT enabled FROM modules WHERE prefix = 'share'")->fetchColumn() == 1, 'module activé au récapitulatif');
     $shareStored = $pdo->query("SELECT setting_value FROM share_settings WHERE setting_key = 'networks'")->fetchColumn();
     $check($shareStored === '["email","bluesky"]', 'partage : réseaux enregistrés, ordre existant gardé puis ajouts (' . $shareStored . ')');
@@ -229,7 +243,7 @@ try {
     $check($articles[0] === 200 && str_contains($articles[1], 'name="navigation_mode"') && str_contains($articles[1], 'name="show_author"'), 'articles : affichage réglé dans l’assistant');
     $answer = $post('/Admin-assistant-articles_display.html', ['header_enabled' => '1', 'show_articles' => '0', 'navigation_mode' => 'category', 'show_author' => '0', 'show_published' => '1', 'show_updated' => '1'], $auth);
     $check($answer[0] === 303, 'articles : réponse gardée');
-    $post('/Admin-assistant-summary.html', ['assistant_action' => 'apply'], $auth);
+    $applyAll($auth);
     $articleSettings = $pdo->query("SELECT setting_key, setting_value FROM article_settings")->fetchAll(PDO::FETCH_KEY_PAIR);
     $check(($articleSettings['navigation_mode'] ?? '') === 'category' && ($articleSettings['show_author'] ?? '') === '0' && ($articleSettings['show_articles'] ?? '') === '0', 'articles : affichage enregistré au récapitulatif');
     $sheet = $request('/Admin-assistant-handover.html', 'GET', '', $auth);
@@ -253,5 +267,5 @@ try {
     };
     $remove($fixture);
 }
-if ($status === 0) { echo "Assistant de configuration : sommaire, écrans préremplis, rien d’écrit avant le récapitulatif, mode intervention seulement à l’enregistrement, réglages annoncés uniquement, journal OK.\n"; }
+if ($status === 0) { echo "Assistant de configuration : sommaire, écrans préremplis, rien d’écrit avant le récapitulatif, mot de passe seulement à l’enregistrement, réglages annoncés uniquement, journal OK.\n"; }
 exit($status);

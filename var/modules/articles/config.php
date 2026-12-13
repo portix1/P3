@@ -48,4 +48,5 @@ foreach ($modules as $currentModule) {
     $translator,
     array_values(array_unique($reservedArticleSlugs)),
     $repositories->contentSafety()
-))->handle($template, $argument, $user);
+))->usingSettingsPage(\Portix\Configuration\SettingsPage::open('articles_display', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
+    $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []))->handle($template, $argument, $user);

@@ -256,7 +256,7 @@ final class UserAdminController
                     throw new RuntimeException('users_self_admin');
                 }
                 if ($account->isAdmin() && !(bool) $draft['is_admin']) {
-                    \PortixSecurity::requireIntervention($actor, 'Admin-users-edit-' . rawurlencode($pseudo) . '.html');
+                    \PortixSecurity::requireConfirmation($actor, 'user.role');
                 }
                 $this->assertEmailFree((string) $draft['email'], $pseudo);
                 $this->users->updateAccount(
@@ -300,7 +300,7 @@ final class UserAdminController
                 throw new RuntimeException('users_self_admin');
             }
             if ($becomesAdmin !== $account->isAdmin()) {
-                \PortixSecurity::requireIntervention($actor, $back);
+                \PortixSecurity::requireConfirmation($actor, 'user.role');
             }
             $this->users->updateAccount($pseudo, $account->lastName(), $account->firstName(), $account->email(), $becomesAdmin, true);
             $this->users->saveArticlePermissions($pseudo, (array) json_decode((string) $values['article_permissions'], true));
@@ -387,7 +387,7 @@ final class UserAdminController
     {
         try {
             \PortixSecurity::requirePostWithCsrf();
-            \PortixSecurity::requireIntervention($actor, 'Admin-users.html');
+            \PortixSecurity::requireConfirmation($actor, 'user.delete');
             $pseudo = $this->pseudoFromRoute($arguments);
             if ($pseudo === $actor->pseudo()) {
                 throw new RuntimeException('users_self_delete');

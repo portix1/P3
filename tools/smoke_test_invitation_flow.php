@@ -94,10 +94,10 @@ try {
     // 1.4.4 (X2) : la colonne affichait « Jamais » pour tout le monde ; alice vient de se connecter.
     $check(!str_contains($list[1], 'Jamais'), 'dernière visite affichée pour une personne déjà connectée');
 
-    // Inviting an administrator demands the intervention mode.
+    // Inviting an administrator demands the password (1.5.0).
     $denied = $invite(['first_name' => 'Zoé', 'email' => 'zoe@example.test', 'role' => 'admin']);
-    $check(str_contains(implode("\n", $denied[2]), 'Admin-intervention.html'), 'inviter un administrateur exige le mode intervention');
-    $check((int) $pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email='zoe@example.test'")->fetchColumn() === 0, 'aucune invitation administrateur sans intervention');
+    $check(str_contains($denied[1], 'exige votre mot de passe'), 'inviter un administrateur exige le mot de passe');
+    $check((int) $pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email='zoe@example.test'")->fetchColumn() === 0, 'aucune invitation administrateur sans mot de passe');
 
     // Public page: bad token, then good token.
     $pdo->exec('DELETE FROM rate_limits');
@@ -145,11 +145,9 @@ try {
     $post2('revoke', $id);
     $check((int) $pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email='cy@example.test' AND revoked_at IS NULL")->fetchColumn() === 0, 'annulation prise en compte');
 
-    // Intervention: administrator invitation accepted afterwards.
-    require __DIR__ . '/fixtures/open_intervention.php';
-    p3OpenIntervention($request, $auth, $good);
-    $invite(['first_name' => 'Zoé', 'email' => 'zoe@example.test', 'role' => 'admin']);
-    $check((int) $pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email='zoe@example.test' AND role='admin'")->fetchColumn() === 1, 'invitation administrateur avec intervention');
+    // Administrator invitation accepted with the password.
+    $invite(['first_name' => 'Zoé', 'email' => 'zoe@example.test', 'role' => 'admin', 'p3_confirm_password' => $good]);
+    $check((int) $pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email='zoe@example.test' AND role='admin'")->fetchColumn() === 1, 'invitation administrateur avec mot de passe');
 
     // Person sheet: role cards, reset link shown once, role change.
     $sheet = $request('/Admin-users-edit-bea.html', 'GET', '', $auth);
@@ -179,5 +177,5 @@ try {
     };
     $remove($fixture);
 }
-if ($status === 0) { echo "Parcours d’invitation : envoi, lien unique affiché une fois, acceptation, connexion automatique, renvoi, annulation, intervention pour administrateur OK.\n"; }
+if ($status === 0) { echo "Parcours d’invitation : envoi, lien unique affiché une fois, acceptation, connexion automatique, renvoi, annulation, mot de passe pour administrateur OK.\n"; }
 exit($status);

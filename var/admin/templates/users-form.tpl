@@ -19,7 +19,7 @@
 <section class="admin-section user-role-section" aria-labelledby="role-title">
     <h2 id="role-title">{{ users_role_title }}</h2>
     <p>{{ users_role_current }} <strong>{{ users_current_role_name }}</strong>. {{ users_role_replace_warning }}</p>
-    <form method="post" action="{{ users_role_action }}" class="role-cards">
+    <form method="post" action="{{ users_role_action }}" class="role-cards" data-p3-confirm="user.role">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <label class="role-option"><input type="radio" name="role" value="redactor" {% if role_checked_redactor == "1" %}checked{% endif %} /><span><strong>{{ role_label_redactor }}</strong><small>{{ role_help_redactor }}</small></span></label>
         <label class="role-option"><input type="radio" name="role" value="autonomous" {% if role_checked_autonomous == "1" %}checked{% endif %} /><span><strong>{{ role_label_autonomous }}</strong><small>{{ role_help_autonomous }}</small></span></label>
@@ -29,7 +29,7 @@
 </section>
 {% endif %}
 
-<form method="post" action="{{ users_form_action }}" class="user-account-form">
+<form method="post" action="{{ users_form_action }}" class="user-account-form" data-p3-confirm="user.role" {% if users_admin_checked == "1" %}data-p3-confirm-if="!is_admin"{% endif %}>
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
     <section class="admin-section user-form-section">
         <div class="section-heading-row">
@@ -184,7 +184,7 @@
 <section class="admin-section danger-zone user-danger-zone">
     <h2>{{ users_delete_title }}</h2>
     <p>{{ users_delete_warning }}</p>
-    <form method="post" action="{{ users_delete_action }}" data-confirm-delete data-confirm-title="{{ users_pseudo_value }}" data-confirm-prefix="{{ users_delete_prefix }}" data-confirm-suffix="{{ users_delete_suffix }}">
+    <form method="post" action="{{ users_delete_action }}" data-p3-confirm="user.delete" data-confirm-delete data-confirm-title="{{ users_pseudo_value }}" data-confirm-prefix="{{ users_delete_prefix }}" data-confirm-suffix="{{ users_delete_suffix }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <button type="submit" class="button-danger">{{ users_delete_account }}</button>
     </form>

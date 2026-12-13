@@ -43,7 +43,8 @@ try {
     $sameName->configureHomePage('Test');
     homeCheck($sameName->documentTitle() === 'Test', 'pas de répétition du nom du site');
 
-    $user = new class { public function isAdmin(): bool { return true; } };
+    require_once $root . '/tools/fixtures/pending_harness.php';
+    [$database, $user] = p3PendingHarness('');
 
     // Exercise the dedicated SEO settings page, including writes and errors.
     $tmp = sys_get_temp_dir() . '/p3-home-config-' . bin2hex(random_bytes(6));
@@ -70,6 +71,7 @@ try {
         if ($case === 'clear') { $_POST += ['seo_home_title' => '', 'seo_home_description' => '']; }
         $before = file_get_contents($tmp . '/var/sys/config.json');
         require $root . '/includes/config.php';
+        p3FlushPending($database, $configuration, $root);
         $saved = SiteConfiguration::load($tmp);
         $html = $template->render();
         homeCheck(str_contains($html, 'name="seo_home_title"') && str_contains($html, 'name="seo_home_description"'), 'champs du formulaire');

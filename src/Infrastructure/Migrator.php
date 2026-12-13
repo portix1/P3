@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 17;
+    private const VERSION = 18;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -55,6 +55,7 @@ final class Migrator
             $this->createMigrationTable($pdo);
             $this->createCurrentSchema($pdo);
             $this->createEventLogSchema($pdo);
+            $this->createPendingSettingsSchema($pdo);
             $this->recordVersion($pdo, self::VERSION);
             return;
         }
@@ -84,9 +85,28 @@ final class Migrator
                 // Guides intégrés restés tels que livrés : textes mis à jour (P3 1.4.3).
                 case 16:
                 case 17: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 17 : guide d'administration (P3 1.4.4)
+                // 18 (P3 1.5.0) : réglages pré-enregistrés ; les guides ne parlent plus du mode intervention.
+                case 18: $this->createPendingSettingsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
             }
             $this->recordVersion($pdo, $next);
         }
+    }
+
+    /** Modifications de la Configuration en attente de validation, par administrateur (P3 1.5.0). */
+    private function createPendingSettingsSchema(PDO $pdo): void
+    {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS config_pending (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account TEXT NOT NULL,
+            panel TEXT NOT NULL,
+            setting_name TEXT NOT NULL,
+            value TEXT NOT NULL,
+            base_value TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (account, panel, setting_name)
+        )');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS config_pending_account ON config_pending (account)');
     }
 
     private function addArticleReviewNote(PDO $pdo): void

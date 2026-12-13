@@ -21,6 +21,9 @@ final class Translator
     public function exception(Throwable $error): string
     {
         $message = $error->getMessage();
+        if (str_starts_with($message, 'confirmation_wait:')) {
+            return $this->text('login_wait_prefix') . (int) substr($message, 18) . $this->text('login_wait_suffix');
+        }
         if (isset($this->messages[$message]) && is_scalar($this->messages[$message])) {
             return (string) $this->messages[$message];
         }
