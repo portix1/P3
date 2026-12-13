@@ -90,11 +90,12 @@ $server = proc_open([PHP_BINARY, '-d', 'display_errors=1', '-d', 'error_reportin
     [['pipe', 'r'], ['file', $site . '/server.log', 'w'], ['file', $site . '/server.log', 'a']], $pipes, $site);
 register_shutdown_function(static function () use (&$server) { if (is_resource($server)) { proc_terminate($server); } });
 
-$request = static function (string $path, string $method = 'GET', array $fields = [], string $cookie = '', array $extra = []) use ($base): array {
+$request = static function (string $path, string $method = 'GET', array $fields = [], string $cookie = '', array $extra = []) use ($base, $password): array {
     $headers = ['Accept: text/html'];
     if ($cookie !== '') { $headers[] = 'Cookie: ' . $cookie; }
     $body = '';
-    if ($method === 'POST') { $headers[] = 'Content-Type: application/x-www-form-urlencoded'; $body = http_build_query($fields); }
+    // 1.5.0 : tout envoi vers la Configuration demande le mot de passe ; la recette l'ajoute comme le ferait un script.
+    if ($method === 'POST') { $headers[] = 'Content-Type: application/x-www-form-urlencoded'; $body = http_build_query($fields + ['p3_confirm_password' => $password]); }
     $ctx = stream_context_create(['http' => ['method' => $method, 'header' => implode("\r\n", array_merge($headers, $extra)), 'content' => $body, 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 30]]);
     for ($i = 0; $i < 3; $i++) {
         $t0 = microtime(true);
@@ -120,12 +121,6 @@ $login = static function (string $pseudo) use ($request, $tokenOf, $password, $d
     $r = $request('login.html', 'POST', ['pseudo' => $pseudo, 'pass' => $password, 'csrf_token' => $tokenOf($page['html'])], $cookie);
     if ($r['code'] !== 302) { throw new RuntimeException("connexion impossible pour $pseudo ({$r['code']})"); }
     return $r['cookie'] ?: $cookie;
-};
-$openIntervention = static function (string &$cookie) use ($request, $tokenOf, $password): void {
-    $gate = $request('Admin-intervention.html', 'GET', [], $cookie);
-    $r = $request('Admin-intervention.html', 'POST', ['csrf_token' => $tokenOf($gate['html']), 'intervention_action' => 'open', 'pass' => $password, 'retour' => 'Admin.html'], $cookie);
-    if ($r['cookie'] !== '') { $cookie = $r['cookie']; }
-    if ($r['code'] !== 303) { throw new RuntimeException('ouverture du mode intervention impossible (' . $r['code'] . ')'); }
 };
 $dom = static function (string $html): DOMXPath { $d = new DOMDocument(); @$d->loadHTML('<?xml encoding="utf-8"?>' . $html); return new DOMXPath($d); };
 $text = static fn (?DOMNode $n): string => $n === null ? '' : trim(preg_replace('/\s+/u', ' ', $n->textContent));
@@ -255,9 +250,7 @@ $crawl = static function (string $role, string $cookie, int $limit) use ($reques
 
 $snap0 = $snapshot();
 $adminCookie = $login($adminPseudo);
-// Règle du mode intervention : sans le mode, chaque page de Configuration renvoie au mode, et rien d'autre.
-$noIntervention = $crawl('admin-sans-mode', $adminCookie, 400);
-$openIntervention($adminCookie);
+// Règle de la 1.5.0 : consulter est libre, aucune page ne renvoie vers un mode intervention (il n'existe plus).
 $admin = $crawl('admin', $adminCookie, 500);
 $snapAfterGet = $snapshot();
 foreach ($diff($snap0, $snapAfterGet) as $k => $c) { $add('important', 'donnée modifiée par une simple visite', $k, json_encode($c, JSON_UNESCAPED_UNICODE)); }
@@ -278,15 +271,10 @@ foreach ($admin['pages'] as $u => $p) {
     }
 }
 
-// Mode intervention : comparaison avec la règle de l'inventaire
-$modules = (new PDO('sqlite:' . $dbFile))->query('SELECT * FROM modules')->fetchAll(PDO::FETCH_ASSOC);
-foreach ($noIntervention['pages'] as $u => $p) {
-    $args = explode('-', preg_replace('/(\.html)?(\?.*)?$/', '', $u));
-    if ($args[0] !== 'Admin') { continue; }
-    $sections = Portix\Navigation\AdminNavigation::sections($site, $modules, true, true, $args, $translator);
-    $expected = Portix\Navigation\AdminNavigation::requiresIntervention($sections['configuration'], $args, 'GET');
-    $got = $p['code'] === 303 && str_contains($p['location'], 'Admin-intervention.html');
-    if ($expected !== $got) { $add('important', 'mode intervention', "admin-sans-mode $u", $expected ? 'devrait demander le mode intervention, ne le fait pas (code ' . $p['code'] . ')' : 'demande le mode intervention sans raison'); }
+// Consultation libre : aucune page de l'administration ne renvoie vers l'ancien mode intervention.
+foreach ($admin['pages'] as $u => $p) {
+    if ($p['code'] === 303 && str_contains((string) $p['location'], 'intervention')) { $add('important', 'consultation', "admin $u", 'renvoie encore vers le mode intervention'); }
+    if (in_array($p['code'], [401, 403], true) && str_starts_with($u, 'Admin-')) { $add('important', 'consultation', "admin $u", 'page refusée à l’administrateur (code ' . $p['code'] . ')'); }
 }
 
 // ---------- 2. formulaires : enregistrer sans rien changer ----------
@@ -357,7 +345,6 @@ foreach ($admin['pages'] as $u => $p) {
         if ($defaults !== []) { $add('info', 'valeurs par défaut écrites au premier enregistrement', $label, implode(', ', $defaults)); }
         $restore();
         $adminCookie = $login($adminPseudo);
-        $openIntervention($adminCookie);
     }
 }
 
@@ -421,7 +408,7 @@ foreach ($prefixes as $prefix) {
 }
 
 file_put_contents($reportFile, json_encode(['findings' => $findings, 'pages' => array_map(static fn ($p) => array_intersect_key($p, array_flip(['code', 'location', 'h1', 'title', 'ms'])), $admin['pages']),
-    'skipped_get' => $admin['skipped'], 'forms_tried' => $formsTried, 'forms_skipped' => $formsSkipped, 'no_intervention' => array_map(static fn ($p) => $p['code'] . ' ' . $p['location'], $noIntervention['pages'])], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    'skipped_get' => $admin['skipped'], 'forms_tried' => $formsTried, 'forms_skipped' => $formsSkipped], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 echo 'Pages administrateur : ' . count($admin['pages']) . ' ; formulaires essayés : ' . $formsTried . ' ; ignorés : ' . count($formsSkipped) . ' ; constats : ' . count($findings) . "\n";
 proc_terminate($server);
 echo 'Copie de travail : ' . $site . "\n";

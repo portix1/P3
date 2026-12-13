@@ -16,7 +16,7 @@ $_LANG += [
 'home_descendants'=>'Inclure les sous-catégories visibles','home_weighted'=>'Tenir compte des vues récentes des articles',
 'home_save'=>'Enregistrer','home_delete'=>'Supprimer cette zone','home_delete_confirm'=>'Je confirme la suppression de cette zone',
 'home_delete_forever'=>'Supprimer définitivement',
-'home_new'=>'Nouvelle zone','home_add'=>'Ajouter une zone','home_back'=>'Retour à la composition','home_preview'=>'Voir l’accueil','home_days'=>'Période des vues (7 à 90 jours)',
+'home_see_results'=>'Voir les résultats de l’accueil','home_compose'=>'Composer l’accueil','home_new'=>'Nouvelle zone','home_add'=>'Ajouter une zone','home_back'=>'Retour à la composition','home_preview'=>'Voir l’accueil','home_days'=>'Période des vues (7 à 90 jours)',
 'home_exploration'=>'Part de hasard uniforme (20 à 100 %)', 'home_refresh'=>'Renouvellement (5 à 1 440 minutes)',
 'home_tracking'=>'Mesurer les affichages visibles et les clics des articles',
 'home_settings_help'=>'Le tirage des produits affiliés reste uniforme. Sans statistiques actives, les articles sont tirés au hasard. La mesure complémentaire exige le module Statistiques actif et sa collecte activée. Les exclusions du personnel connecté, de DNT et des robots reconnus sont conservées.',

@@ -81,8 +81,8 @@ try {
     $auth=['Content-Type: application/x-www-form-urlencoded','Cookie: '.($cookie[1]??'')];
     $logged=$request('/login.html','POST',http_build_query(['pseudo'=>'admin','pass'=>'test-home-password','csrf_token'=>$token[1]??'']),$auth);
     if (preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi',implode("\n",$logged[2]),$cookie)) { $auth[1]='Cookie: '.$cookie[1]; }
-    require __DIR__.'/fixtures/open_intervention.php';
-    p3OpenIntervention($request,$auth,'test-home-password');
+    require __DIR__.'/fixtures/confirm_password.php';
+    $passwordedRequest=p3PasswordedRequest($request,'test-home-password');
     $categoryId = $repos->downloads()->createCategory('Guides', 'guides', '');
     $downloadSource = $fixture . '/tmp/download-fixture.pdf';
     file_put_contents($downloadSource, "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n");
@@ -132,11 +132,11 @@ try {
         $zip->close();return (string)file_get_contents($file);
     };
     $homeVersion=trim((string)file_get_contents($source.'/var/modules/home/MODULE-VERSION'));
-    $upload=static function(string $bytes,string $csrf)use($request,$auth,$homeVersion):array {
+    $upload=static function(string $bytes,string $csrf)use($passwordedRequest,$auth,$homeVersion):array {
         $boundary='p3'.bin2hex(random_bytes(12));$body='';
         foreach (['module_action'=>'upload','csrf_token'=>$csrf] as $key=>$value) { $body.='--'.$boundary."\r\nContent-Disposition: form-data; name=\"".$key."\"\r\n\r\n".$value."\r\n"; }
         $body.='--'.$boundary."\r\nContent-Disposition: form-data; name=\"userfile\"; filename=\"P3-Accueil-".$homeVersion.".zip\"\r\nContent-Type: application/zip\r\n\r\n".$bytes."\r\n--".$boundary."--\r\n";
-        return $request('/Admin-config-modules.html','POST',$body,['Content-Type: multipart/form-data; boundary='.$boundary,$auth[1]]);
+        return $passwordedRequest('/Admin-config-modules.html','POST',$body,['Content-Type: multipart/form-data; boundary='.$boundary,$auth[1]]);
     };
     $archive=$makeZip('home-install.zip');
     $installed=$upload($archive,$token[1]??'');
@@ -184,6 +184,8 @@ try {
     $reviewId = (int) $reviewArticle['id'];
     $reviewChange = $db->connection()->prepare("UPDATE articles SET status = ? WHERE id = ?");
     $reviewChange->execute(['pending', $reviewId]);
+    // 1.5.0 (G4) : un message non lu apparaît dans « À faire » et sur l'entrée « Messages reçus », pour l'administrateur seulement.
+    (new Portix\Repository\ContactRepository($db->connection()))->createConversation('Visiteur','visiteur@example.test','Question','Bonjour');
     foreach (['admin','editor'] as $actor) {
         $login=$request('/login.html');
         preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi',implode("\n",$login[2]),$cookie);
@@ -193,6 +195,8 @@ try {
         if (preg_match('/^Set-Cookie: (P3SID[a-f0-9]{24}=[^;]+)/mi',implode("\n",$logged[2]),$cookie)) { $headers[1]='Cookie: '.$cookie[1]; }
         $dashboard = $request('/Admin.html', 'GET', '', $headers);
         $check($dashboard[0] === 200, 'Dashboard available to authenticated staff');
+        $check(str_contains($dashboard[1], '1 message non lu')===($actor==='admin'), 'Only administrators see unread messages on the dashboard');
+        $check(str_contains($dashboard[1], 'class="nav-badge"')===($actor==='admin'), 'Only administrators see the unread badge');
         $reviewLink = 'href="Admin-articles.html?state=pending"';
         if ($actor === 'admin') {
             $check(str_contains($dashboard[1], $reviewLink), 'Administrator sees review link from dashboard');
@@ -202,12 +206,9 @@ try {
         }
         $configArea=$request('/Admin-configuration.html','GET','',$headers);
         if ($actor==='admin') {
-            $check($configArea[0]===200, 'Configuration menu opens without the intervention mode');
+            $check($configArea[0]===200, 'Configuration menu opens freely');
             $configPage=$request('/Admin-config.html','GET','',$headers);
-            $check($configPage[0]===303 && preg_grep('/^Location: Admin-intervention\.html/i',$configPage[2])!==[], 'Configuration pages need the intervention mode');
-            p3OpenIntervention($request,$headers,'test-home-password','Admin-configuration.html');
-            $configArea=$request('/Admin-configuration.html','GET','',$headers);
-            $check($configArea[0]===200, 'Administrator enters Configuration once the intervention mode is open');
+            $check($configPage[0]===200, 'Configuration pages can be read without any password (1.5.0)');
         } else {
             $check($configArea[0]===403, 'Only administrators enter Configuration');
         }
@@ -217,7 +218,12 @@ try {
         $check(str_contains($appearance[1], 'href="Admin-home-settings.html"')===($actor==='admin'), 'Only administrators find Home settings in Configuration');
         $management=$request('/Admin-management.html','GET','',$headers);
         $check($management[0]===($actor==='admin'?200:403), 'Only administrators enter Administration');
-        $check(str_contains($management[1], 'href="Admin-management-home.html"')===($actor==='admin'), 'Only administrators find Home composition and report in Administration');
+        $followPage=$request('/Admin-management-follow.html','GET','',$headers);
+        $check(str_contains($followPage[1], 'href="Admin-home-report.html"')===($actor==='admin'), 'Only administrators find the Home results in Administration');
+        $check(!str_contains($management[1], 'href="Admin-management-home.html"'), 'No Prepare-the-home group in Administration (1.5.0)');
+        $check(str_contains($appearance[1], 'href="Admin-home.html"')===($actor==='admin'), 'Only administrators find Home composition in Configuration (1.5.0)');
+        $oldHome=$request('/Admin-management-home.html','GET','',$headers);
+        $check($oldHome[0]===($actor==='admin'?303:403), 'Former Prepare-the-home address redirects for administrators');
         $check(str_contains($appearance[1], 'href="Admin-menu.html"')===($actor==='admin'),
             'Main menu appears only in Configuration for administrators');
         $check(str_contains($appearance[1], 'href="Admin-footer.html"')===($actor==='admin'),
@@ -230,7 +236,7 @@ try {
             $check(str_contains($configArea[1], 'href="' . $entry . '"') === ($actor === 'admin'), 'Configuration entry: '.$entry);
             $check(!str_contains($management[1], 'href="' . $entry . '"'), 'Entry absent from Administration: '.$entry);
         }
-        foreach (['Admin-management-home.html', 'Admin-configuration-services.html', 'Admin-configuration-site.html', 'Admin-management-articles.html'] as $menuRoute) {
+        foreach (['Admin-configuration-presentation.html', 'Admin-configuration-services.html', 'Admin-configuration-site.html', 'Admin-management-articles.html'] as $menuRoute) {
             $menu = $request('/' . $menuRoute, 'GET', '', $headers);
             $check($menu[0] === ($actor === 'admin' ? 200 : 403), 'Configuration menu permissions: ' . $menuRoute);
             $posted = $request('/' . $menuRoute, 'POST', '{}', [...$headers, 'Accept: application/json']);
@@ -250,16 +256,21 @@ try {
             $check($request('/Admin-management-module-missing.html', 'GET', '', $headers)[0] === 404, 'Unknown management menu returns 404');
         }
         if ($actor === 'admin') {
-            $menu = $request('/Admin-management-home.html', 'GET', '', $headers);
+            // 1.5.0 (G4) : composer l'accueil est dans « Présenter le site », ses résultats dans « Suivre le site ».
             $document = new DOMDocument();
-            @$document->loadHTML($menu[1]);
-            $xpath = new DOMXPath($document);
-            $cards = $xpath->query('//main//a[contains(@class,"management-card")]');
+            @$document->loadHTML($appearance[1]);
             $labels = [];
-            foreach ($cards as $card) { $labels[] = trim($card->textContent); }
-            $check($labels === ['Composer l’accueil', 'Voir les résultats de l’accueil'], 'Home management menu exposes composition and results');
-            $sidebar = $xpath->query('//aside//a[contains(@href,"Admin-management-home.html")]');
-            $check($sidebar->length === 1, 'Home appears once in the Administration sidebar');
+            foreach ((new DOMXPath($document))->query('//main//a[contains(@class,"management-card")]') as $card) { $labels[] = trim($card->textContent); }
+            $check(in_array('Composer l’accueil', $labels, true), 'Home composition is a card of the Prepare-the-site group');
+            $document = new DOMDocument();
+            @$document->loadHTML($followPage[1]);
+            $labels = [];
+            foreach ((new DOMXPath($document))->query('//main//a[contains(@class,"management-card")]') as $card) { $labels[] = trim($card->textContent); }
+            $check(in_array('Voir les résultats de l’accueil', $labels, true), 'Home results are a card of the Follow-the-site group');
+            $composer = $request('/Admin-home.html', 'GET', '', $headers);
+            $check(str_contains($composer[1], 'href="Admin-home-report.html"'), 'Composition links to the results');
+            $report = $request('/Admin-home-report.html', 'GET', '', $headers);
+            $check(str_contains($report[1], 'href="Admin-home.html"'), 'Results link to the composition');
             $check($request('/Admin-configuration-module-missing.html', 'GET', '', $headers)[0] === 404,
                 'Unknown configuration module is not a menu');
             $leaf = $request('/Admin-home-settings.html', 'GET', '', $headers);
@@ -278,16 +289,17 @@ try {
                 $check($request('/Admin-'.$structural.'.html','POST',http_build_query(['csrf_token'=>'invalid']),$headers)[0]===403, 'Structural menu POST restricted to administrators');
             }
         }
+        $actorRequest=p3PasswordedRequest($request,'test-home-password');
         $composition=$request('/Admin-home.html','GET','',$headers);
         $check($composition[0]===($actor==='admin'?200:403), 'Only administrators can compose Home');
         $count=count($home->sections(true));
         if ($actor==='admin') {
             $check(str_contains($composition[1],'home_action'), 'Home composition controls available to administrators');
             preg_match('/name="csrf_token" value="([^"]+)"/',$composition[1],$token);
-            $check($request('/Admin-home.html','POST',http_build_query(['home_action'=>'delete','id'=>1,'confirm_delete'=>1,'csrf_token'=>'wrong']),$headers)[0]===403,'Invalid CSRF refused');
+            $check($actorRequest('/Admin-home.html','POST',http_build_query(['home_action'=>'delete','id'=>1,'confirm_delete'=>1,'csrf_token'=>'wrong']),$headers)[0]===403,'Invalid CSRF refused');
             $check(count($home->sections(true))===$count,'CSRF leaves zones intact');
             $save=['csrf_token'=>$token[1]??'','home_action'=>'save','kind'=>'text','layout'=>'text','title'=>'Test '.$actor,'body'=>'Safe text','enabled'=>1,'position'=>50];
-            $check($request('/Admin-home.html','POST',http_build_query($save),$headers)[0]===200,'Administrator can save a zone');
+            $check($actorRequest('/Admin-home.html','POST',http_build_query($save),$headers)[0]===200,'Administrator can save a zone');
             $check(count($home->sections(true))===$count+1,'Zone persisted');
             $draft=$home->sections(true);
             foreach ($draft as &$zone) { foreach (['enabled','descendants','weighted'] as $flag) { if (!$zone[$flag]) { unset($zone[$flag]); } } } unset($zone);
@@ -299,12 +311,12 @@ try {
             $check($previewResponse[0]===200 && ($previewJson['ok']??false) && str_contains($previewJson['html'],'UNPUBLISHED PREVIEW'),'Draft is rendered before publication');
             $check($home->sections(true)===$before,'Preview rolls back every zone change');
             $draft=array_reverse($draft); $previewPost['sections']=json_encode($draft); $previewPost['home_action']='publish';
-            $publishResponse=$request('/Admin-home.html','POST',http_build_query($previewPost),$headers);
+            $publishResponse=$actorRequest('/Admin-home.html','POST',http_build_query($previewPost),$headers);
             $check($publishResponse[0]===200 && (json_decode($publishResponse[1],true)['ok']??false),'Whole composition is published atomically');
             $check(array_column($home->sections(true),'id')===array_column($draft,'id'),'Published order follows the draft');
             $invalid=$draft; $invalid[0]['kind']='invalid'; $previewPost['sections']=json_encode($invalid);
             $before=$home->sections(true);
-            $check($request('/Admin-home.html','POST',http_build_query($previewPost),$headers)[0]===422,'Invalid draft refused');
+            $check($actorRequest('/Admin-home.html','POST',http_build_query($previewPost),$headers)[0]===422,'Invalid draft refused');
             $check($home->sections(true)===$before,'Failed publication preserves all zones');
 
         } else {

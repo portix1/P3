@@ -12,7 +12,7 @@
     <MinimumP3>0.8.4-rc4</MinimumP3>
     <SchemaFormat>desc-csv</SchemaFormat>
     <SettingsPanels>
-        <Panel id="audience" order="160" kind="settings" file="insights" page="Admin-insights-settings.html" icon="chart-bar">
+        <Panel id="audience" order="160" kind="settings" file="insights" page="Admin-insights-settings.html" icon="chart-bar" draft="insights_action=settings">
             <Setting name="mode" type="choice" options="daily,off" default="off" />
             <Setting name="robots" type="toggle" storage="int" default="1" />
             <Setting name="automated_pages" type="number" min="10" max="5000" default="50" />

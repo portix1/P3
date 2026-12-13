@@ -48,7 +48,7 @@ final class InvitationAdminController
                 $draft = $this->draftFromPost();
                 if ($draft['role'] === UserRole::ADMIN) {
                     // Giving full control is as sensitive as removing it.
-                    \PortixSecurity::requireIntervention($actor, 'Admin-users-invite.html');
+                    \PortixSecurity::requireConfirmation($actor, 'user.invite_admin');
                 }
                 if (!in_array($draft['role'], UserRole::CHOICES, true)) {
                     throw new RuntimeException('users_role_invalid');

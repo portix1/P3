@@ -89,7 +89,8 @@ try {
     $_LANG = [];
     require $root . '/var/lang/fr.php';
     $translator = new Translator($_LANG);
-    $user = new class { public function isAdmin(): bool { return true; } };
+    require_once $root . '/tools/fixtures/pending_harness.php';
+    [$database, $user] = p3PendingHarness('');
     $_SESSION['csrf_token'] = 'catalog-token';
     $post = [
         'csrf_token' => 'catalog-token', 'conftitle' => ' Boulangerie Martin ', 'site_url' => 'https://www.martin.test/',
@@ -107,6 +108,7 @@ try {
     $_SERVER['REQUEST_METHOD'] = 'POST';
     $_POST = $post;
     require $root . '/includes/config.php';
+    p3FlushPending($database, $configuration, $root);
     $saved = SiteConfiguration::load($tmp)->all();
     $expected = [
         'title' => 'Boulangerie Martin', 'site_url' => 'https://www.martin.test', 'site_description' => 'Du pain.', 'lang' => 'fr',

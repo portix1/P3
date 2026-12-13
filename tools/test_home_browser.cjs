@@ -140,16 +140,32 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       const csrf = await tab.locator('input[name="csrf_token"]').first().inputValue();
       await ctx.request.post(base + '/login.html', {form: {pseudo: actor, pass: 'test-home-password', csrf_token: csrf}});
       if (actor === 'admin') {
-        // Les menus de la Configuration restent ouverts (accès à l'assistant) ; ses pages exigent le mode intervention (1.4.0).
+        // 1.5.0 : toute la Configuration se consulte librement ; seul un envoi demande le mot de passe.
         const menu = await ctx.request.get(base + '/Admin-configuration.html', {maxRedirects: 0});
-        assert.equal(menu.status(), 200, 'The Configuration menu opens without the intervention mode');
-        const closed = await ctx.request.get(base + '/Admin-config.html', {maxRedirects: 0});
-        assert.equal(closed.status(), 303, 'Configuration pages are closed without the intervention mode');
-        const gate = await ctx.request.get(base + '/Admin-intervention.html');
-        const gateToken = (await gate.text()).match(/name="csrf_token" value="([^"]+)"/)[1];
-        const opened = await ctx.request.post(base + '/Admin-intervention.html', {maxRedirects: 0,
-          form: {csrf_token: gateToken, intervention_action: 'open', pass: 'test-home-password', retour: 'Admin.html'}});
-        assert.equal(opened.status(), 303, 'The administrator opens the intervention mode');
+        assert.equal(menu.status(), 200, 'The Configuration menu opens freely');
+        const open = await ctx.request.get(base + '/Admin-config.html', {maxRedirects: 0});
+        assert.equal(open.status(), 200, 'Configuration pages can be read without any password');
+        // Enregistrer met en attente sans rien demander ; la fenêtre de mot de passe s'ouvre à la validation.
+        await tab.goto(base + '/Admin-config-mail.html');
+        await tab.fill('input[name=mail_sender_name]', 'Atelier du test');
+        await Promise.all([tab.waitForNavigation(), tab.locator('main form button[type=submit]').first().click()]);
+        assert.equal(await tab.locator('#p3-confirm-dialog[open]').count(), 0, 'Saving a setting opens no password window');
+        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'The pending value stays in the field');
+        assert((await tab.locator('.pending-banner').count()) === 1, 'The pending banner is shown');
+        await tab.goto(base + '/Admin-config-pending.html');
+        await tab.click('form[data-p3-confirm="settings.apply"] button[type=submit]');
+        await tab.waitForSelector('#p3-confirm-dialog[open]');
+        await tab.fill('#p3-confirm-password', 'faux');
+        await tab.click('[data-p3-confirm-ok]');
+        await tab.waitForFunction(() => !document.querySelector('[data-p3-confirm-error]').hidden);
+        assert(await tab.evaluate(() => document.getElementById('p3-confirm-dialog').open), 'A wrong password keeps the window open');
+        await tab.evaluate(() => fetch('Admin.html')); // laisse passer le délai éventuel du limiteur
+        await tab.waitForTimeout(1500);
+        await tab.fill('#p3-confirm-password', 'test-home-password');
+        await Promise.all([tab.waitForNavigation(), tab.click('[data-p3-confirm-ok]')]);
+        await tab.goto(base + '/Admin-config-mail.html');
+        assert.equal(await tab.inputValue('input[name=mail_sender_name]'), 'Atelier du test', 'The confirmed setting was applied');
+        assert.equal(await tab.locator('.pending-banner').count(), 0, 'No banner once everything is confirmed');
       }
       await tab.setViewportSize({width: 320, height: 800});
       const pages = actor === 'admin'
@@ -237,14 +253,20 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.waitForURL('**/Admin-home-settings.html');
         assert.equal(await tab.locator('#admin-sidebar a[href="Admin-configuration-presentation.html"]').getAttribute('aria-current'), 'location');
         await tab.goto(base + '/Admin-management.html');
-        assert.equal(await tab.locator('main a[href="Admin-management-home.html"]').count(), 1, 'One Home entry in Administration');
-        await tab.locator('main a[href="Admin-management-home.html"]').press('Enter');
-        await tab.waitForURL('**/Admin-management-home.html');
-        assert.deepEqual(await tab.locator('main .management-card strong').allTextContents(), ['Composer l’accueil', 'Voir les résultats de l’accueil']);
+        // 1.5.0 (G4) : plus de groupe « Préparer l'accueil » ; composer l'accueil est dans « Présenter le site ».
+        assert.equal(await tab.locator('main a[href="Admin-management-home.html"]').count(), 0, 'No Prepare-the-home group in Administration');
+        assert.equal((await tab.goto(base + '/Admin-configuration-presentation.html')).status(), 200);
+        assert.equal(await tab.locator('main a[href="Admin-home.html"]').count(), 1, 'Home composition appears once in Present the site');
+        await tab.goto(base + '/Admin-management-follow.html');
+        assert.equal(await tab.locator('main a[href="Admin-home-report.html"]').count(), 1, 'Home results appear once in Follow the site');
+        await tab.goto(base + '/Admin-home.html');
+        assert.equal(await tab.locator('main a[href="Admin-home-report.html"]').count(), 1, 'Composition links to the results');
+        await tab.goto(base + '/Admin-home-report.html');
+        assert.equal(await tab.locator('main a[href="Admin-home.html"]').count(), 1, 'Results link to the composition');
         for (const [url, count] of [
-          ['Admin-management-home.html', 2],
+          ['Admin-management-follow.html', 3],
           ['Admin-configuration-site.html', 4],
-          ['Admin-configuration-upkeep.html', 4]
+          ['Admin-configuration-upkeep.html', 2]
         ]) {
           for (const width of [1280, 375, 320]) {
             await tab.setViewportSize({width, height: 850});
@@ -325,6 +347,23 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       assert.equal(adminResponse.status(), actor === 'admin' ? 200 : 403, `${actor}: Home composition permissions`);
       if (actor === 'admin') {
         const rows=()=>tab.locator('[data-home-order-item]');
+        // 1.5.0 (G4) : Composer l'accueil est une page de la Configuration ; chaque enregistrement demande le mot de passe.
+        await tab.addInitScript(() => {
+          // Remplit et valide la fenêtre de mot de passe dès qu'elle s'ouvre (comme le ferait l'administrateur).
+          const watch = () => {
+            const dialog = document.getElementById('p3-confirm-dialog');
+            if (!dialog) { return false; }
+            new MutationObserver(() => {
+              if (dialog.open && !dialog.dataset.autofilled) {
+                dialog.dataset.autofilled = '1';
+                document.getElementById('p3-confirm-password').value = 'test-home-password';
+                dialog.querySelector('[data-p3-confirm-ok]').click();
+              } else if (!dialog.open) { delete dialog.dataset.autofilled; }
+            }).observe(dialog, {attributes: true, attributeFilter: ['open']});
+            return true;
+          };
+          document.addEventListener('DOMContentLoaded', () => { watch(); });
+        });
         const before = await rows().count();
         const rejected = await ctx.request.post(base + '/Admin-home.html', {form: {home_action:'delete',id:'1',confirm_delete:'1',csrf_token:'wrong'}});
         assert.equal(rejected.status(), 403);
@@ -335,7 +374,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await rows().first().locator('[data-home-move="down"]').click();
         assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Move-down button changes the DOM order');
         await Promise.all([tab.waitForNavigation({waitUntil:'networkidle'}), tab.getByRole('button',{name:'Enregistrer l’organisation'}).click()]);
-        await tab.reload();
+        // Après un envoi confirmé, recharger renverrait un jeton périmé : on rouvre la page.
+        await tab.goto(base + '/Admin-home.html');
         assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Reorder is published');
 
         // Edit a zone: content, layout and image picker live on their own page.

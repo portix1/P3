@@ -21,6 +21,15 @@ final class ContactRepository
         }
     }
 
+    /** Conversations à lire : non lues, ni archivées ni dans la corbeille. */
+    public function countUnread(): int
+    {
+        if ($this->pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'contact_conversations'")->fetchColumn() === false) {
+            return 0;
+        }
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM contact_conversations WHERE unread = 1 AND archived = 0 AND deleted_at IS NULL')->fetchColumn();
+    }
+
     public function createConversation(string $name, string $email, string $subject, string $message): int
     {
         $now = gmdate('Y-m-d H:i:s');

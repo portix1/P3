@@ -6,6 +6,7 @@ use PortixModule\Home\Image;
 
 if (!$user->isAdmin()) { http_response_code(403); $template->setSlot('main','./var/admin/templates/access-denied.tpl'); return; }
 $homeView=(string)($argument[2]??'');
+$homeSettingsPage=\Portix\Configuration\SettingsPage::open('home_settings',$user->pseudo(),dirname(__DIR__,3),$modules,$configuration,$database->connection(),$repositories->modules(),$CONFIG,$_LANG??[]);
 if (!in_array($homeView,['','settings','report','edit','new'],true)) { http_response_code(404); $template->setSlot('main','./var/admin/templates/not-found.tpl'); return; }
 $e=Renderer::e(...); $t=static fn(string $key):string=>$translator->text($key);
 // 1.4.4 : dire clairement si cette composition est réellement l'accueil du site.
@@ -62,9 +63,9 @@ if ($request->method()==='POST') {
             exit;
         }
         if ($homeView==='settings') {
-            $data=\PortixModule\Home\Settings::normalize($_POST);
-            $data['secret']=strlen($homeSettings['secret'])>=32?$homeSettings['secret']:bin2hex(random_bytes(32));
-            \PortixSettings::write('home',$data,$homeRoot); $homeSettings=$data; $homeRepository->clearCache();
+            // 1.5.0 : le réglage est mis en attente ; il s'applique à la validation (récapitulatif et mot de passe).
+            if ($homeSettingsPage->record($_POST)!==[]) { throw new InvalidArgumentException('home_invalid'); }
+            $message=$t('config_pending_saved');
         } elseif ($homeView==='' && ($_POST['home_action']??'')==='reorder') {
             // Plain (non-AJAX) submit from the overview list: reorder and/or enable/disable
             // zones, reusing the same validated, atomic mechanism as preview/publish above.
@@ -91,7 +92,7 @@ if ($request->method()==='POST') {
                 $homeRepository->save($data,$id);
             } else { throw new InvalidArgumentException('home_invalid'); }
         } else { throw new InvalidArgumentException('home_invalid'); }
-        $message=$t('home_saved');
+        if ($homeView!=='settings') { $message=$t('home_saved'); }
     } catch (InvalidArgumentException $error) {
         if ($database->connection()->inTransaction()) { $database->connection()->rollBack(); }
         http_response_code(422); $message=$translator->text($error->getMessage(),$t('home_error'));
@@ -122,6 +123,12 @@ $title=$t(match($homeView){'settings'=>'home_settings','report'=>'home_report','
 // 1.4.3 (recette) : l'aide « Réorganisez vos zones… » ne concerne que la composition, pas les réglages ni les résultats.
 $html='<header class="page-heading"><h1 data-admin-icon="house">'.$e($title).'</h1>'.(in_array($homeView,['','edit','new'],true)?'<p>'.$e($t('home_help')).'</p>':'').'</header>';
 $html.='<p><a href="home.html" target="_blank" rel="noopener">'.$e($t('home_preview')).'</a></p>';
+// 1.5.0 (G4) : les deux pages se renvoient l'une à l'autre (composition dans la Configuration, résultats dans « Suivre le site »).
+if ($homeView==='') {
+    $html.='<p><a href="Admin-home-report.html">'.$e($t('home_see_results')).'</a></p>';
+} elseif ($homeView==='report') {
+    $html.='<p><a href="Admin-home.html">'.$e($t('home_compose')).'</a></p>';
+}
 if ($homeView!=='edit' && $homeView!=='new') {
     $html.='<p role="status">'.$e($message).'</p>';
 }
@@ -138,11 +145,12 @@ $select=static function(string $label,string $name,array $options,string $value)
 $cats=['0'=>'—']; foreach ($homeRepository->categories() as $cat) { $cats[(string)$cat['id']]=$cat['name']; }
 
 if ($homeView==='settings') {
-    $html.='<p>'.$e($t('home_settings_help')).'</p><p>'.$e($t('home_install_help')).'</p><form method="post" action="Admin-home-settings.html">'.$csrf.'<div class="form-grid">';
-    $html.=$input('home_days','days',(string)$homeSettings['days'],'number','min="7" max="90" required');
-    $html.=$input('home_exploration','exploration',(string)$homeSettings['exploration'],'number','min="20" max="100" required');
-    $html.=$input('home_refresh','refresh_minutes',(string)$homeSettings['refresh_minutes'],'number','min="5" max="1440" required');
-    $html.=$check('home_tracking','tracking',(bool)$homeSettings['tracking']).'</div>';
+    $html.='<p>'.$e($t('home_settings_help')).'</p><p>'.$e($t('home_install_help')).'</p><form method="post" action="Admin-home-settings.html" data-p3-draft>'.$csrf.'<input type="hidden" name="home_action" value="settings"><div class="form-grid">';
+    $homeShown=$homeSettingsPage->overlay($homeSettings);
+    $html.=$input('home_days','days',(string)$homeShown['days'],'number','min="7" max="90" required');
+    $html.=$input('home_exploration','exploration',(string)$homeShown['exploration'],'number','min="20" max="100" required');
+    $html.=$input('home_refresh','refresh_minutes',(string)$homeShown['refresh_minutes'],'number','min="5" max="1440" required');
+    $html.='<input type="hidden" name="tracking" value="0">'.$check('home_tracking','tracking',(bool)$homeShown['tracking']).'</div>';
     $html.='<button type="submit" title="'.$e($t('home_save')).'">'.$e($t('home_save')).'</button></form>';
 } elseif ($homeView==='report') {
     $rows=(new \PortixModule\Home\Metrics($database->connection(),$homeSettings['secret']))->report();

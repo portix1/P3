@@ -23,6 +23,8 @@ $settings = PortixSettings::read('insights', [
     'application_retention_days' => 30,
     'audit_retention_days' => 365,
 ]);
+$insightsSettingsPage = \Portix\Configuration\SettingsPage::open('insights_audience', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
+    $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []);
 $view = (string) ($argument[2] ?? 'dashboard');
 $message = '';
 
@@ -31,19 +33,11 @@ if ($view === 'settings' && isset($_POST['insights_action'])) {
         PortixSecurity::requirePostWithCsrf();
         $logger = new EventLogger($database->connection());
         if ($_POST['insights_action'] === 'settings') {
-            $mode = (string) ($_POST['mode'] ?? 'off');
-            if (!in_array($mode, ['off', 'daily'], true)) {
+            // 1.5.0 : le réglage est mis en attente ; il s'applique à la validation (récapitulatif et mot de passe).
+            if ($insightsSettingsPage->record($_POST) !== []) {
                 throw new RuntimeException($translator->text('insights_invalid_settings'));
             }
-            $settings['mode'] = $mode;
-            $settings['robots'] = isset($_POST['robots']) && $_POST['robots'] === '1' ? 1 : 0;
-            $settings['automated_pages'] = max(10, min(5000, (int) ($_POST['automated_pages'] ?? 50)));
-            $settings['analytics_retention_days'] = max(30, min(3650, (int) ($_POST['analytics_days'] ?? 730)));
-            $settings['application_retention_days'] = max(7, min(365, (int) ($_POST['application_days'] ?? 30)));
-            $settings['audit_retention_days'] = max(30, min(3650, (int) ($_POST['audit_days'] ?? 365)));
-            PortixSettings::write('insights', $settings);
-            $logger->audit($user->pseudo(), 'insights.settings', 'insights', [], $requestId);
-            $message = $translator->text('insights_settings_saved');
+            $message = $translator->text('config_pending_saved');
         } elseif ($_POST['insights_action'] === 'purge') {
             $database->transaction(static function () use ($repositories, $settings, $audience): void {
                 $repositories->insights()->purge(
@@ -93,13 +87,14 @@ if ($view === 'audit') {
 }
 if ($view === 'settings') {
     $template->setSlot('main', 'var/modules/insights/templates/settings.tpl');
-    $template->set('insights_mode_daily', $settings['mode'] === 'daily' ? 'selected' : '');
-    $template->set('insights_mode_off', $settings['mode'] !== 'daily' ? 'selected' : '');
-    $template->set('insights_robots_checked', (int) ($settings['robots'] ?? 1) === 1 ? 'checked' : '');
-    $template->set('insights_automated_pages_value', (string) ($settings['automated_pages'] ?? 50));
-    $template->set('insights_analytics_days', (string) $settings['analytics_retention_days']);
-    $template->set('insights_application_days', (string) $settings['application_retention_days']);
-    $template->set('insights_audit_days', (string) $settings['audit_retention_days']);
+    $shown = $insightsSettingsPage->overlay($settings);
+    $template->set('insights_mode_daily', $shown['mode'] === 'daily' ? 'selected' : '');
+    $template->set('insights_mode_off', $shown['mode'] !== 'daily' ? 'selected' : '');
+    $template->set('insights_robots_checked', (int) ($shown['robots'] ?? 1) === 1 ? 'checked' : '');
+    $template->set('insights_automated_pages_value', (string) ($shown['automated_pages'] ?? 50));
+    $template->set('insights_analytics_days', (string) $shown['analytics_retention_days']);
+    $template->set('insights_application_days', (string) $shown['application_retention_days']);
+    $template->set('insights_audit_days', (string) $shown['audit_retention_days']);
     return;
 }
 

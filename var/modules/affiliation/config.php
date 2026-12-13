@@ -9,6 +9,8 @@ require_once __DIR__ . '/src/AffiliationRepository.php';
 $repo = new AffiliationRepository($database->connection());
 $logger = new EventLogger($database->connection());
 $view = (string) ($argument[2] ?? 'products');
+$affiliationSettingsPage = \Portix\Configuration\SettingsPage::open('affiliation_display', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
+    $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []);
 $message = '';
 $productViewId = null;
 
@@ -172,17 +174,11 @@ if (isset($_POST['affiliation_action'])) {
             $message = $translator->text('affiliation_offer_deleted');
             $view = 'product';
         } elseif ($action === 'settings') {
-            $title = trim((string) ($_POST['title'] ?? ''));
-            $disclosure = trim((string) ($_POST['disclosure'] ?? ''));
-            if ($title === '' || mb_strlen($title) > 160 || mb_strlen($disclosure) > 500) {
+            // 1.5.0 : le réglage est mis en attente ; il s'applique à la validation (récapitulatif et mot de passe).
+            if ($affiliationSettingsPage->record($_POST) !== []) {
                 throw new RuntimeException('affiliation_invalid_settings');
             }
-            PortixSettings::write('affiliation', [
-                'title' => $title,
-                'disclosure' => $disclosure,
-                'max_products' => max(1, min(12, (int) ($_POST['max_products'] ?? 4))),
-            ]);
-            $message = $translator->text('affiliation_settings_saved');
+            $message = $translator->text('config_pending_saved');
             $view = 'settings';
         }
     } catch (Throwable $error) {
@@ -262,6 +258,7 @@ if ($view === 'settings') {
         'max_products' => 4,
     ]);
     $template->setSlot('main', 'var/modules/affiliation/templates/settings.tpl');
+    $settings = $affiliationSettingsPage->overlay($settings);
     $template->set('affiliation_settings_title', (string) $settings['title']);
     $template->set('affiliation_settings_disclosure', (string) $settings['disclosure']);
     $template->set('affiliation_settings_max', (string) $settings['max_products']);

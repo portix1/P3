@@ -23,7 +23,7 @@
 {% if themes_have_plan == "1" %}
 <h3>{{ themes_plan_name }} — {{ themes_plan_version }}</h3><p>{{ themes_previous }} : {{ themes_plan_previous }}</p>
 {% if themes_plan_ready == "0" %}<p class="error-box" role="alert">{{ themes_conflicts_help }} {{ themes_plan_conflicts }}</p>{% endif %}
-<form method="post" action="Admin-config-themes.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="theme_token" value="{{ themes_plan_token }}" />
+<form method="post" action="Admin-config-themes.html" data-p3-confirm="none"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="theme_token" value="{{ themes_plan_token }}" />
 {% if themes_plan_ready == "1" %}<label class="checkbox-label"><input type="checkbox" name="themes_confirm" value="yes" required /><span>{{ themes_confirm_install }}</span></label><button type="submit" name="themes_action" value="install" title="{{ themes_install }}">{{ themes_install }}</button>{% endif %}
 <button type="submit" name="themes_action" value="cancel" formnovalidate title="{{ themes_cancel }}">{{ themes_cancel }}</button></form>
 {% endif %}

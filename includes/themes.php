@@ -16,7 +16,7 @@ if (isset($_POST['themes_action'])) {
         PortixSecurity::requirePostWithCsrf();
         if ($themePackages === null) { throw new RuntimeException($translator->text('themes_upload_invalid')); }
         $action = (string) $_POST['themes_action'];
-        if (in_array($action, ['analyse', 'install', 'restore'], true)) { PortixSecurity::requireIntervention($user); }
+        // Le mot de passe est exigé par le moteur pour tout envoi vers cette page (1.5.0) ; « install » le reçoit de l'analyse.
         if ($action === 'analyse') {
             $upload = $_FILES['theme_archive'] ?? null;
             if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($upload['tmp_name'] ?? ''))) { throw new RuntimeException($translator->text('themes_upload_invalid')); }
@@ -35,6 +35,7 @@ if (isset($_POST['themes_action'])) {
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');
                 unset($_SESSION['theme_catalogue_verified']);
             } else {
+                PortixSecurity::grantFollowUp($user, 'Admin-config-themes', 'themes_action', 'install');
                 $configurationMessage = $translator->text('themes_analysis_done') . ' '
                     . $translator->text($catalogueVerified
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');

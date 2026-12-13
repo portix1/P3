@@ -24,11 +24,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await page.fill('input[name=pseudo]', pseudo);
     await page.fill('input[name=pass]', 'recette-mot-de-passe');
     await Promise.all([page.waitForNavigation(), page.locator('form:has(input[name=pass]) [type=submit]').first().click()]);
-    if (role === 'admin') {
-      await page.goto(base + 'Admin-intervention.html');
-      await page.fill('input[name=pass]', 'recette-mot-de-passe');
-      await Promise.all([page.waitForNavigation(), page.locator('form:has(input[name=pass]) [type=submit]').first().click()]);
-    }
     const consoleErrors = [];
     page.on('pageerror', e => consoleErrors.push(String(e)));
     page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()); });

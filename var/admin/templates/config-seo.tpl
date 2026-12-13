@@ -1,7 +1,7 @@
 <header class="page-heading"><p class="eyebrow">{{ ux_configuration }}</p><h1>{{ ux_seo }}</h1></header>
 <p class="assistant-hint"><a class="button-link" href="Admin-assistant-seo.html">{{ ux_assistant }}</a></p>
 {% if confmessage %}<p class="status-message" role="status">{{ confmessage }}</p>{% endif %}
-<form action="Admin-config-seo.html" method="post" class="settings-form">
+<form action="Admin-config-seo.html" method="post" class="settings-form" data-p3-draft>
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="ux_section" value="seo" />
 <div class="form-grid">
