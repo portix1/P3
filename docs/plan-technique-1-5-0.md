@@ -221,3 +221,8 @@ Validation complète (`P3_DEVELOPMENT_VALIDATION=1 php tools/validate_release.ph
 - L'entrée « Lire les messages » reste dans Administration comme fonction directe (groupe `messages` d'une seule fonction) ; la pastille se calcule dans `includes/engine.php` (un seul décompte, passé à `AdminNavigation::sections()`), pas dans le gabarit.
 - Les envois de Composer l'accueil (enregistrer une zone, publier l'ordre, supprimer) demandent maintenant le mot de passe, comme toute page de la Configuration ; seul l'aperçu en est exempté. Le rechargement d'une page après un tel envoi ne rejoue plus l'envoi (jeton à usage unique).
 - L'entrée « Ajouter ou retirer des fonctions » est classée dans « Régler les services » ; « Entretenir le site » ne garde que la santé et les mises à jour.
+
+## 15. Écarts constatés à l'étape 6
+
+- La recette automatique a été rejouée sur une base neuve (jeu d'essai, pas la base de Marc) avec tous les modules livrés ; aucune page de la Configuration n'est refusée à l'administrateur. Les captures (`recette_visuel.cjs`) n'ont pas été refaites : l'essai de Marc sur XAMPP en tient lieu.
+- `assistant-summary.tpl` et les textes `assistant_summary_*` ont été supprimés ; seul `assistant_summary_link` reste (lien « Passer au récapitulatif »).
