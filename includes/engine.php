@@ -713,6 +713,12 @@ if ($route === 'Admin') {
     $navigationSections['management'] = \Portix\Navigation\AdminNavigation::workspaceGroups(
         $adminSections['management'], $argument, 'management'
     );
+    // 1.5.2 (G3) : le menu latéral déplie les fonctions du groupe courant (un tableau vide serait « vrai » pour le gabarit).
+    foreach (['management', 'configuration'] as $unfoldArea) {
+        foreach ($navigationSections[$unfoldArea] as $unfoldKey => $unfoldEntry) {
+            $navigationSections[$unfoldArea][$unfoldKey]['has_children'] = ($unfoldEntry['children'] ?? []) !== [] ? '1' : '0';
+        }
+    }
     $activeArea = in_array($adminRoute, ['writing', 'management', 'configuration'], true) ? $adminRoute : '';
     $activeEntry = '';
     foreach ($adminSections as $section => $entries) {
@@ -788,7 +794,24 @@ if ($route === 'Admin') {
                 $areaEntries = $menu['children'];
             }
         }
-        foreach ($areaEntries as $entry) { $template->addRow('ux_entries', $entry); }
+        // 1.5.2 (G3) : la page d'espace montre toutes ses fonctions, rangées sous les titres de groupe
+        // (un groupe d'une seule fonction n'a pas de titre) ; la page d'un groupe montre ses fonctions.
+        $showGroups = isset($areaEntries[0]) && in_array($adminRoute, ['configuration', 'management'], true) && !isset($argument[2]);
+        if ($showGroups) {
+            foreach ($areaEntries as $group) {
+                $many = $group['children'] !== [];
+                $groupKey = substr(basename((string) $group['url'], '.html'), strlen('Admin-' . $adminRoute . '-'));
+                $template->addRow('ux_groups', [
+                    'heading' => $many ? '1' : '0',
+                    'name' => $group['name'],
+                    'url' => $group['url'],
+                    'help' => $many ? $translator->text('navgroup_' . $adminRoute . '_' . $groupKey . '_help', '') : '',
+                    'children' => $many ? $group['children'] : [$group],
+                ]);
+            }
+        } elseif ($areaEntries !== []) {
+            $template->addRow('ux_groups', ['heading' => '0', 'name' => '', 'url' => '', 'help' => '', 'children' => $areaEntries]);
+        }
     }
     foreach (['writing', 'management', 'configuration', 'identity', 'appearance', 'seo', 'mail',
         'updates', 'navigation', 'overview_help', 'writing_help', 'management_help', 'configuration_help',

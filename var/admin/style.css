@@ -1161,3 +1161,12 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .tasks-validate { margin-top: 1rem; }
 .pending-field { color: #5b21b6; font-size: .85rem; font-weight: 600; }
 .nav-badge { display: inline-block; min-width: 1.4em; padding: 0 .4em; border-radius: 999px; background: #b91c1c; color: #fff; font-size: .8rem; font-weight: 700; line-height: 1.4; text-align: center; }
+.area-group { margin: 0 0 1.6rem; }
+.area-group-title { margin: 0 0 .2rem; font-size: 1.1rem; }
+.area-group-title a { color: inherit; text-decoration: none; }
+.area-group-title a:hover { text-decoration: underline; }
+.area-group-help { margin: 0 0 .7rem; color: var(--muted); font-size: .9rem; }
+.admin-nav-sub { list-style: none; margin: .15rem 0 .4rem 1.1rem; padding: 0; }
+.admin-nav-sub a { display: block; padding: .3rem .6rem; border-radius: 6px; font-size: .88rem; color: inherit; text-decoration: none; }
+.admin-nav-sub a:hover { background: rgba(0, 0, 0, .05); }
+.admin-nav-sub a.is-current { font-weight: 600; }

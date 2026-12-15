@@ -185,7 +185,13 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
           const tasks = await tab.locator('main .home-tasks .management-card strong').allTextContents();
           assert.equal(tasks[0], actor === 'admin' ? 'Régler le site pas à pas' : 'Écrire un article', actor + ' starts with the guide (administrators) or writing');
           assert(tasks.length <= 7, 'At most seven visible tasks (1.4.4)');
-          assert.equal(tasks.includes('Inviter quelqu’un'), actor === 'admin', 'Only administrators are offered to invite');
+          assert.equal(tasks.some(task => task.startsWith('Lire les messages reçus')), actor === 'admin', '1.5.2 : messages among the visible tasks for administrators: ' + tasks.join('|'));
+          assert.equal(tasks.includes('Inviter quelqu’un'), false, '1.5.2 : inviting moves to other tasks');
+          if (actor === 'admin') {
+            const extra = await tab.locator('main details.home-more-tasks .management-card strong').allTextContents();
+            assert(extra.includes('Inviter quelqu’un'), 'Only administrators are offered to invite');
+            assert(await tab.locator('main .home-tasks .management-card span').first().count() > 0, 'Tasks carry a description');
+          }
           assert.equal(await tab.locator('main details.home-more-tasks').count(), actor === 'admin' ? 1 : 0, 'Other tasks folded for administrators');
           assert.equal(await tab.locator('main a[href="Admin-writing.html"], main a[href="Admin-configuration.html"]').count(), 0, 'Spaces leave the home screen');
           assert.equal(await tab.locator('main .home-status-item').count(), actor === 'admin' ? 3 : 0, 'Site status band (P3, features, theme) for administrators only');
@@ -222,7 +228,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         // 1.4.3 : groupes par tâche, libellés en verbes.
         assert.equal(await tab.locator('main a[href="Admin-management-articles.html"]').count(), 1);
         assert.equal(await tab.locator('#admin-sidebar a[href="Admin-management-articles.html"]').count(), 1);
-        assert.equal(await tab.locator('main a[href="Admin-articles-categories.html"]').count(), 0);
+        assert.equal(await tab.locator('main a[href="Admin-articles-categories.html"]').count(), 1, '1.5.2 : functions are listed on the workspace page');
+        assert((await tab.locator('main a[href="Admin-articles-categories.html"] span').textContent()).length > 5, '1.5.2 : each card has a description');
         await tab.locator('main').getByRole('link', {name: 'Organiser les articles', exact: true}).press('Enter');
         await tab.waitForURL('**/Admin-management-articles.html');
         await tab.locator('main .management-card svg').first().waitFor();
@@ -241,9 +248,10 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.locator('.ux-breadcrumb a[href="Admin-management-articles.html"]').press('Enter');
         await tab.waitForURL('**/Admin-management-articles.html');
         await tab.goto(base + '/Admin-configuration.html');
-        const configurationCards = tab.locator('main .management-card');
+        const configurationCards = tab.locator('main .area-group-title a');
         const componentUrls = await configurationCards.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
         assert.equal(componentUrls.length, new Set(componentUrls).size, 'Configuration has unique component entries');
+        assert(await tab.locator('main .management-card').count() > 5, '1.5.2 : Configuration lists all its functions');
         assert.deepEqual(componentUrls, ['Admin-configuration-site.html', 'Admin-configuration-presentation.html',
           'Admin-configuration-services.html', 'Admin-configuration-protection.html', 'Admin-configuration-upkeep.html'], 'Configuration lists its five task groups');
         await tab.locator('main a[href="Admin-configuration-presentation.html"]').press('Enter');

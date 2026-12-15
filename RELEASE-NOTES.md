@@ -1,3 +1,14 @@
+# P3 1.5.2 — accès aux fonctions plus court (G3 de l'audit UI/UX)
+
+**État au 15 décembre 2026** : codée sur la branche `feature/1.5.2-acces-fonctions` (proposition de fusion en brouillon), non publiée. Cadrage et phrases validés par Marc le 15 décembre 2026. Validation complète, tests HTTP et test navigateur verts. Schéma de base inchangé (19). Les libellés « Espace personnel » et « Gérer les fonctions » (#84) partent avec cette version.
+
+- **Une page d'espace qui montre tout.** Administration et Configuration affichent directement toutes leurs fonctions, rangées sous le titre de leur groupe (« Les personnes », « Présenter le site »…) : un clic de moins pour atteindre un outil. Le titre de groupe mène toujours à la page du groupe ; un groupe d'une seule fonction n'a pas de titre.
+- **Une phrase sous chaque carte.** Toutes les fonctions du catalogue ont une phrase d'explication (`nav_*_help`, français et anglais). Un module tiers peut en déclarer une avec la clé `<libellé>_help` de sa langue ; sans elle, la carte garde son titre seul.
+- **Menu latéral.** Le groupe où l'on se trouve se déplie et liste ses fonctions.
+- **Accueil.** « Lire les messages reçus » prend la place d'« Inviter quelqu'un » parmi les sept tâches visibles ; inviter passe dans « Autres tâches ».
+- **Tests** : `smoke_test_admin_navigation.php` (phrase de chaque fonction du catalogue, en français et en anglais), `smoke_test_home_http.php` (fonctions listées sous leur groupe, phrase présente), test navigateur (cartes de la Configuration, accueil, groupes).
+- **Documentation** : guides intégrés (`default-content.json`) non modifiés : aucun ne décrit la page de groupe comme étape obligatoire ; à vérifier lors de la recette.
+
 # P3 1.5.1 — file de validation des tâches (remplace la fenêtre de mot de passe de la 1.5.0)
 
 **État au 15 décembre 2026** : fusionnée dans main avec le correctif de l'Accueil (PR #81) et le sélecteur de produits affiliés (PR #83) ; essayée par Marc sur XAMPP ; validation complète, tests HTTP et CI vertes ; release `v1.5.1` publiée le 15 décembre 2026 (archive signée par Marc, signature et contenu vérifiés : 784 fichiers identiques à `32f2ceb`) et installée en production sur Univers Guitare le même jour. Versions : moteur 1.5.1, Accueil 1.2.5, Articles 1.6.6, Affiliation 1.1.7. Schéma SQLite en version 19.

@@ -245,7 +245,9 @@ try {
         }
         if ($actor === 'admin') {
             $check(substr_count($management[1], 'href="Admin-management-articles.html"') === 2, 'Article group appears once on page and once in sidebar');
-            $check(!str_contains($management[1], 'href="Admin-articles-categories.html"'), 'Category leaf is hidden from workspace root');
+            // 1.5.2 (G3) : la page d'espace montre toutes les fonctions sous leur groupe, avec une phrase.
+            $check(str_contains($management[1], 'href="Admin-articles-categories.html"'), 'Category leaf is listed under its group on the workspace page');
+            $check(str_contains($management[1], 'Ranger les articles par sujet.'), 'Workspace cards carry a one-line description');
             $articleMenu = $request('/Admin-management-articles.html', 'GET', '', $headers);
             $check(str_contains($articleMenu[1], '<h1>Organiser les articles</h1>'), 'Article management menu title');
             foreach (['categories', 'series', 'order'] as $action) {
@@ -260,12 +262,12 @@ try {
             $document = new DOMDocument();
             @$document->loadHTML($appearance[1]);
             $labels = [];
-            foreach ((new DOMXPath($document))->query('//main//a[contains(@class,"management-card")]') as $card) { $labels[] = trim($card->textContent); }
+            foreach ((new DOMXPath($document))->query('//main//a[contains(@class,"management-card")]/strong') as $card) { $labels[] = trim($card->textContent); }
             $check(in_array('Composer l’accueil', $labels, true), 'Home composition is a card of the Prepare-the-site group');
             $document = new DOMDocument();
             @$document->loadHTML($followPage[1]);
             $labels = [];
-            foreach ((new DOMXPath($document))->query('//main//a[contains(@class,"management-card")]') as $card) { $labels[] = trim($card->textContent); }
+            foreach ((new DOMXPath($document))->query('//main//a[contains(@class,"management-card")]/strong') as $card) { $labels[] = trim($card->textContent); }
             $check(in_array('Voir les résultats de l’accueil', $labels, true), 'Home results are a card of the Follow-the-site group');
             $composer = $request('/Admin-home.html', 'GET', '', $headers);
             $check(str_contains($composer[1], 'href="Admin-home-report.html"'), 'Composition links to the results');

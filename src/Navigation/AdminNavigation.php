@@ -27,6 +27,7 @@ final class AdminNavigation
                 'current' => '',
                 'badge' => '',
                 'badge_label' => '',
+                'help' => '',
                 'module' => $owner,
                 'configuration_name' => $ownerName,
                 'management_name' => $managementName,
@@ -94,6 +95,8 @@ final class AdminNavigation
                     $sections[$item['area']][$index]['configuration_action_name'] = $moduleTranslator->text(
                         $item['label'] . '_short', $sections[$item['area']][$index]['name']
                     );
+                    // 1.5.2 (G3) : phrase facultative sous la carte d'une fonction de module tiers.
+                    $sections[$item['area']][$index]['help'] = $moduleTranslator->text($item['label'] . '_help', '');
                 }
                 continue;
             }
@@ -124,6 +127,7 @@ final class AdminNavigation
                 if ($known !== null) {
                     $entry['group'] = $known[0];
                     $entry['name'] = $translator->text($known[1], $entry['name']);
+                    $entry['help'] = $translator->text($known[1] . '_help', '');
                     $entry['order'] = $known[2];
                 } else {
                     $entry['group'] = $entry['module'] === '' ? 'site' : 'module:' . $entry['module'];
@@ -368,10 +372,10 @@ final class AdminNavigation
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
             ['task_compose_home', 'Admin-home.html', 'layout-dashboard', 'Admin-home.html'],
             ['task_edit_menu', 'Admin-menu.html', 'menu', 'Admin-menu.html'],
-            ['task_invite', 'Admin-users-invite.html', 'users', 'Admin-users.html'],
-            ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
-            ['task_visits', 'Admin-insights.html', 'chart-bar', 'Admin-insights.html'],
             ['task_messages', 'Admin-contact.html', 'mail', 'Admin-contact.html'],
+            ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
+            ['task_invite', 'Admin-users-invite.html', 'users', 'Admin-users.html'],
+            ['task_visits', 'Admin-insights.html', 'chart-bar', 'Admin-insights.html'],
             ['task_appearance', 'Admin-config-themes.html', 'images', 'Admin-config-themes.html'],
             ['task_health', 'Admin-diagnostics.html', 'activity', 'Admin-diagnostics.html'],
             ['task_updates', 'Admin-config-updates.html', 'settings', 'Admin-config-updates.html'],
