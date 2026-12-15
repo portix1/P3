@@ -65,7 +65,9 @@
                 const title = document.createElement('h3');
                 title.textContent = group.label;
                 list.appendChild(title);
-                items.slice(0, 60).forEach((item) => {
+                // Les articles sont nombreux : sans recherche, seuls les plus récents s'affichent.
+                const limit = needle === '' && group.collapsed ? group.collapsed : 60;
+                items.slice(0, limit).forEach((item) => {
                     const choice = document.createElement('button');
                     choice.type = 'button';
                     choice.className = 'button-quiet page-picker-choice';
@@ -80,6 +82,12 @@
                     list.appendChild(choice);
                     shown += 1;
                 });
+                if (items.length > limit) {
+                    const more = document.createElement('p');
+                    more.className = 'field-help';
+                    more.textContent = (labels.more || 'Tapez quelques lettres pour trouver les autres pages.');
+                    list.appendChild(more);
+                }
             });
             if (shown === 0) {
                 const none = document.createElement('p');

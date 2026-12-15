@@ -1051,6 +1051,7 @@ $_LANG['pp_fn_contact'] = 'Contact';
 $_LANG['pp_fn_search'] = 'Recherche';
 $_LANG['pp_fn_dwl'] = 'Téléchargements';
 $_LANG['pp_missing'] = 'Cette page n\'existe plus ou n\'est plus publiée : choisissez-en une autre.';
+$_LANG['pp_more'] = 'Tapez quelques lettres du titre pour trouver les autres pages.';
 $_LANG['menu_more_options'] = 'Plus d\'options';
 $_LANG['tasks_banner_here_one'] = 'Dont 1 sur cette page.';
 $_LANG['tasks_banner_here_many'] = 'Dont %d sur cette page.';

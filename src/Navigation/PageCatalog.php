@@ -14,7 +14,7 @@ use Throwable;
  */
 final class PageCatalog
 {
-    private const MAX_ARTICLES = 300;
+    private const MAX_ARTICLES = 2000;
 
     /** prefix du module => [adresse, clé de traduction] */
     private const FUNCTIONS = [
@@ -28,7 +28,7 @@ final class PageCatalog
     /**
      * @param callable(string): bool $moduleEnabled vrai si le module de ce préfixe est actif
      * @param callable(string): string $text traduction d'une clé
-     * @return array{labels: array<string, string>, groups: list<array{label: string, items: list<array{label: string, url: string}>}>}
+     * @return array{labels: array<string, string>, groups: list<array{label: string, items: list<array{label: string, url: string}>, collapsed?: int}>}
      */
     public static function build(PDO $pdo, callable $moduleEnabled, callable $text): array
     {
@@ -61,7 +61,8 @@ final class PageCatalog
                     $articles[] = ['label' => (string) $row['title'], 'url' => (string) $row['slug'] . '.html'];
                 }
                 if ($articles !== []) {
-                    $groups[] = ['label' => $text('pp_group_articles'), 'items' => $articles];
+                    // « collapsed » : le sélecteur n'en montre que les plus récents tant qu'on ne cherche rien.
+                    $groups[] = ['label' => $text('pp_group_articles'), 'items' => $articles, 'collapsed' => 8];
                 }
             } catch (Throwable) {
                 // Tables absentes : le sélecteur propose seulement les fonctions.
@@ -72,6 +73,7 @@ final class PageCatalog
             'labels' => [
                 'button' => $text('pp_button'), 'title' => $text('pp_title'), 'search' => $text('pp_search'),
                 'close' => $text('pp_close'), 'none' => $text('pp_none'), 'other' => $text('pp_other'),
+                'more' => $text('pp_more'),
             ],
             'groups' => $groups,
         ];
