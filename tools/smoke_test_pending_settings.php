@@ -104,8 +104,10 @@ try {
         $statement->execute(['pseudo' => $pseudo]);
         return $statement->fetchColumn() !== false;
     };
-    $refused = static function (array $response): bool {
-        return !in_array($response[0], [302, 303], true) && str_contains($response[1], 'exige votre mot de passe');
+    // 1.5.1 : une action protégée non validée est mise en file (303 vers sa page), sans effet.
+    $refused = static function (array $response) use ($pdo): bool {
+        $queued = $response[0] === 303 && (int) $pdo->query('SELECT COUNT(*) FROM pending_tasks')->fetchColumn() > 0;
+        return $queued || (!in_array($response[0], [302, 303], true) && str_contains($response[1], 'exige votre mot de passe'));
     };
     /** Confirms the password in the background, like var/admin/confirm.js. Returns the decoded answer and the status. */
     $confirm = static function (string $action, string $password, array &$auth) use ($request, $tokenOf): array {
@@ -198,7 +200,7 @@ try {
     $check(!str_contains($page[1], 'pas-une-adresse'), 'adresse invalide refusée à l’enregistrement');
     // Un autre envoi de la même page (vider la corbeille) garde son mot de passe.
     $answer = $post('/Admin-contact-settings.html', ['contact_admin_action' => 'purge', 'confirm_empty' => 'yes'], $authAlice);
-    $check($refused($answer), 'une autre action de la page demande toujours le mot de passe (code ' . $answer[0] . ')');
+    $check($refused($answer), 'une autre action de la page passe par la file des tâches (code ' . $answer[0] . ')');
     // Activer un module tiers : pré-enregistré.
     $repos->modules()->setEnabled('dwl', false);
     $answer = $post('/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'dwl'], $authAlice);
@@ -218,10 +220,14 @@ try {
     (new Portix\Infrastructure\Migrator($oldDb))->migrate();
     $oldPdo = $oldDb->connection();
     $oldPdo->exec('DROP TABLE config_pending');
-    $oldPdo->exec('DELETE FROM schema_migrations WHERE version = 18');
+    $oldPdo->exec('DROP TABLE pending_tasks');
+    $oldPdo->exec('DELETE FROM schema_migrations WHERE version IN (18, 19)');
     $oldPdo->exec("INSERT INTO schema_migrations (version, applied_at) VALUES (17, '2026-12-01 00:00:00')");
     (new Portix\Infrastructure\Migrator($oldDb))->migrate();
-    $check((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 18, 'migration 18 enregistrée');
+    $check((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 19, 'migrations 18 et 19 enregistrées');
+    $oldTasks = new Portix\Configuration\PendingTasks($oldPdo, $fixture);
+    $oldTasks->capture('alice', 'Admin-menu', 'Admin-menu.html', 'config.post', 'Menu du site : enregistrer les modifications', ['menu_action' => 'save'], []);
+    $check($oldTasks->count('alice') === 1, 'migration 19 : la file des tâches reçoit une vraie écriture');
     $check((int) $oldPdo->query("SELECT COUNT(*) FROM sqlite_master WHERE name = 'config_pending'")->fetchColumn() === 1, 'table config_pending créée sur une base ancienne');
     $oldPdo = $oldDb = null;
 } catch (Throwable $error) {

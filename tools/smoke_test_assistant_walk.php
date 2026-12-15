@@ -101,7 +101,7 @@ try {
             $code = $seenLinks[$href];
             if (!in_array($code, [200, 303, 302], true)) { $note($panel, "lien « $label » → $href : code $code"); }
             if ($label === 'Voir tous les réglages' && !str_starts_with($href, 'Admin-assistant-all.html')) { $note($panel, "« Voir tous les réglages » sort de l’assistant ($href)"); }
-            if (!str_starts_with($href, 'Admin-assistant') && !in_array($label, ['Ouvrir la page', 'Ouvrir la page complète', 'Voir et valider'], true)
+            if (!str_starts_with($href, 'Admin-assistant') && !in_array($label, ['Ouvrir la page', 'Ouvrir la page complète', 'Voir et valider', 'récapitulatif'], true)
                 && $x->query('//main//form[contains(@class,"settings-form")]')->length > 0) {
                 $note($panel, "sortie de l’assistant par « $label » → $href");
             }

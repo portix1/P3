@@ -347,6 +347,21 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       assert.equal(adminResponse.status(), actor === 'admin' ? 200 : 403, `${actor}: Home composition permissions`);
       if (actor === 'admin') {
         const rows=()=>tab.locator('[data-home-order-item]');
+        // 1.5.1 : chaque enregistrement protégé est mis en file ; on valide le récapitulatif puis on suit le rejeu des tâches.
+        const settle = async () => {
+          await tab.goto(base + '/Admin-config-pending.html');
+          const apply = tab.locator('form[data-p3-confirm="settings.apply"] button[type=submit]');
+          assert.equal(await apply.count(), 1, 'A queued task can be approved from the summary');
+          await apply.click(); // le script ci-dessous remplit et valide la fenêtre de mot de passe
+          await tab.waitForSelector('[data-p3-task-replay]');
+          await tab.waitForFunction(() => { const box = document.querySelector('[data-task-summary]'); return box && box.textContent.trim() !== ''; });
+          return tab.locator('[data-p3-task-replay] li').allTextContents();
+        };
+        const queued = async (click) => {
+          await Promise.all([tab.waitForNavigation({waitUntil:'networkidle'}), click()]);
+          assert((await tab.locator('.tasks-banner').count()) === 1, 'The red banner announces the waiting task');
+          assert.match(await tab.locator('.tasks-banner').innerText(), /tâche en attente de validation/);
+        };
         // 1.5.0 (G4) : Composer l'accueil est une page de la Configuration ; chaque enregistrement demande le mot de passe.
         await tab.addInitScript(() => {
           // Remplit et valide la fenêtre de mot de passe dès qu'elle s'ouvre (comme le ferait l'administrateur).
@@ -373,8 +388,9 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         const firstId = await rows().first().getAttribute('data-home-order-id');
         await rows().first().locator('[data-home-move="down"]').click();
         assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Move-down button changes the DOM order');
-        await Promise.all([tab.waitForNavigation({waitUntil:'networkidle'}), tab.getByRole('button',{name:'Enregistrer l’organisation'}).click()]);
-        // Après un envoi confirmé, recharger renverrait un jeton périmé : on rouvre la page.
+        await queued(() => tab.getByRole('button',{name:'Enregistrer l’organisation'}).click());
+        const reorderRun = await settle();
+        assert(/Effectuée/.test(reorderRun.join(' ')), 'The queued reorder ran: ' + reorderRun.join(' | '));
         await tab.goto(base + '/Admin-home.html');
         assert.equal(await rows().nth(1).getAttribute('data-home-order-id'), firstId, 'Reorder is published');
 
@@ -393,7 +409,9 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.locator('[name=image_path]').fill('var/uploads/images/typed.webp');
         assert.equal(await tab.locator('[name=image_path]').inputValue(),'var/uploads/images/typed.webp','Image path can still be typed');
         await tab.locator('[name=image_path]').fill('');
-        await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
+        await queued(() => tab.getByRole('button',{name:'Enregistrer',exact:true}).click());
+        assert(/Effectuée/.test((await settle()).join(' ')), 'The queued zone edit ran');
+        await tab.goto(base + '/Admin-home.html');
         assert.equal(await tab.locator('[data-home-order-item] >> text=Draft browser edit').count(), 1, 'Edited title appears back on the overview');
 
         // A failed save keeps the submitted values and shows the error, on the same page.
@@ -402,8 +420,11 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.locator('[name=title]').fill('Should not persist');
         await tab.locator('[name=category_id]').selectOption({index: 0});
         await tab.locator('[name=kind]').selectOption('articles');
-        await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
-        assert.equal(await tab.locator('[name=title]').inputValue(), 'Should not persist', 'Invalid save keeps the submitted title');
+        await queued(() => tab.getByRole('button',{name:'Enregistrer',exact:true}).click());
+        const failedRun = (await settle()).join(' ');
+        assert(/Non effectuée/.test(failedRun), 'An invalid queued save is reported as not done: ' + failedRun);
+        await tab.goto(base + '/Admin-home.html');
+        assert.equal(await tab.locator('[data-home-order-item] >> text=Should not persist').count(), 0, 'Invalid save changes nothing');
 
         // Add a new zone; selecting "Derniers articles" sets the default item count.
         await tab.goto(base + '/Admin-home.html');
@@ -412,7 +433,9 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.locator('[name=kind]').selectOption('latest');
         assert.equal(await tab.locator('[name=item_count]').inputValue(),'3');
         await tab.locator('[name=title]').fill('Latest browser articles');
-        await Promise.all([tab.waitForURL(base + '/Admin-home.html'), tab.getByRole('button',{name:'Enregistrer',exact:true}).click()]);
+        await queued(() => tab.getByRole('button',{name:'Enregistrer',exact:true}).click());
+        assert(/Effectuée/.test((await settle()).join(' ')), 'The queued new zone ran');
+        await tab.goto(base + '/Admin-home.html');
         assert.equal(await rows().count(), before + 1, 'New zone persisted');
         assert.equal(await tab.locator('[data-home-order-item] >> text=Latest browser articles').count(), 1);
 

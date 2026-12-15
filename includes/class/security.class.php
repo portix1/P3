@@ -128,8 +128,47 @@ final class PortixSecurity
      *
      * @throws \RuntimeException confirmation_required, confirmation_bad_password or confirmation_wait:<seconds>
      */
+    /** P3 1.5.1 : rejeu d'une tâche validée (mot de passe déjà saisi au récapitulatif). */
+    private static bool $replaying = false;
+
+    /** @var (callable(string): void)|null mise en file d'une action protégée (posée par le moteur) */
+    private static $taskQueue = null;
+
+    public static function beginReplay(): void
+    {
+        self::$replaying = true;
+    }
+
+    public static function isReplaying(): bool
+    {
+        return self::$replaying;
+    }
+
+    public static function setTaskQueue(?callable $queue): void
+    {
+        self::$taskQueue = $queue;
+    }
+
+    /**
+     * Met en file l'action protégée en cours, au lieu de l'exécuter (P3 1.5.1). Le gestionnaire posé par le
+     * moteur garde la requête puis, sur le site, renvoie la personne vers sa page avec un message ; sans
+     * gestionnaire (tests), rien n'est gardé.
+     *
+     * @throws \RuntimeException task_queued
+     */
+    public static function queueTask(string $action): void
+    {
+        if (self::$taskQueue !== null) {
+            (self::$taskQueue)($action);
+        }
+        throw new \RuntimeException('task_queued');
+    }
+
     public static function requireConfirmation($user, string $action = 'config.post'): void
     {
+        if (self::$replaying) {
+            return;
+        }
         $granted = false;
         $token = $_POST['p3_confirm'] ?? '';
         if (is_object($user) && method_exists($user, 'authVersion')) {
@@ -141,6 +180,10 @@ final class PortixSecurity
             }
         }
         if (!$granted) {
+            // P3 1.5.1 : la validation elle-même n'entre pas dans la file ; toute autre action protégée y entre.
+            if ($action !== 'settings.apply' && self::$taskQueue !== null) {
+                self::queueTask($action);
+            }
             throw new \RuntimeException('confirmation_required');
         }
     }
@@ -154,6 +197,9 @@ final class PortixSecurity
      */
     public static function requireGate($user, string $routeId = ''): void
     {
+        if (self::$replaying) {
+            return;
+        }
         if (!is_object($user) || !method_exists($user, 'authVersion')) {
             throw new \RuntimeException('confirmation_required');
         }

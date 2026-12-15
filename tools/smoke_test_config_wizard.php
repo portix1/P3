@@ -172,7 +172,7 @@ try {
     $check($db_count('config.pending.applied') === 1, 'journal : un enregistrement');
     $log = (string) $pdo->query("SELECT context_json FROM audit_logs WHERE action = 'config.pending.applied'")->fetchColumn();
     $check(!str_contains($log, 'Nouveau titre') && !str_contains($log, 'alerte@example.test'), 'journal : pas de valeurs saisies');
-    $check(str_contains($request('/Admin-config-pending.html', 'GET', '', $auth)[1], 'Aucun réglage en attente'), 'réponses effacées après l’enregistrement');
+    $check(str_contains($request('/Admin-config-pending.html', 'GET', '', $auth)[1], 'Aucune tâche en attente de validation'), 'réponses effacées après l’enregistrement');
 
     // 6. Un seul réglage : seul celui-là change.
     $post('/Admin-assistant-identity.html', ['site_description' => 'Une seule ligne'], $auth);

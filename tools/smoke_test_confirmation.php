@@ -104,9 +104,17 @@ try {
         $statement->execute(['pseudo' => $pseudo]);
         return $statement->fetchColumn() !== false;
     };
-    $refused = static function (array $response): bool {
-        return !in_array($response[0], [302, 303], true) && str_contains($response[1], 'exige votre mot de passe');
+    // 1.5.1 : une action protégée non validée est mise en file (redirection 303 vers sa page, sans effet).
+    $queuedResponse = static function (array $response): bool {
+        foreach ($response[2] as $header) {
+            if (stripos($header, 'Location:') === 0) { return $response[0] === 303 && !str_contains($header, 'status='); }
+        }
+        return false;
     };
+    $refused = static function (array $response) use ($queuedResponse): bool {
+        return $queuedResponse($response) || (!in_array($response[0], [302, 303], true) && str_contains($response[1], 'exige votre mot de passe'));
+    };
+    $tasks = static fn (): int => (int) $pdo->query('SELECT COUNT(*) FROM pending_tasks')->fetchColumn();
     /** Confirms the password in the background, like var/admin/confirm.js. Returns the decoded answer and the status. */
     $confirm = static function (string $action, string $password, array &$auth) use ($request, $tokenOf): array {
         $page = $request('/Admin.html', 'GET', '', $auth);
@@ -132,11 +140,17 @@ try {
     $check(str_contains($request('/Admin-users.html', 'GET', '', $auth)[1], 'data-p3-protected="0"'), 'les autres pages ne le sont pas');
     $check($request('/Admin-intervention.html', 'GET', '', $auth)[0] === 303, 'l’ancienne adresse du mode intervention revient au tableau de bord');
 
-    // 2. Sans mot de passe : rien ne se passe.
+    // 2. Sans mot de passe : l'action est mise en file, rien ne se passe sur le site (1.5.1).
     $answer = $post('/Admin-users-delete-bob.html', [], $auth);
-    $check($refused($answer) && $exists('bob'), 'suppression d’un compte refusée sans mot de passe');
+    $check($queuedResponse($answer) && $exists('bob'), 'suppression d’un compte mise en file sans rien changer');
+    $task = $pdo->query('SELECT * FROM pending_tasks ORDER BY id DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+    $check(is_array($task) && $task['account'] === 'alice' && $task['route'] === 'Admin-users-delete-bob' && $task['action'] === 'user.delete'
+        && str_contains((string) $task['description'], '« bob »') && !str_contains((string) $task['fields'], 'csrf_token'), 'tâche gardée avec sa description, sans le jeton de formulaire');
+    $check($db_count('task.queued') === 1, 'mise en file journalisée');
+    $after = $request('/' . $locationOf($answer), 'GET', '', $auth);
+    $check(str_contains($after[1], 'tasks-banner') && str_contains($after[1], '1 tâche en attente de validation') && str_contains($after[1], 'Admin-config-pending.html'), 'bandeau rouge avec le lien vers le récapitulatif');
     $answer = $post('/Admin-users-edit-carol.html', ['first_name' => 'Carol', 'last_name' => 'Petit', 'email' => 'carol@example.test', 'is_redactor' => '1'], $auth);
-    $check($refused($answer) && $repos->users()->find('carol')->isAdmin(), 'retrait du rôle d’administrateur refusé sans mot de passe');
+    $check($queuedResponse($answer) && $repos->users()->find('carol')->isAdmin(), 'retrait du rôle d’administrateur mis en file');
     foreach ([
         ['/Admin-config-modules.html', ['module_action' => 'uninstall_confirm', 'prefix' => 'dwl'], 'retrait d’un module'],
         ['/Admin-config-modules.html', ['module_action' => 'upload'], 'envoi d’un module'],
@@ -147,14 +161,23 @@ try {
         ['/Admin-safety-trash.html', ['safety_action' => 'delete_trash', 'id' => '1'], 'vidage de la corbeille'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'restore_point', 'name' => 'x'], 'restauration d’un point'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'delete_point', 'name' => 'x', 'confirm_delete_point' => 'yes'], 'suppression d’un point'],
-        ['/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], 'contrôle de la santé du site'],
-        ['/Admin-config-updates.html', ['check_extension_updates' => '1'], 'vérification des mises à jour'],
         ['/Admin-config-updates.html', ['install_core_update' => '1', 'confirm_core_update' => '1', 'core_target_version' => '9.9.9'], 'installation d’une mise à jour'],
         ['/Admin-menu.html', ['menu_action' => 'save'], 'menu'],
     ] as [$path, $fields, $label]) {
+        $before = $tasks();
         $answer = $post($path, $fields, $auth);
-        $check($answer[0] === 403 && $refused($answer), $label . ' refusé sans mot de passe (code ' . $answer[0] . ')');
+        $check($queuedResponse($answer) && $tasks() === $before + 1, $label . ' mis en file sans mot de passe (code ' . $answer[0] . ')');
     }
+    $check(str_contains((string) $pdo->query("SELECT description FROM pending_tasks WHERE route = 'Admin-menu'")->fetchColumn(), ':'), 'tâche d’une page sans geste connu décrite par sa page');
+    // Décision de Marc du 15 décembre 2026 : les vérifications sans effet restent immédiates.
+    $before = $tasks();
+    $answer = $post('/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], $auth);
+    $check($answer[0] === 200 && $tasks() === $before, 'contrôle de santé immédiat (code ' . $answer[0] . ')');
+    $answer = $post('/Admin-config-updates.html', ['check_extension_updates' => '1'], $auth);
+    $check($answer[0] === 200 && $tasks() === $before, 'vérification des mises à jour immédiate');
+    $answer = $post('/Admin-config-updates.html', ['check_extension_updates' => '1', 'install_core_update' => '1', 'confirm_core_update' => '1', 'core_target_version' => '9.9.9'], $auth);
+    $check($queuedResponse($answer) && $tasks() === $before + 1, 'une mise à jour cachée derrière une vérification est mise en file');
+    $pdo->exec('DELETE FROM pending_tasks');
     // Ce qui n'a aucun effet reste libre : l'écran de confirmation du retrait d'un module.
     $answer = $post('/Admin-config-modules.html', ['module_action' => 'uninstall', 'prefix' => 'dwl'], $auth);
     $check($answer[0] === 200 && !$refused($answer), 'l’écran de confirmation du retrait ne demande pas le mot de passe');
@@ -204,18 +227,19 @@ try {
     $check($dwlOn(), 'activation d’un module acceptée avec le jeton');
     $setDwl(false);
     $replay = $post('/Admin-config-modules.html', $enable + ['p3_confirm' => (string) $configJson['token']], $auth);
-    $check($replay[0] === 403 && !$dwlOn(), 'jeton rejoué refusé sur la Configuration');
+    $check($refused($replay) && !$dwlOn(), 'jeton rejoué refusé sur la Configuration');
     // Le mot de passe peut aussi accompagner le formulaire (sans JavaScript, scripts).
     $pdo->exec('DELETE FROM rate_limits');
     $answer = $post('/Admin-config-modules.html', $enable + ['p3_confirm_password' => 'faux'], $auth);
-    $check($answer[0] === 403 && !$dwlOn(), 'mot de passe faux joint au formulaire refusé');
+    $check(!$dwlOn(), 'mot de passe faux joint au formulaire refusé');
     $pdo->exec('DELETE FROM rate_limits');
     $answer = $post('/Admin-config-modules.html', $enable + ['p3_confirm_password' => $good], $auth);
     $check($dwlOn(), 'mot de passe joint au formulaire accepté');
     // Rien ne reste ouvert : le geste suivant demande de nouveau le mot de passe.
     $setDwl(false);
     $answer = $post('/Admin-config-modules.html', $enable, $auth);
-    $check($answer[0] === 403 && !$dwlOn(), 'rien ne reste ouvert après un geste confirmé');
+    $check($refused($answer) && !$dwlOn(), 'rien ne reste ouvert après un geste confirmé');
+    $pdo->exec('DELETE FROM pending_tasks');
     // 1.5.0 : enregistrer un réglage d’identité, de référencement ou d’e-mail ne demande rien et ne change rien.
     $mail = ['ux_section' => 'mail', 'langage' => 'fr', 'mail_sender_name' => 'Atelier', 'mail_sender_email' => 'atelier@example.test'];
     $answer = $post('/Admin-config-mail.html', $mail, $auth);
@@ -231,6 +255,63 @@ try {
     $answer = $post('/Admin-users-delete-dave.html', ['p3_confirm' => (string) $late['token']], $auth);
     $check($exists('dave') && !in_array($answer[0], [302, 303], true) || $answer[0] === 302 && str_contains($locationOf($answer), 'login'), 'un changement de mot de passe invalide les jetons');
     $pdo->exec("UPDATE users SET auth_version = auth_version - 1 WHERE pseudo = 'alice'");
+
+    // 5 bis (1.5.1). File des tâches : récapitulatif, suppression d'une tâche, validation unique puis rejeu dans l'ordre.
+    $pdo->exec('DELETE FROM pending_tasks');
+    $repos->users()->create('erin', $hash, 'erin@example.test', 'Roux', 'Erin', false, true);
+    $repos->users()->create('fred', $hash, 'fred@example.test', 'Noir', 'Fred', false, true);
+    $setDwl(false);
+    $auth = $signIn('alice');
+    $check($queuedResponse($post('/Admin-users-delete-erin.html', [], $auth)), 'tâche 1 en file');
+    $check($queuedResponse($post('/Admin-config-modules.html', $enable, $auth)), 'tâche 2 en file');
+    $check($queuedResponse($post('/Admin-users-delete-fred.html', [], $auth)), 'tâche 3 en file');
+    $summary = $request('/Admin-config-pending.html', 'GET', '', $auth);
+    $check($summary[0] === 200 && str_contains($summary[1], 'Tâche 1 :') && str_contains($summary[1], 'Tâche 3 :')
+        && str_contains($summary[1], 'Supprimer le compte « erin »') && str_contains($summary[1], 'Activer le module « search »')
+        && str_contains($summary[1], 'Valider les tâches restantes') && str_contains($summary[1], '>supprimer<'), 'récapitulatif : tâches numérotées, décrites, supprimables');
+    $check(!str_contains($summary[1], 'tasks-banner'), 'pas de bandeau sur le récapitulatif lui-même');
+    $fredTask = (int) $pdo->query("SELECT id FROM pending_tasks WHERE route = 'Admin-users-delete-fred'")->fetchColumn();
+    $post('/Admin-config-pending.html', ['pending_action' => 'remove_task', 'task' => (string) $fredTask], $auth);
+    $check($tasks() === 2 && $exists('fred'), 'une tâche supprimée ne sera pas exécutée');
+    $ids = array_map('intval', $pdo->query('SELECT id FROM pending_tasks ORDER BY id')->fetchAll(PDO::FETCH_COLUMN));
+    $replayOne = static function (string $url, int $id, array &$auth) use ($request, $tokenOf): array {
+        $page = $request('/Admin.html', 'GET', '', $auth);
+        $answer = $request('/' . $url, 'POST', http_build_query(['csrf_token' => $tokenOf($page[1]), 'p3_task' => (string) $id]),
+            array_merge($auth, ['Accept: application/json']));
+        return [$answer[0], (array) json_decode($answer[1], true)];
+    };
+    [$code, $json] = $replayOne('Admin-users-delete-erin.html', $ids[0], $auth);
+    $check($code === 422 && ($json['ok'] ?? true) === false && $exists('erin') && $tasks() === 2, 'rejeu refusé sans validation par mot de passe');
+    $pdo->exec('DELETE FROM rate_limits');
+    [, $applyJson] = $confirm('settings.apply', $good, $auth);
+    $apply = $post('/Admin-config-pending.html', ['pending_action' => 'apply', 'p3_confirm' => (string) $applyJson['token']], $auth);
+    $check($apply[0] === 200 && str_contains($apply[1], 'data-p3-task-replay') && substr_count($apply[1], 'data-task="') === 2 && $exists('erin'), 'validation : lot de rejeu préparé, rien d’exécuté par la page elle-même');
+    [$code, $json] = $replayOne('Admin-config-modules.html', $ids[0], $auth);
+    $check($code === 422 && $exists('erin') && $tasks() === 2, 'une tâche ne se rejoue que sur sa page');
+    [$code, $json] = $replayOne('Admin-users-delete-erin.html', $ids[0], $auth);
+    $check($code === 200 && ($json['ok'] ?? false) === true && !$exists('erin'), 'tâche 1 rejouée : compte supprimé (' . json_encode($json, JSON_UNESCAPED_UNICODE) . ')');
+    [$code, $json] = $replayOne('Admin-config-modules.html', $ids[1], $auth);
+    $check($code === 200 && ($json['ok'] ?? false) === true && $dwlOn(), 'tâche 2 rejouée : module activé (' . json_encode($json, JSON_UNESCAPED_UNICODE) . ')');
+    $check($tasks() === 0 && $db_count('task.applied') === 2, 'file vide, rejeux journalisés');
+    [$code] = $replayOne('Admin-users-delete-erin.html', $ids[0], $auth);
+    $check($code === 422, 'une tâche rejouée ne se rejoue pas');
+    $setDwl(false);
+    $check($queuedResponse($post('/Admin-config-modules.html', $enable, $auth)) && !$dwlOn(), 'après la validation, le geste suivant repasse par la file');
+    $pdo->exec('DELETE FROM pending_tasks');
+
+    // Fichier envoyé : gardé à part, rendu à la page au rejeu comme s'il venait du navigateur.
+    $tasksStore = new Portix\Configuration\PendingTasks($pdo, $fixture);
+    $upload = tempnam(sys_get_temp_dir(), 'p3t');
+    file_put_contents($upload, 'PK-contenu');
+    $taskId = $tasksStore->capture('alice', 'Admin-config-modules', 'Admin-config-modules.html', 'config.post', 'Installer', ['module_action' => 'upload', 'csrf_token' => 'x'],
+        ['userfile' => ['name' => 'demo.zip', 'type' => 'application/zip', 'tmp_name' => $upload, 'error' => UPLOAD_ERR_OK, 'size' => 10]]);
+    $check($tasksStore->find('carol', $taskId) === null, 'une tâche n’appartient qu’à son compte');
+    $taken = $tasksStore->takeForReplay('alice', $taskId);
+    $replayFile = (string) ($taken['files']['userfile']['tmp_name'] ?? '');
+    $check($taken['post'] === ['module_action' => 'upload'] && Portix\Configuration\PendingTasks::isUpload($replayFile) && file_get_contents($replayFile) === 'PK-contenu', 'fichier rendu au rejeu');
+    $check(Portix\Configuration\PendingTasks::moveUpload($replayFile, $fixture . '/moved.zip') && is_file($fixture . '/moved.zip') && !Portix\Configuration\PendingTasks::isUpload($fixture . '/moved.zip'), 'fichier rejoué déplacé comme un envoi');
+    $check($tasksStore->count('alice') === 0, 'tâche sortie de la file au rejeu');
+    @unlink($upload);
 
     // 6. Sans le serveur : durée de vie, compte et version d'authentification, retour de repli.
     require_once $source . '/includes/class/security.class.php';
@@ -279,5 +360,5 @@ try {
     };
     if (getenv("P3_KEEP")) { fwrite(STDERR, @file_get_contents($fixture . "/server.log")); } else { $remove($fixture); }
 }
-if ($status === 0) { echo "Confirmation par mot de passe : consultation libre, actions sensibles refusées sans mot de passe et acceptées avec un jeton à usage unique, lié au compte, à la session et à l’action, journal OK.\n"; }
+if ($status === 0) { echo "File de validation : consultation libre, actions protégées mises en file sans effet, récapitulatif, suppression, validation unique par mot de passe puis rejeu dans l’ordre ; jetons à usage unique liés au compte, à la session et à l’action ; journal OK.\n"; }
 exit($status);

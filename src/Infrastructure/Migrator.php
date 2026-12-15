@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 18;
+    private const VERSION = 19;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -56,6 +56,7 @@ final class Migrator
             $this->createCurrentSchema($pdo);
             $this->createEventLogSchema($pdo);
             $this->createPendingSettingsSchema($pdo);
+            $this->createPendingTasksSchema($pdo);
             $this->recordVersion($pdo, self::VERSION);
             return;
         }
@@ -87,6 +88,7 @@ final class Migrator
                 case 17: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 17 : guide d'administration (P3 1.4.4)
                 // 18 (P3 1.5.0) : réglages pré-enregistrés ; les guides ne parlent plus du mode intervention.
                 case 18: $this->createPendingSettingsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
+                case 19: $this->createPendingTasksSchema($pdo); break; // 19 : file des tâches en attente de validation (P3 1.5.1)
             }
             $this->recordVersion($pdo, $next);
         }
@@ -107,6 +109,23 @@ final class Migrator
             UNIQUE (account, panel, setting_name)
         )');
         $pdo->exec('CREATE INDEX IF NOT EXISTS config_pending_account ON config_pending (account)');
+    }
+
+    /** P3 1.5.1 : actions protégées gardées jusqu'à leur validation (une file par administrateur). */
+    private function createPendingTasksSchema(PDO $pdo): void
+    {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS pending_tasks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            account TEXT NOT NULL,
+            route TEXT NOT NULL,
+            url TEXT NOT NULL,
+            action TEXT NOT NULL,
+            description TEXT NOT NULL,
+            fields TEXT NOT NULL,
+            files TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )');
+        $pdo->exec('CREATE INDEX IF NOT EXISTS pending_tasks_account ON pending_tasks (account, id)');
     }
 
     private function addArticleReviewNote(PDO $pdo): void

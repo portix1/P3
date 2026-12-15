@@ -94,9 +94,9 @@ try {
     // 1.4.4 (X2) : la colonne affichait « Jamais » pour tout le monde ; alice vient de se connecter.
     $check(!str_contains($list[1], 'Jamais'), 'dernière visite affichée pour une personne déjà connectée');
 
-    // Inviting an administrator demands the password (1.5.0).
+    // Inviting an administrator is a protected action: since 1.5.1 it waits in the task queue (1.5.0: password).
     $denied = $invite(['first_name' => 'Zoé', 'email' => 'zoe@example.test', 'role' => 'admin']);
-    $check(str_contains($denied[1], 'exige votre mot de passe'), 'inviter un administrateur exige le mot de passe');
+    $check($denied[0] === 303 && (int) $pdo->query("SELECT COUNT(*) FROM pending_tasks WHERE action = 'user.invite_admin'")->fetchColumn() === 1, 'inviter un administrateur est mis en file de validation');
     $check((int) $pdo->query("SELECT COUNT(*) FROM user_invitations WHERE email='zoe@example.test'")->fetchColumn() === 0, 'aucune invitation administrateur sans mot de passe');
 
     // Public page: bad token, then good token.

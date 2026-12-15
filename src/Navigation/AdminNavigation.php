@@ -218,8 +218,11 @@ final class AdminNavigation
                 return false;
             }
         }
-        foreach (self::CONFIRM_EXEMPT[$route] ?? [] as [$field, $value]) {
-            if (($post[$field] ?? null) === $value) {
+        foreach (self::CONFIRM_EXEMPT[$route] ?? [] as $exempt) {
+            [$field, $value] = $exempt;
+            // Troisième élément facultatif : champs qui ne doivent pas accompagner l'envoi (pas de geste caché derrière une vérification).
+            $absent = $exempt[2] ?? [];
+            if (($post[$field] ?? null) === $value && array_intersect_key($post, array_flip($absent)) === []) {
                 return false;
             }
         }
@@ -270,7 +273,10 @@ final class AdminNavigation
         'Admin-config' => [['ux_section', 'identity']],
         'Admin-config-seo' => [['ux_section', 'seo']],
         'Admin-config-mail' => [['ux_section', 'mail']],
-        'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove']],
+        'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove'], ['pending_action', 'remove_task'], ['pending_action', 'apply']],
+        // 1.5.1 (décision de Marc du 15 décembre 2026) : les vérifications sans effet sur le site restent immédiates.
+        'Admin-diagnostics' => [['diagnostic_mode', 'quick'], ['diagnostic_mode', 'full']],
+        'Admin-config-updates' => [['check_extension_updates', '1', ['install_core_update', 'confirm_core_update', 'core_target_version']]],
     ];
 
     /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */
