@@ -56,7 +56,7 @@ $themeOptionLabel = static fn (string $theme): string => isset($themeById[$theme
     : ($themeLabels[$theme] ?? ucfirst($theme)) . ' — ' . $translator->text('themes_not_versioned');
 
 $settingsChoices = [
-    'languages' => array_map(static fn (string $code): array => ['value' => $code, 'label' => $code], $languages),
+    'languages' => array_map(static fn (string $code): array => ['value' => $code, 'label' => \Portix\Support\LanguageNames::label($code)], $languages),
     'theme' => array_map(static fn (string $theme): array => ['value' => $theme, 'label' => $themeOptionLabel($theme)], $templates),
 ];
 $settingsBlocked = array_keys(array_filter($themeById, static fn (array $entry): bool => $entry['compatible'] === false));
@@ -113,6 +113,7 @@ foreach ($settingsForm->rows($settingsPanel->settings, $CONFIG, 'page', $setting
 foreach ($languages as $language) {
     $template->addRow('languages', array(
         'name' => $language,
+        'label' => \Portix\Support\LanguageNames::label($language),
         'check' => $language === $CONFIG['lang'] ? 'selected' : '',
     ));
 }

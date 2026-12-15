@@ -26,6 +26,10 @@ final class AffiliationArticleSection implements ArticleEditorSection
         if (!$this->repository->isInstalled()) {
             return '';
         }
+        // 1.5.4 : un rédacteur ne voit pas un bloc vide qu'il ne peut pas remplir (seul un administrateur crée un produit).
+        if (!$user->isAdmin() && $this->repository->pickableProducts($articleId) === []) {
+            return '';
+        }
         $products = $this->repository->pickableProducts($articleId);
         $selected = $articleId === null ? [] : $this->repository->articleProductIds($articleId);
         if ($submitted !== null && isset($submitted['affiliation_products_present'])) {

@@ -31,7 +31,7 @@
             </div>
         </div>
 
-        <div class="footer-admin-columns" id="footer-admin-columns" data-column-count="{{ footer_column_count }}">
+        <div class="footer-admin-columns" id="footer-admin-columns" data-column-count="{{ footer_column_count }}" data-column-word="{{ footer_column_label }}" data-move-label="{{ footer_move_to_column }}">
             {% for column in footer_admin_columns %}
             <section class="footer-admin-column" data-footer-column="{{ column.id }}" data-column-position="{{ column.position }}"{% if column.hidden == "1" %} hidden{% endif %}>
                 <header class="footer-admin-column-header">
@@ -77,6 +77,12 @@
                             </label>
                         </div>
 
+                        <div class="footer-link-move">
+                            <button type="button" data-footer-move="up" aria-label="{{ footer_move_up }}" title="{{ footer_move_up }}">↑</button>
+                            <button type="button" data-footer-move="down" aria-label="{{ footer_move_down }}" title="{{ footer_move_down }}">↓</button>
+                            <select data-footer-move-column aria-label="{{ footer_move_to_column }}"></select>
+                        </div>
+
                         <button type="button" class="footer-remove-link-button" data-footer-remove>{{ ui_delete }}</button>
                     </article>
                     {% endfor %}
@@ -120,6 +126,12 @@
             </label>
         </div>
 
+        <div class="footer-link-move">
+            <button type="button" data-footer-move="up" aria-label="{{ footer_move_up }}" title="{{ footer_move_up }}">↑</button>
+            <button type="button" data-footer-move="down" aria-label="{{ footer_move_down }}" title="{{ footer_move_down }}">↓</button>
+            <select data-footer-move-column aria-label="{{ footer_move_to_column }}"></select>
+        </div>
+
         <button type="button" class="footer-remove-link-button" data-footer-remove>{{ ui_delete }}</button>
     </article>
 </template>
@@ -147,6 +159,7 @@
 .footer-admin-column[hidden] { display: none; }
 .footer-admin-column-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
     gap: .7rem;
@@ -154,7 +167,9 @@
 }
 .footer-column-title-field { display: grid; min-width: 0; flex: 1 1 auto; gap: .3rem; }
 .footer-add-link-button {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    max-width: 100%;
+    white-space: normal;
     min-height: 36px;
     padding: .35rem .65rem;
 }
@@ -185,8 +200,10 @@
 }
 .footer-admin-link-row.is-dragging { opacity: .45; }
 .footer-admin-link-row.is-deleted { display: none; }
+.footer-admin-link-row > :not(.footer-drag-handle) { grid-column: 2; }
 .footer-drag-handle {
-    grid-row: 1 / span 4;
+    grid-column: 1;
+    grid-row: 1 / span 5;
     align-self: stretch;
     display: grid;
     place-items: center;
@@ -200,6 +217,9 @@
 .footer-link-url { display: grid; gap: .25rem; }
 .footer-link-options { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
 .footer-check { display: inline-flex; align-items: center; gap: .35rem; }
+.footer-link-move { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.footer-link-move button { min-width: 44px; min-height: 44px; padding: .2rem .5rem; }
+.footer-link-move select { min-height: 44px; max-width: 100%; }
 .footer-remove-link-button {
     justify-self: start;
     min-height: 32px;

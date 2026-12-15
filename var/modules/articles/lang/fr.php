@@ -15,8 +15,8 @@ $_LANG = array_merge($_LANG, array(
     'articles_admin_title' => 'Articles',
     'articles_admin_introduction' => 'Créez et modifiez vos articles. Enregistrez un brouillon, puis publiez-le ou demandez sa publication selon vos droits.',
     'articles_admin_summary' => 'Vue d’ensemble des articles',
-    'articles_admin_total' => 'article(s)',
-    'articles_admin_published_total' => 'publié(s)',
+    'articles_admin_total' => 'Articles :',
+    'articles_admin_published_total' => 'Publiés :',
     'articles_new' => 'Nouvel article',
     'articles_manage_categories' => 'Gérer les catégories',
     'articles_manage_menu' => 'Régler l’affichage des articles',
@@ -59,6 +59,7 @@ $_LANG = array_merge($_LANG, array(
 
     'articles_form_new' => 'Nouvel article',
     'articles_form_edit' => 'Modifier l’article',
+    'articles_form_help_review' => 'Écrivez le titre et le texte, puis enregistrez le brouillon ou demandez la publication à un administrateur.',
     'articles_form_help' => 'Écrivez le titre et le texte, puis enregistrez le brouillon ou publiez l’article.',
     'articles_field_title' => 'Titre',
     'articles_field_url' => 'Adresse de la page (facultatif)',
@@ -194,7 +195,7 @@ $_LANG['articles_filter_status'] = 'État de l’article';
 $_LANG['articles_filter_all'] = 'Tous les états';
 $_LANG['articles_filter_apply'] = 'Filtrer';
 $_LANG['articles_filter_clear'] = 'Effacer les filtres';
-$_LANG['articles_filter_result_label'] = 'article(s) affiché(s)';
+$_LANG['articles_filter_result_label'] = 'Articles affichés :';
 $_LANG['articles_filter_no_matches_label'] = 'Aucun article ne correspond à cette recherche.';
 
 $_LANG['articles_review_view_pending'] = 'Voir les demandes';

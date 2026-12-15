@@ -45,6 +45,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
             $existingNames[(string) $existing['name']] = true;
         }
 
+        // 1.5.4 : le nom d'une entrée existante se modifie (champ label[], même rang que name[]).
+        $labels = isset($_POST['label']) && is_array($_POST['label']) ? $_POST['label'] : array();
+        $renames = array();
+        foreach ($names as $index => $name) {
+            $name = (string) $name;
+            if (!isset($existingNames[$name]) || in_array($name, $deletedNames, true)) {
+                continue;
+            }
+            $label = trim((string) (isset($labels[$index]) ? $labels[$index] : $name));
+            if ($label === '' || $label === $name) {
+                continue;
+            }
+            $taken = isset($existingNames[$label]) && !in_array($label, $deletedNames, true);
+            if (mb_strlen($label) > 100 || $taken || in_array($label, $renames, true)) {
+                throw new InvalidArgumentException($translator->text('menu_invalid_name'));
+            }
+            $renames[$name] = $label;
+        }
+
         $validatedUrls = array();
         foreach ($names as $index => $name) {
             if (!in_array((string) $name, $deletedNames, true)) {
@@ -58,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
         $newName = trim((string) ($_POST['newname'] ?? ''));
         $newUrl = '';
         if ($newName !== '') {
-            if (strlen($newName) > 100 || isset($existingNames[$newName])) {
+            if (strlen($newName) > 100 || isset($existingNames[$newName]) || in_array($newName, $renames, true)) {
                 throw new InvalidArgumentException($translator->text('menu_invalid_name'));
             }
             // 1.5.3 : un nouveau lien se choisit dans la liste des pages (ou s'écrit) ; on ne fabrique plus d'adresse à partir du nom.
@@ -80,6 +99,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
                 trim((string) (isset($descriptions[$index]) ? $descriptions[$index] : '')),
                 $validatedUrls[$index]
             );
+            if (isset($renames[$name])) {
+                $repositories->menu()->rename($name, $renames[$name]);
+            }
         }
 
         if ($newName !== '') {
@@ -93,6 +115,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
         $order = isset($_POST['order']) && is_array($_POST['order'])
             ? array_map('strval', $_POST['order'])
             : array();
+        $order = array_map(static function ($orderName) use ($renames) {
+            return isset($renames[$orderName]) ? $renames[$orderName] : $orderName;
+        }, $order);
         $repositories->menu()->reorder($order);
         $menuMessage = $translator->text('menu_saved');
     } catch (Throwable $error) {
@@ -121,12 +146,14 @@ if ($pendingMenu !== null) {
     $pNames = isset($fields['name']) && is_array($fields['name']) ? array_values($fields['name']) : array();
     $pUrls = isset($fields['url']) && is_array($fields['url']) ? array_values($fields['url']) : array();
     $pDescriptions = isset($fields['description']) && is_array($fields['description']) ? array_values($fields['description']) : array();
+    $pLabels = isset($fields['label']) && is_array($fields['label']) ? array_values($fields['label']) : array();
     $pDeleted = isset($fields['delete']) && is_array($fields['delete']) ? array_map('strval', $fields['delete']) : array();
     $pOrder = isset($fields['order']) && is_array($fields['order']) ? array_map('strval', array_values($fields['order'])) : array();
     $byName = array();
     foreach ($pNames as $i => $pName) {
         $byName[(string) $pName] = array(
             'name' => (string) $pName,
+            'label' => trim((string) ($pLabels[$i] ?? '')) !== '' ? trim((string) $pLabels[$i]) : (string) $pName,
             'url' => (string) ($pUrls[$i] ?? ''),
             'description' => (string) ($pDescriptions[$i] ?? ''),
             'deleted' => in_array((string) $pName, $pDeleted, true) ? '1' : '',
@@ -145,6 +172,7 @@ if ($pendingMenu !== null) {
     foreach ($repositories->menu()->allOrdered() as $record) {
         $menuRows[] = array(
             'name' => (string) $record['name'],
+            'label' => (string) $record['name'],
             'url' => (string) $record['url'],
             'description' => (string) $record['description'],
             'deleted' => '',
@@ -166,6 +194,7 @@ foreach ($menuRows as $record) {
     $record['missing'] = $record['deleted'] === '' && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $menuModuleEnabled, (string) $record['url']) ? $translator->text('pp_missing') : '';
     $template->addRow('simplemenu', array(
         'name' => $record['name'],
+        'label' => $record['label'],
         'url' => $record['url'],
         'description' => $record['description'],
         'deleted' => $record['deleted'],

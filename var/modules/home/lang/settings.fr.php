@@ -23,7 +23,7 @@ Si vous publiez rarement, allongez la période : sinon, trop peu de visites sont
 60 minutes conviennent à la plupart des sites.",
     'setting_home_tracking_label' => "Mesurer les affichages et les clics",
     'setting_home_tracking_question' => "Voulez-vous savoir quels articles de l’accueil sont vus et cliqués ?",
-    'setting_home_tracking_help' => "Demande que le module Statistiques soit actif et sa collecte activée.",
+    'setting_home_tracking_help' => "Demande que la fonction Statistiques soit active et sa collecte activée.",
     'setting_home_tracking_teaching' => "Cette mesure alimente la page « Résultats de l’accueil » : combien de fois chaque article a été réellement visible à l’écran, et combien de fois on a cliqué dessus.
 
 Elle respecte les mêmes exclusions que les statistiques : les personnes connectées, les navigateurs qui demandent à ne pas être suivis et les robots reconnus ne sont pas comptés.",

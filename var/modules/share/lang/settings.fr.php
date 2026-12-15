@@ -20,7 +20,7 @@ return [
     'setting_share_places_option_after' => "Après le contenu",
     'setting_share_networks_label' => "Moyens de partage",
     'setting_share_networks_question' => "Quels moyens de partage proposer ?",
-    'setting_share_networks_help' => "L’ordre d’affichage se règle sur la page du module (« Voir tous les réglages »).",
+    'setting_share_networks_help' => "L’ordre d’affichage se règle sur la page de la fonction (« Voir tous les réglages »).",
     'setting_share_networks_teaching' => "Proposez les réseaux que votre public utilise vraiment : cinq ou six suffisent. « Copier le lien » et « Autres applications » (le menu de partage du téléphone) couvrent tous les autres cas.",
     'setting_share_networks_option_facebook' => "Facebook",
     'setting_share_networks_option_linkedin' => "LinkedIn",

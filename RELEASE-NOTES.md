@@ -1,3 +1,21 @@
+# P3 1.5.4 — patch du back-office (audit des écrans restants du 15 décembre 2026)
+
+**État au 15 décembre 2026** : codée sur la branche `feature/1.5.4`, tests automatiques verts ; reste l'essai de Marc sur XAMPP, la relecture, la fusion et la publication (ses décisions). Contenu : « Lots proposés », point 1, du rapport d'audit ; choix A de Marc (« fonction » partout dans l'interface).
+
+- **Suppression d'un article (Y1/R1).** La fenêtre dit enfin « Il est mis à la corbeille » et propose « Mettre à la corbeille » : le correctif B4 de la 1.4.4 n'était jamais visible parce que `includes/lang.php` (chargé après les modules) réécrivait toutes les clés de langue. Cause traitée : un texte déjà posé par un module ou un contrôleur n'est plus écrasé. Test de non-régression dans `smoke_test_home_http.php`.
+- **Récapitulatif des tâches (Y2).** Il n'est plus titré ni relié comme « Changer l'identité du site ».
+- **Pied de page (R2, R7, Y4).** Chaque lien a des flèches ↑ ↓ et une liste « Colonne » : l'ordre et la colonne se changent au clavier et sur téléphone (le glisser-déposer reste). Vocabulaire unifié : « Pied de page », « Nom », « Page », « Enregistrer le pied de page » ; aides réécrites ; le bouton « + Ajouter un lien » ne déborde plus de sa colonne.
+- **Menu (R4, R5, R6).** Le nom d'une entrée existante se modifie (la page et la place sont gardées) ; une entrée cochée « Supprimer » se voit tout de suite ; textes alignés sur la file de validation (plus de « immédiatement repris ») ; le sélecteur propose « Page d'accueil » et « Accueil composé ».
+- **Formulaire du rédacteur (R10).** Plus de liste « Visibilité » à une seule option, introduction sans « ou publiez l'article » quand il ne peut pas publier, plus de bloc « Produits affiliés » vide ; le titre de l'article prend la largeur du formulaire.
+- **Langue (R11).** La liste de l'identité du site affiche « Français », « English » ; l'aide de « Page par défaut » et le texte de Composer l'accueil n'imposent plus d'adresse technique (`home.html`).
+- **Administration (R12).** « Gestion des utilisateurs » devient « Inviter et gérer les personnes ».
+- **Pluriels.** Les compteurs des listes d'articles et d'actualités ne disent plus « article(s) » ni « publié(s) » (« Articles : 12 »).
+- **Vocabulaire « fonction ».** « Module » et « extension » ne servent plus dans l'interface française et anglaise (« feature ») : gérer, ajouter, activer, retirer une fonction, données conservées, tâches en attente, réglages. « Module » reste pour le fichier ZIP et les messages techniques de conformité.
+- **Non reproduit (Y3).** Le champ « Titre » est enveloppé dans son `<label>` : son nom accessible est « Titre » ; à confirmer au lecteur d'écran.
+- **Versions** : P3 1.5.4, Articles 1.6.7, Affiliation 1.1.8, Menu de bas de page → Pied de page 1.0.2, Menu 1.0.3, Accueil 1.2.7, Partage 1.0.2.
+- **Tests** : `smoke_test_backoffice_154.php` (nouveau), `smoke_test_home_http.php`, `smoke_test_confirmation.php`, `smoke_test_admin_navigation.php` ; `validate_release.php` vert.
+- **Limites** : les écrans du pied de page et du menu n'ont pas de test navigateur automatique ; l'essai visuel (ordre par flèches, changement de colonne, mobile) reste à faire par Marc. Suites décidées : lot 5 (corbeille dans Rédaction, révisions, points de restauration), thèmes en galerie, fonctions décrites (contrat d'extension), accueil du rédacteur.
+
 # P3 1.5.3 — menu par choix (lot 4) et une seule validation par geste
 
 **État au 15 décembre 2026** : **publiée** (release `v1.5.3`, `ce9ec75`, CI verte ; archive signée par Marc, signature, empreinte et contenu de l'archive vérifiés : 787 fichiers identiques au commit), à l'issue du lot 4 et du correctif ci-dessous. Correctif d'un défaut signalé par Marc en production : la mise à jour de P3 demandait encore l'ancienne case « Je confirme la mise à jour… » en plus de la file de validation. La case disparaît ; la validation du récapitulatif (mot de passe) est la seule confirmation. Le rejeu de la tâche ne change pas (champ `confirm_core_update` envoyé automatiquement). Test : `smoke_test_confirmation.php`. Même retrait pour les cases des thèmes (installation d'un paquet analysé, retour à une version précédente), à la demande de Marc : le serveur exige toujours `themes_confirm`, envoyé automatiquement.

@@ -45,6 +45,13 @@ final class MenuRepository
         $statement->execute(['name' => $name, 'description' => $description, 'url' => $url]);
     }
 
+    /** 1.5.4 : renomme une entrée (le nom sert de clé) ; l'appelant a déjà vérifié que le nouveau nom est libre. */
+    public function rename(string $name, string $newName): void
+    {
+        $statement = $this->pdo->prepare('UPDATE menu_items SET name = :new WHERE name = :name');
+        $statement->execute(['new' => $newName, 'name' => $name]);
+    }
+
     public function delete(string $name): void
     {
         $statement = $this->pdo->prepare('DELETE FROM menu_items WHERE name = :name');

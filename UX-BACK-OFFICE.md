@@ -11,7 +11,7 @@ Le menu et le tableau de bord utilisent un inventaire commun. Les fonctions sont
 | Actualités | Brouillons autorisés selon les droits ; publication directe uniquement si autorisée | Publication des brouillons par un administrateur, suppression et épinglage | — |
 | Médiathèque | Fichiers, images, insertion et gestion des médias | — | — |
 | Menu principal | — | — | Organisation des liens |
-| Menu de bas de page | — | — | Organisation des liens |
+| Pied de page | — | — | Organisation des liens |
 | Accueil | — | Composition et résultats, administrateurs seulement | Réglages du tirage et de la mesure |
 | Téléchargements | — | Fichiers et catégories | — |
 | Contact | — | Messagerie pour les administrateurs | Destinataire, notifications, conservation de la corbeille |
@@ -138,3 +138,11 @@ Après connexion, les personnes qui gèrent le site arrivent sur le tableau de b
 **File de validation (P3 1.5.1).** Les actions protégées ne demandent plus le mot de passe au moment du geste : elles sont mises en file avec une description (« Supprimer le compte « marie » »). Un bandeau rouge en haut de page annonce « N tâches en attente de validation (récapitulatif) » ; le récapitulatif liste « Tâche 1 : … (supprimer) » puis « Valider les tâches restantes », qui demande le mot de passe une fois et exécute tout dans l'ordre. Les vérifications sans effet (mises à jour, santé du site) restent immédiates.
 
 **Pages d'espace (P3 1.5.2, G3).** Administration et Configuration listent toutes leurs fonctions sous le titre de leur groupe, avec une phrase sous chaque carte ; le menu latéral déplie le groupe courant ; l'accueil met « Lire les messages reçus » parmi ses sept tâches visibles. Une fonction du catalogue (`AdminNavigation::taskCatalog()`) doit avoir sa phrase (`<libellé>_help`) en français et en anglais.
+
+## Patch 1.5.4 (audit des écrans restants, 15 décembre 2026)
+
+- Vocabulaire : « fonction » dans toute l'interface ; « module » reste réservé au fichier ZIP et à la documentation technique. « Menu de bas de page » devient « Pied de page ».
+- Pied de page : chaque lien se déplace avec les flèches ↑ ↓ et la liste « Colonne » (clavier, téléphone), ou par glisser-déposer.
+- Menu : le nom d'une entrée existante se modifie ; le sélecteur de pages propose « Page d'accueil » et « Accueil composé ».
+- Rédacteur sans droit de publication : formulaire sans « Visibilité » ni bloc « Produits affiliés » vide.
+- Le texte posé par un module n'est plus écrasé par les textes de langue du moteur (`includes/lang.php`).

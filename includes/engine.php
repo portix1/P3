@@ -781,6 +781,12 @@ if ($route === 'Admin') {
     $template->set('ux_breadcrumb_group_url', $breadcrumbGroup['url'] ?? '');
     $template->set('ux_breadcrumb_group_label', $breadcrumbGroup['name'] ?? '');
     $template->set('ux_breadcrumb_leaf', $activeEntry);
+    // 1.5.4 (Y2) : le récapitulatif des tâches n'est pas « Changer l'identité du site » (préfixe d'adresse commun).
+    if (implode('-', $argument) === 'Admin-config-pending') {
+        $template->set('ux_breadcrumb_group_url', '');
+        $template->set('ux_breadcrumb_group_label', '');
+        $template->set('ux_breadcrumb_leaf', $translator->text('tasks_title'));
+    }
     // 1.5.0 (G4) : l'ancien groupe « Préparer l'accueil » n'existe plus ; son adresse mène à « Présenter le site ».
     if ($canAccessAdmin && $isAdmin && $adminRoute === 'management' && ($argument[2] ?? '') === 'home' && count($argument) === 3
         && in_array($request->method(), ['GET', 'HEAD'], true)) {

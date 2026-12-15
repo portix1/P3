@@ -507,6 +507,10 @@ final class ArticleAdminController
         $template->setSlot('main', './var/modules/articles/templates/admin-form.tpl');
         $template->set('articles_can_publish', $user->isAdmin() || $user->articlePermissions()['publish'] ? '1' : '0');
         $template->set('review_required', !$user->isAdmin() && !$user->articlePermissions()['publish'] ? '1' : '0');
+        // 1.5.4 : une personne qui ne peut pas publier ne lit pas « ou publiez l'article ».
+        if (!$user->isAdmin() && !$user->articlePermissions()['publish']) {
+            $template->set('articles_form_help', $this->translator->text('articles_form_help_review'));
+        }
         $template->set('review_is_pending', ($existing['status'] ?? '') === 'pending' ? '1' : '0');
         $template->set('review_note_value', (string) ($existing['review_note'] ?? ''));
         $template->set('articles_form_title', $this->translator->text(

@@ -15,8 +15,8 @@ $_LANG = array_merge($_LANG, array(
     'articles_admin_title' => 'Articles',
     'articles_admin_introduction' => 'Write timeless site content and organise it into a hierarchy.',
     'articles_admin_summary' => 'Article overview',
-    'articles_admin_total' => 'article(s)',
-    'articles_admin_published_total' => 'published',
+    'articles_admin_total' => 'Articles:',
+    'articles_admin_published_total' => 'Published:',
     'articles_new' => 'New article',
     'articles_manage_categories' => 'Manage categories',
     'articles_manage_menu' => 'Set how articles are shown',
@@ -48,6 +48,7 @@ $_LANG = array_merge($_LANG, array(
 
     'articles_form_new' => 'New article',
     'articles_form_edit' => 'Edit article',
+    'articles_form_help_review' => 'Write the title and the text, then save the draft or ask an administrator to publish it.',
     'articles_form_help' => 'Write the title and the text, then save the draft or publish the article.',
     'articles_field_title' => 'Title',
     'articles_field_url' => 'Page address (optional)',
@@ -195,7 +196,7 @@ $_LANG['articles_filter_status'] = 'Article status';
 $_LANG['articles_filter_all'] = 'All statuses';
 $_LANG['articles_filter_apply'] = 'Filter';
 $_LANG['articles_filter_clear'] = 'Clear filters';
-$_LANG['articles_filter_result_label'] = 'article(s) shown';
+$_LANG['articles_filter_result_label'] = 'Articles shown:';
 $_LANG['articles_filter_no_matches_label'] = 'No articles match these filters.';
 
 $_LANG['articles_review_view_pending'] = 'View requests';

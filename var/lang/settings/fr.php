@@ -41,7 +41,7 @@ return [
 
     'setting_defpage_label' => 'Page par défaut',
     'setting_defpage_question' => 'Que voit un visiteur qui arrive sur votre site ?',
-    'setting_defpage_help' => 'Adresse de la page affichée à l’accueil. Vous pouvez coller une adresse relative ou complète ; seule la page locale sera conservée.',
+    'setting_defpage_help' => 'Page affichée quand on arrive sur votre site. Choisissez-la dans la liste ; vous pouvez aussi coller l’adresse d’une de vos pages.',
     'setting_defpage_teaching' => "C’est la première page que voit une personne qui tape simplement l’adresse de votre site : la liste de vos publications, une page de présentation, la page de contact.\n\nPour la choisir, ouvrez la page voulue sur votre site, copiez son adresse et collez-la ici. Seul le nom de la page est conservé, par exemple « presentation.html ».\n\nSi vous hésitez, gardez « news.html » : la liste de vos dernières publications. Vous pourrez ensuite composer un accueil plus travaillé avec « Composer l’accueil ».",
 
     'setting_seo_home_title_label' => 'Titre de l’accueil dans les moteurs de recherche',
@@ -132,7 +132,7 @@ return [
     'assistant_errors_found' => "Certaines réponses sont à corriger avant d’enregistrer :",
     'assistant_fix' => "Corriger",
     'setting_panel_users_title' => "Les personnes",
-    'setting_panel_modules_title' => "Les modules",
+    'setting_panel_modules_title' => "Les fonctions",
     'setting_panel_updates_title' => "Les mises à jour",
     'setting_panel_diagnostics_title' => "L’état de santé du site",
     'assistant_handover_link' => "Fiche de passation",
@@ -158,7 +158,7 @@ return [
     'assistant_col_status' => "État",
     'assistant_col_detail' => "Détail",
     'assistant_continue_plain' => "Continuer",
-    'setting_panel_modules_intro' => "Les modules sont les fonctions de votre site (formulaire de contact, statistiques, partage…). Cochez celles que vous voulez utiliser. Les réglages d’une fonction que vous activez apparaissent dans les écrans suivants. Installer un nouveau module ou en supprimer un définitivement reste sur la page des modules, car ce sont des gestes rares et plus risqués.",
+    'setting_panel_modules_intro' => "Les fonctions sont ce que votre site sait faire (formulaire de contact, statistiques, partage…). Cochez celles que vous voulez utiliser. Les réglages d’une fonction que vous activez apparaissent dans les écrans suivants. Ajouter une nouvelle fonction ou en supprimer une définitivement reste sur la page « Gérer les fonctions », car ce sont des gestes rares et plus risqués.",
     'setting_panel_users_intro' => "Les personnes qui s’occupent du site avec vous. Vous pouvez en inviter une ici : elle recevra un lien pour choisir son mot de passe. Pour modifier ou retirer une personne existante, ouvrez la page Gestion des utilisateurs.",
     'setting_panel_diagnostics_intro' => "Un contrôle en lecture seule : le site tourne-t-il correctement, les dossiers sont-ils protégés ? Rien n’est modifié. À consulter quand quelque chose semble étrange, ou de temps en temps par précaution.",
     'setting_panel_updates_intro' => "Savoir si une nouvelle version de P3 existe. Rien ne se met à jour tout seul : c’est vous qui décidez, après avoir lu ce qui change.",
