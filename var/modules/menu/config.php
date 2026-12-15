@@ -61,10 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
             if (strlen($newName) > 100 || isset($existingNames[$newName])) {
                 throw new InvalidArgumentException($translator->text('menu_invalid_name'));
             }
-            $submittedUrl = trim((string) ($_POST['newurl'] ?? ''));
-            $newUrl = $submittedUrl === ''
-                ? $repositories->menu()->localUrlFromName($newName)
-                : $normaliseMenuUrl($submittedUrl);
+            // 1.5.3 : un nouveau lien se choisit dans la liste des pages (ou s'écrit) ; on ne fabrique plus d'adresse à partir du nom.
+            $newUrl = $normaliseMenuUrl(trim((string) ($_POST['newurl'] ?? '')));
         }
 
         foreach ($names as $index => $name) {
@@ -153,14 +151,25 @@ if ($pendingMenu !== null) {
         );
     }
 }
+$menuPrefixes = array();
+foreach ((array) $modules as $menuModule) {
+    if (!empty($menuModule['enabled'])) {
+        $menuPrefixes[(string) ($menuModule['prefix'] ?? '')] = true;
+    }
+}
+$menuModuleEnabled = static function (string $prefix) use ($menuPrefixes): bool {
+    return isset($menuPrefixes[$prefix]);
+};
 $position = 0;
 foreach ($menuRows as $record) {
     $position++;
+    $record['missing'] = $record['deleted'] === '' && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $menuModuleEnabled, (string) $record['url']) ? $translator->text('pp_missing') : '';
     $template->addRow('simplemenu', array(
         'name' => $record['name'],
         'url' => $record['url'],
         'description' => $record['description'],
         'deleted' => $record['deleted'],
+        'missing' => $record['missing'],
         'position' => (string) $position,
     ));
 }

@@ -244,6 +244,21 @@ if ($pendingFooter !== null) {
     }
 }
 
+$footerPrefixes = [];
+foreach ((array) $modules as $footerModule) {
+    if (!empty($footerModule['enabled'])) {
+        $footerPrefixes[(string) ($footerModule['prefix'] ?? '')] = true;
+    }
+}
+$footerModuleEnabled = static fn (string $prefix): bool => isset($footerPrefixes[$prefix]);
+foreach ($linksByColumn as $footerColumnId => $footerColumnLinks) {
+    foreach ($footerColumnLinks as $footerLinkIndex => $footerLink) {
+        $linksByColumn[$footerColumnId][$footerLinkIndex]['missing'] = ($footerLink['delete_value'] ?? '0') !== '1'
+            && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $footerModuleEnabled, (string) $footerLink['url'])
+            ? $translator->text('pp_missing') : '';
+    }
+}
+
 $template->set('footer_column_count', (string) $displayCount);
 $template->set('footer_columns_2_selected', $displayCount === 2 ? 'selected' : '');
 $template->set('footer_columns_3_selected', $displayCount === 3 ? 'selected' : '');

@@ -355,6 +355,25 @@ $p3NavBadges = $p3UnreadMessages > 0 ? ['Admin-contact.html' => $p3UnreadMessage
 $adminSectionsEarly = null;
 $confirmationDenied = '';
 $template->set('p3_protected', '0');
+// 1.5.3 : le sélecteur de pages (menu, pied de page, page d'accueil du site) lit ce catalogue.
+$template->set('p3_page_catalog', '');
+if ($isAdmin && $route === 'Admin' && in_array((string) ($argument[1] ?? ''), ['menu', 'footer', 'config', 'assistant'], true)) {
+    try {
+        $p3EnabledPrefixes = [];
+        foreach ((array) $modules as $p3Module) {
+            if (!empty($p3Module['enabled'])) {
+                $p3EnabledPrefixes[(string) ($p3Module['prefix'] ?? '')] = true;
+            }
+        }
+        $template->set('p3_page_catalog', \Portix\Navigation\PageCatalog::json(\Portix\Navigation\PageCatalog::build(
+            $database->connection(),
+            static fn (string $prefix): bool => isset($p3EnabledPrefixes[$prefix]),
+            static fn (string $key): string => $translator->text($key)
+        )));
+    } catch (Throwable) {
+        $template->set('p3_page_catalog', '');
+    }
+}
 foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
     $template->set('confirm_' . $confirmLabel, $translator->text('confirm_' . $confirmLabel));
 }

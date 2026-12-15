@@ -1,6 +1,14 @@
-# P3 1.5.3 — mise à jour de version : une seule validation
+# P3 1.5.3 — menu par choix (lot 4) et une seule validation par geste
 
 **État au 15 décembre 2026** : correctif d'un défaut signalé par Marc en production : la mise à jour de P3 demandait encore l'ancienne case « Je confirme la mise à jour… » en plus de la file de validation. La case disparaît ; la validation du récapitulatif (mot de passe) est la seule confirmation. Le rejeu de la tâche ne change pas (champ `confirm_core_update` envoyé automatiquement). Test : `smoke_test_confirmation.php`. Même retrait pour les cases des thèmes (installation d'un paquet analysé, retour à une version précédente), à la demande de Marc : le serveur exige toujours `themes_confirm`, envoyé automatiquement.
+
+**Lot 4 « menu par choix »** (cadrage de Marc du 15 décembre 2026, [plan](docs/plan-technique-1-5-3.md)) :
+
+- **Une seule version en attente par écran.** Après un envoi, l'écran du menu, celui du pied de page et le classement de Composer l'accueil montrent la version qui attend la validation (avec un avis), pas l'ancienne ; un nouvel envoi remplace le précédent au lieu de s'empiler. L'enregistrement d'une zone de l'accueil reste une tâche à part (écart au plan, à reprendre si besoin).
+- **Sélecteur de pages** (`var/admin/page-picker.js`, `Portix\Navigation\PageCatalog`) : un bouton « Choisir une page » à côté de l'adresse d'un lien du menu, d'un lien du pied de page et de la page d'accueil du site (G14). La liste propose les fonctions des modules actifs, les catégories d'articles et les 300 derniers articles publiés, avec une recherche ; le titre de la page remplit le nom du lien s'il est vide. Une autre adresse (autre site) se tape toujours dans le champ ; sans JavaScript, le champ reste un champ texte. Aucune migration.
+- **Page introuvable.** Un lien du menu ou du pied de page vers une catégorie ou un article qui n'existe plus ou n'est plus publié est signalé sur sa ligne. Le site public ne change pas ; le signalement est volontairement prudent (une adresse inconnue n'est pas signalée).
+- **Menu simplifié.** Le champ « Description » passe dans « Plus d'options » (replié tant qu'il est vide). Un nouveau lien exige son adresse (choisie dans la liste ou tapée) : le menu ne fabrique plus d'adresse à partir du nom ; les liens existants sans adresse gardent le comportement ancien.
+- **Tests** : `smoke_test_confirmation.php` (une tâche par écran, version en attente affichée, sélecteur présent sur le menu, le pied de page et l'identité, page introuvable signalée).
 
 # P3 1.5.2 — accès aux fonctions plus court (G3 de l'audit UI/UX)
 

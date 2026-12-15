@@ -189,6 +189,20 @@ try {
     $check($footerTasks() === 1, 'deux envois du pied de page : une seule tâche en attente');
     $footerPage = $request('/Admin-footer.html', 'GET', '', $auth);
     $check($footerPage[0] === 200 && str_contains($footerPage[1], 'value="Second lien de pied"') && !str_contains($footerPage[1], 'value="Premier lien de pied"') && str_contains($footerPage[1], 'attend votre validation'), 'l’écran du pied de page montre la version en attente');
+    // 1.5.3 : sélecteur de pages sur le menu, le pied de page et les réglages d'identité (page d'accueil du site).
+    foreach (['/Admin-menu.html', '/Admin-footer.html'] as $pickerPage) {
+        $picker = $request($pickerPage, 'GET', '', $auth);
+        $check($picker[0] === 200 && str_contains($picker[1], 'id="p3-page-catalog"') && str_contains($picker[1], 'data-p3-page-picker') && str_contains($picker[1], 'page-picker.js'), 'sélecteur de pages présent : ' . $pickerPage);
+        $check(str_contains($picker[1], 'contact.html') && str_contains($picker[1], 'Choisir une page'), 'le catalogue propose les fonctions du site : ' . $pickerPage);
+    }
+    $identity = $request('/Admin-config-identity.html', 'GET', '', $auth);
+    $check($identity[0] === 200 && str_contains($identity[1], 'name="defpage"') && preg_match('/<input[^>]*name="defpage"[^>]*data-p3-page-picker|<input[^>]*data-p3-page-picker[^>]*name="defpage"/', $identity[1]) === 1, 'page d’accueil du site : champ avec sélecteur de pages');
+    // 1.5.3 : un lien du menu vers une page qui n'existe plus est signalé, sans rien changer sur le site.
+    $pdo->exec("DELETE FROM pending_tasks WHERE route = 'Admin-menu'");
+    $pdo->exec("INSERT INTO menu_items (name, description, url, position) VALUES ('Lien orphelin', '', 'page-qui-nexiste-pas.html', 900), ('Lien contact', '', 'contact.html', 901)");
+    $orphans = $request('/Admin-menu.html', 'GET', '', $auth);
+    $check(substr_count($orphans[1], 'plus publiée') === 1, 'page introuvable signalée une seule fois (la fonction Contact ne l’est pas)');
+    $pdo->exec("DELETE FROM menu_items WHERE name IN ('Lien orphelin', 'Lien contact')");
     // Décision de Marc du 15 décembre 2026 : les vérifications sans effet restent immédiates.
     $before = $tasks();
     $answer = $post('/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], $auth);

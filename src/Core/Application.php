@@ -376,6 +376,7 @@ final class Application
             $this->root . '/var/admin/icons.css',
             $this->root . '/var/admin/icons.js',
             $this->root . '/var/admin/image-field.js',
+            $this->root . '/var/admin/page-picker.js',
             $this->root . '/var/modules/menu/admin-menu.js',
             $this->root . '/var/modules/articles/admin-order.js',
         ];
