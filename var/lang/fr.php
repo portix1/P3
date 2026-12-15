@@ -1035,6 +1035,7 @@ $_LANG['tasks_queued'] = 'Tâche mise en attente de validation : %s. Rien n\'a e
 $_LANG['tasks_banner_one'] = '%d tâche en attente de validation';
 $_LANG['tasks_banner_many'] = '%d tâches en attente de validation';
 $_LANG['tasks_banner_link'] = 'récapitulatif';
+$_LANG['menu_pending_notice'] = 'Cette version du menu attend votre validation : elle n\'est pas encore visible sur le site. Un nouvel envoi la remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.';
 $_LANG['tasks_banner_here_one'] = 'Dont 1 sur cette page.';
 $_LANG['tasks_banner_here_many'] = 'Dont %d sur cette page.';
 $_LANG['tasks_number'] = 'Tâche %d :';

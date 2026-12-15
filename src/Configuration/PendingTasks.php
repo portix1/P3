@@ -121,6 +121,40 @@ final class PendingTasks
         return (int) $this->pdo->lastInsertId();
     }
 
+    /** Routes dont un nouvel envoi remplace la tâche précédente de l'écran (une seule version en attente). */
+    public const SINGLE_VERSION_ROUTES = ['Admin-menu', 'Admin-footer', 'Admin-home'];
+
+    public static function isSingleVersionRoute(string $route): bool
+    {
+        foreach (self::SINGLE_VERSION_ROUTES as $single) {
+            if ($route === $single || str_starts_with($route, $single . '-')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Dernière tâche en attente de cet écran (champs compris), ou null. */
+    public function latestForRoute(string $account, string $route): ?array
+    {
+        $statement = $this->pdo->prepare('SELECT id FROM pending_tasks WHERE account = :account AND route = :route ORDER BY id DESC LIMIT 1');
+        $statement->execute(['account' => $account, 'route' => $route]);
+        $id = $statement->fetchColumn();
+        return $id === false ? null : $this->find($account, (int) $id);
+    }
+
+    /** Retire (avec leurs fichiers) toutes les tâches en attente de cet écran. */
+    public function removeForRoute(string $account, string $route): int
+    {
+        $statement = $this->pdo->prepare('SELECT id FROM pending_tasks WHERE account = :account AND route = :route');
+        $statement->execute(['account' => $account, 'route' => $route]);
+        $removed = 0;
+        foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $id) {
+            $removed += $this->remove($account, (int) $id) ? 1 : 0;
+        }
+        return $removed;
+    }
+
     /** Retire une tâche (et ses fichiers) sans l'exécuter. */
     public function remove(string $account, int $id): bool
     {

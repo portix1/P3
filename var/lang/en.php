@@ -1035,6 +1035,7 @@ $_LANG['tasks_queued'] = 'Task waiting for approval: %s. Nothing has changed on 
 $_LANG['tasks_banner_one'] = '%d task waiting for approval';
 $_LANG['tasks_banner_many'] = '%d tasks waiting for approval';
 $_LANG['tasks_banner_link'] = 'summary';
+$_LANG['menu_pending_notice'] = 'This version of the menu is waiting for your validation: it is not visible on the site yet. Sending again replaces it; to drop it, open the task summary.';
 $_LANG['tasks_banner_here_one'] = 'Including 1 on this page.';
 $_LANG['tasks_banner_here_many'] = 'Including %d on this page.';
 $_LANG['tasks_number'] = 'Task %d:';

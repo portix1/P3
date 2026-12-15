@@ -103,13 +103,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 }
 
 $template->set('menu_message', $menuMessage);
+
+// 1.5.3 : si un envoi attend la validation, l'écran montre cette version (pas l'ancienne) ; un nouvel envoi la remplace.
+$pendingMenu = null;
+if (isset($user, $database)) {
+    $pendingStore = $p3TaskStore instanceof \Portix\Configuration\PendingTasks
+        ? $p3TaskStore
+        : new \Portix\Configuration\PendingTasks($database->connection(), (string) realpath('.'));
+    $pendingMenu = $pendingStore->latestForRoute($user->pseudo(), 'Admin-menu');
+}
+$template->set('menu_pending', $pendingMenu !== null ? '1' : '');
+$template->set('newname_value', '');
+$template->set('newurl_value', '');
+$template->set('newdescription_value', '');
+
+$menuRows = array();
+if ($pendingMenu !== null) {
+    $fields = (array) $pendingMenu['fields'];
+    $pNames = isset($fields['name']) && is_array($fields['name']) ? array_values($fields['name']) : array();
+    $pUrls = isset($fields['url']) && is_array($fields['url']) ? array_values($fields['url']) : array();
+    $pDescriptions = isset($fields['description']) && is_array($fields['description']) ? array_values($fields['description']) : array();
+    $pDeleted = isset($fields['delete']) && is_array($fields['delete']) ? array_map('strval', $fields['delete']) : array();
+    $pOrder = isset($fields['order']) && is_array($fields['order']) ? array_map('strval', array_values($fields['order'])) : array();
+    $byName = array();
+    foreach ($pNames as $i => $pName) {
+        $byName[(string) $pName] = array(
+            'name' => (string) $pName,
+            'url' => (string) ($pUrls[$i] ?? ''),
+            'description' => (string) ($pDescriptions[$i] ?? ''),
+            'deleted' => in_array((string) $pName, $pDeleted, true) ? '1' : '',
+        );
+    }
+    foreach (array_merge($pOrder, array_keys($byName)) as $pName) {
+        if (isset($byName[$pName])) {
+            $menuRows[] = $byName[$pName];
+            unset($byName[$pName]);
+        }
+    }
+    $template->set('newname_value', (string) ($fields['newname'] ?? ''));
+    $template->set('newurl_value', (string) ($fields['newurl'] ?? ''));
+    $template->set('newdescription_value', (string) ($fields['newdescription'] ?? ''));
+} else {
+    foreach ($repositories->menu()->allOrdered() as $record) {
+        $menuRows[] = array(
+            'name' => (string) $record['name'],
+            'url' => (string) $record['url'],
+            'description' => (string) $record['description'],
+            'deleted' => '',
+        );
+    }
+}
 $position = 0;
-foreach ($repositories->menu()->allOrdered() as $record) {
+foreach ($menuRows as $record) {
     $position++;
     $template->addRow('simplemenu', array(
-        'name' => (string) $record['name'],
-        'url' => (string) $record['url'],
-        'description' => (string) $record['description'],
+        'name' => $record['name'],
+        'url' => $record['url'],
+        'description' => $record['description'],
+        'deleted' => $record['deleted'],
         'position' => (string) $position,
     ));
 }

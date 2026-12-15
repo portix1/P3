@@ -255,6 +255,10 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
                 $pageLabel = '';
             }
             $description = \Portix\Configuration\TaskDescriber::describe($translator, $routeId, $action, $_POST, $_FILES, $pageLabel);
+            // 1.5.3 : un écran de structure (menu, pied de page, accueil) n'a qu'une version en attente : le nouvel envoi remplace le précédent.
+            if (\Portix\Configuration\PendingTasks::isSingleVersionRoute($routeId)) {
+                $p3TaskStore->removeForRoute($user->pseudo(), $routeId);
+            }
             $p3TaskStore->capture($user->pseudo(), $routeId, $url, $action, $description, $_POST, $_FILES);
             (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.queued', $routeId,
                 ['action' => $action, 'description' => $description], $requestId);

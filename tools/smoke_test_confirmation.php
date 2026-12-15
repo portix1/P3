@@ -173,6 +173,14 @@ try {
         $check($queuedResponse($answer) && $tasks() === $before + 1, $label . ' mis en file sans mot de passe (code ' . $answer[0] . ')');
     }
     $check(str_contains((string) $pdo->query("SELECT description FROM pending_tasks WHERE route = 'Admin-menu'")->fetchColumn(), ':'), 'tâche d’une page sans geste connu décrite par sa page');
+    // 1.5.3 : un écran de structure n'a qu'une version en attente, et l'écran la montre.
+    $menuTasks = static fn (): int => (int) $pdo->query("SELECT COUNT(*) FROM pending_tasks WHERE route = 'Admin-menu'")->fetchColumn();
+    $post('/Admin-menu.html', ['menu_action' => 'save', 'newname' => 'Premier essai'], $auth);
+    $post('/Admin-menu.html', ['menu_action' => 'save', 'newname' => 'Second essai'], $auth);
+    $check($menuTasks() === 1, 'deux envois du menu : une seule tâche en attente');
+    $menuPage = $request('/Admin-menu.html', 'GET', '', $auth);
+    $check($menuPage[0] === 200 && str_contains($menuPage[1], 'value="Second essai"') && !str_contains($menuPage[1], 'value="Premier essai"'), 'l’écran du menu montre la version en attente (le second envoi)');
+    $check(str_contains($menuPage[1], 'attend votre validation'), 'l’écran du menu annonce la version en attente');
     // Décision de Marc du 15 décembre 2026 : les vérifications sans effet restent immédiates.
     $before = $tasks();
     $answer = $post('/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], $auth);
