@@ -27,6 +27,7 @@ Tout se déclare dans `desc.xml`, à la racine du dossier du module.
 | `Settings` | non | Fichiers de réglages `var/sys/<nom>.json` appartenant au module, séparés par des virgules. Le fichier portant le préfixe du module lui appartient d'office. Refus si un nom (déclaré ou préfixe) est réservé au moteur (`config`, `release`, `diagnostics`, `retired_modules`, `install`, `maintenance`, `core-update`, `core-release-public`) ou appartient déjà à un autre module. |
 | `AdminNavigation` | non | Entrées du back-office : `area` (`writing`, `management`, `configuration`), `action`, `role`, `icon`, `label`. |
 | `PublicNavigation`, `PublicRouteResolver`, `PublicSitemap`, `PublicPageHook` | non | Fichiers PHP du module qui contribuent aux pages publiques. |
+| `ArticleEditorSection` | non | Fichier PHP qui renvoie une section du formulaire d'article (`Portix\Module\ArticleEditorSection`), depuis P3 1.5.1. |
 | `SessionlessPostActions` | non | Actions publiques en POST qui n'ouvrent pas de session. |
 | `Bundled` | réservé | Réservé aux modules livrés avec le moteur (Articles, Accueil, Recherche, Menu). Le moteur fait foi : il tient sa propre liste (`ModuleManifest::BUNDLED_PREFIXES`). |
 

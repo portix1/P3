@@ -89,12 +89,23 @@ final class AffiliationRepository
                 $st=$this->pdo->prepare('UPDATE affiliate_products SET name=:name,description=:description,image_url=:image,enabled=:enabled,updated_at=:updated WHERE id=:id');
                 $st->execute(['id'=>$id,'name'=>$name,'description'=>$description,'image'=>$imageUrl,'enabled'=>$enabled?1:0,'updated'=>$now]);
             }
+            // 1.1.7 : la position est l'ordre du produit dans l'article (réglé depuis l'éditeur
+            // d'article) ; un article qui reste coché garde sa place, un nouvel article place le
+            // produit à la fin.
+            $kept=[];
+            $current=$this->pdo->prepare('SELECT article_id,position FROM affiliate_article_products WHERE product_id=:id');
+            $current->execute(['id'=>$id]);
+            foreach($current->fetchAll() as $row) $kept[(int)$row['article_id']]=(int)$row['position'];
             $this->pdo->prepare('DELETE FROM affiliate_article_products WHERE product_id=:id')->execute(['id'=>$id]);
             $insert=$this->pdo->prepare('INSERT INTO affiliate_article_products(article_id,product_id,position) VALUES(:article,:product,:position)');
-            $position=0;
+            $check=$this->pdo->prepare('SELECT 1 FROM articles WHERE id=:id');
+            $last=$this->pdo->prepare('SELECT COALESCE(MAX(position),-1)+1 FROM affiliate_article_products WHERE article_id=:id');
             foreach(array_values(array_unique(array_filter(array_map('intval',$articleIds),fn($v)=>$v>0))) as $articleId) {
-                $check=$this->pdo->prepare('SELECT 1 FROM articles WHERE id=:id'); $check->execute(['id'=>$articleId]);
-                if ($check->fetchColumn()!==false) $insert->execute(['article'=>$articleId,'product'=>$id,'position'=>$position++]);
+                $check->execute(['id'=>$articleId]);
+                if ($check->fetchColumn()===false) continue;
+                if (isset($kept[$articleId])) { $position=$kept[$articleId]; }
+                else { $last->execute(['id'=>$articleId]); $position=(int)$last->fetchColumn(); }
+                $insert->execute(['article'=>$articleId,'product'=>$id,'position'=>$position]);
             }
             $this->pdo->commit(); return $id;
         } catch (\Throwable $e) { if($this->pdo->inTransaction())$this->pdo->rollBack(); throw $e; }
@@ -213,6 +224,55 @@ final class AffiliationRepository
     }
 
     public function deleteOffer(int $id): void { $st=$this->pdo->prepare('DELETE FROM affiliate_offers WHERE id=:id');$st->execute(['id'=>$id]); }
+
+    /**
+     * Produits proposés dans l'éditeur d'article : les produits actifs, plus ceux déjà choisis pour
+     * cet article même s'ils sont désactivés. Chacun porte les noms des marchands de ses liens actifs.
+     *
+     * @return list<array<string,mixed>>
+     */
+    public function pickableProducts(?int $articleId): array
+    {
+        $st=$this->pdo->prepare(
+            'SELECT p.id,p.name,p.enabled,'
+            . ' (SELECT GROUP_CONCAT(r.name, \', \') FROM affiliate_offers o JOIN affiliate_partners r ON r.id=o.partner_id'
+            . '  WHERE o.product_id=p.id AND o.enabled=1 AND r.enabled=1) partner_names'
+            . ' FROM affiliate_products p'
+            . ' WHERE p.enabled=1 OR p.id IN (SELECT product_id FROM affiliate_article_products WHERE article_id=:article)'
+            . ' ORDER BY p.name COLLATE NOCASE,p.id'
+        );
+        $st->execute(['article'=>$articleId ?? 0]);
+        return $st->fetchAll();
+    }
+
+    /** @return list<int> produits de l'article, dans l'ordre d'affichage */
+    public function articleProductIds(int $articleId): array
+    {
+        $st=$this->pdo->prepare('SELECT ap.product_id FROM affiliate_article_products ap JOIN affiliate_products p ON p.id=ap.product_id WHERE ap.article_id=:id ORDER BY ap.position,p.position,ap.id');
+        $st->execute(['id'=>$articleId]);
+        return array_map('intval',$st->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Remplace les produits d'un article, dans l'ordre donné. S'exécute dans la transaction
+     * en cours (celle de l'enregistrement de l'article) quand il y en a une.
+     *
+     * @param list<int> $productIds
+     */
+    public function saveArticleProducts(int $articleId, array $productIds): void
+    {
+        $own=!$this->pdo->inTransaction();
+        if ($own) $this->pdo->beginTransaction();
+        try {
+            $this->pdo->prepare('DELETE FROM affiliate_article_products WHERE article_id=:id')->execute(['id'=>$articleId]);
+            $insert=$this->pdo->prepare('INSERT INTO affiliate_article_products(article_id,product_id,position) VALUES(:article,:product,:position)');
+            $position=0;
+            foreach(array_values(array_unique($productIds)) as $productId) {
+                $insert->execute(['article'=>$articleId,'product'=>$productId,'position'=>$position++]);
+            }
+            if ($own) $this->pdo->commit();
+        } catch (\Throwable $e) { if($own && $this->pdo->inTransaction())$this->pdo->rollBack(); throw $e; }
+    }
 
     /** @return list<array<string,mixed>> */
     public function productsForArticle(int $articleId, ?int $limit = null): array

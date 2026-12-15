@@ -126,7 +126,7 @@ final class ModuleConformity
 
     private function checkDeclaredFiles(array $manifest, string $directory): void
     {
-        foreach (['public_navigation', 'public_route_resolver', 'public_sitemap', 'public_page_hook'] as $key) {
+        foreach (['public_navigation', 'public_route_resolver', 'public_sitemap', 'public_page_hook', 'article_editor_section'] as $key) {
             $file = (string) $manifest[$key];
             if ($file !== '' && !is_file($directory . '/' . $file)) {
                 $this->add(self::REFUSE, 'declared_file_missing', $file, $key);

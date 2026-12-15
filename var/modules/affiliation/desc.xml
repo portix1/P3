@@ -2,7 +2,7 @@
 <modules>
     <Name>Affiliation</Name>
     <Prefix>affiliation</Prefix>
-    <Version>1.1.6</Version>
+    <Version>1.1.7</Version>
     <Type>plugin</Type>
     <Priority>9</Priority>
     <DefLang>fr</DefLang>
@@ -10,6 +10,7 @@
     <Enabled>1</Enabled>
     <AdminAccess>admin</AdminAccess>
     <SchemaFormat>desc-csv</SchemaFormat>
+    <ArticleEditorSection>article-editor.php</ArticleEditorSection>
     <SettingsPanels>
         <Panel id="display" order="150" kind="settings" file="affiliation" page="Admin-affiliation-settings.html" icon="shopping-bag" draft="affiliation_action=settings">
             <Setting name="title" type="text" required="1" maxlength="160" defaultlabel="setting_affiliation_title_default" />

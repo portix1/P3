@@ -34,3 +34,21 @@ $_LANG = array_merge($_LANG, [
 'affiliation_delete_link'=>'Delete link',
 'affiliation_no_products_body_simple'=>'Create a product. Its page then lets you choose articles and add merchants.'
 ]);
+$_LANG = array_merge($_LANG, [
+'affiliation_article_section'=>'Affiliate products',
+'affiliation_article_section_help'=>'Choose the products shown at the end of the article. The first {max} are displayed in the chosen order; a product without an active link is not shown.',
+'affiliation_article_section_empty'=>'No affiliate product has been created yet.',
+'affiliation_article_section_create'=>'Create a product (new tab)',
+'affiliation_article_section_manage'=>'Manage products, merchants and links (new tab)',
+'affiliation_article_section_summary'=>'Choose products ({count} chosen)',
+'affiliation_article_section_order'=>'Chosen products come first; set their order with the arrows.',
+'affiliation_article_section_search'=>'Search for a product',
+'affiliation_article_section_search_hint'=>'Product or merchant name…',
+'affiliation_article_section_count'=>'{selected} chosen · {shown} suggestion(s) shown out of {total}',
+'affiliation_article_section_no_link'=>'no active link',
+'affiliation_article_section_position'=>'Position',
+'affiliation_article_section_up'=>'Move this product up',
+'affiliation_article_section_down'=>'Move this product down',
+'affiliation_article_section_more'=>'Show more products',
+'affiliation_article_section_invalid'=>'The affiliate product selection is invalid. Reload the page and try again.',
+]);

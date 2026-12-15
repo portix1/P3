@@ -34,3 +34,21 @@ $_LANG = array_merge($_LANG, [
 'affiliation_delete_link'=>'Supprimer le lien',
 'affiliation_no_products_body_simple'=>'Créez un produit. Sa fiche vous permettra ensuite de choisir les articles et d’ajouter les marchands.'
 ]);
+$_LANG = array_merge($_LANG, [
+'affiliation_article_section'=>'Produits affiliés',
+'affiliation_article_section_help'=>'Choisissez le matériel présenté à la fin de l’article. Les {max} premiers s’affichent, dans l’ordre choisi ; un produit sans lien actif ne s’affiche pas.',
+'affiliation_article_section_empty'=>'Aucun produit affilié n’a encore été créé.',
+'affiliation_article_section_create'=>'Créer un produit (nouvel onglet)',
+'affiliation_article_section_manage'=>'Gérer les produits, les marchands et les liens (nouvel onglet)',
+'affiliation_article_section_summary'=>'Choisir les produits ({count} choisi(s))',
+'affiliation_article_section_order'=>'Les produits choisis apparaissent en premier ; réglez leur ordre avec les flèches.',
+'affiliation_article_section_search'=>'Rechercher un produit',
+'affiliation_article_section_search_hint'=>'Nom du produit ou du marchand…',
+'affiliation_article_section_count'=>'{selected} choisi(s) · {shown} proposition(s) affichée(s) sur {total}',
+'affiliation_article_section_no_link'=>'aucun lien actif',
+'affiliation_article_section_position'=>'Position',
+'affiliation_article_section_up'=>'Monter ce produit',
+'affiliation_article_section_down'=>'Descendre ce produit',
+'affiliation_article_section_more'=>'Afficher davantage de produits',
+'affiliation_article_section_invalid'=>'Le choix des produits affiliés est invalide. Rechargez la page et recommencez.',
+]);

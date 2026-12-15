@@ -29,6 +29,23 @@ final class ArticleAdminController
 
     private ?\Portix\Configuration\SettingsPage $settingsPage = null;
 
+    /** @var list<\Portix\Module\ArticleEditorSection> */
+    private array $editorSections = [];
+
+    /**
+     * 1.5.1 : sections ajoutées au formulaire d'article par d'autres modules (Affiliation, par exemple).
+     *
+     * @param list<\Portix\Module\ArticleEditorSection> $sections
+     */
+    public function usingEditorSections(array $sections): self
+    {
+        $this->editorSections = array_values(array_filter(
+            $sections,
+            static fn (mixed $section): bool => $section instanceof \Portix\Module\ArticleEditorSection
+        ));
+        return $this;
+    }
+
     /** 1.5.0 : la page du menu et de l'affichage met ses réglages en attente au lieu de les écrire. */
     public function usingSettingsPage(\Portix\Configuration\SettingsPage $page): self
     {
@@ -376,6 +393,13 @@ final class ArticleAdminController
                     usort($submitted,static fn(int $a,int $b): int=>(int)($positions[$a]??0)<=>(int)($positions[$b]??0));
                     $relatedIds=array_merge($submitted,array_values(array_filter($relatedIds,static fn(int $target):bool=>!isset($eligible[$target]))));
                 }
+                foreach ($this->editorSections as $section) {
+                    try {
+                        $section->validate($_POST, $id, $user);
+                    } catch (RuntimeException $sectionError) {
+                        throw new RuntimeException($section->message($sectionError->getMessage()));
+                    }
+                }
                 $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds): void {
                 if ($id === null) {
                     $id = $this->articles->createArticle(
@@ -421,6 +445,13 @@ final class ArticleAdminController
                     $this->articles->markContentUpdated($id, $now);
                 }
                 if($saveReading)$this->articles->editorial()->saveReading($id,$tocEnabled,$relatedIds);
+                foreach ($this->editorSections as $section) {
+                    try {
+                        $section->save($id, $_POST, $user);
+                    } catch (RuntimeException $sectionError) {
+                        throw new RuntimeException($section->message($sectionError->getMessage()));
+                    }
+                }
                 });
                 // Saving the article replaces its private recovery copy.
                 $this->articles->autosaves()->delete($user->pseudo(), $id ?? 0);
@@ -459,6 +490,16 @@ final class ArticleAdminController
         $template->set('articles_autosave_base', (string) ($existing['updated_at'] ?? ''));
         $template->set('articles_autosave_snapshot', $autosaved === null ? ''
             : json_encode($autosaved, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE));
+        $sectionsHtml = '';
+        $submitted = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? $_POST : null;
+        foreach ($this->editorSections as $section) {
+            try {
+                $sectionsHtml .= $section->render($id, $submitted, $user);
+            } catch (Throwable $sectionError) {
+                error_log('ArticleEditorSection : ' . $sectionError->getMessage());
+            }
+        }
+        $template->set('articles_editor_sections', \Portix\View\Html::trusted($sectionsHtml));
         $template->set('articles_return_url', $returnUrl);
         $template->set('articles_return_page', (string)$returnContext['page']);
         $template->set('articles_return_state', $returnContext['state']);

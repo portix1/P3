@@ -81,6 +81,7 @@
             </div>
         </details>
     </fieldset>
+    {{ articles_editor_sections }}
     <link rel="stylesheet" href="var/modules/articles/article-picker.css?v={{ articles_asset_version }}">
     <script src="var/modules/articles/article-picker.js?v={{ articles_asset_version }}" defer></script>
     <script src="var/modules/articles/series-order.js?v={{ articles_asset_version }}" defer></script>

@@ -47,6 +47,18 @@ L'activation d'un module tiers est pré-enregistrée comme un réglage (panneau 
 
 `PortixSecurity::requireIntervention()` et `interventionIsOpen()` restent comme alias dépréciés dans les versions 1.5.x : le premier appelle `requireConfirmation($user, 'config.post')`, le second renvoie toujours `false`. Retrait annoncé pour la 1.6.
 
+### 6. Ajouter une section au formulaire d'article (P3 1.5.1)
+
+Un module peut ajouter sa propre section au formulaire d'un article. Il la déclare dans son `desc.xml` :
+
+```xml
+<ArticleEditorSection>article-editor.php</ArticleEditorSection>
+```
+
+Le fichier reçoit `$pdo`, `$translator` (textes du moteur et du module) et `$moduleDirectory`, et renvoie un objet qui implémente `Portix\Module\ArticleEditorSection` : `render()` (HTML déjà échappé, saisie conservée après un envoi refusé), `validate()` (refus par une `RuntimeException` dont le message est une clé du module, avant tout enregistrement), `save()` (dans la transaction de l'article) et `message()` (texte d'une clé). La section s'affiche pour toute personne qui peut modifier l'article, rédacteur compris : un module qui réserve une partie aux administrateurs le vérifie lui-même (`$user->isAdmin()`). Un envoi qui ne contient pas la section (ancien gabarit, sauvegarde automatique) ne doit rien changer : la section envoie un champ caché qui signale sa présence. Seuls les modules activés sont chargés ; une section défaillante est journalisée et ignorée, elle n'empêche jamais d'écrire.
+
+Premier usage : Affiliation 1.1.7, « Produits affiliés » (choisir et ordonner les produits du catalogue présentés à la fin de l'article).
+
 ## Modules livrés convertis en 1.5.0
 
 Messagerie (Contact), Statistiques, Produits recommandés, Accueil (Réglages), Articles (menu et affichage), Corbeille et historique. **Partage social** n'est pas converti : son formulaire range les moyens de partage dans un ordre choisi, ce qu'un panneau déclaratif ne sait pas encore exprimer ; il demande le mot de passe à chaque enregistrement.
