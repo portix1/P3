@@ -6,8 +6,8 @@
 </header>
 
 <section class="news-admin-summary" aria-label="{{ articles_admin_summary }}">
-    <p><strong>{{ articles_total }}</strong> {{ articles_admin_total }}</p>
-    <p><strong>{{ articles_published }}</strong> {{ articles_admin_published_total }}</p>
+    <p>{{ articles_admin_total }} <strong>{{ articles_total }}</strong></p>
+    <p>{{ articles_admin_published_total }} <strong>{{ articles_published }}</strong></p>
     <p><strong>{{ review_pending_count }}</strong> {{ articles_admin_pending_total }}{% if articles_review_admin_shortcut == "1" %} <a href="Admin-articles.html?state=pending" class="article-review-shortcut">{{ articles_review_view_pending }}</a>{% endif %}</p>
     <div class="news-admin-actions">
         {% if articles_can_create == "1" %}<a class="button" href="{{ articles_new_url }}">{{ articles_new }}</a>{% endif %}
@@ -30,7 +30,7 @@
         <button type="submit">{{ articles_filter_apply }}</button>
         {% if articles_filter_active == "1" %}<a class="button button-quiet" href="Admin-articles.html">{{ articles_filter_clear }}</a>{% endif %}
     </form>
-    <p class="field-help" role="status">{{ articles_filter_count }} {{ articles_filter_result_label }}</p>
+    <p class="field-help" role="status">{{ articles_filter_result_label }} <strong>{{ articles_filter_count }}</strong></p>
 </section>
 
 <section class="admin-section news-admin-list article-admin-list">

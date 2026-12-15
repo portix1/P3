@@ -16,17 +16,20 @@
     <input type="hidden" name="base_updated_at" value="{{ articles_autosave_base }}" />
     <textarea id="article-autosave-snapshot" hidden aria-hidden="true" aria-label="Sauvegarde de récupération privée">{{ articles_autosave_snapshot }}</textarea>
     <p class="article-autosave-status" id="article-autosave-status" role="status" aria-live="polite"></p>
-    <div class="news-form-grid">
+    <div class="news-form-grid article-title-row{% if articles_can_publish != "1" %} article-title-only{% endif %}">
         <label>{{ articles_field_title }}
             <input type="text" name="title" value="{{ articles_title_value }}" maxlength="250" required />
         </label>
+        {% if articles_can_publish == "1" %}
         <label>{{ articles_field_status }}
             <select name="status">
                 <option value="draft" {{ articles_draft_selected }}>{{ articles_status_option_draft }}</option>
-                
-                {% if articles_can_publish == "1" %}<option value="published" {{ articles_published_selected }}>{{ articles_status_option_published }}</option>{% endif %}
+                <option value="published" {{ articles_published_selected }}>{{ articles_status_option_published }}</option>
             </select>
         </label>
+        {% else %}
+        <input type="hidden" name="status" value="draft" />
+        {% endif %}
     </div>
     <details class="field-optional">
         <summary>{{ articles_field_url }}</summary>

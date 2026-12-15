@@ -38,7 +38,7 @@ return [
 
     'setting_defpage_label' => 'Default page',
     'setting_defpage_question' => 'What does a visitor see on arriving at your site?',
-    'setting_defpage_help' => 'Address of the page shown on the home page. You may paste a relative or full address; only the local page is kept.',
+    'setting_defpage_help' => 'Page shown when someone arrives on your site. Choose it from the list; you can also paste the address of one of your pages.',
     'setting_defpage_teaching' => "This is the first page seen by someone who simply types your site’s address: the list of your posts, an introduction page, the contact page.\n\nTo choose it, open the page on your site, copy its address and paste it here. Only the page name is kept, for example “presentation.html”.\n\nIf in doubt, keep “news.html”: the list of your latest posts. You can then build a richer home page with “Compose the home page”.",
 
     'setting_seo_home_title_label' => 'Home page title in search engines',

@@ -301,8 +301,11 @@ try {
     $check($queuedResponse($post('/Admin-users-delete-fred.html', [], $auth)), 'tâche 3 en file');
     $summary = $request('/Admin-config-pending.html', 'GET', '', $auth);
     $check($summary[0] === 200 && str_contains($summary[1], 'Tâche 1 :') && str_contains($summary[1], 'Tâche 3 :')
-        && str_contains($summary[1], 'Supprimer le compte « erin »') && str_contains($summary[1], 'Activer le module « search »')
+        && str_contains($summary[1], 'Supprimer le compte « erin »') && str_contains($summary[1], 'Activer la fonction « search »')
         && str_contains($summary[1], 'Valider les tâches restantes') && str_contains($summary[1], '>supprimer<'), 'récapitulatif : tâches numérotées, décrites, supprimables');
+    // 1.5.4 (Y2) : le récapitulatif ne porte plus le titre ni le fil d'Ariane de « Changer l'identité du site ».
+    $check(str_contains($summary[1], '<title>Tâches en attente de validation') && !str_contains($summary[1], '<title>Changer l’identité du site'),
+        'récapitulatif : titre d’onglet propre');
     $check(!str_contains($summary[1], 'tasks-banner'), 'pas de bandeau sur le récapitulatif lui-même');
     $fredTask = (int) $pdo->query("SELECT id FROM pending_tasks WHERE route = 'Admin-users-delete-fred'")->fetchColumn();
     $post('/Admin-config-pending.html', ['pending_action' => 'remove_task', 'task' => (string) $fredTask], $auth);

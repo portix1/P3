@@ -23,6 +23,7 @@ final class PageCatalog
         'contact' => ['contact.html', 'pp_fn_contact'],
         'search' => ['search.html', 'pp_fn_search'],
         'dwl' => ['dwl.html', 'pp_fn_dwl'],
+        'home' => ['home.html', 'pp_fn_composed'],
     ];
 
     /**
@@ -34,7 +35,8 @@ final class PageCatalog
     {
         $groups = [];
 
-        $functions = [];
+        // 1.5.4 : « Page d'accueil » (accueil.html ouvre toujours l'accueil configuré), proposée en premier.
+        $functions = [['label' => $text('pp_fn_home'), 'url' => 'accueil.html']];
         foreach (self::FUNCTIONS as $prefix => [$url, $key]) {
             if ($moduleEnabled($prefix)) {
                 $functions[] = ['label' => $text($key), 'url' => $url];

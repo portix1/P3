@@ -5,8 +5,8 @@
 </header>
 
 <section class="news-admin-summary" aria-label="{{ news_admin_summary }}">
-    <p><strong>{{ news_total }}</strong> {{ news_admin_total }}</p>
-    <p><strong>{{ news_published }}</strong> {{ news_admin_published_total }}</p>
+    <p>{{ news_admin_total }} <strong>{{ news_total }}</strong></p>
+    <p>{{ news_admin_published_total }} <strong>{{ news_published }}</strong></p>
     {% if news_can_create == "1" %}<a class="button" href="Admin-news-new.html">{{ news_admin_new }}</a>{% endif %}
 </section>
 

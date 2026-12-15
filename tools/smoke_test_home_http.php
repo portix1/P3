@@ -388,6 +388,11 @@ try {
     $request('/Admin-articles-edit-' . $articleId . '.html', 'POST', $encode($formFields($editPage[1])), array_merge($auth, ['Content-Type: application/x-www-form-urlencoded']));
     $check((string) $db->connection()->query('SELECT content_updated_at FROM articles WHERE id = ' . $articleId)->fetchColumn() !== '', 'Ticked save records the reader-facing update');
     $db->connection()->exec('UPDATE articles SET content_updated_at = NULL WHERE id = ' . $articleId);
+    // 1.5.4 : le texte posé par le contrôleur n'est plus écrasé par les textes de langue (Y1/R1).
+    $listPage = $request('/Admin-articles.html', 'GET', '', $auth);
+    $check($listPage[0] === 200 && str_contains($listPage[1], 'Mettre à la corbeille')
+        && !str_contains($listPage[1], 'Vous allez supprimer définitivement'),
+        'Article delete dialog announces the trash instead of a permanent deletion');
     $menuPage = $request('/Admin-articles-menu.html', 'GET', '', $auth);
     $check($menuPage[0] === 200 && str_contains($menuPage[1], 'name="show_author" value="1" checked'), 'Display settings shown in Configuration');
     $db->connection()->exec('DELETE FROM analytics_v2_counts');

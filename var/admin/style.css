@@ -502,6 +502,8 @@ input[type="submit"]:hover,
 .button-make-draft:focus-visible { border-color: #eab308; background: #fef08a; }
 .news-editor-form { display: grid; max-width: 1050px; gap: .65rem; }
 .news-form-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.3fr) minmax(10rem, .5fr); gap: 1rem; margin-bottom: .8rem; }
+.news-form-grid.article-title-row { grid-template-columns: minmax(0, 3fr) minmax(10rem, 1fr); }
+.news-form-grid.article-title-row.article-title-only { grid-template-columns: minmax(0, 1fr); }
 .slug-field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .35rem; }
 .slug-field input { min-width: 0; }
 .news-form-actions { display: flex; gap: .6rem; }
@@ -578,6 +580,8 @@ input[type="submit"]:hover,
 }
 .menu-item:hover { border-color: #9ab7f5; box-shadow: 0 5px 16px rgb(37 99 235 / 8%); }
 .menu-item.is-dragging { opacity: .55; border-color: var(--accent); }
+.menu-item.is-marked-delete { border-color: var(--danger); }
+.menu-item.is-marked-delete .menu-fields { opacity: .5; }
 .menu-drag-column { display: grid; grid-template-columns: auto auto; align-items: center; gap: .35rem; }
 .drag-handle,
 .move-button {
@@ -801,6 +805,7 @@ input[type="submit"]:hover,
     .menu-fields,
     .new-menu-grid,
     .news-form-grid,
+    .news-form-grid.article-title-row,
     .insights-columns,
     .user-metrics,
     .role-options { grid-template-columns: 1fr; }

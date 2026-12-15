@@ -136,22 +136,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 
 $footerTextDefaults = [
     'footer_admin_eyebrow' => 'Navigation publique',
-    'footer_admin_title' => 'Menu de bas de page',
-    'footer_admin_help' => 'Organisez des liens éditables sur deux ou trois colonnes. Le menu public occupe toute la largeur du contenu.',
+    'footer_admin_title' => 'Pied de page',
+    'footer_admin_help' => 'Choisissez les liens affichés en bas de chaque page du site, répartis sur deux ou trois colonnes.',
     'footer_layout_title' => 'Disposition',
     'footer_column_count_label' => 'Nombre de colonnes',
-    'footer_column_count_help' => 'La troisième colonne reste enregistrée lorsqu’un affichage sur deux colonnes est sélectionné.',
+    'footer_column_count_help' => 'Avec deux colonnes, la troisième est masquée sur le site ; ses liens sont conservés.',
     'footer_column_label' => 'Colonne',
     'footer_column_title_label' => 'Titre',
     'footer_links_title' => 'Liens',
-    'footer_drag_help' => 'Ajoutez les liens à la volée avec +, puis glissez-les pour les réordonner ou les déplacer d’une colonne à l’autre.',
+    'footer_drag_help' => 'Ajoutez un lien avec « + Ajouter un lien », puis changez son ordre avec les flèches (ou en le faisant glisser) et sa colonne avec la liste « Colonne ».',
     'footer_drag_handle' => 'Déplacer ce lien',
-    'footer_label' => 'Libellé',
-    'footer_url' => 'URL',
+    'footer_move_up' => 'Monter',
+    'footer_move_down' => 'Descendre',
+    'footer_move_to_column' => 'Déplacer vers la colonne',
+    'footer_label' => 'Nom',
+    'footer_url' => 'Page',
     'footer_visible' => 'Visible',
     'footer_new_tab' => 'Nouvel onglet',
     'footer_add_link' => 'Ajouter un lien',
-    'footer_save' => 'Enregistrer le menu',
+    'footer_save' => 'Enregistrer le pied de page',
 ];
 foreach ($footerTextDefaults as $footerTextKey => $footerTextFallback) {
     $template->set($footerTextKey, $translator->text($footerTextKey, $footerTextFallback));
@@ -168,7 +171,7 @@ if (isset($user)) {
     $pendingFooter = $pendingStore->latestForRoute($user->pseudo(), 'Admin-footer');
 }
 $template->set('footer_pending', $pendingFooter !== null ? '1' : '');
-$template->set('footer_pending_notice', $translator->text('footer_pending_notice', 'Cette version du menu de bas de page attend votre validation : elle n\'est pas encore visible sur le site. Un nouvel envoi la remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.'));
+$template->set('footer_pending_notice', $translator->text('footer_pending_notice', 'Cette version du pied de page attend votre validation : elle n\'est pas encore visible sur le site. Un nouvel envoi la remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.'));
 
 $displayCount = $footerRepository->columnCount();
 $columns = $footerRepository->columns();

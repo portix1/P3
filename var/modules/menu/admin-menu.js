@@ -60,5 +60,15 @@
         refresh();
     });
 
+    // 1.5.4 : une entrée cochée « Supprimer » se voit tout de suite (elle part à l'enregistrement).
+    function markDeleted(box) {
+        var item = box.closest('[data-menu-item]');
+        if (item) { item.classList.toggle('is-marked-delete', box.checked); }
+    }
+    list.addEventListener('change', function (event) {
+        if (event.target.matches('.delete-menu-item input[type="checkbox"]')) { markDeleted(event.target); }
+    });
+    list.querySelectorAll('.delete-menu-item input[type="checkbox"]').forEach(markDeleted);
+
     refresh();
 }());

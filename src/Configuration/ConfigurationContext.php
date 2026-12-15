@@ -79,7 +79,7 @@ final class ConfigurationContext
         }
         $languages = [];
         foreach (glob($root . '/var/lang/*.php') ?: [] as $file) {
-            $languages[] = ['value' => basename($file, '.php'), 'label' => basename($file, '.php')];
+            $languages[] = ['value' => basename($file, '.php'), 'label' => \Portix\Support\LanguageNames::label(basename($file, '.php'))];
         }
         $themes = [];
         $blocked = [];
