@@ -1,3 +1,7 @@
+# P3 1.5.3 — mise à jour de version : une seule validation
+
+**État au 15 décembre 2026** : correctif d'un défaut signalé par Marc en production : la mise à jour de P3 demandait encore l'ancienne case « Je confirme la mise à jour… » en plus de la file de validation. La case disparaît ; la validation du récapitulatif (mot de passe) est la seule confirmation. Le rejeu de la tâche ne change pas (champ `confirm_core_update` envoyé automatiquement). Test : `smoke_test_confirmation.php`. Les cases des thèmes (installation, retour à une version précédente) restent à traiter de la même façon si Marc le demande.
+
 # P3 1.5.2 — accès aux fonctions plus court (G3 de l'audit UI/UX)
 
 **État au 15 décembre 2026** : codée sur la branche `feature/1.5.2-acces-fonctions` (proposition de fusion en brouillon), non publiée. Cadrage et phrases validés par Marc le 15 décembre 2026. Validation complète, tests HTTP et test navigateur verts. Schéma de base inchangé (19). Les libellés « Espace personnel » et « Gérer les fonctions » (#84) partent avec cette version.

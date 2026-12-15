@@ -124,6 +124,9 @@ try {
 
     $auth = $signIn('alice');
     $home = $request('/Admin.html', 'GET', '', $auth);
+    // 1.5.3 : la mise à jour de version n'ajoute plus sa propre case à cocher à la file de validation.
+    $updatesPage = $request('/Admin-config-updates.html', 'GET', '', $auth);
+    $check($updatesPage[0] === 200 && !str_contains($updatesPage[1], 'type="checkbox" name="confirm_core_update"'), 'mise à jour de version : pas de seconde confirmation en plus de la file');
     $check(!str_contains($home[1], 'intervention-banner') && !str_contains($home[1], 'Admin-intervention'), 'plus de bandeau ni de lien du mode intervention');
     $check(str_contains($home[1], 'p3-confirm-dialog') && str_contains($home[1], 'confirm.js'), 'fenêtre et script de confirmation présents');
 

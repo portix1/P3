@@ -930,7 +930,7 @@ $_LANG['ux_articles_order'] = 'Ordre des articles';
 
 $_LANG['core_update_heading'] = 'Mise à jour de P3';
 $_LANG['core_update_action'] = 'Mettre à jour vers';
-$_LANG['core_update_confirm'] = 'Je confirme la mise à jour et la création préalable d’un point de restauration.';
+$_LANG['core_update_confirm'] = 'La mise à jour sera mise en attente de validation : un point de restauration est créé juste avant son installation.';
 $_LANG['core_update_help'] = 'P3 télécharge l’archive officielle, vérifie sa signature et son empreinte, crée un point de restauration puis installe les fichiers du moteur. Les données, les règles racine de l’hébergement et les thèmes personnalisés sont conservés. Les protections des répertoires gérés par P3 sont actualisées. La clé officielle est fournie avec P3. Une clé de confiance locale, si elle existe, reste prioritaire. Cette opération peut interrompre brièvement le site.';
 $_LANG['core_update_current'] = 'Version installée';
 $_LANG['core_update_available'] = 'Version disponible';

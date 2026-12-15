@@ -930,7 +930,7 @@ $_LANG['ux_articles_order'] = 'Article order';
 
 $_LANG['core_update_heading'] = 'Update P3';
 $_LANG['core_update_action'] = 'Update to';
-$_LANG['core_update_confirm'] = 'I confirm the update and creation of a restore point first.';
+$_LANG['core_update_confirm'] = 'The update will wait for your approval: a restore point is created just before it is installed.';
 $_LANG['core_update_help'] = 'P3 downloads the official archive, verifies its signature and checksum, creates a restore point, then updates core files. Site data, root hosting rules and custom themes remain unchanged. P3-managed directory protection files are updated. P3 includes the official public key. A locally configured trusted key, if present, takes precedence. The site may be briefly unavailable.';
 $_LANG['core_update_current'] = 'Installed version';
 $_LANG['core_update_available'] = 'Available version';
