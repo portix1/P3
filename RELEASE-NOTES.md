@@ -1,6 +1,6 @@
 # P3 1.5.4 — patch du back-office (audit des écrans restants du 15 décembre 2026)
 
-**État au 15 décembre 2026** : codée sur la branche `feature/1.5.4`, tests automatiques verts ; reste l'essai de Marc sur XAMPP, la relecture, la fusion et la publication (ses décisions). Contenu : « Lots proposés », point 1, du rapport d'audit ; choix A de Marc (« fonction » partout dans l'interface).
+**État au 15 décembre 2026** : **publiée** (release `v1.5.4`, `2002483`, CI verte, PR #88) ; essayée par Marc sur XAMPP, archive signée par Marc. Contenu : « Lots proposés », point 1, du rapport d'audit ; choix A de Marc (« fonction » partout dans l'interface).
 
 - **Suppression d'un article (Y1/R1).** La fenêtre dit enfin « Il est mis à la corbeille » et propose « Mettre à la corbeille » : le correctif B4 de la 1.4.4 n'était jamais visible parce que `includes/lang.php` (chargé après les modules) réécrivait toutes les clés de langue. Cause traitée : un texte déjà posé par un module ou un contrôleur n'est plus écrasé. Test de non-régression dans `smoke_test_home_http.php`.
 - **Récapitulatif des tâches (Y2).** Il n'est plus titré ni relié comme « Changer l'identité du site ».
