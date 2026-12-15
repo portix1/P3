@@ -137,7 +137,7 @@ try {
     navigationCheck(array_column($byUrl['Admin-configuration-presentation.html']['children'], 'url') === ['Admin-config-themes.html', 'Admin-menu.html',
         'Admin-footer.html', 'Admin-articles-menu.html', 'Admin-home.html', 'Admin-home-settings.html'], 'Présenter le site : thème, menus, composition, affichage, tirage de l’accueil');
     navigationCheck(array_column($byUrl['Admin-configuration-upkeep.html']['children'], 'name') === ['Voir la santé du site', 'Mettre à jour'], 'Entretenir le site : libellés en verbes');
-    navigationCheck(in_array('Ajouter ou retirer des fonctions', array_column($byUrl['Admin-configuration-services.html']['children'], 'name'), true), 'Régler les services : ajouter ou retirer des fonctions (1.5.0)');
+    navigationCheck(in_array('Gérer les fonctions', array_column($byUrl['Admin-configuration-services.html']['children'], 'name'), true), 'Régler les services : ajouter ou retirer des fonctions (1.5.0)');
     $totalChildren = array_sum(array_map(static fn (array $group): int => max(1, count($group['children'])), $groups));
     navigationCheck($totalChildren === count($sections['configuration']), 'Aucune fonction perdue au regroupement');
     $activeGroups = AdminNavigation::configurationGroups(

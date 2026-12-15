@@ -74,7 +74,8 @@ try {
     $check($code === 302, 'connexion avec le premier mot de passe');
     foreach (['nouveau-mot-de-passe-2026', 'Été à Liège: 4 cordes & 1 accent!'] as $new) {
         $profile = $request('/personnal.html', 'GET', '', $auth);
-        $check($profile[0] === 200 && str_contains($profile[1], 'name="pass1"'), 'page « Mon compte »');
+        $check($profile[0] === 200 && str_contains($profile[1], 'name="pass1"'), 'page « Espace personnel »');
+        $check(preg_match('/<h1>[^<]+<\/h1>/', $profile[1]) === 1, 'la page « Espace personnel » a un titre principal');
         $db->connection()->exec('DELETE FROM rate_limits');
         $saved = $request('/personnal.html', 'POST', http_build_query([
             'csrf_token' => $tokenOf($profile[1]), 'name' => 'Durand', 'firstname' => 'Alice', 'mail' => 'alice@example.test',
