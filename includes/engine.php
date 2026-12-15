@@ -255,6 +255,14 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
                 $pageLabel = '';
             }
             $description = \Portix\Configuration\TaskDescriber::describe($translator, $routeId, $action, $_POST, $_FILES, $pageLabel);
+            // 1.5.3 : un écran de structure (menu, pied de page, accueil) n'a qu'une version en attente : le nouvel envoi remplace le précédent.
+            if (\Portix\Configuration\PendingTasks::isSingleVersionRoute($routeId)) {
+                $p3TaskStore->removeForRoute($user->pseudo(), $routeId);
+            }
+            // Composer l'accueil : le classement et les activations (reorder, publish) n'ont aussi qu'une version en attente ; l'enregistrement d'une zone reste une tâche à part.
+            if ($routeId === 'Admin-home' && in_array((string) ($_POST['home_action'] ?? ''), ['reorder', 'publish'], true)) {
+                $p3TaskStore->removeForRouteWhere($user->pseudo(), $routeId, static fn (array $fields): bool => in_array((string) ($fields['home_action'] ?? ''), ['reorder', 'publish'], true));
+            }
             $p3TaskStore->capture($user->pseudo(), $routeId, $url, $action, $description, $_POST, $_FILES);
             (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.queued', $routeId,
                 ['action' => $action, 'description' => $description], $requestId);
@@ -347,6 +355,25 @@ $p3NavBadges = $p3UnreadMessages > 0 ? ['Admin-contact.html' => $p3UnreadMessage
 $adminSectionsEarly = null;
 $confirmationDenied = '';
 $template->set('p3_protected', '0');
+// 1.5.3 : le sélecteur de pages (menu, pied de page, page d'accueil du site) lit ce catalogue.
+$template->set('p3_page_catalog', '');
+if ($isAdmin && $route === 'Admin' && in_array((string) ($argument[1] ?? ''), ['menu', 'footer', 'config', 'assistant'], true)) {
+    try {
+        $p3EnabledPrefixes = [];
+        foreach ((array) $modules as $p3Module) {
+            if (!empty($p3Module['enabled'])) {
+                $p3EnabledPrefixes[(string) ($p3Module['prefix'] ?? '')] = true;
+            }
+        }
+        $template->set('p3_page_catalog', \Portix\Navigation\PageCatalog::json(\Portix\Navigation\PageCatalog::build(
+            $database->connection(),
+            static fn (string $prefix): bool => isset($p3EnabledPrefixes[$prefix]),
+            static fn (string $key): string => $translator->text($key)
+        )));
+    } catch (Throwable) {
+        $template->set('p3_page_catalog', '');
+    }
+}
 foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
     $template->set('confirm_' . $confirmLabel, $translator->text('confirm_' . $confirmLabel));
 }

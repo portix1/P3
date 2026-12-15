@@ -8,7 +8,11 @@
 <p class="status-message" role="status">{{ menu_message }}</p>
 {% endif %}
 
-<form method="post" action="Admin-menu.html" class="menu-settings-form">
+{% if menu_pending %}
+<p class="status-message" role="status">{{ menu_pending_notice }}</p>
+{% endif %}
+
+<form method="post" action="Admin-menu.html" class="menu-settings-form" data-p3-page-scope>
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="menu_action" value="save" />
 
@@ -36,10 +40,11 @@
             </div>
             <div class="menu-fields">
                 <strong>{{ simplemenu.name }}</strong>
-                <label><span>{{ menu_url }}</span><input type="text" name="url[]" value="{{ simplemenu.url }}" placeholder="{{ menu_url_auto_placeholder }}" /></label>
-                <label><span>{{ menu_description }}</span><input type="text" name="description[]" value="{{ simplemenu.description }}" /></label>
+                <label><span>{{ menu_url }}</span><input type="text" name="url[]" data-p3-page-picker value="{{ simplemenu.url }}" placeholder="{{ menu_url_auto_placeholder }}" /></label>
+                {% if simplemenu.missing %}<p class="field-error" role="alert">{{ simplemenu.missing }}</p>{% endif %}
+                <details class="menu-more-options"{% if simplemenu.description %} open{% endif %}><summary>{{ menu_more_options }}</summary><label><span>{{ menu_description }}</span><input type="text" name="description[]" value="{{ simplemenu.description }}" /></label></details>
             </div>
-            <label class="delete-menu-item"><input type="checkbox" name="delete[]" value="{{ simplemenu.name }}" /> {{ ui_delete }}</label>
+            <label class="delete-menu-item"><input type="checkbox" name="delete[]" value="{{ simplemenu.name }}"{% if simplemenu.deleted %} checked{% endif %} /> {{ ui_delete }}</label>
         </article>
     {% endfor %}
     </div>
@@ -48,9 +53,9 @@
 <section class="admin-section">
     <h2>{{ menu_add_link }}</h2>
     <div class="new-menu-grid">
-        <label><span>{{ menu_name }}</span><input type="text" name="newname" maxlength="100" /></label>
-        <label><span>{{ menu_url }}</span><input type="text" name="newurl" placeholder="{{ menu_url_auto_placeholder }}" /></label>
-        <label><span>{{ menu_description }}</span><input type="text" name="newdescription" /></label>
+        <label><span>{{ menu_name }}</span><input type="text" name="newname" maxlength="100" value="{{ newname_value }}" /></label>
+        <label><span>{{ menu_url }}</span><input type="text" name="newurl" data-p3-page-picker data-p3-page-label="input[name=newname]" value="{{ newurl_value }}" placeholder="{{ menu_url_auto_placeholder }}" /></label>
+        <details class="menu-more-options"{% if newdescription_value %} open{% endif %}><summary>{{ menu_more_options }}</summary><label><span>{{ menu_description }}</span><input type="text" name="newdescription" value="{{ newdescription_value }}" /></label></details>
     </div>
     <p class="field-help">{{ menu_external_help }}</p>
 </section>

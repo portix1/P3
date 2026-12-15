@@ -12,6 +12,7 @@
 <script src="var/editor/portix-editor.js?v={{ asset_version }}&amp;media=4" defer></script>
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/image-field.js?v={{ asset_version }}" defer></script>
+<script src="var/admin/page-picker.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/confirm.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/pending-tasks.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=3" defer></script>
@@ -240,6 +241,7 @@
         <nav class="ux-breadcrumb" aria-label="{{ ui_breadcrumb }}"><a href="Admin.html">{{ ui_admin_home }}</a><span aria-hidden="true">›</span><a href="Admin-{{ ux_active_area }}.html">{{ ux_active_label }}</a>{% if ux_breadcrumb_group_url %}<span aria-hidden="true">›</span><a href="{{ ux_breadcrumb_group_url }}">{{ ux_breadcrumb_group_label }}</a>{% endif %}{% if ux_breadcrumb_leaf %}<span aria-hidden="true">›</span><span>{{ ux_breadcrumb_leaf }}</span>{% endif %}</nav>
         {% endif %}
         {% slot main %}
+        {% if p3_page_catalog %}<div hidden id="p3-page-catalog" data-catalog="{{ p3_page_catalog }}"></div>{% endif %}
     </main>
 </div>
 

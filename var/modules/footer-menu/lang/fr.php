@@ -22,6 +22,7 @@ $_LANG['footer_new_tab'] = 'Nouvel onglet';
 $_LANG['footer_add_link'] = 'Ajouter un lien';
 $_LANG['footer_save'] = 'Enregistrer le menu';
 $_LANG['footer_saved'] = 'Menu de bas de page enregistré.';
+$_LANG['footer_pending_notice'] = 'Cette version du menu de bas de page attend votre validation : elle n\'est pas encore visible sur le site. Un nouvel envoi la remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.';
 $_LANG['footer_invalid_url'] = 'Adresse de lien invalide. Utilisez une URL relative Portix ou une URL http/https complète.';
 $_LANG['footer_invalid_column_count'] = 'Le menu de bas de page doit comporter deux ou trois colonnes.';
 $_LANG['footer_invalid_title'] = 'Titre de colonne invalide.';

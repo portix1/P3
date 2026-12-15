@@ -11,10 +11,8 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
         <input type="hidden" name="core_target_version" value="{{ core_update_target }}" />
         <p>{{ core_update_help }}</p>
-        <label>
-            <input type="checkbox" name="confirm_core_update" value="1" required />
-            {{ core_update_confirm }}
-        </label>
+        <input type="hidden" name="confirm_core_update" value="1" />
+        <p>{{ core_update_confirm }}</p>
         <p><button type="submit" name="install_core_update" value="1">{{ core_update_action }} {{ core_update_target }}</button></p>
     </form>
     {% else %}

@@ -5,6 +5,7 @@
 </header>
 
 {% if footer_message %}<p class="status-message" role="status">{{ footer_message }}</p>{% endif %}
+{% if footer_pending %}<p class="status-message" role="status">{{ footer_pending_notice }}</p>{% endif %}
 
 <form method="post" action="Admin-footer.html" class="footer-menu-admin-form" id="footer-menu-admin-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
@@ -44,12 +45,12 @@
 
                 <div class="footer-link-dropzone" data-footer-dropzone="{{ column.id }}">
                     {% for link in column.links %}
-                    <article class="footer-admin-link-row" data-footer-link data-link-key="{{ link.key }}">
+                    <article class="footer-admin-link-row {{ link.row_class }}" data-p3-page-scope data-footer-link data-link-key="{{ link.key }}">
                         <div class="footer-drag-handle" draggable="true" data-footer-drag-handle title="{{ footer_drag_handle }}" aria-label="{{ footer_drag_handle }}">⋮⋮</div>
                         <input type="hidden" name="links[{{ link.key }}][id]" value="{{ link.id }}" />
                         <input type="hidden" name="links[{{ link.key }}][column_id]" value="{{ column.id }}" data-footer-column-input />
                         <input type="hidden" name="links[{{ link.key }}][position]" value="{{ link.position }}" data-footer-position-input />
-                        <input type="hidden" name="links[{{ link.key }}][delete]" value="0" data-footer-delete-input />
+                        <input type="hidden" name="links[{{ link.key }}][delete]" value="{{ link.delete_value }}" data-footer-delete-input />
 
                         <label class="footer-link-label">
                             <span>{{ footer_label }}</span>
@@ -58,8 +59,10 @@
 
                         <label class="footer-link-url">
                             <span>{{ footer_url }}</span>
-                            <input type="text" name="links[{{ link.key }}][url]" value="{{ link.url }}" required />
+                            <input type="text" name="links[{{ link.key }}][url]" data-p3-page-picker data-p3-page-label="input[name$='[label]']" value="{{ link.url }}" required />
                         </label>
+
+                        {% if link.missing %}<p class="field-error" role="alert">{{ link.missing }}</p>{% endif %}
 
                         <div class="footer-link-options">
                             <label class="footer-check">
@@ -87,7 +90,7 @@
 </form>
 
 <template id="footer-link-template">
-    <article class="footer-admin-link-row is-new" data-footer-link data-link-key="__KEY__">
+    <article class="footer-admin-link-row is-new" data-p3-page-scope data-footer-link data-link-key="__KEY__">
         <div class="footer-drag-handle" draggable="true" data-footer-drag-handle title="{{ footer_drag_handle }}" aria-label="{{ footer_drag_handle }}">⋮⋮</div>
         <input type="hidden" name="links[__KEY__][id]" value="0" />
         <input type="hidden" name="links[__KEY__][column_id]" value="__COLUMN__" data-footer-column-input />
@@ -101,7 +104,7 @@
 
         <label class="footer-link-url">
             <span>{{ footer_url }}</span>
-            <input type="text" name="links[__KEY__][url]" value="" placeholder="contact.html" required />
+            <input type="text" name="links[__KEY__][url]" data-p3-page-picker data-p3-page-label="input[name$='[label]']" value="" placeholder="contact.html" required />
         </label>
 
         <div class="footer-link-options">

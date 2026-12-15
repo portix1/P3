@@ -159,32 +159,110 @@ foreach ($footerTextDefaults as $footerTextKey => $footerTextFallback) {
 
 $template->setSlot('main', __DIR__ . '/templates/admin.tpl');
 $template->set('footer_message', $footerMessage);
-$template->set('footer_column_count', (string) $footerRepository->columnCount());
-$template->set('footer_columns_2_selected', $footerRepository->columnCount() === 2 ? 'selected' : '');
-$template->set('footer_columns_3_selected', $footerRepository->columnCount() === 3 ? 'selected' : '');
+// 1.5.3 : si un envoi attend la validation, l'écran montre cette version ; un nouvel envoi la remplace.
+$pendingFooter = null;
+if (isset($user)) {
+    $pendingStore = ($p3TaskStore ?? null) instanceof \Portix\Configuration\PendingTasks
+        ? $p3TaskStore
+        : new \Portix\Configuration\PendingTasks($database->connection(), (string) realpath('.'));
+    $pendingFooter = $pendingStore->latestForRoute($user->pseudo(), 'Admin-footer');
+}
+$template->set('footer_pending', $pendingFooter !== null ? '1' : '');
+$template->set('footer_pending_notice', $translator->text('footer_pending_notice', 'Cette version du menu de bas de page attend votre validation : elle n\'est pas encore visible sur le site. Un nouvel envoi la remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.'));
 
-$columnCount = $footerRepository->columnCount();
+$displayCount = $footerRepository->columnCount();
 $columns = $footerRepository->columns();
 $linksByColumn = [];
 foreach ($columns as $column) {
     $linksByColumn[(int) $column['id']] = [];
 }
 
-foreach ($footerRepository->links() as $link) {
-    $columnId = (int) $link['column_id'];
-    if (!isset($linksByColumn[$columnId])) {
-        continue;
+if ($pendingFooter !== null) {
+    $fields = (array) $pendingFooter['fields'];
+    $pendingCount = (int) ($fields['column_count'] ?? $displayCount);
+    $displayCount = in_array($pendingCount, [2, 3], true) ? $pendingCount : $displayCount;
+    $pendingTitles = [];
+    foreach ((array) ($fields['column_id'] ?? []) as $i => $pendingColumnId) {
+        $pendingTitles[(int) $pendingColumnId] = (string) (((array) ($fields['column_title'] ?? []))[$i] ?? '');
     }
-    $linksByColumn[$columnId][] = [
-        'key' => 'link_' . (string) $link['id'],
-        'id' => (string) $link['id'],
-        'label' => (string) $link['label'],
-        'url' => (string) $link['url'],
-        'position' => (string) $link['position'],
-        'enabled_checked' => !empty($link['enabled']) ? 'checked' : '',
-        'target_blank_checked' => !empty($link['target_blank']) ? 'checked' : '',
-    ];
+    foreach ($columns as $i => $column) {
+        if (isset($pendingTitles[(int) $column['id']])) {
+            $columns[$i]['title'] = $pendingTitles[(int) $column['id']];
+        }
+    }
+    $pendingLinks = [];
+    foreach ((array) ($fields['links'] ?? []) as $key => $postedLink) {
+        if (!is_array($postedLink)) {
+            continue;
+        }
+        $columnId = (int) ($postedLink['column_id'] ?? 0);
+        if (!isset($linksByColumn[$columnId])) {
+            continue;
+        }
+        $deleted = (string) ($postedLink['delete'] ?? '0') === '1';
+        $id = max(0, (int) ($postedLink['id'] ?? 0));
+        if ($deleted && $id === 0) {
+            continue;
+        }
+        $pendingLinks[] = [
+            'column' => $columnId,
+            'position' => (int) ($postedLink['position'] ?? 0),
+            'row' => [
+                'key' => 'link_' . preg_replace('/[^A-Za-z0-9_]/', '', (string) $key),
+                'id' => (string) $id,
+                'label' => (string) ($postedLink['label'] ?? ''),
+                'url' => (string) ($postedLink['url'] ?? ''),
+                'position' => (string) (int) ($postedLink['position'] ?? 0),
+                'enabled_checked' => (string) ($postedLink['enabled'] ?? '0') === '1' ? 'checked' : '',
+                'target_blank_checked' => (string) ($postedLink['target_blank'] ?? '0') === '1' ? 'checked' : '',
+                'delete_value' => $deleted ? '1' : '0',
+                'row_class' => $deleted ? 'is-deleted' : '',
+            ],
+        ];
+    }
+    usort($pendingLinks, static fn (array $a, array $b): int => $a['position'] <=> $b['position']);
+    foreach ($pendingLinks as $pendingLink) {
+        $linksByColumn[$pendingLink['column']][] = $pendingLink['row'];
+    }
+} else {
+    foreach ($footerRepository->links() as $link) {
+        $columnId = (int) $link['column_id'];
+        if (!isset($linksByColumn[$columnId])) {
+            continue;
+        }
+        $linksByColumn[$columnId][] = [
+            'key' => 'link_' . (string) $link['id'],
+            'id' => (string) $link['id'],
+            'label' => (string) $link['label'],
+            'url' => (string) $link['url'],
+            'position' => (string) $link['position'],
+            'enabled_checked' => !empty($link['enabled']) ? 'checked' : '',
+            'target_blank_checked' => !empty($link['target_blank']) ? 'checked' : '',
+            'delete_value' => '0',
+            'row_class' => '',
+        ];
+    }
 }
+
+$footerPrefixes = [];
+foreach ((array) $modules as $footerModule) {
+    if (!empty($footerModule['enabled'])) {
+        $footerPrefixes[(string) ($footerModule['prefix'] ?? '')] = true;
+    }
+}
+$footerModuleEnabled = static fn (string $prefix): bool => isset($footerPrefixes[$prefix]);
+foreach ($linksByColumn as $footerColumnId => $footerColumnLinks) {
+    foreach ($footerColumnLinks as $footerLinkIndex => $footerLink) {
+        $linksByColumn[$footerColumnId][$footerLinkIndex]['missing'] = ($footerLink['delete_value'] ?? '0') !== '1'
+            && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $footerModuleEnabled, (string) $footerLink['url'])
+            ? $translator->text('pp_missing') : '';
+    }
+}
+
+$template->set('footer_column_count', (string) $displayCount);
+$template->set('footer_columns_2_selected', $displayCount === 2 ? 'selected' : '');
+$template->set('footer_columns_3_selected', $displayCount === 3 ? 'selected' : '');
+$columnCount = $displayCount;
 
 foreach ($columns as $column) {
     $columnId = (int) $column['id'];

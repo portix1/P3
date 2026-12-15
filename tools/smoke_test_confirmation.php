@@ -124,6 +124,10 @@ try {
 
     $auth = $signIn('alice');
     $home = $request('/Admin.html', 'GET', '', $auth);
+    // 1.5.3 : la mise à jour de version n'ajoute plus sa propre case à cocher à la file de validation.
+    $updatesPage = $request('/Admin-config-updates.html', 'GET', '', $auth);
+    $check($updatesPage[0] === 200 && !str_contains($updatesPage[1], 'type="checkbox" name="confirm_core_update"'), 'mise à jour de version : pas de seconde confirmation en plus de la file');
+    $check(!str_contains($request('/Admin-config-themes.html', 'GET', '', $auth)[1], 'type="checkbox" name="themes_confirm"'), 'thèmes : pas de case à cocher en plus de la file');
     $check(!str_contains($home[1], 'intervention-banner') && !str_contains($home[1], 'Admin-intervention'), 'plus de bandeau ni de lien du mode intervention');
     $check(str_contains($home[1], 'p3-confirm-dialog') && str_contains($home[1], 'confirm.js'), 'fenêtre et script de confirmation présents');
 
@@ -169,6 +173,36 @@ try {
         $check($queuedResponse($answer) && $tasks() === $before + 1, $label . ' mis en file sans mot de passe (code ' . $answer[0] . ')');
     }
     $check(str_contains((string) $pdo->query("SELECT description FROM pending_tasks WHERE route = 'Admin-menu'")->fetchColumn(), ':'), 'tâche d’une page sans geste connu décrite par sa page');
+    // 1.5.3 : un écran de structure n'a qu'une version en attente, et l'écran la montre.
+    $menuTasks = static fn (): int => (int) $pdo->query("SELECT COUNT(*) FROM pending_tasks WHERE route = 'Admin-menu'")->fetchColumn();
+    $post('/Admin-menu.html', ['menu_action' => 'save', 'newname' => 'Premier essai'], $auth);
+    $post('/Admin-menu.html', ['menu_action' => 'save', 'newname' => 'Second essai'], $auth);
+    $check($menuTasks() === 1, 'deux envois du menu : une seule tâche en attente');
+    $menuPage = $request('/Admin-menu.html', 'GET', '', $auth);
+    $check($menuPage[0] === 200 && str_contains($menuPage[1], 'value="Second essai"') && !str_contains($menuPage[1], 'value="Premier essai"'), 'l’écran du menu montre la version en attente (le second envoi)');
+    $check(str_contains($menuPage[1], 'attend votre validation'), 'l’écran du menu annonce la version en attente');
+    $footerTasks = static fn (): int => (int) $pdo->query("SELECT COUNT(*) FROM pending_tasks WHERE route = 'Admin-footer'")->fetchColumn();
+    $firstColumn = (int) $pdo->query('SELECT id FROM footer_menu_columns ORDER BY position LIMIT 1')->fetchColumn();
+    foreach (['Premier lien de pied', 'Second lien de pied'] as $footerLabel) {
+        $post('/Admin-footer.html', ['footer_action' => 'save', 'column_count' => '3', 'links' => ['link_new_1' => ['id' => '0', 'column_id' => (string) $firstColumn, 'position' => '99', 'delete' => '0', 'label' => $footerLabel, 'url' => 'contact.html', 'enabled' => '1', 'target_blank' => '0']]], $auth);
+    }
+    $check($footerTasks() === 1, 'deux envois du pied de page : une seule tâche en attente');
+    $footerPage = $request('/Admin-footer.html', 'GET', '', $auth);
+    $check($footerPage[0] === 200 && str_contains($footerPage[1], 'value="Second lien de pied"') && !str_contains($footerPage[1], 'value="Premier lien de pied"') && str_contains($footerPage[1], 'attend votre validation'), 'l’écran du pied de page montre la version en attente');
+    // 1.5.3 : sélecteur de pages sur le menu, le pied de page et les réglages d'identité (page d'accueil du site).
+    foreach (['/Admin-menu.html', '/Admin-footer.html'] as $pickerPage) {
+        $picker = $request($pickerPage, 'GET', '', $auth);
+        $check($picker[0] === 200 && str_contains($picker[1], 'id="p3-page-catalog"') && str_contains($picker[1], 'data-p3-page-picker') && str_contains($picker[1], 'page-picker.js'), 'sélecteur de pages présent : ' . $pickerPage);
+        $check(str_contains($picker[1], 'contact.html') && str_contains($picker[1], 'Choisir une page'), 'le catalogue propose les fonctions du site : ' . $pickerPage);
+    }
+    $identity = $request('/Admin-config-identity.html', 'GET', '', $auth);
+    $check($identity[0] === 200 && str_contains($identity[1], 'name="defpage"') && preg_match('/<input[^>]*name="defpage"[^>]*data-p3-page-picker|<input[^>]*data-p3-page-picker[^>]*name="defpage"/', $identity[1]) === 1, 'page d’accueil du site : champ avec sélecteur de pages');
+    // 1.5.3 : un lien du menu vers une page qui n'existe plus est signalé, sans rien changer sur le site.
+    $pdo->exec("DELETE FROM pending_tasks WHERE route = 'Admin-menu'");
+    $pdo->exec("INSERT INTO menu_items (name, description, url, position) VALUES ('Lien orphelin', '', 'page-qui-nexiste-pas.html', 900), ('Lien contact', '', 'contact.html', 901)");
+    $orphans = $request('/Admin-menu.html', 'GET', '', $auth);
+    $check(substr_count($orphans[1], 'plus publiée') === 1, 'page introuvable signalée une seule fois (la fonction Contact ne l’est pas)');
+    $pdo->exec("DELETE FROM menu_items WHERE name IN ('Lien orphelin', 'Lien contact')");
     // Décision de Marc du 15 décembre 2026 : les vérifications sans effet restent immédiates.
     $before = $tasks();
     $answer = $post('/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], $auth);

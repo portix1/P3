@@ -131,6 +131,7 @@ final class SettingsForm
                 'is_toggle' => $definition->type === 'toggle' ? '1' : '',
                 'is_choices' => $definition->type === 'choices' ? '1' : '',
                 'is_image' => $definition->type === 'image' ? '1' : '',
+                'picker' => $definition->type === 'page' ? 'data-p3-page-picker' : '',
                 'is_input' => in_array($definition->type, ['choice', 'choices', 'theme', 'textarea', 'toggle'], true) ? '' : '1',
                 'options' => $options,
                 'error' => $errors[$definition->name] ?? '',

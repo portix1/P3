@@ -225,10 +225,32 @@ if ($homeView==='settings') {
     $html.='<script src="var/modules/home/assets/admin.js?v=1.2.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.2">';
 } else {
     $sections=$homeRepository->sections(true);
+    // 1.5.3 : un classement ou des activations en attente de validation s'affichent ici (appliqués le temps de la lecture, puis annulés).
+    $pendingOrder=null;
+    $pendingStore=($p3TaskStore??null) instanceof \Portix\Configuration\PendingTasks ? $p3TaskStore : new \Portix\Configuration\PendingTasks($database->connection(),(string)realpath('.'));
+    foreach ($pendingStore->allForRoute($user->pseudo(),'Admin-home') as $pendingTask) {
+        $pendingAction=(string)(((array)$pendingTask['fields'])['home_action']??'');
+        if (in_array($pendingAction,['reorder','publish'],true)) { $pendingOrder=(array)$pendingTask['fields']; }
+    }
+    if ($pendingOrder!==null) {
+        try {
+            $draftSections=json_decode((string)($pendingOrder['sections']??''),true,32,JSON_THROW_ON_ERROR);
+            if (!is_array($draftSections)) { throw new InvalidArgumentException('home_invalid'); }
+            $database->connection()->beginTransaction();
+            $applySectionsDraft($draftSections);
+            $sections=$homeRepository->sections(true);
+        } catch (Throwable) {
+            $pendingOrder=null;
+        } finally {
+            if ($database->connection()->inTransaction()) { $database->connection()->rollBack(); }
+        }
+        if ($pendingOrder===null) { $sections=$homeRepository->sections(true); }
+    }
     $shown=array_map('intval',array_column($homeRepository->selection($homeSettings,time(),true),'id'));
     $kindIcon=['articles'=>'file-text','latest'=>'layers','news'=>'megaphone','affiliation'=>'percent','text'=>'align-left'];
     $kindLabel=['articles'=>$t('home_articles'),'latest'=>$t('home_latest'),'news'=>$t('home_news'),'affiliation'=>$t('home_affiliation'),'text'=>$t('home_text')];
     $html.=$homeStatusNotice();
+    if ($pendingOrder!==null) { $html.='<p class="flash-notice" role="status">'.$e($translator->text('home_pending_notice','Ce classement attend votre validation : il n\'est pas encore visible sur le site. Un nouvel envoi le remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.')).'</p>'; }
     $html.='<div class="home-order-toolbar"><a class="button" href="Admin-home-new.html" data-admin-icon="plus">'.$e($t('home_add')).'</a></div>';
     $html.='<form method="post" action="Admin-home.html" data-home-order-form>'.$csrf.'<input type="hidden" name="home_action" value="reorder"><input type="hidden" name="sections" data-home-sections-field>';
     if ($sections===[]) {
