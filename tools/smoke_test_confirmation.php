@@ -268,7 +268,7 @@ try {
     $summary = $request('/Admin-config-pending.html', 'GET', '', $auth);
     $check($summary[0] === 200 && str_contains($summary[1], 'Tâche 1 :') && str_contains($summary[1], 'Tâche 3 :')
         && str_contains($summary[1], 'Supprimer le compte « erin »') && str_contains($summary[1], 'Activer le module « search »')
-        && str_contains($summary[1], 'Valider les tâches restantes') && str_contains($summary[1], '>supprimer<'), 'récapitulatif : tâches numérotées, décrites, supprimables');
+        && str_contains($summary[1], 'Valider les tâches restantes') && str_contains($summary[1], '(supprimer)'), 'récapitulatif : tâches numérotées, décrites, supprimables');
     $check(!str_contains($summary[1], 'tasks-banner'), 'pas de bandeau sur le récapitulatif lui-même');
     $fredTask = (int) $pdo->query("SELECT id FROM pending_tasks WHERE route = 'Admin-users-delete-fred'")->fetchColumn();
     $post('/Admin-config-pending.html', ['pending_action' => 'remove_task', 'task' => (string) $fredTask], $auth);
