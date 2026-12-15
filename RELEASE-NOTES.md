@@ -1,6 +1,6 @@
 # P3 1.5.1 — file de validation des tâches (remplace la fenêtre de mot de passe de la 1.5.0)
 
-**État au 15 décembre 2026** : fusionnée dans main avec le correctif de l'Accueil (PR #81) et le sélecteur de produits affiliés (PR #83) ; essayée par Marc sur XAMPP ; validation complète, tests HTTP et CI vertes ; archive à signer par Marc. Versions : moteur 1.5.1, Accueil 1.2.5, Articles 1.6.6, Affiliation 1.1.7. Schéma SQLite en version 19.
+**État au 15 décembre 2026** : fusionnée dans main avec le correctif de l'Accueil (PR #81) et le sélecteur de produits affiliés (PR #83) ; essayée par Marc sur XAMPP ; validation complète, tests HTTP et CI vertes ; release `v1.5.1` publiée le 15 décembre 2026 (archive signée par Marc, signature et contenu vérifiés : 784 fichiers identiques à `32f2ceb`) et installée en production sur Univers Guitare le même jour. Versions : moteur 1.5.1, Accueil 1.2.5, Articles 1.6.6, Affiliation 1.1.7. Schéma SQLite en version 19.
 
 **Aussi dans la 1.5.1**
 
