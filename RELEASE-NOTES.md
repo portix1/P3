@@ -1,6 +1,6 @@
 # P3 1.5.2 — accès aux fonctions plus court (G3 de l'audit UI/UX)
 
-**État au 15 décembre 2026** : codée sur la branche `feature/1.5.2-acces-fonctions` (proposition de fusion en brouillon), non publiée. Cadrage et phrases validés par Marc le 15 décembre 2026. Validation complète, tests HTTP et test navigateur verts. Schéma de base inchangé (19). Les libellés « Espace personnel » et « Gérer les fonctions » (#84) partent avec cette version.
+**État au 15 décembre 2026** : fusionnée dans main (`7463433`, CI verte, PR #85) ; essayée par Marc sur XAMPP (« c'est beaucoup mieux ») ; release `v1.5.2` publiée le 15 décembre 2026 (archive signée par Marc, signature et contenu vérifiés : 784 fichiers identiques à `7463433`) et installée en production sur Univers Guitare le même jour. Cadrage et phrases validés par Marc le 15 décembre 2026. Schéma de base inchangé (19). Les libellés « Espace personnel » et « Gérer les fonctions » (#84) partent avec cette version.
 
 - **Une page d'espace qui montre tout.** Administration et Configuration affichent directement toutes leurs fonctions, rangées sous le titre de leur groupe (« Les personnes », « Présenter le site »…) : un clic de moins pour atteindre un outil. Le titre de groupe mène toujours à la page du groupe ; un groupe d'une seule fonction n'a pas de titre.
 - **Une phrase sous chaque carte.** Toutes les fonctions du catalogue ont une phrase d'explication (`nav_*_help`, français et anglais). Un module tiers peut en déclarer une avec la clé `<libellé>_help` de sa langue ; sans elle, la carte garde son titre seul.
