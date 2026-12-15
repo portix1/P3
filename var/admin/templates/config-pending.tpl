@@ -19,10 +19,10 @@
 {% if pending_has_conflicts %}<p class="field-error" role="alert">{{ pending_t_conflict }}</p>{% endif %}
 <ul class="tasks-list">
 {% for change in pending_changes %}<li{% if change.conflict %} class="is-conflict"{% endif %}><span class="task-number">{{ change.number }}</span> <span class="task-text">{{ change.panel }} — {{ change.label }} : « <span class="task-old">{{ change.old }}</span> » devient « <strong>{{ change.new }}</strong> »{% if change.conflict %} <small>({{ pending_t_base }} : {{ change.base }})</small>{% endif %}</span>
-<form action="Admin-config-pending.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="pending_action" value="remove" /><input type="hidden" name="panel" value="{{ change.panel_id }}" /><input type="hidden" name="name" value="{{ change.name }}" /><button type="submit" class="button-link task-remove">({{ change.remove_label }})</button></form></li>
+<form action="Admin-config-pending.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="pending_action" value="remove" /><input type="hidden" name="panel" value="{{ change.panel_id }}" /><input type="hidden" name="name" value="{{ change.name }}" /><button type="submit" class="button-link task-remove">{{ change.remove_label }}</button></form></li>
 {% endfor %}
 {% for task in pending_tasks %}<li><span class="task-number">{{ task.number }}</span> <span>{{ task.description }}</span>
-<form action="Admin-config-pending.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="pending_action" value="remove_task" /><input type="hidden" name="task" value="{{ task.id }}" /><button type="submit" class="button-link task-remove">({{ task.remove_label }})</button></form></li>
+<form action="Admin-config-pending.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="pending_action" value="remove_task" /><input type="hidden" name="task" value="{{ task.id }}" /><button type="submit" class="button-link task-remove">{{ task.remove_label }}</button></form></li>
 {% endfor %}
 </ul>
 {% else %}<p>{{ pending_t_none }}</p>{% endif %}
