@@ -259,6 +259,10 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             if (\Portix\Configuration\PendingTasks::isSingleVersionRoute($routeId)) {
                 $p3TaskStore->removeForRoute($user->pseudo(), $routeId);
             }
+            // Composer l'accueil : le classement et les activations (reorder, publish) n'ont aussi qu'une version en attente ; l'enregistrement d'une zone reste une tâche à part.
+            if ($routeId === 'Admin-home' && in_array((string) ($_POST['home_action'] ?? ''), ['reorder', 'publish'], true)) {
+                $p3TaskStore->removeForRouteWhere($user->pseudo(), $routeId, static fn (array $fields): bool => in_array((string) ($fields['home_action'] ?? ''), ['reorder', 'publish'], true));
+            }
             $p3TaskStore->capture($user->pseudo(), $routeId, $url, $action, $description, $_POST, $_FILES);
             (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.queued', $routeId,
                 ['action' => $action, 'description' => $description], $requestId);

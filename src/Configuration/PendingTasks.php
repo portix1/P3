@@ -122,7 +122,7 @@ final class PendingTasks
     }
 
     /** Routes dont un nouvel envoi remplace la tâche précédente de l'écran (une seule version en attente). */
-    public const SINGLE_VERSION_ROUTES = ['Admin-menu', 'Admin-footer', 'Admin-home'];
+    public const SINGLE_VERSION_ROUTES = ['Admin-menu', 'Admin-footer'];
 
     public static function isSingleVersionRoute(string $route): bool
     {
@@ -151,6 +151,33 @@ final class PendingTasks
         $removed = 0;
         foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $id) {
             $removed += $this->remove($account, (int) $id) ? 1 : 0;
+        }
+        return $removed;
+    }
+
+    /** Tâches en attente de cet écran (plus ancienne d'abord), champs compris. */
+    public function allForRoute(string $account, string $route): array
+    {
+        $statement = $this->pdo->prepare('SELECT id FROM pending_tasks WHERE account = :account AND route = :route ORDER BY id');
+        $statement->execute(['account' => $account, 'route' => $route]);
+        $tasks = [];
+        foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $id) {
+            $task = $this->find($account, (int) $id);
+            if ($task !== null) {
+                $tasks[] = $task;
+            }
+        }
+        return $tasks;
+    }
+
+    /** Retire les tâches de cet écran dont les champs répondent à $filter (un nouvel envoi remplace le précédent). */
+    public function removeForRouteWhere(string $account, string $route, callable $filter): int
+    {
+        $removed = 0;
+        foreach ($this->allForRoute($account, $route) as $task) {
+            if ($filter((array) $task['fields'])) {
+                $removed += $this->remove($account, (int) $task['id']) ? 1 : 0;
+            }
         }
         return $removed;
     }
