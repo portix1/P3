@@ -200,8 +200,10 @@
 }
 .footer-admin-link-row.is-dragging { opacity: .45; }
 .footer-admin-link-row.is-deleted { display: none; }
+.footer-admin-link-row > :not(.footer-drag-handle) { grid-column: 2; }
 .footer-drag-handle {
-    grid-row: 1 / span 4;
+    grid-column: 1;
+    grid-row: 1 / span 5;
     align-self: stretch;
     display: grid;
     place-items: center;
