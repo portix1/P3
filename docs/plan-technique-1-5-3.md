@@ -5,7 +5,7 @@ Cadrage fait avec Opus le 15 décembre 2026. Marc a choisi **A pour les quatre q
 ## 1. Ce que contient la 1.5.3
 
 1. **PR #86** (déjà codée) : la mise à jour de version n'a plus sa case « Je confirme… », et la file de validation reste la seule confirmation.
-2. **Thèmes** (demande de Marc du 15 décembre 2026) : on retire de la même façon les cases `themes_confirm` d'« Installer » et de « Revenir à la version précédente » (`var/admin/templates/themes.tpl`, lignes 27 et 32). On garde un champ caché `themes_confirm=yes` pour que `includes/themes.php` reste inchangé, et la phrase de confirmation devient un simple paragraphe. Une assertion s'ajoute dans `tools/smoke_test_confirmation.php`, sur le modèle de la PR #86.
+2. **Thèmes** (demande de Marc du 15 décembre 2026, **fait dans la PR #86** par son fil ; la branche du lot 4 reprendra la dernière version de #86) : on retire de la même façon les cases `themes_confirm` d'« Installer » et de « Revenir à la version précédente » (`var/admin/templates/themes.tpl`, lignes 27 et 32). On garde un champ caché `themes_confirm=yes` pour que `includes/themes.php` reste inchangé, et la phrase de confirmation devient un simple paragraphe. Une assertion s'ajoute dans `tools/smoke_test_confirmation.php`, sur le modèle de la PR #86.
 3. **Correction de la file sur les écrans de structure** (choix 4A du cadrage G3) : voir section 2.
 4. **Un sélecteur de pages commun** au menu, au pied de page et à la page d'accueil du site : voir sections 3 et 4.
 
@@ -47,7 +47,7 @@ Pas de suivi automatique et pas de migration. Les écrans du menu et du pied de 
 
 ## 6. Ordre de travail proposé (Sonnet)
 
-1. Cases des thèmes, sur la PR #86 (petit, et peut être essayé tout de suite).
+1. Reprendre la dernière version de la PR #86, qui contient aussi les cases des thèmes (`git merge origin/fix/maj-sans-double-confirmation`).
 2. Section 2 pour le menu, puis le pied de page, puis Composer l'accueil.
 3. `PageCatalog` et `page-picker.js`, branchés sur le menu.
 4. Le sélecteur dans le pied de page et dans le réglage `defpage`.
