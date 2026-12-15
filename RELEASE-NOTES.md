@@ -1,6 +1,6 @@
 # P3 1.5.3 — mise à jour de version : une seule validation
 
-**État au 15 décembre 2026** : correctif d'un défaut signalé par Marc en production : la mise à jour de P3 demandait encore l'ancienne case « Je confirme la mise à jour… » en plus de la file de validation. La case disparaît ; la validation du récapitulatif (mot de passe) est la seule confirmation. Le rejeu de la tâche ne change pas (champ `confirm_core_update` envoyé automatiquement). Test : `smoke_test_confirmation.php`. Les cases des thèmes (installation, retour à une version précédente) restent à traiter de la même façon si Marc le demande.
+**État au 15 décembre 2026** : correctif d'un défaut signalé par Marc en production : la mise à jour de P3 demandait encore l'ancienne case « Je confirme la mise à jour… » en plus de la file de validation. La case disparaît ; la validation du récapitulatif (mot de passe) est la seule confirmation. Le rejeu de la tâche ne change pas (champ `confirm_core_update` envoyé automatiquement). Test : `smoke_test_confirmation.php`. Même retrait pour les cases des thèmes (installation d'un paquet analysé, retour à une version précédente), à la demande de Marc : le serveur exige toujours `themes_confirm`, envoyé automatiquement.
 
 # P3 1.5.2 — accès aux fonctions plus court (G3 de l'audit UI/UX)
 
