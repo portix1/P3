@@ -55,7 +55,7 @@ $_LANG = array_merge($_LANG, array(
     'ui_manage_content' => 'Content management',
     'ui_configure' => 'Configure',
     'ui_login' => 'Log in',
-    'ui_my_account' => 'My account',
+    'ui_my_account' => 'Personal area',
     'ui_auxiliary_navigation' => 'Supplementary navigation',
 
     'content_preview_notice' => 'Private preview: this version is not published and cannot be indexed.',
@@ -378,7 +378,7 @@ $_LANG = array_merge($_LANG, array(
     'nav_safety_settings' => 'Set content retention',
     'nav_health' => 'See site health',
     'nav_updates' => 'Update',
-    'nav_modules' => 'Add or remove features',
+    'nav_modules' => 'Manage features',
     'navgroup_management_people' => 'People',
     'navgroup_management_articles' => 'Organise articles',
     'navgroup_management_messages' => 'Read the messages',

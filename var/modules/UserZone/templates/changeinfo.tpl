@@ -1,5 +1,5 @@
 <header class="page-heading">
-    <h1>{{ modify_personnal }}</h1>
+    <h1>{{ ui_my_account }}</h1>
 </header>
 {% if usrmsg %}<p class="notice" role="status">{{ usrmsg }}</p>{% endif %}
 {% for warning in warning %}
