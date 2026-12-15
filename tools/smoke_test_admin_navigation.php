@@ -216,6 +216,16 @@ try {
     foreach (AdminNavigation::tasks($sections, true, $translator) as $task) {
         navigationCheck(in_array($task['color'], ['action-content', 'action-management', 'action-configuration'], true), 'Couleur d’espace sur chaque tâche');
     }
+    // 1.5.2 (G3) : chaque fonction connue a sa phrase de carte, en français et en anglais.
+    foreach (['fr', 'en'] as $helpLanguage) {
+        $_LANG = [];
+        include dirname(__DIR__) . '/var/lang/' . $helpLanguage . '.php';
+        foreach (AdminNavigation::taskCatalog() as $helpArea => $helpEntries) {
+            foreach ($helpEntries as $helpUrl => [, $helpKey]) {
+                navigationCheck(isset($_LANG[$helpKey . '_help']) && $_LANG[$helpKey . '_help'] !== '', 'Phrase de carte (' . $helpLanguage . ') : ' . $helpUrl);
+            }
+        }
+    }
     echo "Navigation complète des modules, Actualités, rôles et désactivation : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n");

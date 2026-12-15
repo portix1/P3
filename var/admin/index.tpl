@@ -197,7 +197,7 @@
             <p class="nav-heading">{{ ux_management }}</p>
             <ul class="admin-nav">
                 {% for item in ux_nav_management %}
-                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}{% if item.badge %} <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span><span class="visually-hidden">{{ item.badge_label }}</span>{% endif %}</a></li>
+                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}{% if item.badge %} <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span><span class="visually-hidden">{{ item.badge_label }}</span>{% endif %}</a>{% if item.current == "is-current" %}{% if item.has_children == "1" %}<ul class="admin-nav-sub">{% for child in item.children %}<li><a class="{{ child.current }}"{% if child.current == "is-current" %} aria-current="page"{% endif %} href="{{ child.url }}">{{ child.name }}</a></li>{% endfor %}</ul>{% endif %}{% endif %}</li>
                 {% endfor %}
             </ul>
             {% endif %}
@@ -205,7 +205,7 @@
             <p class="nav-heading">{{ ux_configuration }}</p>
             <ul class="admin-nav">
                 {% for item in ux_nav_configuration %}
-                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}{% if item.badge %} <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span><span class="visually-hidden">{{ item.badge_label }}</span>{% endif %}</a></li>
+                <li><a class="{{ item.current }} workspace-link"{% if item.current == "is-current" %} aria-current="location"{% endif %} href="{{ item.url }}" data-admin-icon="{{ item.icon }}">{{ item.name }}{% if item.badge %} <span class="nav-badge" aria-hidden="true">{{ item.badge }}</span><span class="visually-hidden">{{ item.badge_label }}</span>{% endif %}</a>{% if item.current == "is-current" %}{% if item.has_children == "1" %}<ul class="admin-nav-sub">{% for child in item.children %}<li><a class="{{ child.current }}"{% if child.current == "is-current" %} aria-current="page"{% endif %} href="{{ child.url }}">{{ child.name }}</a></li>{% endfor %}</ul>{% endif %}{% endif %}</li>
                 {% endfor %}
             </ul>
             {% endif %}
