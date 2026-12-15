@@ -88,6 +88,7 @@ $tests = [
     'smoke_test_article_review.php',
     'smoke_test_article_autosave.php',
     'smoke_test_article_form_ux.php',
+    'smoke_test_affiliation_article_section.php',
     'smoke_test_article_list_context.php',
     'smoke_test_static_cache.php',
     'smoke_test_accessibility.php',

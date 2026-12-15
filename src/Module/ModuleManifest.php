@@ -123,6 +123,7 @@ final class ModuleManifest
             'public_route_resolver' => $value('PublicRouteResolver'),
             'public_sitemap' => $value('PublicSitemap'),
             'public_page_hook' => $value('PublicPageHook'),
+            'article_editor_section' => $value('ArticleEditorSection'),
             'minimum_p3' => $value('MinimumP3'),
             'admin_navigation' => self::navigation($document),
             'sessionless_post_actions' => self::sessionlessActions($value('SessionlessPostActions')),
@@ -149,6 +150,8 @@ final class ModuleManifest
                 && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['public_sitemap']) !== 1)
             || ($manifest['public_page_hook'] !== ''
                 && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['public_page_hook']) !== 1)
+            || ($manifest['article_editor_section'] !== ''
+                && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['article_editor_section']) !== 1)
             || preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/', $manifest['path']) !== 1
             || $manifest['path'] !== $expectedPath) {
             throw new RuntimeException('modules_manifest_invalid');
