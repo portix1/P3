@@ -22,6 +22,7 @@ $_LANG['footer_new_tab'] = 'New tab';
 $_LANG['footer_add_link'] = 'Add link';
 $_LANG['footer_save'] = 'Save footer menu';
 $_LANG['footer_saved'] = 'Footer menu saved.';
+$_LANG['footer_pending_notice'] = 'This version of the footer menu is waiting for your validation: it is not visible on the site yet. Sending again replaces it; to drop it, open the task summary.';
 $_LANG['footer_invalid_url'] = 'Invalid link address. Use a Portix relative URL or a full http/https URL.';
 $_LANG['footer_invalid_column_count'] = 'The footer menu must contain two or three columns.';
 $_LANG['footer_invalid_title'] = 'Invalid column title.';

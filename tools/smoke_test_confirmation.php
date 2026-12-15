@@ -181,6 +181,14 @@ try {
     $menuPage = $request('/Admin-menu.html', 'GET', '', $auth);
     $check($menuPage[0] === 200 && str_contains($menuPage[1], 'value="Second essai"') && !str_contains($menuPage[1], 'value="Premier essai"'), 'l’écran du menu montre la version en attente (le second envoi)');
     $check(str_contains($menuPage[1], 'attend votre validation'), 'l’écran du menu annonce la version en attente');
+    $footerTasks = static fn (): int => (int) $pdo->query("SELECT COUNT(*) FROM pending_tasks WHERE route = 'Admin-footer'")->fetchColumn();
+    $firstColumn = (int) $pdo->query('SELECT id FROM footer_menu_columns ORDER BY position LIMIT 1')->fetchColumn();
+    foreach (['Premier lien de pied', 'Second lien de pied'] as $footerLabel) {
+        $post('/Admin-footer.html', ['footer_action' => 'save', 'column_count' => '3', 'links' => ['link_new_1' => ['id' => '0', 'column_id' => (string) $firstColumn, 'position' => '99', 'delete' => '0', 'label' => $footerLabel, 'url' => 'contact.html', 'enabled' => '1', 'target_blank' => '0']]], $auth);
+    }
+    $check($footerTasks() === 1, 'deux envois du pied de page : une seule tâche en attente');
+    $footerPage = $request('/Admin-footer.html', 'GET', '', $auth);
+    $check($footerPage[0] === 200 && str_contains($footerPage[1], 'value="Second lien de pied"') && !str_contains($footerPage[1], 'value="Premier lien de pied"') && str_contains($footerPage[1], 'attend votre validation'), 'l’écran du pied de page montre la version en attente');
     // Décision de Marc du 15 décembre 2026 : les vérifications sans effet restent immédiates.
     $before = $tasks();
     $answer = $post('/Admin-diagnostics.html', ['diagnostic_mode' => 'quick'], $auth);
