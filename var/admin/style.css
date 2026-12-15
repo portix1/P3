@@ -1145,7 +1145,16 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .field-optional summary { cursor: pointer; font-weight: 600; }
 .field-optional[open] summary { margin-bottom: .5rem; }
 
-.pending-banner { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid #7c3aed; border-radius: 8px; background: #f5f3ff; color: #3b0764; }
-.pending-banner a { font-weight: 700; }
+.pending-banner { margin: 0 0 1rem; padding: .7rem 1rem; border: 1px solid #991b1b; border-radius: 8px; background: #b91c1c; color: #fff; font-weight: 600; }
+.pending-banner a { color: #fff; text-decoration: underline; }
+.tasks-banner-here { display: inline-block; margin-left: .5rem; font-weight: 400; }
+.tasks-list { margin: 1rem 0; padding: 0; list-style: none; }
+.tasks-list li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; padding: .55rem 0; border-bottom: 1px solid #e5e7eb; }
+.tasks-list .task-number { font-weight: 700; white-space: nowrap; }
+.tasks-list .task-old { color: #6b7280; }
+.tasks-list li.is-conflict { background: #fef2f2; }
+.tasks-list li.is-done { color: #166534; }
+.tasks-list li.is-failed { color: #b91c1c; }
+.tasks-validate { margin-top: 1rem; }
 .pending-field { color: #5b21b6; font-size: .85rem; font-weight: 600; }
 .nav-badge { display: inline-block; min-width: 1.4em; padding: 0 .4em; border-radius: 999px; background: #b91c1c; color: #fff; font-size: .8rem; font-weight: 700; line-height: 1.4; text-align: center; }

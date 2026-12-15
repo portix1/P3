@@ -13,6 +13,7 @@
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/image-field.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/confirm.js?v={{ asset_version }}" defer></script>
+<script src="var/admin/pending-tasks.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=3" defer></script>
 </head>
 <body class="{{ admin_area_class }}" data-p3-protected="{{ p3_protected }}" data-portix-media="{{ media_enabled }}" data-media-csrf="{{ csrf_token }}"
@@ -231,7 +232,7 @@
     </dialog>
     {% endif %}
     <main class="admin-content" id="admin-content" tabindex="-1">
-{% if pending_banner %}<div class="pending-banner" role="status"><span>{{ pending_banner_text }}</span> <a class="button-link" href="Admin-config-pending.html">{{ pending_banner_link }}</a></div>{% endif %}
+{% if pending_banner %}<div class="pending-banner tasks-banner" role="status"><span>{{ pending_banner_text }}</span> (<a href="Admin-config-pending.html">{{ pending_banner_link }}</a>){% if pending_banner_here %} <span class="tasks-banner-here">{{ pending_banner_here }}</span>{% endif %}</div>{% endif %}
         {% if flash_on == "1" %}
         <div class="flash-notice" role="status">{{ flash_message }}</div>
         {% endif %}

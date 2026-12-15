@@ -1,4 +1,5 @@
 // P3 1.5.0 : confirmation du mot de passe pour les actions sensibles de la Configuration.
+// P3 1.5.1 : ne sert plus qu'à « Valider les tâches restantes » (voir actionFor) et à P3Confirm.request().
 // Un formulaire marqué data-p3-confirm="<action>" (ou, sur une page de la Configuration, tout formulaire
 // qui envoie des données et n'est pas marqué data-p3-confirm="none") ouvre une fenêtre qui demande le mot
 // de passe. Le mot de passe part en arrière-plan vers Admin-confirm.html ; s'il est bon, le formulaire est
@@ -78,12 +79,13 @@
     return !!checked && checked.value === parts[1];
   }
 
+  // P3 1.5.1 : les actions protégées ne demandent plus le mot de passe au moment du geste ; le serveur les met
+  // en file. Seule la validation des tâches en attente (récapitulatif) ouvre la fenêtre.
+  var IMMEDIATE = ['settings.apply'];
   function actionFor(form) {
     var named = form.getAttribute('data-p3-confirm');
-    if (named === 'none') { return ''; }
-    if (named) { return conditionMet(form) ? named : ''; }
-    if (form.hasAttribute('data-p3-draft')) { return ''; }
-    return document.body.getAttribute('data-p3-protected') === '1' && form.closest('#admin-content') ? 'config.post' : '';
+    if (!named || IMMEDIATE.indexOf(named) === -1) { return ''; }
+    return conditionMet(form) ? named : '';
   }
 
   document.addEventListener('submit', function (event) {

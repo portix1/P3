@@ -164,6 +164,126 @@ $template->set('can_access_admin', $canAccessAdmin ? '1' : '0');
 $flashMessage = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pull() : '';
 $template->set('flash_on', $flashMessage !== '' ? '1' : '0');
 $template->set('flash_message', $flashMessage);
+
+// P3 1.5.1 : file des tâches en attente de validation (demande de Marc du 15 décembre 2026). Une action
+// protégée n'est plus exécutée au moment du geste : elle est gardée, avec une description, jusqu'à ce que
+// l'administrateur valide ses tâches depuis le récapitulatif (mot de passe saisi une seule fois).
+$p3TaskStore = null;
+$p3TaskReplay = null;
+$p3ReplayState = new \ArrayObject(['answered' => false]);
+if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    $p3TaskStore = new \Portix\Configuration\PendingTasks($database->connection(), dirname(__DIR__));
+    $p3TaskAnswer = static function (bool $ok, string $message) use ($p3ReplayState): void {
+        $p3ReplayState['answered'] = true;
+        if (!headers_sent()) {
+            header_remove('Location');
+            http_response_code($ok ? 200 : 422);
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+        }
+        echo json_encode(['ok' => $ok, 'message' => trim(html_entity_decode(strip_tags($message), ENT_QUOTES, 'UTF-8'))], JSON_UNESCAPED_UNICODE);
+    };
+    if (isset($_POST['p3_task'])) {
+        // Rejeu d'une tâche validée : seulement pour le lot autorisé par le mot de passe saisi au récapitulatif.
+        try {
+            PortixSecurity::requirePostWithCsrf();
+            $p3TaskId = (int) $_POST['p3_task'];
+            $p3Batch = $_SESSION['p3_task_replay'] ?? null;
+            if (!is_array($p3Batch) || ($p3Batch['pseudo'] ?? '') !== $user->pseudo()
+                || (int) ($p3Batch['auth_version'] ?? -1) !== $user->authVersion()
+                || (int) ($p3Batch['until'] ?? 0) < time() || !in_array($p3TaskId, (array) ($p3Batch['ids'] ?? []), true)) {
+                throw new RuntimeException('tasks_replay_expired');
+            }
+            $p3TaskRow = $p3TaskStore->find($user->pseudo(), $p3TaskId);
+            if ($p3TaskRow === null || (string) $p3TaskRow['route'] !== implode('-', $argument)) {
+                throw new RuntimeException('tasks_replay_missing');
+            }
+            $_SESSION['p3_task_replay']['ids'] = array_values(array_diff((array) $p3Batch['ids'], [$p3TaskId]));
+            $p3TaskReplay = $p3TaskStore->takeForReplay($user->pseudo(), $p3TaskId);
+            if ($p3TaskReplay === null) {
+                throw new RuntimeException('tasks_replay_missing');
+            }
+            $_POST = $p3TaskReplay['post'] + ['csrf_token' => PortixSecurity::csrfToken()];
+            $_FILES = $p3TaskReplay['files'];
+            PortixSecurity::beginReplay();
+            (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.applied',
+                $p3TaskReplay['route'], ['action' => $p3TaskReplay['action'], 'description' => $p3TaskReplay['description']], $requestId);
+            // La page qui rejoue la tâche peut rediriger (fin de requête) : la réponse reste un compte rendu JSON.
+            register_shutdown_function(static function () use ($p3ReplayState, $p3TaskAnswer): void {
+                if ($p3ReplayState['answered']) {
+                    return;
+                }
+                $fatal = error_get_last();
+                if (is_array($fatal) && in_array($fatal['type'] ?? 0, [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+                    $p3TaskAnswer(false, '');
+                    return;
+                }
+                $message = \Portix\Support\Flash::pull();
+                if ($message === '' && is_string($_SESSION['themes_flash'] ?? null)) {
+                    $message = (string) $_SESSION['themes_flash'];
+                    unset($_SESSION['themes_flash']);
+                }
+                $p3TaskAnswer((int) http_response_code() < 400 || in_array(true, array_map(static fn (string $h): bool => stripos($h, 'Location:') === 0, headers_list()), true), $message);
+            });
+        } catch (Throwable $p3TaskError) {
+            $p3TaskAnswer(false, $translator->exception($p3TaskError));
+            exit;
+        }
+    } else {
+        // Toute action protégée qui n'a pas été validée entre dans la file, sans effet sur le site.
+        PortixSecurity::setTaskQueue(static function (string $action) use ($p3TaskStore, $user, $argument, $translator, $database, $requestId, $modules, $isAdmin, $isRedactor, $CONFIG): void {
+            PortixSecurity::requirePostWithCsrf();
+            $routeId = implode('-', $argument);
+            $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? ($routeId . '.html'));
+            $url = basename((string) parse_url($requestUri, PHP_URL_PATH));
+            $query = (string) parse_url($requestUri, PHP_URL_QUERY);
+            $url .= $query !== '' ? '?' . $query : '';
+            $pageLabel = '';
+            try {
+                $sections = \Portix\Navigation\AdminNavigation::sections(dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']);
+                $best = 0;
+                foreach (['configuration', 'management'] as $area) {
+                    foreach ($sections[$area] ?? [] as $entry) {
+                        $match = (string) $entry['match'];
+                        if (($routeId === $match || str_starts_with($routeId, $match . '-')) && strlen($match) > $best) {
+                            $best = strlen($match);
+                            $pageLabel = (string) $entry['name'];
+                        }
+                    }
+                }
+            } catch (Throwable) {
+                $pageLabel = '';
+            }
+            $description = \Portix\Configuration\TaskDescriber::describe($translator, $routeId, $action, $_POST, $_FILES, $pageLabel);
+            $p3TaskStore->capture($user->pseudo(), $routeId, $url, $action, $description, $_POST, $_FILES);
+            (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.queued', $routeId,
+                ['action' => $action, 'description' => $description], $requestId);
+            if (PHP_SAPI === 'cli') {
+                return;
+            }
+            $message = sprintf($translator->text('tasks_queued'), $description);
+            if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+                header('Content-Type: application/json; charset=UTF-8');
+                header('Cache-Control: no-store');
+                echo json_encode(['ok' => false, 'queued' => true, 'message' => $message], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            \Portix\Support\Flash::set($message);
+            // Retour à la page du formulaire (même site seulement), sinon à l'adresse du geste.
+            $back = $url;
+            $referer = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+            if ($referer !== '' && strcasecmp((string) parse_url($referer, PHP_URL_HOST), explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]) === 0) {
+                $refererPath = basename((string) parse_url($referer, PHP_URL_PATH));
+                $refererQuery = (string) parse_url($referer, PHP_URL_QUERY);
+                if (str_starts_with($refererPath, 'Admin')) {
+                    $back = $refererPath . ($refererQuery !== '' ? '?' . $refererQuery : '');
+                }
+            }
+            header('Location: ' . $back, true, 303);
+            exit;
+        });
+    }
+}
 $isAuthenticated = !($user instanceof \Portix\Domain\AnonymousUser);
 $template->set('is_authenticated', $isAuthenticated ? '1' : '0');
 $template->set('has_auxiliary_sidebar', ($template->rows('menu1') !== [] || $template->rows('menu2') !== []) ? '1' : '0');
@@ -693,18 +813,42 @@ if ($route === '__not_found') {
     $template->setSlot('main', $notFoundTemplate);
 }
 
+// 1.5.1 : compte rendu d'une tâche rejouée depuis le récapitulatif (la page n'est pas affichée).
+if ($p3TaskReplay !== null && !$p3ReplayState['answered']) {
+    $p3ReplayMessage = $confirmationDenied !== '' ? $confirmationDenied : \Portix\Support\Flash::pull();
+    if ($p3ReplayMessage === '') {
+        foreach (['confmessage', 'modmgr_message', 'safety_message', 'menu_message', 'footer_message', 'users_message', 'home_fix_message',
+            'share_message', 'diagnostics_message', 'articles_message', 'news_message', 'usrmsg', 'inv_error', 'invitation_error', 'core_update_message'] as $p3MessageKey) {
+            $p3Value = $template->get($p3MessageKey, '');
+            if (is_scalar($p3Value) || $p3Value instanceof Stringable) {
+                $p3ReplayMessage = trim((string) $p3Value);
+                if ($p3ReplayMessage !== '') {
+                    break;
+                }
+            }
+        }
+    }
+    $p3TaskAnswer($confirmationDenied === '' && (int) http_response_code() < 400, $p3ReplayMessage);
+    exit;
+}
+
 // 1.5.0 : le bandeau est calculé après la page, qui a pu mettre un réglage en attente pendant cette requête.
+// 1.5.1 : il compte toutes les tâches en attente de validation (réglages et actions protégées), en rouge.
 $pendingTotal = 0;
 if ($isAdmin && $route === 'Admin') {
-    // 1.5.0 : bandeau des réglages en attente (propres à cet administrateur), affiché sur toutes les pages d'administration.
+    $p3RouteTasks = 0;
     try {
         $pendingTotal = (new \Portix\Configuration\PendingSettings($database->connection()))->count($user->pseudo());
+        $p3TaskStore ??= new \Portix\Configuration\PendingTasks($database->connection(), dirname(__DIR__));
+        $pendingTotal += $p3TaskStore->count($user->pseudo());
+        $p3RouteTasks = $p3TaskStore->countForRoute($user->pseudo(), implode('-', $argument));
     } catch (Throwable) {
         $pendingTotal = 0;
     }
     $template->set('pending_banner', $pendingTotal > 0 && ($argument[2] ?? '') !== 'pending' ? '1' : '');
-    $template->set('pending_banner_text', $pendingTotal > 0 ? sprintf($translator->text('config_pending_banner'), $pendingTotal) : '');
-    $template->set('pending_banner_link', $translator->text('config_pending_banner_link'));
+    $template->set('pending_banner_text', $pendingTotal > 0 ? sprintf($translator->text($pendingTotal === 1 ? 'tasks_banner_one' : 'tasks_banner_many'), $pendingTotal) : '');
+    $template->set('pending_banner_link', $translator->text('tasks_banner_link'));
+    $template->set('pending_banner_here', $p3RouteTasks > 0 ? sprintf($translator->text($p3RouteTasks === 1 ? 'tasks_banner_here_one' : 'tasks_banner_here_many'), $p3RouteTasks) : '');
 }
 
 include './includes/lang.php';

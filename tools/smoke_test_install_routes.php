@@ -127,7 +127,7 @@ try {
         $identity = $request('/Admin-config.html');
         preg_match('/name="csrf_token" value="([^"]+)"/', $identity[1], $identityToken);
         $refusedSave = $request('/Admin-config-modules.html', ['csrf_token' => $identityToken[1] ?? '', 'module_action' => 'enable', 'prefix' => 'search']);
-        installRouteCheck($refusedSave[0] === 403 && str_contains($refusedSave[1], 'exige votre mot de passe'), 'A sensitive Configuration action needs the password.');
+        installRouteCheck($refusedSave[0] === 303, 'A sensitive Configuration action waits in the approval queue (1.5.1).');
         installRouteCheck($request('/Admin-intervention.html')[0] === 303, 'The old intervention screen is gone.');
         // Audit du 1er décembre 2026 : changer l'adresse e-mail exige le mot de passe actuel.
         $profile = static function (array $fields) use ($request): string {

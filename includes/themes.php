@@ -19,7 +19,7 @@ if (isset($_POST['themes_action'])) {
         // Le mot de passe est exigé par le moteur pour tout envoi vers cette page (1.5.0) ; « install » le reçoit de l'analyse.
         if ($action === 'analyse') {
             $upload = $_FILES['theme_archive'] ?? null;
-            if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file((string) ($upload['tmp_name'] ?? ''))) { throw new RuntimeException($translator->text('themes_upload_invalid')); }
+            if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !\Portix\Configuration\PendingTasks::isUpload((string) ($upload['tmp_name'] ?? ''))) { throw new RuntimeException($translator->text('themes_upload_invalid')); }
             if (isset($_SESSION['theme_package_token'])) { $themePackages->cancel((string) $_SESSION['theme_package_token']); unset($_SESSION['theme_package_token']); }
             $catalogueVerified = \Portix\Maintenance\ExtensionUpdates::verifyUploadedArchive(
                 'theme', (string) $upload['name'], (string) $upload['tmp_name']

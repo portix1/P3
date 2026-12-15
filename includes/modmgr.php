@@ -166,7 +166,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException($translator->text('modules_temp_failed'));
             }
             $temporaryArchive = './tmp/module-' . bin2hex(random_bytes(12)) . '.zip';
-            if (!move_uploaded_file($_FILES['userfile']['tmp_name'], $temporaryArchive)) {
+            if (!\Portix\Configuration\PendingTasks::moveUpload((string) $_FILES['userfile']['tmp_name'], $temporaryArchive)) {
                 throw new RuntimeException($translator->text('modules_move_failed'));
             }
 
