@@ -80,6 +80,8 @@ return [
     'insights_social_bluesky' => 'Bluesky',
     'insights_social_whatsapp' => 'WhatsApp',
     'insights_social_snapchat' => 'Snapchat',
+    'insights_social_telegram' => 'Telegram',
+    'insights_social_mastodon' => 'Mastodon',
     'insights_automated_title' => 'Probable automated traffic',
     'insights_automated_visitors' => 'Visitors set aside',
     'insights_automated_pages' => 'Page views set aside',

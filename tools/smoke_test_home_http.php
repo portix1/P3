@@ -462,6 +462,31 @@ try {
     $check($csv[0] === 200 && str_contains($csv[1], 'visiteurs_journaliers_estimes') && str_contains($csv[1], ';2;1')
         && str_contains($csv[1], 'date_utc;mesure;element;titre;total') && str_contains($csv[1], ';robot;ai-user;;1'),
         'CSV exports daily aggregates and per-day details');
+    // 1.5.5 : un clic marqué (utm de partage), un fbclid seul ou la signature du navigateur intégré
+    // classent le visiteur en « Réseau social : Facebook », sans créer de page distincte.
+    $socialCases = [
+        'utm de partage' => [$articleUrl . '?utm_source=facebook&utm_medium=social&utm_campaign=partage', 'Firefox utm', 'facebook / social / partage'],
+        'fbclid seul' => [$articleUrl . '?fbclid=IwZXh0bgNhZW0CMTEAAR0', 'Chrome fbclid', null],
+        'navigateur intégré' => [$articleUrl, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/493.0.0.45.103]', null],
+    ];
+    foreach ($socialCases as $label => [$socialPath, $socialAgent, $socialUtm]) {
+        $db->connection()->exec('DELETE FROM analytics_v2_counts');
+        $db->connection()->exec('DELETE FROM analytics_v2_seen');
+        $socialResponse = $request($socialPath, 'GET', '', ['User-Agent: ' . $socialAgent]);
+        $check($socialResponse[0] === 200, 'Page marquée lisible : ' . $label);
+        $socialRows = $db->connection()->query("SELECT kind, dimension FROM analytics_v2_counts WHERE kind IN ('source','social','utm','entry','article')")->fetchAll(PDO::FETCH_KEY_PAIR);
+        $check(($socialRows['source'] ?? '') === 'social' && ($socialRows['social'] ?? '') === 'facebook',
+            'Visiteur classé Réseau social : Facebook (' . $label . ')');
+        $check(($socialRows['utm'] ?? null) === $socialUtm, 'Libellé de campagne attendu (' . $label . ')');
+        $check(($socialRows['article'] ?? '') === $slug && !str_contains((string) ($socialRows['entry'] ?? ''), '?'),
+            'Les paramètres ne créent pas de page distincte (' . $label . ')');
+    }
+    $db->connection()->exec('DELETE FROM analytics_v2_counts');
+    $db->connection()->exec('DELETE FROM analytics_v2_seen');
+    $visitorsBefore = (int) $db->connection()->query('SELECT COALESCE(SUM(visitors), 0) FROM analytics_v2_daily')->fetchColumn();
+    $request($articleUrl, 'GET', '', ['User-Agent: WhatsApp/2.24.20.85 A']);
+    $check((int) $db->connection()->query('SELECT COALESCE(SUM(visitors), 0) FROM analytics_v2_daily')->fetchColumn() === $visitorsBefore,
+        'Un aperçu de lien WhatsApp ne compte pas comme visiteur');
     echo "Statistiques HTTP : empreinte quotidienne, exclusions, robots et IA, provenance, article, entrée, référent et export vérifiés.\n";
 
     $searchFile = $fixture . '/var/modules/search/data/search.sqlite';

@@ -27,6 +27,7 @@ final class TrafficSources
         '/(^|\.)bsky\.app$/D' => 'bluesky',
         '/(^|\.)(whatsapp\.com|wa\.me)$/D' => 'whatsapp',
         '/(^|\.)snapchat\.com$/D' => 'snapchat',
+        '/(^|\.)(t\.me|telegram\.org|telegram\.me)$/D' => 'telegram',
     ];
 
     /** utm_source qui désigne un réseau social : valeur => réseau. */
@@ -35,6 +36,7 @@ final class TrafficSources
         'x' => 'x', 'twitter' => 'x', 'linkedin' => 'linkedin', 'pinterest' => 'pinterest',
         'reddit' => 'reddit', 'youtube' => 'youtube', 'tiktok' => 'tiktok', 'threads' => 'threads',
         'bluesky' => 'bluesky', 'whatsapp' => 'whatsapp', 'snapchat' => 'snapchat',
+        'telegram' => 'telegram', 'mastodon' => 'mastodon',
     ];
 
     /** Signatures des navigateurs intégrés aux applications des réseaux : motif => réseau. */

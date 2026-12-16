@@ -23,6 +23,8 @@ $agents = [
     'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1' => Agents::BROWSER,
     'Mozilla/5.0 (Linux; Android 14; SM-S916B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36' => Agents::BROWSER,
     '' => Agents::BROWSER,
+    'WhatsApp/2.24.20.85 A' => Agents::OTHER,
+    'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/494.0]' => Agents::BROWSER,
     'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' => Agents::SEARCH,
     'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)' => Agents::SEARCH,
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Safari/605.1.15 (Applebot/0.1)' => Agents::SEARCH,
@@ -81,6 +83,10 @@ $detections = [
     ['direct', null, $safari, false, Sources::DIRECT, null],
     ['direct', 'newsletter', $safari, false, Sources::DIRECT, null],
     ['unautresite.example', null, $safari, false, Sources::SITE, null],
+    ['direct', 'facebook', $safari, true, Sources::SOCIAL, 'facebook'],
+    ['direct', 'telegram', $safari, false, Sources::SOCIAL, 'telegram'],
+    ['t.me', null, $safari, false, Sources::SOCIAL, 'telegram'],
+    ['direct', null, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/493.0.0.45.103;FBSV/18.1]', false, Sources::SOCIAL, 'facebook'],
 ];
 foreach ($detections as [$referrer, $utm, $agent, $clickId, $category, $network]) {
     $found = Sources::detect($referrer, $utm, $agent, $clickId);

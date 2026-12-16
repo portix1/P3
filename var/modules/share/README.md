@@ -7,7 +7,7 @@ Boutons de partage pour les articles et les actualités publiés. Module de type
 - Réseaux : Facebook, LinkedIn, X, Bluesky, Mastodon (instance choisie par le visiteur), WhatsApp, Telegram, courriel, copie du lien, partage natif du téléphone. Chacun s'active et s'ordonne dans Configuration › Partage social (administrateur seulement).
 - Emplacements : à côté du titre (bouton « Partager » compact, à côté du lien d'édition ; réglage par défaut), avant et/ou après le contenu. Trois présentations (icônes, libellés, menu « Partager »), trois jeux de couleurs (thème, monochrome, officielles), trois tailles.
 - Affichage uniquement sur la page d'un contenu publié, indexable et doté d'une adresse canonique : jamais sur une liste, un brouillon, un aperçu ou une page d'erreur.
-- L'adresse partagée est l'adresse canonique publique, sans paramètre de suivi.
+- L'adresse partagée est l'adresse canonique publique, suivie (1.0.3) de `utm_source=<moyen>&utm_medium=social&utm_campaign=partage` (courriel : `utm_medium=email`) : les Statistiques reconnaissent ainsi les visites qui reviennent d'un partage. La balise canonique de la page reste sans paramètre, et les Statistiques comptent la page sous son adresse canonique : le marquage ne crée pas de page distincte.
 
 ## Confidentialité et accessibilité
 

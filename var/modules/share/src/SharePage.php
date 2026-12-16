@@ -94,6 +94,10 @@ final class SharePage
         $template->set('share_size', $settings['size']);
         $template->set('share_menu', $settings['style'] === 'menu' ? '1' : '0');
         $template->set('share_url', $canonical);
+        // Moyens qui passent par JavaScript : chacun reçoit son adresse marquée.
+        foreach (ShareLinks::SCRIPT_NETWORKS as $network) {
+            $template->set('share_url_' . $network, ShareLinks::taggedUrl($network, $canonical));
+        }
         $template->set('share_title', $title);
         $template->set('share_menu_icon', ShareIcons::html('menu'));
         // La feuille de style et le script ne sont chargés qu'une fois, par le premier bloc affiché.

@@ -43,6 +43,18 @@ try {
         $assert(str_contains($href, rawurlencode($url)) || str_contains($href, rawurlencode('guitare-é')) || $network === 'email'
             || str_contains($href, urlencode($url)), "Adresse absente du lien $network.");
     }
+    // 1.1.0 : chaque moyen marque l'adresse partagée (utm_source=<moyen>&utm_medium=social&utm_campaign=partage).
+    $canonicalUrl = 'https://www.exemple.test/glossaire-guitare.html';
+    $facebook = ShareLinks::href('facebook', $canonicalUrl, 'Glossaire');
+    $assert($facebook === 'https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($canonicalUrl . '?utm_source=facebook&utm_medium=social&utm_campaign=partage'),
+        'Lien Facebook : adresse marquée attendue, obtenu ' . $facebook);
+    foreach (['facebook', 'linkedin', 'x', 'bluesky', 'whatsapp', 'telegram'] as $network) {
+        $marked = ShareLinks::href($network, $canonicalUrl, 'T');
+        $assert(str_contains($marked, rawurlencode('utm_source=' . $network . '&utm_medium=social&utm_campaign=partage')), "Marquage utm absent du lien $network.");
+    }
+    $assert(str_contains(ShareLinks::href('email', $canonicalUrl, 'T'), rawurlencode('utm_source=email&utm_medium=email&utm_campaign=partage')), 'Marquage du courriel.');
+    $assert(ShareLinks::taggedUrl('copy', $canonicalUrl . '?a=1#ancre') === $canonicalUrl . '?a=1&utm_source=lien-copie&utm_medium=social&utm_campaign=partage#ancre',
+        'Marquage d\'une adresse déjà paramétrée et suivie d\'un fragment.');
     foreach (['', 'javascript:alert(1)', 'ftp://x.test/', 'https://a.test/"x', '/relatif'] as $bad) {
         $assert(!ShareLinks::isShareableUrl($bad), 'Adresse non partageable acceptée : ' . $bad);
     }
