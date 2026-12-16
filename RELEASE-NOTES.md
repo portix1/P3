@@ -1,3 +1,14 @@
+# P3 1.5.5 — partages marqués et provenance Facebook (demande de Marc du 16 décembre 2026)
+
+**État au 16 décembre 2026** : codée, en attente d'essai. Constat de Marc sur Univers Guitare : sur 30 jours, « Campagnes et liens marqués » vide et « Réseau social » à un seul visiteur (WhatsApp), alors que des articles sont régulièrement partagés sur Facebook.
+
+- **Boutons de partage marqués (Partage social 1.0.3).** Chaque moyen partage l'adresse canonique suivie de `utm_source=<moyen>&utm_medium=social&utm_campaign=partage` (`facebook`, `whatsapp`, `x`, `linkedin`, `bluesky`, `telegram`, `mastodon` ; copie du lien : `lien-copie` ; partage natif du téléphone : `partage-natif` ; courriel : `utm_medium=email`). Les moyens qui passent par JavaScript (copie, partage natif, Mastodon) reçoivent leur adresse marquée par des attributs `data-share-url-<moyen>`. La balise canonique de la page reste sans paramètre et les Statistiques comptent déjà la page sous son adresse canonique : aucune page distincte par article (vérifié par `smoke_test_home_http.php`).
+- **fbclid et navigateur intégré (vérification, Statistiques 2.2.1).** Le code 1.5.4 classait déjà correctement « Réseau social : Facebook » une première page vue avec `fbclid` sans référent ni utm, et avec la signature `FBAN/FBAV/FB_IAB` : vérifié en réel sur une installation de test (requêtes HTTP, comptage en base). Le test HTTP de bout en bout le garde désormais. Si la production n'en montre pas, la cause n'est donc pas la classification : voir la section suivante.
+- **Aperçu de lien WhatsApp.** L'agent « WhatsApp/2.x » est le robot qui télécharge la page pour construire l'aperçu dans une conversation ; il comptait comme un visiteur « Réseau social : WhatsApp ». Il est maintenant rangé parmi les robots (le navigateur ouvert depuis WhatsApp n'a pas cette signature).
+- **Telegram et Mastodon** reconnus comme réseaux sociaux (référent `t.me`, `utm_source=telegram|mastodon`).
+- **Versions** : P3 1.5.5, Partage 1.0.3, Statistiques 2.2.1. Aucune migration.
+- **Tests** : `smoke_test_share.php`, `var/modules/insights/tests/smoke_test_sources_and_robots.php`, `smoke_test_home_http.php`.
+
 # P3 1.5.4 — patch du back-office (audit des écrans restants du 15 décembre 2026)
 
 **État au 15 décembre 2026** : **publiée** (release `v1.5.4`, `2002483`, CI verte, PR #88) ; essayée par Marc sur XAMPP, archive signée par Marc. Contenu : « Lots proposés », point 1, du rapport d'audit ; choix A de Marc (« fonction » partout dans l'interface).

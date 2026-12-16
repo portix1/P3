@@ -1,5 +1,5 @@
 /*
- * P3 — Partage social 1.0.0.
+ * P3 — Partage social 1.1.0.
  * JavaScript natif, sans dépendance, sans appel réseau : rien n'est envoyé à une plateforme avant
  * le clic du visiteur. Les liens ordinaires fonctionnent sans ce script ; il ajoute le partage natif
  * du système, la copie du lien et le partage vers l'instance Mastodon choisie par le visiteur.
@@ -61,6 +61,8 @@
         root.setAttribute('data-ready', '1');
 
         var url = root.getAttribute('data-share-url') || '';
+        // Adresse marquée (utm) propre à chaque moyen ; à défaut, l'adresse canonique.
+        function urlFor(action) { return root.getAttribute('data-share-url-' + action) || url; }
         var title = root.getAttribute('data-share-title') || '';
         var status = root.querySelector('[data-share-status]');
         var fallback = root.querySelector('[data-share-fallback]');
@@ -99,7 +101,7 @@
 
         function copyWithSelection() {
             var area = document.createElement('textarea');
-            area.value = url;
+            area.value = urlFor('copy');
             area.setAttribute('readonly', '');
             area.style.position = 'fixed';
             area.style.top = '-1000px';
@@ -116,7 +118,7 @@
         function copyLink() {
             closeInlineMenu();
             if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
-                navigator.clipboard.writeText(url).then(copyDone, copyWithSelection);
+                navigator.clipboard.writeText(urlFor('copy')).then(copyDone, copyWithSelection);
             } else {
                 copyWithSelection();
             }
@@ -124,7 +126,7 @@
 
         function nativeShare() {
             closeInlineMenu();
-            navigator.share({ title: title, url: url }).catch(function (error) {
+            navigator.share({ title: title, url: urlFor('native') }).catch(function (error) {
                 if (error && error.name === 'AbortError') { return; }
                 setStatus(message('share-fail'));
             });
@@ -155,7 +157,7 @@
             var action = button.getAttribute('data-share-action');
             if (action === 'native') {
                 var canShare = typeof navigator.share === 'function' && window.isSecureContext
-                    && (typeof navigator.canShare !== 'function' || navigator.canShare({ url: url }));
+                    && (typeof navigator.canShare !== 'function' || navigator.canShare({ url: urlFor('native') }));
                 if (!canShare) { return; }
             }
             button.hidden = false;
@@ -183,7 +185,7 @@
                 writeStorage(instance);
                 setStatus('');
                 form.hidden = true;
-                openExternal(mastodonUrl(instance, title, url));
+                openExternal(mastodonUrl(instance, title, urlFor('mastodon')));
             });
             var cancel = form.querySelector('[data-share-cancel]');
             if (cancel) { cancel.addEventListener('click', hideInstanceForm); }

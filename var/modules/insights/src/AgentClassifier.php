@@ -32,6 +32,9 @@ final class AgentClassifier
             . '|ecosiabot|yeti\//i',
         // Mentions d'assistants non répertoriées plus haut : jamais un lecteur.
         'ai-user-fallback' => '/anthropic|claude|chatgpt|openai|perplexity/i',
+        // Aperçus de liens des messageries (2.2.1) : « WhatsApp/2.x » télécharge la page pour
+        // construire l'aperçu ; ce n'est pas un lecteur (WhatsApp ouvre les liens dans le navigateur).
+        'preview' => '/^WhatsApp\/|SkypeUriPreview|Iframely|vkShare|Viber\//i',
         // Tout autre robot ou outil automatique.
         self::OTHER => '/bot|crawl|spider|slurp|facebookexternalhit|headless|monitor|uptime|ghost-rider'
             . '|lighthouse|pagespeed|curl\/|wget\/|python-requests|go-http-client|httpclient|scrapy/i',
@@ -44,7 +47,11 @@ final class AgentClassifier
         }
         foreach (self::PATTERNS as $category => $pattern) {
             if (preg_match($pattern, $agent) === 1) {
-                return $category === 'ai-user-fallback' ? self::AI_USER : $category;
+                return match ($category) {
+                    'ai-user-fallback' => self::AI_USER,
+                    'preview' => self::OTHER,
+                    default => $category,
+                };
             }
         }
         return self::BROWSER;
