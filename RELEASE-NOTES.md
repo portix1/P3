@@ -1,6 +1,6 @@
 # Accueil 1.2.8 — images masquées sur téléphone (demande de Marc du 18 décembre 2026)
 
-**État au 18 décembre 2026** : codée, livrée comme mise à jour du module (ZIP `P3-home-1.2.8.zip`), à intégrer à la prochaine version du moteur. Suggestion issue d'un audit d'Univers Guitare.
+**État au 18 décembre 2026** : codée, livrée comme mise à jour du module (ZIP `P3-home-1.2.8.zip`), essayée par Marc sur XAMPP le 18 décembre 2026 (« ça marche parfaitement »), à intégrer à la prochaine version du moteur. Suggestion issue d'un audit d'Univers Guitare.
 
 - **Nouveau réglage** « Masquer les images sur téléphone » (Configuration › Présenter le site › Régler le tirage de l'accueil, et assistant « Me guider »), désactivé par défaut : rien ne change sur les sites existants tant qu'on ne le coche pas. Il suit la file de validation comme les autres réglages du panneau (déclaré dans `<SettingsPanels>`, clé `hide_mobile_images`).
 - **Effet** : sur un écran de 640 px ou moins (même seuil que la grille de l'accueil), les vignettes des zones et l'image de zone ne s'affichent plus ; ordinateurs et tablettes les gardent. Les images étant en chargement différé, le téléphone ne les télécharge pas. Les pages des articles ne changent pas. L'aperçu de Composer l'accueil applique la même règle.
