@@ -1,7 +1,7 @@
 <?php
 // Settings texts of module home (en).
 return [
-    'setting_panel_home_settings_title' => "Home page draw",
+    'setting_panel_home_settings_title' => "Home page draw and images",
     'setting_panel_home_settings_intro' => "Your home page can feature articles drawn at random, favouring those your visitors read most. These settings decide how that draw works. The home page layout itself (which zones, in which order) is managed day to day in Configuration › Present the site › Compose the home page.",
     'setting_home_days_label' => "Observed period (days)",
     'setting_home_days_question' => "Over how many days should we look at what your visitors read?",
@@ -27,4 +27,10 @@ If you publish rarely, lengthen the period: otherwise too few visits are counted
     'setting_home_tracking_teaching' => "This measure feeds the “Home page results” page: how many times each article was actually visible on screen, and how many times it was clicked.
 
 It follows the same exclusions as statistics: signed-in people, browsers asking not to be tracked and known robots are not counted.",
+    'setting_home_hide_mobile_images_label' => "Hide images on phones",
+    'setting_home_hide_mobile_images_question' => "Do you want to remove home page images on phones?",
+    'setting_home_hide_mobile_images_help' => "Computers and tablets keep the images.",
+    'setting_home_hide_mobile_images_teaching' => "On a small screen, thumbnails take up room and slow down loading. Without them, the home page shows more titles at once and appears faster, especially on a weak mobile connection.
+
+The phone then does not download the images. Article pages keep their images.",
 ];
