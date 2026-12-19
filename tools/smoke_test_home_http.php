@@ -162,6 +162,12 @@ try {
     foreach ($snapshots as $name=>$hash) { $check(hash_file('sha256',$fixture.'/'.$name)===$hash,'Installing ZIP leaves engine and theme unchanged: '.$name); }
     $response=$request('/');
     $check($response[0]===200 && str_contains($response[1],'data-home-slot'),'Public home renders');
+    $phoneRule='@media(max-width:640px){.p3-home .home-thumbnail{display:none}}';
+    $check(str_contains($response[1],'class="home-thumbnail"') && !str_contains($response[1],$phoneRule),'Home images are shown on phones by default');
+    PortixSettings::write('home',['days'=>28,'exploration'=>50,'refresh_minutes'=>60,'tracking'=>true,'hide_mobile_images'=>true,'secret'=>str_repeat('x',64)],$fixture);
+    $phoneless=$request('/');
+    $check($phoneless[0]===200 && str_contains($phoneless[1],$phoneRule) && str_contains($phoneless[1],'class="home-thumbnail"'),'Hiding home images on phones keeps them on larger screens');
+    PortixSettings::write('home',['days'=>28,'exploration'=>50,'refresh_minutes'=>60,'tracking'=>true,'secret'=>str_repeat('x',64)],$fixture);
     $check(!preg_grep('/^Set-Cookie:/i',$response[2]),'Initial measurement does not require a cookie');
     preg_match('/data-home-ticket="([^"]+)"/',$response[1],$match);$ticket=html_entity_decode($match[1]??'',ENT_QUOTES);
     preg_match('/data-home-slot="([^"]+)"/',$response[1],$slot);

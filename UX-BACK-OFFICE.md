@@ -12,7 +12,7 @@ Le menu et le tableau de bord utilisent un inventaire commun. Les fonctions sont
 | Médiathèque | Fichiers, images, insertion et gestion des médias | — | — |
 | Menu principal | — | — | Organisation des liens |
 | Pied de page | — | — | Organisation des liens |
-| Accueil | — | Composition et résultats, administrateurs seulement | Réglages du tirage et de la mesure |
+| Accueil | — | Composition et résultats, administrateurs seulement | Réglages du tirage, de la mesure et des images sur téléphone |
 | Téléchargements | — | Fichiers et catégories | — |
 | Contact | — | Messagerie pour les administrateurs | Destinataire, notifications, conservation de la corbeille |
 | Affiliation | — | Produits, offres et partenaires, accès administrateur uniquement | Paramètres de présentation |
@@ -62,7 +62,7 @@ Chaque point dispose de « Supprimer ce point ». La suppression exige une confi
 
 ## Module Accueil
 
-Administration → Composer l’accueil (`Admin-home.html`, administrateurs seulement) présente une vue d’ensemble des zones (miniature, type, résumé, état, statut) réordonnable par boutons ou glisser-déposer, avec activation/désactivation directe. « Modifier » sur une zone (`Admin-home-edit-<id>.html`) ou « Ajouter une zone » (`Admin-home-new.html`) ouvrent un formulaire dédié au contenu, à la présentation et à la visibilité d’une seule zone. Configuration → Réglages de l’accueil (`Admin-home-settings.html`, administrateurs) règle le tirage et la mesure facultative. Administration → Résultats de l’accueil (`Admin-home-report.html`, administrateurs) consulte les compteurs. Composer et Résultats relèvent de la gestion courante ; seuls les réglages, rarement modifiés, restent en Configuration. Les entrées sont centralisées dans AdminNavigation ; elles disparaissent quand le module est désactivé. Le raccordement à la racine utilise le choix existant de page d’accueil dans Configuration → Identité. Les écrans de composition (vue d’ensemble, édition, réglages, résultats) sont interdits aux rédacteurs, y compris par accès direct.
+Administration → Composer l’accueil (`Admin-home.html`, administrateurs seulement) présente une vue d’ensemble des zones (miniature, type, résumé, état, statut) réordonnable par boutons ou glisser-déposer, avec activation/désactivation directe. « Modifier » sur une zone (`Admin-home-edit-<id>.html`) ou « Ajouter une zone » (`Admin-home-new.html`) ouvrent un formulaire dédié au contenu, à la présentation et à la visibilité d’une seule zone. Configuration → Réglages de l’accueil (`Admin-home-settings.html`, administrateurs) règle le tirage, la mesure facultative et, depuis Accueil 1.2.8, « Masquer les images de l’accueil sur téléphone » (écrans de 640 px ou moins ; les vignettes ne sont alors ni affichées ni téléchargées, ordinateurs et tablettes les gardent). Administration → Résultats de l’accueil (`Admin-home-report.html`, administrateurs) consulte les compteurs. Composer et Résultats relèvent de la gestion courante ; seuls les réglages, rarement modifiés, restent en Configuration. Les entrées sont centralisées dans AdminNavigation ; elles disparaissent quand le module est désactivé. Le raccordement à la racine utilise le choix existant de page d’accueil dans Configuration → Identité. Les écrans de composition (vue d’ensemble, édition, réglages, résultats) sont interdits aux rédacteurs, y compris par accès direct.
 
 ## Déclarations des modules — socle 0.8.4
 

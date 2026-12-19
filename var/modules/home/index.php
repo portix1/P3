@@ -38,7 +38,7 @@ if (count($argument)>1 || !in_array($request->method(),['GET','HEAD'],true)) {
 }
 $pageMetadata->define($translator->text('home_title'),'', 'home.html');
 $template->setSlot('main',__DIR__.'/templates/index.tpl');
-$homeCss=(string)file_get_contents(__DIR__.'/assets/public.css');
+$homeCss=(string)file_get_contents(__DIR__.'/assets/public.css').Renderer::phoneCss($homeSettings['hide_mobile_images']);
 $template->set('home_style_html',\Portix\View\Html::trusted('<style>'.$homeCss.'</style>'));
 $template->set('home_empty',$translator->text('home_empty'));
 $homeSections=$homeRepository->selection($homeSettings,time());

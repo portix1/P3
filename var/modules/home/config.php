@@ -53,7 +53,7 @@ if ($request->method()==='POST') {
                     'home_series_start'=>$t('home_series_start'),'home_disclosure'=>$t('home_disclosure')
                 ],$homeRepository->categories());
                 if ($preview) { $database->connection()->rollBack(); } else { $database->connection()->commit(); }
-                $css=(string)file_get_contents(__DIR__.'/assets/public.css');
+                $css=(string)file_get_contents(__DIR__.'/assets/public.css').\PortixModule\Home\Renderer::phoneCss($homeSettings['hide_mobile_images']);
                 $document='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.5 system-ui;margin:24px;color:#222;background:#fff}a{color:#245b80}'.$css.'</style></head><body><main class="p3-home"><div class="home-zones">'.($rendered?:'<p>'.$e($t('home_empty')).'</p>').'</div></main></body></html>';
                 echo json_encode(['ok'=>true,'html'=>$document],JSON_THROW_ON_ERROR);
             } catch (Throwable $error) {
@@ -150,7 +150,8 @@ if ($homeView==='settings') {
     $html.=$input('home_days','days',(string)$homeShown['days'],'number','min="7" max="90" required');
     $html.=$input('home_exploration','exploration',(string)$homeShown['exploration'],'number','min="20" max="100" required');
     $html.=$input('home_refresh','refresh_minutes',(string)$homeShown['refresh_minutes'],'number','min="5" max="1440" required');
-    $html.='<input type="hidden" name="tracking" value="0">'.$check('home_tracking','tracking',(bool)$homeShown['tracking']).'</div>';
+    $html.='<input type="hidden" name="tracking" value="0">'.$check('home_tracking','tracking',(bool)$homeShown['tracking']);
+    $html.='<input type="hidden" name="hide_mobile_images" value="0">'.$check('home_hide_mobile_images','hide_mobile_images',(bool)$homeShown['hide_mobile_images']).'</div>';
     $html.='<button type="submit" title="'.$e($t('home_save')).'">'.$e($t('home_save')).'</button></form>';
 } elseif ($homeView==='report') {
     $rows=(new \PortixModule\Home\Metrics($database->connection(),$homeSettings['secret']))->report();

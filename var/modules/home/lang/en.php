@@ -14,6 +14,7 @@ $_LANG += [
 'home_delete_forever'=>'Delete permanently',
 'home_see_results'=>'See the home page results','home_compose'=>'Compose the home page','home_new'=>'New section','home_add'=>'Add a section','home_back'=>'Back to the layout','home_preview'=>'View home page','home_days'=>'View period (7–90 days)','home_exploration'=>'Uniform random share (20–100%)','home_refresh'=>'Refresh (5–1,440 minutes)',
 'home_tracking'=>'Measure visible article cards and clicks',
+'home_hide_mobile_images'=>'Hide home page images on phones',
 'home_settings_help'=>'Affiliate products always use uniform selection. Without active analytics, articles use uniform selection too. Additional measurement requires an enabled Statistics module with collection enabled. Signed-in staff, DNT and recognized bots are excluded.',
 'home_is_default'=>'This layout is your site home page: visitors see it when they arrive.',
 'home_not_default_title'=>'Heads up: this layout is not visible yet.',
