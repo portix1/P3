@@ -1,6 +1,8 @@
-# P3 1.5.7 (en préparation) — agrandir les images des articles
+# P3 1.5.7 — agrandir les images des articles
 
-**État au 22 décembre 2026** : codé et testé automatiquement, à essayer par Marc ; ni fusionné ni publié.
+**État au 22 décembre 2026** : version prête ; codée et testée automatiquement (CI), pas encore essayée par Marc sur un site ; fusion, signature et publication à venir.
+
+- **Versions** : P3 1.5.7. Versions des modules inchangées. Aucune migration (schéma 19).
 
 ## Images en grand, pour tous les thèmes (demande de Marc du 22 décembre 2026)
 
