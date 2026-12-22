@@ -12,7 +12,7 @@ Si vous avez reçu une invitation par e-mail, ouvrez le lien (valable 7 jours, u
 
 6. Pour un article qui présente un fichier audio ou vidéo (un podcast, une démonstration), vous pouvez renseigner **Média de partage** : l’adresse d’un fichier mp4, webm, mp3, m4a, ogg ou wav, par exemple `var/uploads/media/podcast.mp3`. Il est alors annoncé aux réseaux sociaux (`og:video` ou `og:audio`). Laissez le champ vide dans les autres cas.
 
-Au clavier, Tab passe du contenu à la description. Si vous êtes dans un tableau, appuyez sur Échap puis Tab pour sortir de l’éditeur.
+Au clavier, Tab passe du contenu à l’image principale (à la description si « Plus d’options » est ouvert). Si vous êtes dans un tableau, appuyez sur Échap puis Tab pour sortir de l’éditeur.
 
 ## Demander la publication ou publier directement
 

@@ -1215,11 +1215,5 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .article-more-options > * + * { margin-top: .9rem; }
 .schedule-field { display: grid; gap: .25rem; max-width: 22rem; margin: 1rem 0; }
 .article-summary-suggestion q { display: block; margin: .25rem 0 .5rem; color: var(--muted); }
-
-/* 1.5.9 : écran d'article et programmation. */
-.article-more-options > summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
-.article-more-options > * + * { margin-top: .9rem; }
-.schedule-field { display: grid; gap: .25rem; max-width: 22rem; margin: 1rem 0; }
-.article-summary-suggestion q { display: block; margin: .25rem 0 .5rem; color: var(--muted); }
 /* 1.5.9 : case à cocher d’un réglage, libellé et explication sous la case (ils se serraient en colonnes). */
 .setting-field > label:has(> input[type="checkbox"]) { display: flex; flex-direction: column; align-items: flex-start; }
