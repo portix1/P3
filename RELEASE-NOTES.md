@@ -1,6 +1,6 @@
 # P3 1.5.8 — récupérer un article depuis la corbeille
 
-**État au 22 décembre 2026** : en préparation, ni fusionnée ni publiée. Testée automatiquement sur une base neuve.
+**État au 22 décembre 2026** : **publiée** (release `v1.5.8`, `b843a00`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour. Contrôle public : VERSION 1.5.8, 24 pages du plan du site sans erreur. La récupération est testée automatiquement sur une base neuve ; elle reste à constater en production.
 
 - **Versions** : P3 1.5.8. Versions des modules inchangées. Aucune migration (schéma 19).
 
