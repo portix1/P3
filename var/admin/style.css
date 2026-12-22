@@ -1181,3 +1181,9 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .page-picker-list h3{margin:.75rem 0 .25rem;font-size:.95rem}
 .page-picker-choice{justify-content:flex-start;text-align:left}
 .page-picker-button{margin-top:.35rem}
+
+/* 1.5.9 : corbeille et versions précédentes. */
+.news-admin-row.trash-row { grid-template-columns: minmax(0, 1fr) auto; }
+.flash-notice form { display: inline; margin-left: .75rem; }
+.flash-notice .flash-action { font: inherit; font-weight: 700; text-decoration: underline; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; min-height: 0; }
+@media (max-width: 40rem) { .news-admin-row.trash-row { grid-template-columns: 1fr; } }

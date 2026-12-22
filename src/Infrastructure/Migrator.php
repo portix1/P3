@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 19;
+    private const VERSION = 20;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -89,6 +89,8 @@ final class Migrator
                 // 18 (P3 1.5.0) : réglages pré-enregistrés ; les guides ne parlent plus du mode intervention.
                 case 18: $this->createPendingSettingsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 case 19: $this->createPendingTasksSchema($pdo); break; // 19 : file des tâches en attente de validation (P3 1.5.1)
+                // 20 (P3 1.5.9) : corbeille, versions et remise à une date antérieure dans les guides restés tels que livrés.
+                case 20: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
             }
             $this->recordVersion($pdo, $next);
         }

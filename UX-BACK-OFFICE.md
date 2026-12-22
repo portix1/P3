@@ -18,7 +18,7 @@ Le menu et le tableau de bord utilisent un inventaire commun. Les fonctions sont
 | Affiliation | — | Produits, offres et partenaires, accès administrateur uniquement | Paramètres de présentation |
 | Statistiques | — | Audience, provenance, passages des robots, journaux applicatifs, journal d’audit | Mode de mesure, comptage des robots et rétention |
 | Partage social (plugin, depuis 1.0.3) | — | — | Réseaux, ordre, emplacements, présentation, couleurs et taille (administrateurs) |
-| Protection des contenus | — | — | Corbeille, révisions, points de restauration et durées de conservation |
+| Protection des contenus | Corbeille (Récupérer un contenu supprimé) et versions dans les formulaires | — | Remise du site à une date antérieure et durées de conservation |
 | Recherche | — | État et reconstruction de l’index | — |
 | Authentification interne | — | Service interne sans entrée de menu | — |
 | Thèmes | — | Alerte de mise à jour dans les cartes du tableau de bord | Choix du thème public, import, validation, installation et restauration |
@@ -54,11 +54,15 @@ Le thème actif figure dans une carte d’état avec son nom en bleu. Les liens 
 Actualités est administré par le contrôleur du moteur et ne possède pas de config.php. Ce cas est pris en charge et testé pour les administrateurs, les rédacteurs et les modules désactivés. Tous les modules administrables livrés sont contrôlés par tools/smoke_test_admin_navigation.php.
 
 
-## Points de restauration
+## Corbeille, « Annuler » et versions — 1.5.9
 
-Dans Configuration → Protéger les contenus → Récupérer ou restaurer un contenu, onglet Points de restauration, la version affichée provient du fichier VERSION inclus dans chaque point. Les anciens points sans ce fichier utilisent leur manifeste. Les nouveaux points enregistrent la version du code sauvegardé, même après une mise à jour manuelle qui a laissé un ancien suivi release.json.
+Rédaction → Récupérer un contenu supprimé (`Admin-trash.html`) suit le module « Protection des contenus » : absente et en 404 s’il est désactivé. L’administrateur y voit les articles, actualités, catégories et séries, les filtre, les récupère sans mot de passe ; effacer et vider demandent le mot de passe (tâche en file) et le vidage n’emporte que les entrées présentes au moment du geste. Le rédacteur n’a l’entrée que s’il a le droit de supprimer ses articles, et n’y voit que ceux qu’il a lui-même créés et supprimés, dans ses catégories ; le serveur le vérifie à chaque envoi. Un contenu revient dans son état d’avant, en brouillon si la personne ne peut pas publier (un article en attente revient toujours en brouillon). Après une suppression, le bandeau vert porte « Annuler » (formulaire POST avec jeton, jamais de HTML libre).
 
-Chaque point dispose de « Supprimer ce point ». La suppression exige une confirmation explicite et un formulaire administrateur protégé contre les requêtes CSRF. Elle efface uniquement le point sélectionné ; le site et les autres points restent conservés. Il n’y a aucune purge automatique. Création, restauration et suppression sont verrouillées pour éviter leur exécution simultanée. Une restauration remet le suivi de version en accord avec le code restauré.
+« Versions précédentes » s’ouvre depuis le formulaire d’un article ou d’une actualité (`Admin-articles-versions-<id>.html`, `Admin-news-versions-<id>.html`), avec les droits de la modification. Seul le contenu est restauré.
+
+## Remettre le site à une date antérieure
+
+Configuration → Protéger les contenus → Remettre le site à une date antérieure (`Admin-safety-rollback.html`). Chaque point est annoncé par sa date et la version de P3. Créer, revenir à un point et supprimer un point restent protégés par le mot de passe ; il n’y a aucune purge automatique.
 
 ## Module Accueil
 

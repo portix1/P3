@@ -7,7 +7,13 @@ use RuntimeException;
 
 final class SeriesAdminController
 {
-    public function __construct(private readonly ArticleRepository $articles,private readonly Translator $translator) {}
+    public function __construct(
+        private readonly ArticleRepository $articles,
+        private readonly Translator $translator,
+        private readonly ?\Portix\Repository\ContentSafetyRepository $safety = null,
+        private readonly bool $trashVisible = true,
+        private readonly string $actor = ''
+    ) {}
     public function handle(Template $template,array $arguments): void
     {
         $repository=$this->articles->editorial();
@@ -19,7 +25,19 @@ final class SeriesAdminController
             if($repository->findSeries($id)===null)throw new RuntimeException('articles_series_missing');
         }
         if($action==='delete'){
-            \PortixSecurity::requirePostWithCsrf();$repository->deleteSeries($id);header('Location: Admin-articles-series.html');exit;
+            \PortixSecurity::requirePostWithCsrf();
+            $trashId = 0;
+            if ($this->safety !== null) {
+                $trashId = $this->safety->trashContent('article_series', (int) $id, $this->actor, static fn () => $repository->deleteSeries((int) $id));
+            } else {
+                $repository->deleteSeries($id);
+            }
+            $undoable = $trashId > 0 && $this->trashVisible;
+            \Portix\Support\Flash::set(
+                $this->translator->text($undoable ? 'articles_flash_series_trashed' : 'articles_flash_series_deleted'),
+                $undoable ? \Portix\Support\Flash::undo($trashId, 'series', $this->translator->text('flash_undo')) : null
+            );
+            header('Location: Admin-articles-series.html');exit;
         }
         if($action==='new'||$action==='edit'){
             $draft=$id===null?['title'=>'','description'=>'','show_title'=>1]:$repository->findSeries($id);
@@ -47,6 +65,10 @@ final class SeriesAdminController
             foreach($rows as $i=>$a)$template->addRow('seriesarticle',['id'=>(string)$a['id'],'title'=>(string)$a['title'],'category_id'=>(string)($a['category_id'] ?? ''), 'category'=>(string)($a['category_name'] ?: $this->translator->text('articles_uncategorized')), 'status'=>$this->translator->text('articles_status_'.$a['status']),'checked'=>isset($selected[(int)$a['id']])?'checked':'','position'=>(string)$i]);
         }else{
             $template->setSlot('main','./var/modules/articles/templates/admin-series.tpl');
+            $trashed = $this->safety !== null && $this->trashVisible;
+            $template->set('articles_series_delete_title', $this->translator->text('articles_series_delete_title'));
+            $template->set('articles_series_delete_description', $this->translator->text($trashed ? 'articles_series_delete_description_trash' : 'articles_series_delete_description'));
+            $template->set('articles_series_delete_confirm', $this->translator->text($trashed ? 'articles_delete_confirm_trash' : 'articles_delete_confirm'));
             foreach($repository->series() as $s)$template->addRow('seriesrow',['id'=>(string)$s['id'],'title'=>(string)$s['title']]);
         }
         $template->set('articles_message',$message);

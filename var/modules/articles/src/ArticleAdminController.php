@@ -46,6 +46,15 @@ final class ArticleAdminController
         return $this;
     }
 
+    private bool $trashVisible = true;
+
+    /** 1.5.9 : module « Protection des contenus » actif (corbeille, « Annuler », versions précédentes). */
+    public function usingTrash(bool $visible): self
+    {
+        $this->trashVisible = $visible;
+        return $this;
+    }
+
     /** 1.5.0 : la page du menu et de l'affichage met ses réglages en attente au lieu de les écrire. */
     public function usingSettingsPage(\Portix\Configuration\SettingsPage $page): self
     {
@@ -68,7 +77,7 @@ final class ArticleAdminController
         if ($action === 'autosave') {
             $this->autosaveArticle($arguments, $user);
         }
-        if (in_array($action, ['edit','preview','status','delete','new'], true)) {
+        if (in_array($action, ['edit','preview','status','delete','new','versions'], true)) {
             $targetCategory = $targetArticle === null || $targetArticle['category_id'] === null ? null : (int)$targetArticle['category_id'];
             if ($targetArticle === null && in_array($action, ['new','preview'], true) && !$user->isAdmin()) {
                 $hasCategory = $user->articlePermissions()['all_categories'];
@@ -95,12 +104,16 @@ final class ArticleAdminController
         if ($action === 'preview') {
             $this->previewArticle($arguments, $user);
         }
+        if ($action === 'versions') {
+            $this->versions($template, $arguments, $user, $targetArticle);
+            return;
+        }
         if ($action === 'new' || $action === 'edit') {
             $this->editArticle($template, $arguments, $user, $action === 'new', $targetArticle);
             return;
         }
         if ($action === 'series') {
-            (new SeriesAdminController($this->articles, $this->translator))->handle($template, $arguments);
+            (new SeriesAdminController($this->articles, $this->translator, $this->safety, $this->trashVisible, $user->pseudo()))->handle($template, $arguments);
             return;
         }
         if ($action === 'menu') {
@@ -135,7 +148,7 @@ final class ArticleAdminController
             fn (array $row): bool => $this->allowed($user, 'edit', $row, $row['category_id'] === null ? null : (int)$row['category_id'])
         ));
         $template->set('articles_total', (string) count($visibleRows));
-        if ($this->safety !== null) {
+        if ($this->safety !== null && $this->trashVisible) {
             // Avec la protection des contenus, supprimer met l'article à la corbeille : le dire.
             $template->set('articles_delete_description', $this->translator->text('articles_delete_description_trash'));
             $template->set('articles_delete_confirm', $this->translator->text('articles_delete_confirm_trash'));
@@ -519,6 +532,8 @@ final class ArticleAdminController
         $template->set('articles_form_action', $isNew
             ? 'Admin-articles-new.html'
             : 'Admin-articles-edit-' . $id . '.html');
+        $template->set('articles_versions_url', !$isNew && $this->trashVisible && $this->safety !== null
+            ? 'Admin-articles-versions-' . $id . '.html' : '');
         $template->set('articles_message', $message);
         $template->set('articles_title_value', (string) $draft['title']);
         $template->set('articles_slug_value', (string) $draft['slug']);
@@ -633,6 +648,70 @@ final class ArticleAdminController
         exit;
     }
 
+    /**
+     * Versions précédentes d'un article (1.5.9) : les lire, ou en restaurer le contenu.
+     *
+     * @param list<string> $arguments
+     */
+    private function versions(\Portix\View\Template $template, array $arguments, UserAccount $user, ?array $article): void
+    {
+        if ($this->safety === null || !$this->trashVisible || $article === null) {
+            http_response_code(404);
+            $template->setSlot('main', './var/admin/templates/not-found.tpl');
+            return;
+        }
+        $id = (int) $article['id'];
+        $categoryId = $article['category_id'] === null ? null : (int) $article['category_id'];
+        $message = '';
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            try {
+                \PortixSecurity::requirePostWithCsrf();
+                $revision = $this->safety->revisionOf('article', $id, $this->numericId($_POST['version'] ?? null));
+                if ($revision === null) {
+                    throw new RuntimeException('safety_revision_not_found');
+                }
+                $action = (string) ($_POST['version_action'] ?? '');
+                if ($action === 'read') {
+                    $old = $revision['snapshot'];
+                    $token = (new \Portix\Preview\SessionPreviewStore())->create('article', [
+                        'title' => (string) ($old['title'] ?? ''), 'slug' => (string) $article['slug'],
+                        'category_id' => $categoryId, 'body' => \PortixHtmlSanitizer::clean((string) ($old['body'] ?? '')),
+                        'toc_enabled' => $this->articles->editorial()->reading($id)['toc_enabled'],
+                        'summary' => (string) ($old['summary'] ?? ''), 'author_name' => (string) ($article['author_name'] ?? ''),
+                        'featured_image' => (string) ($old['featured_image'] ?? ''), 'share_media' => (string) ($old['share_media'] ?? ''),
+                        'created_by' => (string) $article['created_by'],
+                        'published_at' => (string) ($article['published_at'] ?? gmdate('Y-m-d H:i:s')),
+                        'updated_at' => (string) $revision['created_at'],
+                    ]);
+                    header('Location: articles-preview-' . $token . '.html');
+                    exit;
+                }
+                if ($action !== 'restore') {
+                    throw new RuntimeException('articles_invalid_status');
+                }
+                if (($article['status'] ?? '') === 'published' && !$this->allowed($user, 'publish', $article, $categoryId)) {
+                    throw new RuntimeException('security_access_denied');
+                }
+                ArticleReviewPolicy::assertVersion($article, $_POST['article_version'] ?? null);
+                $this->safety->restoreRevision((int) $revision['id'], $user->pseudo());
+                $this->articles->autosaves()->delete($user->pseudo(), $id);
+                \Portix\Support\Flash::set($this->translator->text('versions_flash_restored'));
+                header('Location: Admin-articles-edit-' . $id . '.html', true, 303);
+                exit;
+            } catch (RuntimeException $error) {
+                $message = $this->translator->exception($error);
+            }
+        }
+        \Portix\Controller\Admin\VersionsPage::render($template, $this->translator, $this->safety->revisionsFor('article', $id), [
+            'title' => (string) $article['title'],
+            'action' => 'Admin-articles-versions-' . $id . '.html',
+            'back' => 'Admin-articles-edit-' . $id . '.html',
+            'guard_name' => 'article_version',
+            'guard_value' => ArticleReviewPolicy::version($article),
+            'message' => $message,
+        ]);
+    }
+
     /** @param list<string> $arguments */
     private function deleteArticle(array $arguments, UserAccount $user): never
     {
@@ -644,10 +723,16 @@ final class ArticleAdminController
         }
         if (!$this->allowed($user, 'delete', $existing, $existing['category_id'] === null ? null : (int)$existing['category_id'])) { throw new RuntimeException('security_access_denied'); }
         if ($this->safety !== null) {
-            $this->safety->moveToTrash('article', $id, (string) $existing['title'], $existing, $user->pseudo());
+            $trashId = $this->safety->trashContent('article', $id, $user->pseudo(), fn () => $this->articles->deleteArticle($id));
+        } else {
+            $trashId = 0;
+            $this->articles->deleteArticle($id);
         }
-        $this->articles->deleteArticle($id);
-        \Portix\Support\Flash::set($this->translator->text($this->safety !== null ? 'articles_flash_trashed' : 'articles_flash_deleted'));
+        $undoable = $trashId > 0 && $this->trashVisible;
+        \Portix\Support\Flash::set(
+            $this->translator->text($undoable ? 'articles_flash_trashed' : 'articles_flash_deleted'),
+            $undoable ? \Portix\Support\Flash::undo($trashId, 'articles', $this->translator->text('flash_undo')) : null
+        );
         header('Location: Admin-articles.html');
         exit;
     }
@@ -713,10 +798,16 @@ final class ArticleAdminController
             $existing = $this->articles->findCategory($id);
             if ($existing === null) { throw new RuntimeException('articles_category_not_found'); }
             if ($this->safety !== null) {
-                $snapshot = $this->safety->categorySnapshot($id);
-                $this->safety->moveToTrash('article_category', $id, (string) $existing['name'], $snapshot, $user->pseudo());
+                $trashId = $this->safety->trashContent('article_category', $id, $user->pseudo(), fn () => $this->articles->deleteCategory($id));
+            } else {
+                $trashId = 0;
+                $this->articles->deleteCategory($id);
             }
-            $this->articles->deleteCategory($id);
+            $undoable = $trashId > 0 && $this->trashVisible;
+            \Portix\Support\Flash::set(
+                $this->translator->text($undoable ? 'articles_flash_category_trashed' : 'articles_flash_category_deleted'),
+                $undoable ? \Portix\Support\Flash::undo($trashId, 'categories', $this->translator->text('flash_undo')) : null
+            );
             header('Location: Admin-articles-categories.html');
             exit;
         }
@@ -730,6 +821,10 @@ final class ArticleAdminController
     private function categoryListing(\Portix\View\Template $template, UserAccount $user): void
     {
         $template->setSlot('main', './var/modules/articles/templates/admin-categories.tpl');
+        if ($this->safety !== null && $this->trashVisible) {
+            $template->set('articles_category_delete_description', $this->translator->text('articles_category_delete_description_trash'));
+            $template->set('articles_delete_confirm', $this->translator->text('articles_delete_confirm_trash'));
+        }
         foreach ($this->articles->flattenedCategories() as $category) {
             $visible = $this->articles->isCategoryVisibleOnSite((int) $category['id']);
             $template->addRow('categoryrow', [

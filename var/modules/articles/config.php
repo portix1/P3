@@ -47,8 +47,9 @@ foreach ($modules as $currentModule) {
     dirname(__DIR__, 3),
     $translator,
     array_values(array_unique($reservedArticleSlugs)),
-    $repositories->contentSafety()
-))->usingSettingsPage(\Portix\Configuration\SettingsPage::open('articles_display', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
+    $repositories->contentSafety()->usingParticipants(\Portix\Module\ArticleEditorSections::trashParticipants(
+        dirname(__DIR__, 3), $modules, $database->connection(), (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []))
+))->usingTrash(($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1)->usingSettingsPage(\Portix\Configuration\SettingsPage::open('articles_display', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
     $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []))
     ->usingEditorSections(\Portix\Module\ArticleEditorSections::load(dirname(__DIR__, 3), $modules, $database->connection(),
         (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []))

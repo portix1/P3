@@ -133,7 +133,7 @@ try {
 
     // 1. Consulter est libre : toutes les pages de la Configuration s'ouvrent sans rien.
     foreach (['Admin-config.html', 'Admin-config-modules.html', 'Admin-config-themes.html', 'Admin-config-seo.html', 'Admin-config-mail.html',
-        'Admin-modmgr.html', 'Admin-safety-trash.html', 'Admin-safety-rollback.html', 'Admin-articles-menu.html', 'Admin-menu.html',
+        'Admin-modmgr.html', 'Admin-trash.html', 'Admin-safety-rollback.html', 'Admin-articles-menu.html', 'Admin-menu.html',
         'Admin-config-updates.html', 'Admin-diagnostics.html', 'Admin-assistant.html', 'Admin-configuration.html',
         'Admin-configuration-site.html', 'Admin-configuration-services.html', 'Admin.html', 'Admin-users.html'] as $page) {
         $get = $request('/' . $page, 'GET', '', $auth);
@@ -162,7 +162,8 @@ try {
         ['/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'search'], 'réactivation d’un module du moteur'],
         ['/Admin-config-themes.html', ['themes_action' => 'analyse'], 'envoi d’un thème'],
         ['/Admin-config-themes.html', ['themes_action' => 'install', 'theme_token' => 'x', 'themes_confirm' => 'yes'], 'installation d’un thème sans analyse'],
-        ['/Admin-safety-trash.html', ['safety_action' => 'delete_trash', 'id' => '1'], 'vidage de la corbeille'],
+        ['/Admin-trash.html', ['trash_action' => 'empty', 'max_id' => '0', 'trash_count' => '1'], 'vidage de la corbeille (1.5.9)'],
+        ['/Admin-trash.html', ['trash_action' => 'delete', 'id' => '1', 'trash_title' => 'x'], 'effacement définitif (1.5.9)'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'restore_point', 'name' => 'x'], 'restauration d’un point'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'delete_point', 'name' => 'x', 'confirm_delete_point' => 'yes'], 'suppression d’un point'],
         ['/Admin-config-updates.html', ['install_core_update' => '1', 'confirm_core_update' => '1', 'core_target_version' => '9.9.9'], 'installation d’une mise à jour'],

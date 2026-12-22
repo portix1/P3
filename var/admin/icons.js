@@ -67,6 +67,10 @@
             ['line', { x1:'12', y1:'2', x2:'12', y2:'22' }],
             ['path', { d:'M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6' }]
         ],
+        'rotate-ccw': [
+            ['path', { d:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' }],
+            ['path', { d:'M3 3v5h5' }]
+        ],
         'triangle-alert': [
             ['path', { d:'M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z' }],
             ['line', { x1:'12', y1:'9', x2:'12', y2:'13' }],
@@ -218,6 +222,8 @@
         if (value.includes('admin-download') || value.includes('admin-dwl')) return 'download';
         if (value.includes('admin-contact')) return 'mail';
         if (value.includes('admin-insights')) return 'chart-bar';
+        if (value.includes('admin-trash')) return 'rotate-ccw';
+        if (value.includes('admin-safety-settings')) return 'settings';
         if (value.includes('admin-safety')) return 'triangle-alert';
         if (value.includes('admin-footer')) return 'panel-bottom';
         if (value.includes('admin-share')) return 'share-2';

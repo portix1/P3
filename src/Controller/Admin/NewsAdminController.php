@@ -20,7 +20,8 @@ final class NewsAdminController
         private readonly string $root,
         private readonly array $reservedSlugs,
         private readonly Translator $translator,
-        private readonly ContentSafetyRepository $safety
+        private readonly ContentSafetyRepository $safety,
+        private readonly bool $trashVisible = true
     ) {
     }
 
@@ -33,10 +34,10 @@ final class NewsAdminController
         if (!$user->isAdmin() && !$user->isRedactor()) { $this->deny($template); return; }
         $action = (string) ($arguments[2] ?? 'list');
         if ($action === 'delete' && !NewsPermissions::allows($user, 'delete')) { $this->deny($template); return; }
-        if (in_array($action, ['new', 'edit', 'preview'], true)) {
+        if (in_array($action, ['new', 'edit', 'preview', 'versions'], true)) {
             $id = $action === 'new' || !isset($arguments[3]) ? null : $this->numericId($arguments[3]);
             $target = $id === null ? null : $this->news->find($id);
-            if (($id !== null && $target === null) || ($action === 'edit' && $id === null) || !NewsPermissions::allows($user, 'edit', $target)) {
+            if (($id !== null && $target === null) || (($action === 'edit' || $action === 'versions') && $id === null) || !NewsPermissions::allows($user, 'edit', $target)) {
                 $this->deny($template); return;
             }
         }
@@ -49,6 +50,10 @@ final class NewsAdminController
         }
         if ($action === 'preview') {
             $this->preview($arguments, $user);
+        }
+        if ($action === 'versions') {
+            $this->versions($template, $arguments, $user);
+            return;
         }
 
         if ($action === 'new' || $action === 'edit') {
@@ -64,6 +69,13 @@ final class NewsAdminController
         $template->setSlot('main', './var/admin/templates/news-list.tpl');
         $rows = array_values(array_filter($this->news->allForAdministration(), static fn(array $row): bool => NewsPermissions::allows($user, 'edit', $row)));
         $template->set('news_total', (string) count($rows));
+        if ($this->trashVisible) {
+            $template->set('news_admin_delete_description', $this->translator->text('news_admin_delete_description'));
+            $template->set('news_admin_delete_confirm', $this->translator->text('news_admin_delete_confirm'));
+        } else {
+            $template->set('news_admin_delete_description', $this->translator->text('news_admin_delete_description_forever'));
+            $template->set('news_admin_delete_confirm', $this->translator->text('news_admin_delete_confirm_forever'));
+        }
         $template->set('news_published', (string) count(array_filter($rows, static fn(array $row): bool => $row['status'] === 'published')));
         $template->set('news_can_create', NewsPermissions::allows($user, 'edit') ? '1' : '0');
         foreach ($rows as $row) {
@@ -165,6 +177,7 @@ final class NewsAdminController
         $template->set('news_form_action', $isNew
             ? 'Admin-news-new.html'
             : 'Admin-news-edit-' . $id . '.html');
+        $template->set('news_versions_url', !$isNew && $this->trashVisible ? 'Admin-news-versions-' . $id . '.html' : '');
         $template->set('news_message', $message);
         $template->set('news_title', (string) $draft['title']);
         $template->set('news_slug', (string) $draft['slug']);
@@ -227,6 +240,66 @@ final class NewsAdminController
     }
 
     /** @param list<string> $arguments */
+    private function versions(\Portix\View\Template $template, array $arguments, UserAccount $user): void
+    {
+        $id = $this->numericId($arguments[3] ?? null);
+        $news = $this->news->find($id);
+        if ($news === null || !$this->trashVisible) {
+            http_response_code(404);
+            $template->setSlot('main', './var/admin/templates/not-found.tpl');
+            return;
+        }
+        $message = '';
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            try {
+                \PortixSecurity::requirePostWithCsrf();
+                $revision = $this->safety->revisionOf('news', $id, $this->numericId($_POST['version'] ?? null));
+                if ($revision === null) {
+                    throw new RuntimeException('safety_revision_not_found');
+                }
+                $action = (string) ($_POST['version_action'] ?? '');
+                if ($action === 'read') {
+                    $old = $revision['snapshot'];
+                    $token = (new \Portix\Preview\SessionPreviewStore())->create('news', [
+                        'title' => (string) ($old['title'] ?? ''), 'slug' => (string) $news['slug'],
+                        'intro' => \PortixHtmlSanitizer::clean((string) ($old['intro'] ?? '')),
+                        'body' => \PortixHtmlSanitizer::clean((string) ($old['body'] ?? '')),
+                        'created_by' => (string) $news['created_by'],
+                        'published_at' => (string) ($news['published_at'] ?? gmdate('Y-m-d H:i:s')),
+                        'updated_at' => (string) $revision['created_at'],
+                        'is_pinned' => (int) ($news['is_pinned'] ?? 0),
+                    ]);
+                    header('Location: news-preview-' . $token . '.html');
+                    exit;
+                }
+                if ($action !== 'restore') {
+                    throw new RuntimeException('news_admin_invalid_request');
+                }
+                if (($news['status'] ?? '') === 'published' && !NewsPermissions::allows($user, 'publish', $news)) {
+                    throw new RuntimeException($this->translator->text('news_admin_access_denied'));
+                }
+                if (!hash_equals((string) $news['updated_at'], is_string($_POST['base_updated_at'] ?? null) ? $_POST['base_updated_at'] : '')) {
+                    throw new RuntimeException('versions_content_changed');
+                }
+                $this->safety->restoreRevision((int) $revision['id'], $user->pseudo());
+                \Portix\Support\Flash::set($this->translator->text('versions_flash_restored'));
+                header('Location: Admin-news-edit-' . $id . '.html', true, 303);
+                exit;
+            } catch (RuntimeException $error) {
+                $message = $this->translator->exception($error);
+            }
+        }
+        VersionsPage::render($template, $this->translator, $this->safety->revisionsFor('news', $id), [
+            'title' => (string) $news['title'],
+            'action' => 'Admin-news-versions-' . $id . '.html',
+            'back' => 'Admin-news-edit-' . $id . '.html',
+            'guard_name' => 'base_updated_at',
+            'guard_value' => (string) $news['updated_at'],
+            'message' => $message,
+        ]);
+    }
+
+    /** @param list<string> $arguments */
     private function delete(array $arguments, UserAccount $user): never
     {
         if (!$user->isAdmin()) {
@@ -238,9 +311,11 @@ final class NewsAdminController
         if ($existing === null) {
             throw new RuntimeException($this->translator->text('news_admin_not_found'));
         }
-        $this->safety->moveToTrash('news', $id, (string) $existing['title'], $existing, $user->pseudo());
-        $this->news->delete($id);
-        \Portix\Support\Flash::set($this->translator->text('news_flash_trashed'));
+        $trashId = $this->safety->trashContent('news', $id, $user->pseudo(), fn () => $this->news->delete($id));
+        \Portix\Support\Flash::set(
+            $this->translator->text($this->trashVisible ? 'news_flash_trashed' : 'news_flash_deleted'),
+            $this->trashVisible ? \Portix\Support\Flash::undo($trashId, 'news', $this->translator->text('flash_undo')) : null
+        );
         header('Location: Admin-news.html');
         exit;
     }

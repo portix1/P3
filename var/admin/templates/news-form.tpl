@@ -5,6 +5,7 @@
 </header>
 
 {% if news_message %}<p class="status-message" role="status">{{ news_message }}</p>{% endif %}
+{% if news_versions_url %}<p><a href="{{ news_versions_url }}">{{ versions_link }}</a></p>{% endif %}
 
 <form method="post" action="{{ news_form_action }}" class="news-editor-form" data-unsaved-warning="1">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />

@@ -1,3 +1,24 @@
+# P3 1.5.9 — annuler et corbeille
+
+**État au 22 décembre 2026** : en préparation, ni fusionnée ni publiée. Testée automatiquement et au navigateur sur un site neuf ; à valider par Marc.
+
+- **Versions** : P3 1.5.9, Articles 1.6.8, Protection des contenus 1.0.3, Affiliation 1.1.9. Migration 20 : guides restés tels que livrés uniquement, aucune table modifiée.
+
+## Pour les personnes qui s’occupent du site
+
+- **Rédaction → Récupérer un contenu supprimé** : articles, actualités, catégories et séries. Un rédacteur qui peut supprimer ses articles y retrouve les siens.
+- **« Annuler »** dans le message vert juste après une suppression. Les séries vont désormais à la corbeille.
+- Un article récupéré retrouve sa série, ses articles liés, son sommaire, ses produits affiliés et ses anciennes versions, même si son numéro ou son adresse a été repris entre-temps.
+- **Versions précédentes** dans chaque article et actualité. Restaurer ne reprend que le texte et les images.
+- « Points de restauration » devient **Remettre le site à une date antérieure**, avec ce que l’on perd annoncé avant le geste.
+
+## Technique
+
+- Route `Admin-trash.html` ; `Admin-safety.html` et `Admin-safety-revisions.html` redirigent. Les tâches déjà en file sur ces adresses restent rejouables.
+- Interface facultative `Portix\Module\ArticleTrashParticipant` pour les données de module rattachées à un article.
+- Copie et suppression dans une seule transaction.
+- **Limites** : si le module Affiliation est désactivé entre la suppression et la récupération, les produits de l’article ne reviennent pas. Si « Protection des contenus » est désactivé, les textes annoncent une suppression définitive ; une copie est tout de même gardée.
+
 # P3 1.5.8 — récupérer un article depuis la corbeille
 
 **État au 22 décembre 2026** : en préparation, ni fusionnée ni publiée. Testée automatiquement sur une base neuve.

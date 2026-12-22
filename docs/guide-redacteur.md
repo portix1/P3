@@ -29,6 +29,12 @@ Sous le titre d’un article publié, les lecteurs peuvent voir l’auteur, la d
 
 Dans **Articles**, recherchez par titre, catégorie ou adresse et utilisez **État de l’article** pour filtrer la liste. Si un article ou une catégorie attendue manque, vérifiez les filtres ou demandez à l’administrateur de contrôler vos droits.
 
+## Reprendre un article supprimé ou une ancienne version
+
+Si votre compte peut supprimer vos articles, le message qui suit la suppression propose **Annuler**, et **Récupérer un contenu supprimé** (dans Rédaction) garde ceux que vous avez supprimés. Sans droit de publication directe, un article repris revient en brouillon.
+
+Dans un article que vous pouvez modifier, **Versions précédentes** permet de relire ou de restaurer le texte et les images d’un enregistrement passé.
+
 ## Actualités
 
 Si **Actualités** est disponible, utilisez ce module pour les annonces datées. Avec un compte sans droit de publication directe, enregistrez votre actualité en brouillon et prévenez l’administrateur. Pour les actualités, la validation se fait depuis ce brouillon.

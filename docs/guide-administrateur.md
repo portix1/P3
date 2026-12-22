@@ -14,7 +14,7 @@ Les fonctions proposées dépendent des modules activés. Les catégories, séri
 
 Configuration affiche une seule entrée par module, dans la page et dans le menu latéral. Cliquez sur le composant à régler. S’il propose plusieurs fonctions, une page-menu permet de choisir l’action.
 
-**Réglages de l’accueil** reste directement accessible dans Configuration. **Composer l’accueil** et **Résultats de l’accueil** sont regroupés dans Administration. **Protection des contenus** regroupe ses fonctions et ses réglages. **Configuration du site** ouvre les fonctions du moteur, notamment l’identité, le référencement, la messagerie, les thèmes, les modules, les mises à jour et les diagnostics.
+**Réglages de l’accueil** reste directement accessible dans Configuration. **Composer l’accueil** et **Résultats de l’accueil** sont regroupés dans Administration. **Protéger les contenus** regroupe la remise du site à une date antérieure et la durée de conservation. **Configuration du site** ouvre les fonctions du moteur, notamment l’identité, le référencement, la messagerie, les thèmes, les modules, les mises à jour et les diagnostics.
 
 Sous chaque réglage de **Identité du site**, **Référencement et partages**, **Messagerie du site** et **Apparence**, le lien **En savoir plus** déroule une explication : à quoi sert le réglage, un exemple, et quoi faire si l’on hésite. Si une valeur est refusée, le message s’affiche sous le champ concerné et ce que vous avez saisi est conservé.
 
@@ -64,9 +64,19 @@ Dans **Rédaction → Articles**, utilisez **Voir les demandes** ou filtrez les 
 
 Si la vérification des mises à jour est indisponible, notez le message exact. En cas de refus lié à la signature ou à la clé, vérifiez la distribution avec la [procédure de signature](../SIGNED-RELEASES.md#vérifier-une-distribution-téléchargée).
 
-## Restaurer après une mise à jour
+## Récupérer un contenu supprimé
 
-Dans **Configuration → Protéger les contenus → Récupérer ou restaurer un contenu**, onglet **Points de restauration**, choisissez le point voulu et cliquez sur **Restaurer ce point**. Le point complet rétablit les fichiers applicatifs, la base, la configuration et les médias sauvegardés. Les modifications effectuées depuis ce point peuvent être perdues. P3 crée un point de secours de l’état courant avant la restauration.
+Un article, une actualité, une catégorie ou une série que l’on supprime va à la corbeille. Juste après, le message propose **Annuler**. Plus tard, ouvrez **Rédaction → Récupérer un contenu supprimé** : chaque ligne indique qui a supprimé, quand le contenu sera effacé et s’il reviendra en ligne ou en brouillon. Un article retrouve sa série, ses articles liés, son sommaire et ses produits affiliés. Si son ancienne adresse a été reprise, il en reçoit une nouvelle, annoncée à l’écran. **Effacer définitivement** et **Vider la corbeille** demandent votre mot de passe. La durée de conservation se règle dans **Configuration → Protéger les contenus**.
+
+Un rédacteur qui peut supprimer ses articles y retrouve ceux qu’il a lui-même supprimés.
+
+## Revenir à une version précédente
+
+Dans un article ou une actualité, **Versions précédentes** liste les enregistrements passés. **Lire** les montre sans rien changer ; **Restaurer cette version** reprend le texte et les images. L’état, l’adresse, la catégorie et les dates de publication ne changent pas ; la version remplacée reste dans la liste.
+
+## Remettre le site à une date antérieure
+
+Dans **Configuration → Protéger les contenus → Remettre le site à une date antérieure**, choisissez le point voulu et cliquez sur **Revenir à cette date**. Tout ce qui a été écrit ou reçu depuis cette date disparaît du site : articles, messages, comptes. L’état actuel est d’abord gardé comme point de retour.
 
 Si un écran 503 empêche l’accès au back-office après une interruption, utilisez la [procédure de reprise par FTP ou depuis le panneau de l’hébergeur](installation-et-maintenance.md#reprendre-un-site-bloqué-en-maintenance).
 

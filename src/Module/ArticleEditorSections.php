@@ -57,4 +57,19 @@ final class ArticleEditorSections
         }
         return $sections;
     }
+
+    /**
+     * Sections des modules activés qui gardent des données à mettre à la corbeille avec l'article.
+     *
+     * @param list<array<string, mixed>> $modules
+     * @param array<string, string> $lang
+     * @return list<ArticleTrashParticipant>
+     */
+    public static function trashParticipants(string $root, array $modules, PDO $pdo, string $language = 'fr', array $lang = []): array
+    {
+        return array_values(array_filter(
+            self::load($root, $modules, $pdo, $language, $lang),
+            static fn (ArticleEditorSection $s): bool => $s instanceof ArticleTrashParticipant
+        ));
+    }
 }

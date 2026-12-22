@@ -164,6 +164,13 @@ $template->set('can_access_admin', $canAccessAdmin ? '1' : '0');
 $flashMessage = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pull() : '';
 $template->set('flash_on', $flashMessage !== '' ? '1' : '0');
 $template->set('flash_message', $flashMessage);
+// 1.5.9 : « Annuler » dans le message ; un petit formulaire, jamais de HTML libre.
+$flashAction = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pullAction() : null;
+$template->set('flash_action_url', $flashMessage !== '' && $flashAction !== null ? (string) $flashAction['url'] : '');
+$template->set('flash_action_label', (string) ($flashAction['label'] ?? ''));
+foreach ((array) ($flashAction['fields'] ?? []) as $flashField => $flashValue) {
+    $template->addRow('flashfield', ['name' => (string) $flashField, 'value' => (string) $flashValue]);
+}
 
 // P3 1.5.1 : file des tâches en attente de validation (demande de Marc du 15 décembre 2026). Une action
 // protégée n'est plus exécutée au moment du geste : elle est gardée, avec une description, jusqu'à ce que
@@ -242,7 +249,7 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             try {
                 $sections = \Portix\Navigation\AdminNavigation::sections(dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']);
                 $best = 0;
-                foreach (['configuration', 'management'] as $area) {
+                foreach (['configuration', 'management', 'writing'] as $area) {
                     foreach ($sections[$area] ?? [] as $entry) {
                         $match = (string) $entry['match'];
                         if (($routeId === $match || str_starts_with($routeId, $match . '-')) && strlen($match) > $best) {
@@ -292,6 +299,8 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
         });
     }
 }
+// 1.5.9 : un rédacteur ne voit la corbeille que s'il peut supprimer ses articles.
+$p3RedactorTrash = $isRedactor && !$isAdmin && $user->articlePermissions()['delete_own'];
 $isAuthenticated = !($user instanceof \Portix\Domain\AnonymousUser);
 $template->set('is_authenticated', $isAuthenticated ? '1' : '0');
 $template->set('has_auxiliary_sidebar', ($template->rows('menu1') !== [] || $template->rows('menu2') !== []) ? '1' : '0');
@@ -379,7 +388,7 @@ foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
 }
 if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
     );
     $draftPages = [];
     foreach (\Portix\Configuration\SettingsCatalog::modulePanels(dirname(__DIR__), $modules) as $draftPanel) {
@@ -490,7 +499,7 @@ if ($confirmationDenied !== '') {
         case '':
             // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
             $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
+                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
             );
             $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
             foreach ($homeTasks as $index => $task) {
@@ -589,8 +598,30 @@ if ($confirmationDenied !== '') {
                 dirname(__DIR__),
                 array_values(array_unique($reservedSlugs)),
                 $translator,
-                $repositories->contentSafety()
+                $repositories->contentSafety(),
+                ($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1
             ))->handle($template, $argument, $user);
+            break;
+
+        case 'trash':
+            // 1.5.9 : la corbeille suit le module « Protection des contenus ».
+            if (($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) != 1) {
+                http_response_code(404);
+                $template->setSlot('main', './var/admin/templates/not-found.tpl');
+                break;
+            }
+            $trashArticles = $repositories->modules()->findByPrefix('articles');
+            $trashCategories = [];
+            if (!empty($trashArticles['enabled'])) {
+                require_once dirname(__DIR__) . '/var/modules/articles/src/ArticleRepository.php';
+                $trashCategories = (new \PortixModule\Articles\ArticleRepository($database->connection()))->flattenedCategories();
+            }
+            (new \Portix\Controller\Admin\TrashAdminController(
+                $repositories->contentSafety()->usingParticipants(\Portix\Module\ArticleEditorSections::trashParticipants(
+                    dirname(__DIR__), $modules, $database->connection(), (string) $CONFIG['lang'], $_LANG ?? [])),
+                $translator, $trashCategories,
+                new \Portix\Observability\EventLogger($database->connection()), (string) $requestId
+            ))->handle($template, $user);
             break;
 
         case 'users':
@@ -730,7 +761,7 @@ if ($confirmationDenied !== '') {
 
 if ($route === 'Admin') {
     $adminSections = $adminSectionsEarly ?? \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
     );
     $configurationGroups = \Portix\Navigation\AdminNavigation::configurationGroups(
         $adminSections['configuration'], $argument
@@ -874,7 +905,7 @@ if ($p3TaskReplay !== null && !$p3ReplayState['answered']) {
     $p3ReplayMessage = $confirmationDenied !== '' ? $confirmationDenied : \Portix\Support\Flash::pull();
     if ($p3ReplayMessage === '') {
         foreach (['confmessage', 'modmgr_message', 'safety_message', 'menu_message', 'footer_message', 'users_message', 'home_fix_message',
-            'share_message', 'diagnostics_message', 'articles_message', 'news_message', 'usrmsg', 'inv_error', 'invitation_error', 'core_update_message'] as $p3MessageKey) {
+            'share_message', 'diagnostics_message', 'trash_message', 'articles_message', 'news_message', 'usrmsg', 'inv_error', 'invitation_error', 'core_update_message'] as $p3MessageKey) {
             $p3Value = $template->get($p3MessageKey, '');
             if (is_scalar($p3Value) || $p3Value instanceof Stringable) {
                 $p3ReplayMessage = trim((string) $p3Value);

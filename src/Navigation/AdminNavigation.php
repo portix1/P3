@@ -9,7 +9,7 @@ use Throwable;
 
 final class AdminNavigation
 {
-    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = []): array
+    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = [], bool $redactorTrash = false): array
     {
         $sections = ['writing' => [], 'management' => [], 'configuration' => []];
         if (!$isAdmin && !$isRedactor) {
@@ -54,6 +54,13 @@ final class AdminNavigation
             'safety' => ['configuration', 'triangle-alert'],
         ];
         $settings = ['contact', 'affiliation', 'insights', 'safety'];
+        // 1.5.9 : la corbeille est une entrée de Rédaction ; elle suit le module « Protection des contenus ».
+        foreach ($modules as $module) {
+            if ((string) ($module['prefix'] ?? '') === 'safety' && !empty($module['enabled']) && ($isAdmin || $redactorTrash)) {
+                $add('writing', 'nav_trash', 'Admin-trash.html', 'rotate-ccw');
+            }
+        }
+
         foreach ($modules as $module) {
             $path = (string) $module['path'];
             if ($path !== basename($path) || $path === '.' || $path === '..') {
@@ -105,7 +112,8 @@ final class AdminNavigation
             if (!$isAdmin && $section !== 'writing') {
                 continue;
             }
-            $add($section, $manifest['name'], 'Admin-' . $prefix . '.html', $icon);
+            // 1.5.9 : il ne reste de l'écran de la protection que la remise du site à une date antérieure.
+            $add($section, $manifest['name'], 'Admin-' . $prefix . ($prefix === 'safety' ? '-rollback' : '') . '.html', $icon);
             if ($isAdmin && $prefix === 'articles') {
                 $add('management', 'ux_articles_categories', 'Admin-articles-categories.html', 'folder');
                 $add('management', 'ux_articles_series', 'Admin-articles-series.html', 'list');
@@ -309,6 +317,7 @@ final class AdminNavigation
                 'Admin-articles.html' => ['', 'nav_manage_articles', 10],
                 'Admin-news.html' => ['', 'nav_manage_news', 20],
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
+                'Admin-trash.html' => ['', 'nav_trash', 40],
             ],
             'management' => [
                 'Admin-users.html' => ['people', 'nav_manage_people', 10],
@@ -337,7 +346,7 @@ final class AdminNavigation
                 'Admin-affiliation-settings.html' => ['services', 'nav_affiliation_settings', 31],
                 'Admin-insights-settings.html' => ['services', 'nav_insights_settings', 32],
                 'Admin-share.html' => ['services', 'nav_share', 33],
-                'Admin-safety.html' => ['protection', 'nav_safety', 34],
+                'Admin-safety-rollback.html' => ['protection', 'nav_safety', 34],
                 'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
                 'Admin-config-updates.html' => ['upkeep', 'nav_updates', 41],
@@ -379,11 +388,13 @@ final class AdminNavigation
             ['task_appearance', 'Admin-config-themes.html', 'images', 'Admin-config-themes.html'],
             ['task_health', 'Admin-diagnostics.html', 'activity', 'Admin-diagnostics.html'],
             ['task_updates', 'Admin-config-updates.html', 'settings', 'Admin-config-updates.html'],
+            ['task_trash', 'Admin-trash.html', 'rotate-ccw', 'Admin-trash.html'],
         ] : [
             ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
             ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
             ['task_my_articles', 'Admin-articles.html', 'file-text', 'Admin-articles.html'],
+            ['task_trash', 'Admin-trash.html', 'rotate-ccw', 'Admin-trash.html'],
         ];
         $tasks = [];
         foreach ($catalog as [$label, $url, $icon, $requires]) {

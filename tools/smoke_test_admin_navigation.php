@@ -35,7 +35,9 @@ try {
         $directory = $root . '/var/modules/' . $module['path'];
         $hasController = is_file($directory . '/config.php') || $module['prefix'] === 'news';
         if ($module['enabled'] && $module['admin_access'] !== 'none' && !is_file($directory . '/AUTH') && $hasController) {
-            navigationCheck(in_array('Admin-' . $module['prefix'] . '.html', $urls, true), 'Module administrable absent du menu : ' . $module['prefix']);
+            // 1.5.9 : la protection des contenus ne garde au menu que la remise à une date antérieure.
+            $entryUrl = $module['prefix'] === 'safety' ? 'Admin-safety-rollback.html' : 'Admin-' . $module['prefix'] . '.html';
+            navigationCheck(in_array($entryUrl, $urls, true), 'Module administrable absent du menu : ' . $module['prefix']);
         }
     }
 
@@ -49,7 +51,17 @@ try {
     navigationCheck(!in_array('Admin-config-modules.html', array_column($moduleManager['management'], 'url'), true), 'Gestion des modules absente d’Administration');
     navigationCheck(in_array('Admin-config-updates.html', array_column($moduleManager['configuration'], 'url'), true),
         'Mises à jour P3 présentes dans Configuration');
-    navigationCheck(in_array('Admin-safety.html', array_column($moduleManager['configuration'], 'url'), true), 'Protection des contenus dans Configuration');
+    navigationCheck(in_array('Admin-safety-rollback.html', array_column($moduleManager['configuration'], 'url'), true), 'Protection des contenus dans Configuration');
+    // 1.5.9 : corbeille dans Rédaction ; rédacteur seulement s'il peut supprimer ; rien si le module est désactivé.
+    $urls = static fn (array $list): array => array_column($list['writing'], 'url');
+    navigationCheck(in_array('Admin-trash.html', $urls($moduleManager), true), 'Corbeille dans Rédaction pour l’administrateur');
+    $plainWriter = AdminNavigation::sections($root, $modules, false, true, ['Admin'], $translator);
+    $trashWriter = AdminNavigation::sections($root, $modules, false, true, ['Admin'], $translator, 'fr', [], true);
+    navigationCheck(!in_array('Admin-trash.html', $urls($plainWriter), true), 'Pas de corbeille sans droit de supprimer');
+    navigationCheck(in_array('Admin-trash.html', $urls($trashWriter), true), 'Corbeille pour le rédacteur qui supprime ses articles');
+    navigationCheck(!in_array('Admin-trash.html', $urls(AdminNavigation::sections($root, $modules, false, false, ['Admin'], $translator, 'fr', [], true)), true), 'Pas de corbeille pour un visiteur');
+    $noSafety = array_map(static fn (array $m): array => ($m['prefix'] ?? '') === 'safety' ? ['enabled' => 0] + $m : $m, $modules);
+    navigationCheck(!in_array('Admin-trash.html', $urls(AdminNavigation::sections($root, $noSafety, true, false, ['Admin'], $translator)), true), 'Pas de corbeille si le module est désactivé');
 
     // Article structure belongs to Administration, article menu settings to Configuration.
     foreach (['Admin-articles-categories.html', 'Admin-articles-series.html', 'Admin-articles-order.html'] as $url) {
@@ -131,7 +143,7 @@ try {
     navigationCheck(array_keys($byUrl) === ['Admin-configuration-site.html', 'Admin-configuration-presentation.html',
         'Admin-configuration-services.html', 'Admin-configuration-protection.html', 'Admin-configuration-upkeep.html'], 'Cinq groupes de tâche dans Configuration, dans l’ordre');
     navigationCheck(array_column($groups, 'name') === ['Régler le site', 'Présenter le site', 'Régler les services', 'Protéger les contenus', 'Entretenir le site'], 'Noms des groupes en verbes');
-    navigationCheck(array_column($byUrl['Admin-configuration-protection.html']['children'], 'name') === ['Récupérer ou restaurer un contenu', 'Régler la conservation des contenus'], 'Protection : pas de doublon avec le nom du groupe');
+    navigationCheck(array_column($byUrl['Admin-configuration-protection.html']['children'], 'name') === ['Remettre le site à une date antérieure', 'Régler la conservation des contenus'], 'Protection : pas de doublon avec le nom du groupe');
     navigationCheck(array_column($byUrl['Admin-configuration-site.html']['children'], 'url') === ['Admin-assistant.html', 'Admin-config.html',
         'Admin-config-seo.html', 'Admin-config-mail.html'], 'Régler le site : Me guider d’abord');
     navigationCheck(array_column($byUrl['Admin-configuration-presentation.html']['children'], 'url') === ['Admin-config-themes.html', 'Admin-menu.html',
@@ -181,7 +193,7 @@ try {
     navigationCheck(array_values(array_filter($oneBadge['management'], static fn (array $entry): bool => $entry['url'] === 'Admin-contact.html'))[0]['badge_label'] === '1 message non lu', 'Pastille au singulier');
     navigationCheck(array_filter(array_column($sections['management'], 'badge')) === [], 'Aucune pastille sans message non lu');
     // 1.5.0 : toute la Configuration se consulte librement ; tout envoi demande le mot de passe.
-    foreach ([['Admin', 'diagnostics'], ['Admin', 'config', 'updates'], ['Admin', 'config', 'themes'], ['Admin', 'config'], ['Admin', 'modmgr'], ['Admin', 'safety', 'trash']] as $page) {
+    foreach ([['Admin', 'diagnostics'], ['Admin', 'config', 'updates'], ['Admin', 'config', 'themes'], ['Admin', 'config'], ['Admin', 'modmgr'], ['Admin', 'safety', 'rollback'], ['Admin', 'safety', 'settings']] as $page) {
         navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], $page, 'GET'), 'Consultation libre : ' . implode('-', $page));
         navigationCheck(!AdminNavigation::requiresConfirmation($sections['configuration'], $page, 'HEAD'), 'Consultation libre (HEAD) : ' . implode('-', $page));
         navigationCheck(AdminNavigation::requiresConfirmation($sections['configuration'], $page, 'POST'), 'Action protégée : ' . implode('-', $page));

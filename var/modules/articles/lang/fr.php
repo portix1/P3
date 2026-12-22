@@ -46,7 +46,7 @@ $_LANG = array_merge($_LANG, array(
     'articles_flash_published' => 'Article publié : il est maintenant visible sur le site.',
     'articles_flash_review' => 'Demande de publication envoyée : un administrateur va relire l’article.',
     'articles_flash_back_to_draft' => 'Article repassé en brouillon : il n’est plus visible sur le site.',
-    'articles_flash_trashed' => 'Article mis à la corbeille : il n’est plus visible sur le site. Un administrateur peut le récupérer.',
+    'articles_flash_trashed' => 'Article mis à la corbeille : il n’est plus visible sur le site.',
     'articles_flash_deleted' => 'Article supprimé définitivement.',
     'articles_delete_forbidden' => 'Seul un administrateur peut supprimer un article ou une catégorie.',
     'articles_not_found' => 'Article introuvable.',
@@ -226,3 +226,13 @@ $_LANG = array_merge($_LANG, [
     'articles_display_show_updated' => 'Afficher la date de mise à jour',
     'articles_display_show_updated_help' => 'Seulement pour les mises à jour signalées par le rédacteur, postérieures à la publication.',
 ]);
+
+// P3 1.5.9 : corbeille, « Annuler » et versions précédentes.
+$_LANG['articles_flash_category_trashed'] = 'Catégorie mise à la corbeille. Un administrateur peut la récupérer.';
+$_LANG['articles_flash_category_deleted'] = 'Catégorie supprimée.';
+$_LANG['articles_flash_series_trashed'] = 'Série mise à la corbeille. Ses articles restent en place.';
+$_LANG['articles_flash_series_deleted'] = 'Série supprimée. Ses articles restent en place.';
+$_LANG['articles_category_delete_description_trash'] = 'Les articles et sous-catégories seront replacés sans catégorie. La catégorie est mise à la corbeille, d’où vous pouvez la récupérer :';
+$_LANG['articles_series_delete_title'] = 'Supprimer cette série ?';
+$_LANG['articles_series_delete_description'] = 'Les articles restent en place. Vous allez supprimer définitivement la série';
+$_LANG['articles_series_delete_description_trash'] = 'Les articles restent en place. La série est mise à la corbeille, d’où vous pouvez la récupérer :';

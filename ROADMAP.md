@@ -6,6 +6,7 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
+- [ ] **P3 1.5.9 — annuler et corbeille** (lot 5 du back-office, 22 décembre 2026) : corbeille dans Rédaction, « Annuler », versions précédentes, remise à une date antérieure. Codée et testée ; reste la validation de Marc, la fusion et la publication. Voir RELEASE-NOTES.md.
 - [ ] **P3 1.5.8 — récupérer un article depuis la corbeille** (22 décembre 2026) : « Restaurer » échouait toujours ; actualité épinglée conservée. Codée et testée en automatique ; reste à fusionner, publier et installer. Voir RELEASE-NOTES.md.
 
 - [x] **P3 1.5.7 — agrandir les images des articles** (demande de Marc du 22 décembre 2026) : popup commune à tous les thèmes, loupe au-delà de 1,3 fois, taille réelle au second clic, réglage activé par défaut, refus possible image par image dans l'éditeur. Fusionnée dans main le 22 décembre 2026 ([PR #99](https://github.com/portix1/P3/pull/99), `c43ddf3`), release `v1.5.7` publiée et installée sur Univers Guitare le même jour ; reste à constater sur un vrai téléphone. Voir RELEASE-NOTES.md.
