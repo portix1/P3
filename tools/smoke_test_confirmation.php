@@ -144,6 +144,25 @@ try {
     $check(str_contains($request('/Admin-users.html', 'GET', '', $auth)[1], 'data-p3-protected="0"'), 'les autres pages ne le sont pas');
     $check($request('/Admin-intervention.html', 'GET', '', $auth)[0] === 303, 'l’ancienne adresse du mode intervention revient au tableau de bord');
 
+    // 1.5.9 : essai d'un thème. Immédiat, sans effet sur la configuration, visible de l'administrateur seul.
+    $activeTheme = (string) Portix\Configuration\SiteConfiguration::load($fixture)->get('template');
+    $tried = $activeTheme === 'brutal' ? 'valve' : 'brutal';
+    $queuedBefore = $tasks();
+    $answer = $post('/Admin-config-themes.html', ['themes_action' => 'try', 'theme_id' => $tried], $auth);
+    $check($answer[0] === 303 && $locationOf($answer) === './' && $tasks() === $queuedBefore, 'essai d’un thème immédiat, hors file (code ' . $answer[0] . ')');
+    $mine = $request('/', 'GET', '', $auth);
+    $check($mine[0] === $request('/')[0] && str_contains($mine[1], 'var/templates/' . $tried . '/') && str_contains($mine[1], 'p3-theme-preview')
+        && str_contains(implode("\n", $mine[2]), 'Cache-Control: private, no-store'), 'l’administrateur voit le thème essayé, avec le bandeau, en réponse privée');
+    $other = $request('/');
+    $check(!str_contains($other[1], 'p3-theme-preview') && !str_contains($other[1], 'var/templates/' . $tried . '/'), 'le visiteur voit le thème actif');
+    $redactorAuth = $signIn('bob');
+    $check(!str_contains($request('/', 'GET', '', $redactorAuth)[1], 'p3-theme-preview'), 'le rédacteur voit le thème actif');
+    $post('/Admin-config-themes.html', ['themes_action' => 'try', 'theme_id' => '../shared'], $auth);
+    $check(str_contains($request('/', 'GET', '', $auth)[1], 'var/templates/' . $tried . '/'), 'thème inconnu refusé, l’essai en cours ne change pas');
+    $check((string) Portix\Configuration\SiteConfiguration::load($fixture)->get('template') === $activeTheme, 'configuration inchangée par l’essai');
+    $post('/Admin-config-themes.html', ['themes_action' => 'stop_try'], $auth);
+    $check(!str_contains($request('/', 'GET', '', $auth)[1], 'p3-theme-preview') && $tasks() === $queuedBefore, 'arrêt de l’essai');
+
     // 2. Sans mot de passe : l'action est mise en file, rien ne se passe sur le site (1.5.1).
     $answer = $post('/Admin-users-delete-bob.html', [], $auth);
     $check($queuedResponse($answer) && $exists('bob'), 'suppression d’un compte mise en file sans rien changer');

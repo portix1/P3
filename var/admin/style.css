@@ -1187,3 +1187,19 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .flash-notice form { display: inline; margin-left: .75rem; }
 .flash-notice .flash-action { font: inherit; font-weight: 700; text-decoration: underline; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; min-height: 0; }
 @media (max-width: 40rem) { .news-admin-row.trash-row { grid-template-columns: 1fr; } }
+
+/* 1.5.9 : galerie de thèmes. */
+.theme-gallery { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.theme-card { display: flex; flex-direction: column; border: 1px solid #d6d3d1; border-radius: 10px; overflow: hidden; background: #fff; }
+.theme-card img, .theme-card-blank { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; border-bottom: 1px solid #e7e5e4; }
+.theme-card-blank { display: grid; place-items: center; padding: 1rem; background: #f5f5f4; color: var(--muted); font-weight: 600; text-align: center; }
+.theme-card-body { display: flex; flex-direction: column; flex: 1; gap: .4rem; padding: .85rem 1rem 1rem; }
+.theme-card-body h3, .theme-card-body p { margin: 0; }
+.theme-card-note { color: var(--muted); font-size: .9rem; }
+.theme-badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: #dcfce7; color: #14532d; font-size: .85rem; font-weight: 700; }
+.theme-badge.is-pending { background: #ede9fe; color: #5b21b6; }
+.theme-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+.theme-card-actions form { margin: 0; }
+.theme-trying { border: 1px solid #a67c00; border-radius: 10px; background: #fff3c4; padding: .75rem 1rem; margin-bottom: 1rem; }
+.theme-trying p { margin: 0 0 .5rem; }
+.theme-webmaster > summary { cursor: pointer; font-weight: 700; padding: .75rem 0; }

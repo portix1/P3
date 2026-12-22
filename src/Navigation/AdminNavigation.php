@@ -280,7 +280,7 @@ final class AdminNavigation
         'Admin-home' => [['home_action', 'preview']],
         // Activer ou désactiver : pré-enregistré pour un module tiers ; la page redemande le mot de passe pour les autres cas.
         'Admin-config-modules' => [['module_action', 'uninstall'], ['module_action', 'enable'], ['module_action', 'disable']],
-        'Admin-config-themes' => [['themes_action', 'cancel'], ['ux_section', 'appearance']],
+        'Admin-config-themes' => [['themes_action', 'cancel'], ['themes_action', 'try'], ['themes_action', 'stop_try'], ['ux_section', 'appearance']],
         // 1.5.0 : enregistrer un réglage le met seulement en attente ; le mot de passe est demandé à la validation.
         'Admin-config' => [['ux_section', 'identity']],
         'Admin-config-seo' => [['ux_section', 'seo']],

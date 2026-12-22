@@ -1162,3 +1162,18 @@ $_LANG['tasks_d_trash_empty'] = 'Empty the trash (%s item(s))';
 $_LANG['news_admin_delete_description_forever'] = 'This news item will no longer be visible on the site. You are about to delete it permanently:';
 $_LANG['news_admin_delete_confirm_forever'] = 'Delete permanently';
 $_LANG['news_flash_deleted'] = 'News item deleted.';
+
+// P3 1.5.9: theme gallery and trial.
+$_LANG['themes_gallery_title'] = 'Choose a theme';
+$_LANG['themes_gallery_help'] = '“Try on my site” shows your real site with another theme, to you only. “Use this theme” queues the change for validation, like other settings.';
+$_LANG['themes_active_badge'] = 'Active';
+$_LANG['themes_trying_badge'] = 'Being tried';
+$_LANG['themes_webmaster'] = 'For the webmaster: files, installation and backups';
+$_LANG['theme_preview_try'] = 'Try on my site';
+$_LANG['theme_preview_stop'] = 'Stop the trial';
+$_LANG['theme_preview_choose'] = 'Choose this theme';
+$_LANG['theme_preview_see'] = 'View my site';
+$_LANG['theme_preview_banner'] = 'You are trying the “%s” theme: only you can see it.';
+$_LANG['theme_preview_ongoing'] = 'You are trying the “%s” theme: only you can see it, visitors still see the active theme.';
+$_LANG['theme_preview_stopped'] = 'Trial stopped: you see the active theme again.';
+$_LANG['theme_preview_refused'] = 'This theme cannot be tried: it is incomplete or incompatible.';

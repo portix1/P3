@@ -172,6 +172,21 @@ final class Application
             if ($privateResponse) { header('Cache-Control: private, no-store, max-age=0'); }
             if (in_array(strtolower($requestedRoute), ['reset-password', 'invitation'], true)) { header('Referrer-Policy: no-referrer'); }
         }
+        // 1.5.9 : essai d'un thème, pour l'administrateur qui l'a demandé. Copie locale : rien n'est écrit.
+        $themePreview = null;
+        if (!$isAdministrationRequest && session_status() === PHP_SESSION_ACTIVE && isset($_SESSION[\Portix\Theme\ThemePreview::KEY])) {
+            $themePreview = \Portix\Theme\ThemePreview::current(
+                $this->root,
+                trim((string) file_get_contents($this->root . '/VERSION')),
+                $repositories->users()->find(trim((string) ($_SESSION['user_nick'] ?? '')))
+            );
+            if ($themePreview !== null) {
+                $CONFIG['template'] = $themePreview;
+                $_LANG['TEMPLATE_PATH'] = $themePreview;
+                $privateResponse = true;
+                if (!headers_sent()) { header('Cache-Control: private, no-store, max-age=0'); }
+            }
+        }
         $templateFile = $isAdministrationRequest
             ? './var/admin/index.tpl'
             : './var/templates/' . basename((string) $CONFIG['template']) . '/index.tpl';
@@ -299,6 +314,10 @@ final class Application
                 $translator,
                 (string) $template->get('portix_version', '')
             );
+            if ($themePreview !== null) {
+                $previewEntry = (new \Portix\Theme\ThemeCatalog($this->root, (string) $template->get('portix_version', '')))->inspect($themePreview, false);
+                $html = \Portix\Theme\ThemePreview::banner($html, (string) $previewEntry['name'], \PortixSecurity::csrfToken(), $translator);
+            }
         }
         if ($isAdministrationRequest) {
             $html = \Portix\Navigation\AdminNavigation::withPageHeading($html, (string) $template->get('ux_page_heading', ''));

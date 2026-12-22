@@ -1162,3 +1162,18 @@ $_LANG['tasks_d_trash_empty'] = 'Vider la corbeille (%s contenu(s))';
 $_LANG['news_admin_delete_description_forever'] = 'Cette actualité ne sera plus visible sur le site. Vous allez la supprimer définitivement :';
 $_LANG['news_admin_delete_confirm_forever'] = 'Supprimer définitivement';
 $_LANG['news_flash_deleted'] = 'Actualité supprimée.';
+
+// P3 1.5.9 : galerie et essai des thèmes.
+$_LANG['themes_gallery_title'] = 'Choisir un thème';
+$_LANG['themes_gallery_help'] = '« Essayer sur mon site » vous montre votre vrai site avec un autre thème, à vous seul. « Utiliser ce thème » met le changement en attente de validation, comme les autres réglages.';
+$_LANG['themes_active_badge'] = 'Actif';
+$_LANG['themes_trying_badge'] = 'Essai en cours';
+$_LANG['themes_webmaster'] = 'Pour le webmaster : fichiers, installation et sauvegardes';
+$_LANG['theme_preview_try'] = 'Essayer sur mon site';
+$_LANG['theme_preview_stop'] = 'Arrêter l’essai';
+$_LANG['theme_preview_choose'] = 'Choisir ce thème';
+$_LANG['theme_preview_see'] = 'Voir mon site';
+$_LANG['theme_preview_banner'] = 'Vous essayez le thème « %s » : vous seul le voyez.';
+$_LANG['theme_preview_ongoing'] = 'Vous essayez le thème « %s » : vous seul le voyez, vos visiteurs voient toujours le thème actif.';
+$_LANG['theme_preview_stopped'] = 'Essai arrêté : vous revoyez le thème actif.';
+$_LANG['theme_preview_refused'] = 'Ce thème ne peut pas être essayé : il est incomplet ou incompatible.';

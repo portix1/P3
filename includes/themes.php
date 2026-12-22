@@ -9,6 +9,7 @@ $themeCatalog = new \Portix\Theme\ThemeCatalog(dirname(__DIR__), trim((string) f
 $themeInventory = $themeCatalog->all();
 $configurationMessage = (string) ($_SESSION['themes_flash'] ?? $appearanceMessage);
 unset($_SESSION['themes_flash']);
+$themeZipError = false;
 $themePackages = null;
 try { $themePackages = new \Portix\Theme\ThemePackageManager(dirname(__DIR__), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))); } catch (Throwable $error) { $configurationMessage = $translator->exception($error); }
 if (isset($_POST['themes_action'])) {
@@ -16,6 +17,22 @@ if (isset($_POST['themes_action'])) {
         PortixSecurity::requirePostWithCsrf();
         if ($themePackages === null) { throw new RuntimeException($translator->text('themes_upload_invalid')); }
         $action = (string) $_POST['themes_action'];
+        // 1.5.9 : essai d'un thème, sans effet sur le site (hors file des tâches).
+        if ($action === 'try' || $action === 'stop_try') {
+            if ($action === 'stop_try') {
+                unset($_SESSION[\Portix\Theme\ThemePreview::KEY]);
+                $configurationMessage = $translator->text('theme_preview_stopped');
+                if (PHP_SAPI !== 'cli') { $_SESSION['themes_flash'] = $configurationMessage; header('Location: Admin-config-themes.html', true, 303); exit; }
+            } else {
+                $tried = (string) ($_POST['theme_id'] ?? '');
+                if (!\Portix\Theme\ThemePreview::accepts(dirname(__DIR__), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION')), $tried)) {
+                    throw new RuntimeException($translator->text('theme_preview_refused'));
+                }
+                $_SESSION[\Portix\Theme\ThemePreview::KEY] = $tried;
+                $configurationMessage = '';
+                if (PHP_SAPI !== 'cli') { header('Location: ./', true, 303); exit; }
+            }
+        } else {
         // Le mot de passe est exigé par le moteur pour tout envoi vers cette page (1.5.0) ; « install » le reçoit de l'analyse.
         if ($action === 'analyse') {
             $upload = $_FILES['theme_archive'] ?? null;
@@ -56,8 +73,9 @@ if (isset($_POST['themes_action'])) {
             $themePackages->restore((string) ($_POST['backup_token'] ?? ''));
             $configurationMessage = $translator->text('themes_restore_done');
         } else { throw new RuntimeException($translator->text('themes_plan_invalid')); }
-        if (PHP_SAPI !== 'cli') { $_SESSION['themes_flash'] = $configurationMessage; header('Location: Admin-config-themes.html#theme-inventory-title', true, 303); exit; }
-    } catch (Throwable $error) { $configurationMessage = $translator->exception($error); }
+        if (PHP_SAPI !== 'cli') { $_SESSION['themes_flash'] = $configurationMessage; $_SESSION['themes_webmaster_open'] = true; header('Location: Admin-config-themes.html#theme-inventory-title', true, 303); exit; }
+        }
+    } catch (Throwable $error) { $configurationMessage = $translator->exception($error); $themeZipError = !in_array($_POST['themes_action'] ?? '', ['try', 'stop_try'], true); }
 }
 
 $template->setSlot('main', './var/admin/templates/themes.tpl');
@@ -66,6 +84,49 @@ $template->set('confmessage', $configurationMessage);
 $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [], $themeInventory);
 $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError();
 $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
+// 1.5.9 : galerie. Le thème actif en tête, puis les thèmes par nom, chaque variante sous son thème d'origine.
+$themeCards = array_values(array_filter($themeInventory, static fn (array $e): bool => $e['kind'] === 'theme'));
+$themeByIdForCards = array_column($themeCards, null, 'id');
+$themeFamily = static function (array $e) use ($themeByIdForCards): string {
+    $seen = [];
+    while ($e['variant_of'] !== '' && isset($themeByIdForCards[$e['variant_of']]) && !isset($seen[$e['variant_of']])) {
+        $seen[$e['variant_of']] = true;
+        $e = $themeByIdForCards[$e['variant_of']];
+    }
+    return $e['id'];
+};
+$activeFamily = isset($themeByIdForCards[(string) $CONFIG['template']]) ? $themeFamily($themeByIdForCards[(string) $CONFIG['template']]) : '';
+usort($themeCards, static function (array $a, array $b) use ($themeFamily, $themeByIdForCards, $activeFamily, $CONFIG): int {
+    $fa = $themeFamily($a); $fb = $themeFamily($b);
+    if ($fa !== $fb) {
+        if ($fa === $activeFamily || $fb === $activeFamily) { return $fa === $activeFamily ? -1 : 1; }
+        return strnatcasecmp($themeByIdForCards[$fa]['name'], $themeByIdForCards[$fb]['name']);
+    }
+    $rank = static fn (array $e): int => $e['id'] === (string) $CONFIG['template'] ? 0 : ($e['id'] === $fa ? 1 : 2);
+    return ($rank($a) <=> $rank($b)) ?: strnatcasecmp($a['name'], $b['name']);
+});
+$triedTheme = (string) ($_SESSION[\Portix\Theme\ThemePreview::KEY] ?? '');
+foreach ($themeCards as $entry) {
+    $active = $entry['id'] === (string) $CONFIG['template'];
+    $usable = $entry['compatible'] !== false;
+    $image = \Portix\Theme\ThemePreview::image(dirname(__DIR__), $entry['id']);
+    $parent = $entry['variant_of'] !== '' ? ($themeByIdForCards[$entry['variant_of']]['name'] ?? '') : '';
+    $template->addRow('themecard', [
+        'id' => $entry['id'], 'name' => $entry['name'], 'image' => $image, 'no_image' => $image === '' ? '1' : '0',
+        'active' => $active ? '1' : '0',
+        'variant' => $parent !== '' ? $translator->text('themes_variant_of') . ' ' . $parent : '',
+        'incompatible' => $usable ? '0' : '1',
+        'pending' => !$active && ($pendingDraft['templ'] ?? null) === $entry['id'] ? '1' : '0',
+        'trying' => $triedTheme === $entry['id'] ? '1' : '0',
+        'can_use' => !$active && $usable ? '1' : '0',
+        'can_try' => !$active && $usable && is_file(dirname(__DIR__) . '/var/templates/' . $entry['id'] . '/index.tpl') ? '1' : '0',
+        'update_url' => $updates['theme'][$entry['id']]['url'] ?? '',
+        'update_version' => $updates['theme'][$entry['id']]['version'] ?? '',
+    ]);
+}
+$template->set('themes_trying', $triedTheme !== '' && isset($themeByIdForCards[$triedTheme]) ? '1' : '0');
+$template->set('themes_trying_text', isset($themeByIdForCards[$triedTheme]) ? sprintf($translator->text('theme_preview_ongoing'), $themeByIdForCards[$triedTheme]['name']) : '');
+
 foreach ($themeInventory as $entry) {
     $fileStatus = $translator->text('themes_not_measured');
     if ($entry['versioned']) {
@@ -89,6 +150,8 @@ foreach ($themeInventory as $entry) {
     ]);
 }
 
+$template->set('themes_webmaster_open', !empty($_SESSION['themes_webmaster_open']) || $themeZipError || isset($_SESSION['theme_package_token']) ? '1' : '0');
+unset($_SESSION['themes_webmaster_open']);
 $template->set('themes_have_plan', '0');
 $template->set('themes_plan_ready', '0');
 if ($themePackages !== null && isset($_SESSION['theme_package_token'])) {
