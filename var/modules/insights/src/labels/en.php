@@ -85,7 +85,7 @@ return [
     'insights_automated_title' => 'Probable automated traffic',
     'insights_automated_visitors' => 'Visitors set aside',
     'insights_automated_pages' => 'Page views set aside',
-    'insights_automated_help' => 'A visitor who goes over the configured pages-per-day limit, or chains ten or more pages with less than five seconds between pages on average, looks like a robot posing as a browser. It is removed from the visitors and page views above and counted here. Its visit is noted in the technical log (“insights.automated_traffic”), without an IP address.',
+    'insights_automated_help' => 'A visitor who goes over the configured pages-per-day limit, or chains ten or more pages with less than five seconds between pages on average, looks like a robot posing as a browser. It is removed from the visitors and page views above and counted here. Its visit is noted in the technical log (“insights.automated_traffic”), without an IP address. Also counted here, the next day, are one- or two-page visitors who came through an internal link on a day when such entries were unusually numerous and spread across many pages: the sign of a robot that keeps changing address.',
     'insights_day' => 'Day',
     'insights_automated_pages_setting' => 'Pages per day before a visitor is judged automated',
     'insights_automated_pages_help' => 'Beyond this, the visitor is set aside from the totals and counted separately (10 to 5000). A burst of ten or more pages less than five seconds apart is also set aside.',

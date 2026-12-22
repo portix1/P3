@@ -19,6 +19,22 @@ final class DailyAudience
     /** Pages conservées, dans l'ordre, pour un visiteur signalé comme automatisé. */
     public const AUTOMATED_PATH = 20;
 
+    /**
+     * Robot réparti sur plusieurs adresses (2.2.2), jugé à la clôture du jour sur les entrées par lien
+     * interne. Voir docs/statistiques-robot-reparti.md. Toutes les conditions doivent être réunies.
+     */
+    public const DISTRIBUTED_ENTRIES = 40;
+    public const DISTRIBUTED_GROWTH = 3;
+    public const DISTRIBUTED_SHARE_GROWTH = 2;
+    public const DISTRIBUTED_PAGES = 20;
+    public const DISTRIBUTED_TOP_PAGE = 0.2;
+    /** Jours de référence : les derniers jours mesurés non signalés, dans la limite de 60 jours. */
+    public const DISTRIBUTED_HISTORY = 14;
+    public const DISTRIBUTED_HISTORY_MIN = 7;
+    public const DISTRIBUTED_HISTORY_DAYS = 60;
+    /** Seuls les visiteurs de ce nombre de pages au plus sont écartés. */
+    public const DISTRIBUTED_VISIT_PAGES = 2;
+
     public function __construct(private readonly Database $database)
     {
     }
@@ -77,6 +93,8 @@ final class DailyAudience
                     if ($this->countAutomated($pdo, $entryKey, $day, $now, $page, $retention)) {
                         return;
                     }
+                    $candidate = $referrer === 'internal' && $sourceCategory === TrafficSources::INTERNAL && $utmSource === null;
+                    $this->followVisit($pdo, $entryKey, $newVisitor, $candidate, $page, $article);
                 }
             }
 
@@ -170,6 +188,176 @@ final class DailyAudience
         return true;
     }
 
+    /**
+     * Garde les deux premières pages d'un visiteur entré par un lien interne, jusqu'à la clôture du
+     * jour, pour pouvoir les retirer si la journée est signalée. À la troisième page, elles sont effacées.
+     */
+    private function followVisit(PDO $pdo, string $entryKey, bool $newVisitor, bool $candidate, string $page, ?string $article): void
+    {
+        if ($newVisitor) {
+            if ($candidate) {
+                $this->savePath($pdo, $entryKey, [[$page, $article]]);
+            }
+            return;
+        }
+        $state = $pdo->prepare('SELECT views, path FROM analytics_v2_seen WHERE entry_key = ? AND flagged = 0 AND path IS NOT NULL');
+        $state->execute([$entryKey]);
+        $row = $state->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            return;
+        }
+        $path = json_decode((string) $row['path'], true);
+        if ((int) $row['views'] > self::DISTRIBUTED_VISIT_PAGES || !is_array($path)) {
+            $this->savePath($pdo, $entryKey, null);
+            return;
+        }
+        $path[] = [$page, $article];
+        $this->savePath($pdo, $entryKey, $path);
+    }
+
+    private function savePath(PDO $pdo, string $entryKey, ?array $path): void
+    {
+        $pdo->prepare('UPDATE analytics_v2_seen SET path = ? WHERE entry_key = ?')->execute([
+            $path === null ? null : json_encode($path, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            $entryKey,
+        ]);
+    }
+
+    /** Juge les journées terminées dont les visiteurs sont encore connus, avant de les effacer. */
+    private function closeDays(PDO $pdo, string $today): void
+    {
+        $days = $pdo->prepare('SELECT DISTINCT day FROM analytics_v2_seen WHERE day < ? ORDER BY day');
+        $days->execute([$today]);
+        foreach ($days->fetchAll(PDO::FETCH_COLUMN) as $day) {
+            $this->closeDay($pdo, (string) $day);
+        }
+    }
+
+    private function closeDay(PDO $pdo, string $day): void
+    {
+        $entries = $this->internalEntries($pdo, $day);
+        if ($entries < self::DISTRIBUTED_ENTRIES) {
+            return;
+        }
+        $done = $pdo->prepare("SELECT 1 FROM analytics_v2_counts WHERE day = ? AND kind = 'automated' AND dimension = 'distributed'");
+        $done->execute([$day]);
+        $query = $pdo->prepare('SELECT visitors FROM analytics_v2_daily WHERE day = ?');
+        $query->execute([$day]);
+        $visitors = (int) $query->fetchColumn();
+        if ($done->fetchColumn() !== false || $visitors <= 0) {
+            return;
+        }
+        $pages = $pdo->prepare(
+            "SELECT COUNT(*) AS pages, COALESCE(MAX(total), 0) AS top FROM analytics_v2_counts
+            WHERE day = ? AND kind = 'entry_source' AND substr(dimension, 1, 9) = 'internal|'"
+        );
+        $pages->execute([$day]);
+        $spread = $pages->fetch(PDO::FETCH_ASSOC);
+        if ((int) $spread['pages'] < self::DISTRIBUTED_PAGES || (int) $spread['top'] > self::DISTRIBUTED_TOP_PAGE * $entries) {
+            return;
+        }
+
+        $reference = $pdo->prepare(
+            "SELECT day, visitors FROM analytics_v2_daily AS d WHERE day < ? AND day >= ? AND visitors > 0
+            AND NOT EXISTS (SELECT 1 FROM analytics_v2_counts AS c
+                WHERE c.day = d.day AND c.kind = 'automated' AND c.dimension = 'distributed')
+            ORDER BY day DESC LIMIT " . self::DISTRIBUTED_HISTORY
+        );
+        $first = gmdate('Y-m-d', (int) strtotime($day . ' UTC') - self::DISTRIBUTED_HISTORY_DAYS * 86400);
+        $reference->execute([$day, $first]);
+        $counts = [];
+        $shares = [];
+        foreach ($reference->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $internal = $this->internalEntries($pdo, (string) $row['day']);
+            $counts[] = $internal;
+            $shares[] = $internal / (int) $row['visitors'];
+        }
+        if (count($counts) < self::DISTRIBUTED_HISTORY_MIN) {
+            return;
+        }
+        $usual = self::median($counts);
+        if ($entries < self::DISTRIBUTED_GROWTH * $usual
+            || $entries / $visitors < self::DISTRIBUTED_SHARE_GROWTH * self::median($shares)) {
+            return;
+        }
+        $removed = $this->removeVisits($pdo, $day);
+        if ($removed['visitors'] === 0) {
+            return;
+        }
+        $this->addCount($pdo, $day, 'automated', 'visitors', $removed['visitors']);
+        $this->addCount($pdo, $day, 'automated', 'pages', $removed['pages']);
+        $this->addCount($pdo, $day, 'automated', 'distributed', $removed['visitors']);
+        (new EventLogger($pdo))->application('info', 'insights.distributed_traffic',
+            'Statistiques : des visites réparties sur plusieurs adresses sont jugées automatisées et exclues des totaux.', [
+                'day' => $day, 'internal_entries' => $entries, 'usual_internal_entries' => $usual,
+                'share' => round($entries / $visitors, 2), 'entry_pages' => (int) $spread['pages'],
+                'visitors' => $removed['visitors'], 'pages' => $removed['pages'], 'category' => 'browser',
+            ]);
+    }
+
+    /** Retire de tous les compteurs du jour les visites courtes entrées par un lien interne. */
+    private function removeVisits(PDO $pdo, string $day): array
+    {
+        $query = $pdo->prepare('SELECT path FROM analytics_v2_seen WHERE day = ? AND flagged = 0 AND path IS NOT NULL');
+        $query->execute([$day]);
+        $visitors = 0;
+        $pages = 0;
+        $counts = [];
+        $articles = [];
+        $add = static function (string $kind, string $dimension, int $amount) use (&$counts): void {
+            $counts[$kind][$dimension] = ($counts[$kind][$dimension] ?? 0) + $amount;
+        };
+        foreach ($query->fetchAll(PDO::FETCH_COLUMN) as $json) {
+            $path = json_decode((string) $json, true);
+            if (!is_array($path) || !isset($path[0][0])) {
+                continue;
+            }
+            $visitors++;
+            $pages += count($path);
+            $add('entry', (string) $path[0][0], 1);
+            $add('entry_source', TrafficSources::INTERNAL . '|' . $path[0][0], 1);
+            $add('referrer', 'internal', 1);
+            $add('source', TrafficSources::INTERNAL, 1);
+            foreach ($path as [, $article]) {
+                if (is_string($article)) {
+                    $add('article', $article, 1);
+                    $articles[$article] = ($articles[$article] ?? 0) + 1;
+                }
+            }
+        }
+        $pdo->prepare('UPDATE analytics_v2_daily SET views = MAX(0, views - ?), visitors = MAX(0, visitors - ?) WHERE day = ?')
+            ->execute([$pages, $visitors, $day]);
+        $lower = $pdo->prepare('UPDATE analytics_v2_counts SET total = total - ? WHERE entry_key = ?');
+        foreach ($counts as $kind => $dimensions) {
+            foreach ($dimensions as $dimension => $amount) {
+                $lower->execute([$amount, $day . '|' . $kind . '|' . hash('sha256', (string) $dimension)]);
+            }
+        }
+        $pdo->prepare('DELETE FROM analytics_v2_counts WHERE day = ? AND total <= 0')->execute([$day]);
+        // Compteurs d'articles utilisés par la sélection pondérée de l'accueil.
+        $lowerArticle = $pdo->prepare('UPDATE analytics_pages SET views = views - ? WHERE entry_key = ?');
+        foreach ($articles as $article => $amount) {
+            $lowerArticle->execute([$amount, $day . '|' . hash('sha256', (string) $article)]);
+        }
+        $pdo->prepare('DELETE FROM analytics_pages WHERE day = ? AND views <= 0')->execute([$day]);
+        return ['visitors' => $visitors, 'pages' => $pages];
+    }
+
+    private function internalEntries(PDO $pdo, string $day): int
+    {
+        $query = $pdo->prepare("SELECT total FROM analytics_v2_counts WHERE entry_key = ?");
+        $query->execute([$day . '|source|' . hash('sha256', TrafficSources::INTERNAL)]);
+        return (int) $query->fetchColumn();
+    }
+
+    /** @param non-empty-list<int|float> $values */
+    private static function median(array $values): float
+    {
+        sort($values);
+        $middle = intdiv(count($values), 2);
+        return count($values) % 2 === 1 ? (float) $values[$middle] : ($values[$middle - 1] + $values[$middle]) / 2;
+    }
+
     private function addCount(PDO $pdo, string $day, string $kind, string $dimension, int $amount): void
     {
         $pdo->prepare(
@@ -250,7 +438,10 @@ final class DailyAudience
         $day = gmdate('Y-m-d', $now);
         $cutoff = gmdate('Y-m-d', $now - (max(1, $retention) - 1) * 86400);
         $pdo = $this->database->connection();
-        $pdo->prepare('DELETE FROM analytics_v2_seen WHERE day < ?')->execute([$day]);
+        $this->database->transaction(function (PDO $pdo) use ($day): void {
+            $this->closeDays($pdo, $day);
+            $pdo->prepare('DELETE FROM analytics_v2_seen WHERE day < ?')->execute([$day]);
+        });
         $pdo->prepare('UPDATE analytics_v2_daily SET secret = NULL WHERE day < ? AND secret IS NOT NULL')->execute([$day]);
         $pdo->prepare('DELETE FROM analytics_v2_daily WHERE day < ?')->execute([$cutoff]);
         $pdo->prepare('DELETE FROM analytics_v2_counts WHERE day < ?')->execute([$cutoff]);

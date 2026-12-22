@@ -9,6 +9,14 @@
 - **Articles déjà abîmés.** La correction ne restaure pas un titre déjà remplacé.
 - **Tests** : `tools/test_editor_callouts_browser.cjs` (ajouté à la CI).
 
+# Statistiques 2.2.2 — robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026)
+
+**État** : codée, non publiée ; à publier avec P3 1.5.6. Aucune migration.
+
+- Le 20 décembre, environ 150 faux visiteurs sur 368 sont entrés par un lien interne sur 145 pages, une ou deux pages par adresse : la règle par visiteur ne voyait rien.
+- À la clôture de chaque journée, une hausse anormale et dispersée des entrées par lien interne fait passer les visites d'une ou deux pages ainsi entrées dans « trafic automatisé probable », articles et accueil compris. Règle et limites : [docs/statistiques-robot-reparti.md](docs/statistiques-robot-reparti.md).
+- **Tests** : `var/modules/insights/tests/smoke_test_distributed_traffic.php`.
+
 # P3 1.5.5 — partages marqués et provenance Facebook (demande de Marc du 16 décembre 2026)
 
 **État au 16 décembre 2026** : **publiée** (PR #90, `381eefc`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour ; contrôle public : VERSION 1.5.5, Partage 1.0.3, Statistiques 2.2.1, bouton Facebook marqué, canonical sans paramètre. Essayée par Marc sur XAMPP avant fusion. À vérifier dans les jours qui viennent : « Campagnes et liens marqués » et « Réseau social : Facebook » se remplissent ; sinon, le cache ou l'hébergeur retire les paramètres. Constat de Marc sur Univers Guitare : sur 30 jours, « Campagnes et liens marqués » vide et « Réseau social » à un seul visiteur (WhatsApp), alors que des articles sont régulièrement partagés sur Facebook.

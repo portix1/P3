@@ -53,6 +53,16 @@ assistant d’IA même sans référent. Le tableau de bord croise aussi la
 provenance et la page d’entrée. Les listes de moteurs et d’assistants se
 trouvent dans `src/TrafficSources.php`.
 
+## Robot réparti sur plusieurs adresses (2.2.2)
+
+Un robot qui change d’adresse ne lit qu’une ou deux pages par adresse. À la clôture de chaque
+journée UTC, le module compare les entrées par lien interne aux 14 derniers jours mesurés non
+signalés. S’il y a au moins 40 entrées, au moins 3 fois plus que d’habitude, une part des visiteurs
+au moins doublée, au moins 20 pages touchées et aucune au-delà de 20 %, les visiteurs d’une ou deux
+pages entrés par un lien interne (sans utm) sont retirés des totaux et comptés dans « trafic
+automatisé probable ». Pour ces seuls visiteurs, une ou deux pages sont gardées avec l’empreinte du
+jour, puis effacées avec elle. Détail : `docs/statistiques-robot-reparti.md`.
+
 ## Robots et assistants d’IA (2.1)
 
 Le User-Agent est classé sans être conservé : navigateur, robot de moteur
