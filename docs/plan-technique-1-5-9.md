@@ -4,11 +4,13 @@ Cadrage fait avec Opus le 22 décembre 2026 ([document](https://claude.ai/artifa
 
 ## 1. P3 1.5.8 : récupérer un article (correctif seul)
 
+Fait et fusionné dans main le 22 décembre 2026 (PR #102, `b843a00`). Cette section est gardée pour mémoire.
+
 **Défaut.** `ContentSafetyRepository::restoreArticle()` donne `review_note` à `execute()` alors que l'`INSERT` n'a pas ce paramètre. PDO lève « column index out of range », la transaction est annulée et l'article reste dans la corbeille. Présent depuis `803848a` (13 novembre 2026). Reproduit le 22 décembre avec le vrai code sur une base neuve.
 
 **À faire**
 - Ajouter à l'`INSERT` `review_note` et `content_updated_at` (cette colonne est aujourd'hui perdue au retour).
-- `restoreNews()` : ajouter `is_pinned`, perdu lui aussi. Une ancienne entrée sans cette clé donne 0, jamais NULL.
+- `restoreNews()` : rétablir l’épingle, perdue elle aussi. Elle vit dans la table `news_pins` (et non dans une colonne de `news`), effacée à la suppression. Une ancienne entrée sans la clé `is_pinned` reste non épinglée.
 - Test dans `tools/smoke_test_content_safety.php` : article publié avec note de relecture, `content_updated_at` et média de partage ; suppression réelle, récupération, puis comparaison de **toutes** les colonnes de la ligne. Même test pour une actualité épinglée. Comparer aux colonnes de `PRAGMA table_info`, pour qu'une future colonne oubliée fasse échouer le test.
 - Entrée de corbeille ancienne, sans les clés récentes : récupérable.
 

@@ -1,3 +1,17 @@
+# P3 1.5.8 — récupérer un article depuis la corbeille
+
+**État au 22 décembre 2026** : en préparation, ni fusionnée ni publiée. Testée automatiquement sur une base neuve.
+
+- **Versions** : P3 1.5.8. Versions des modules inchangées. Aucune migration (schéma 19).
+
+## Corrections
+
+- **Défaut.** « Restaurer » un article supprimé échouait toujours, et l'article restait dans la corbeille (présent depuis le 13 novembre 2026). Avec l'effacement automatique, il pouvait ensuite être perdu.
+- **Correction.** L'article revient, avec sa note de relecture et la date de sa dernière mise à jour signalée. Les articles déjà dans la corbeille sont récupérables ; ceux que la corbeille a effacés ne le sont pas par ce correctif.
+- Une actualité épinglée récupérée depuis la corbeille reste épinglée.
+- **Limites inchangées** : la série, les articles liés et le sommaire d'un article supprimé ne reviennent pas encore.
+- **Tests** : `tools/smoke_test_content_safety.php` compare toutes les colonnes avant suppression et après récupération.
+
 # P3 1.5.7 — agrandir les images des articles
 
 **État au 22 décembre 2026** : **publiée** (release `v1.5.7`, `c43ddf3`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour. Contrôle public : VERSION 1.5.7, fichiers de l'agrandissement et de l'éditeur identiques au commit, sur « Le truss rod » en largeur téléphone une seule popup par clic (malgré l'ancien script du thème installé), original demandé à l'ouverture seulement, taille réelle au second clic ; 24 pages du plan du site sans erreur. Restent à constater : le toucher et le pincement sur un vrai téléphone, et la case par image dans l'éditeur en production.
