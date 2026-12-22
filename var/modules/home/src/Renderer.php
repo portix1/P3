@@ -67,6 +67,12 @@ final class Renderer
         }
         return [$html,$slots];
     }
+    /** Phone screens (same breakpoint as the home grid): thumbnails are left out when the site asks for it.
+     *  Lazy images that are not rendered are not downloaded by browsers, which keeps phone pages light. */
+    public static function phoneCss(bool $hideImages): string
+    {
+        return $hideImages ? '@media(max-width:640px){.p3-home .home-thumbnail{display:none}}' : '';
+    }
     private static function image(string $path,string $alt): string
     {
         return '<img src="'.self::e($path).'" alt="'.self::e($alt).'" loading="lazy" decoding="async">';

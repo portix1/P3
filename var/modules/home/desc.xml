@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <modules>
-<Name>Accueil</Name><Version>1.2.7</Version><Prefix>home</Prefix><Type>module</Type>
+<Name>Accueil</Name><Version>1.2.8</Version><Prefix>home</Prefix><Type>module</Type>
 <Priority>80</Priority><DefLang>fr</DefLang><Path>home</Path><Enabled>0</Enabled>
 <AdminAccess>admin</AdminAccess><SchemaFormat>desc-csv</SchemaFormat>
 <MinimumP3>0.8.4-rc4</MinimumP3>
@@ -16,6 +16,7 @@
  <Setting name="exploration" type="number" min="20" max="100" default="50" required="1" />
  <Setting name="refresh_minutes" type="number" min="5" max="1440" default="60" required="1" />
  <Setting name="tracking" type="toggle" default="0" />
+ <Setting name="hide_mobile_images" type="toggle" default="0" />
 </Panel>
 </SettingsPanels>
 </modules>

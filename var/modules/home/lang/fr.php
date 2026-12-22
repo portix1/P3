@@ -19,6 +19,7 @@ $_LANG += [
 'home_see_results'=>'Voir les résultats de l’accueil','home_compose'=>'Composer l’accueil','home_new'=>'Nouvelle zone','home_add'=>'Ajouter une zone','home_back'=>'Retour à la composition','home_preview'=>'Voir l’accueil','home_days'=>'Période des vues (7 à 90 jours)',
 'home_exploration'=>'Part de hasard uniforme (20 à 100 %)', 'home_refresh'=>'Renouvellement (5 à 1 440 minutes)',
 'home_tracking'=>'Mesurer les affichages visibles et les clics des articles',
+'home_hide_mobile_images'=>'Masquer les images de l’accueil sur téléphone',
 'home_settings_help'=>'Le tirage des produits affiliés reste uniforme. Sans statistiques actives, les articles sont tirés au hasard. La mesure complémentaire exige que la fonction Statistiques soit active et sa collecte activée. Les exclusions du personnel connecté, de DNT et des robots reconnus sont conservées.',
 'home_is_default'=>'Cette composition est bien l’accueil de votre site : les visiteurs la voient en arrivant.',
 'home_not_default_title'=>'Attention : cette composition n’est pas encore visible.',
