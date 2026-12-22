@@ -564,32 +564,27 @@
 .portix-callout-tools[hidden] { display:none !important; }
 .portix-callout-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; padding:12px; border:1px solid #a5b4c6; background:#f1f5fa; color:#172638; }
 .portix-callout-tools legend { font-weight:600; font-size:14px; }
-.portix-callout-tools button, .portix-callout-tools select { min-height:36px; padding:6px 10px; border:1px solid #a5b4c6; border-radius:4px; background:#fff; color:#172638; font:inherit; cursor:pointer; }
+.portix-callout-tools button, .portix-callout-tools select, .portix-callout-tools input { min-height:36px; padding:6px 10px; border:1px solid #a5b4c6; border-radius:4px; background:#fff; color:#172638; font:inherit; cursor:pointer; }
 .portix-editor .ql-toolbar.ql-snow .portix-callout-toggle { width:30px; min-width:30px; min-height:30px; padding:4px; font-size:13px; }
 .ql-editor :is(.portix-callout-advice,.portix-callout-warning,.portix-callout-equipment,.portix-callout-note) { border-left:4px solid #577e60; background:#f1f5f1; color:#252820; padding:8px 14px; }
 .ql-editor .portix-callout-warning { border-color:#ae7325; background:#fff4e3; }
 .ql-editor .portix-callout-equipment { border-color:#5a7b94; background:#eef2f6; }
 .ql-editor .portix-callout-note { border-color:#887095; background:#f2eff5; }
-.ql-editor :is(.portix-callout-advice,.portix-callout-warning,.portix-callout-equipment,.portix-callout-note):not(:is(.portix-callout-advice,.portix-callout-warning,.portix-callout-equipment,.portix-callout-note) + *)::before { display:block; font:700 12px/1.5 system-ui,sans-serif; margin-bottom:5px; }
+.ql-editor :is(.portix-callout-advice,.portix-callout-warning,.portix-callout-equipment,.portix-callout-note):not([data-portix-box-cont])::before { display:block; font:700 12px/1.5 system-ui,sans-serif; margin-bottom:5px; }
 .ql-editor .portix-callout-advice::before { content:'Conseil'; }
 .ql-editor .portix-callout-warning::before { content:'Avertissement'; }
 .ql-editor .portix-callout-equipment::before { content:'Information'; }
 .ql-editor .portix-callout-note::before { content:'Note'; }
 .ql-editor .portix-box-title-yes { font-weight:700; }
-@media (max-width:600px) { .portix-callout { padding:12px; } .portix-callout-tools button,.portix-callout-tools select { min-height:44px; } }
+@media (max-width:600px) { .portix-callout { padding:12px; } .portix-callout-tools button,.portix-callout-tools select,.portix-callout-tools input { min-height:44px; } }
 @media print { .portix-callout { break-inside:avoid; background:white; color:black; border-color:#555; } }
 
-.ql-editor .portix-callout-advice + .portix-callout-advice::before { content:none; }
-
-.ql-editor .portix-callout-warning + .portix-callout-warning::before { content:none; }
-
-.ql-editor .portix-callout-equipment + .portix-callout-equipment::before { content:none; }
-
-.ql-editor .portix-callout-note + .portix-callout-note::before { content:none; }
-
+.ql-editor [data-portix-box-label]::before { content:attr(data-portix-box-label); }
+.ql-editor [data-portix-box-cont][class*="portix-callout-"]::before { content:none; }
+.ql-editor [data-portix-box-cont][class*="portix-callout-"] { margin-top:0 !important; }
 .portix-editor .ql-toolbar.ql-snow .portix-callout-toggle svg { width:20px; height:20px; display:block; }
 
 .portix-editor .portix-callout-tools { min-width:0; max-width:100%; box-sizing:border-box; font:14px/1.4 system-ui,sans-serif; }
 .portix-editor .portix-callout-tools legend { font:600 14px/1.4 system-ui,sans-serif; }
 .portix-editor .portix-callout-tools label { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font:600 14px/1.4 system-ui,sans-serif; }
-.portix-editor .portix-callout-tools :is(button,select) { max-width:100%; font:400 14px/1.4 system-ui,sans-serif; white-space:normal; }
+.portix-editor .portix-callout-tools :is(button,select,input) { max-width:100%; font:400 14px/1.4 system-ui,sans-serif; white-space:normal; }

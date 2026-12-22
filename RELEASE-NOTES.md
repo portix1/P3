@@ -1,6 +1,17 @@
+# P3 1.5.6 (en préparation) — titres des encadrés conservés par l'éditeur (demande de Marc du 22 décembre 2026)
+
+**État au 22 décembre 2026** : corrigé et testé automatiquement ; reste l'essai de Marc sur XAMPP avant fusion.
+
+- **Défaut.** À l'ouverture puis à l'enregistrement d'un article, le titre personnalisé d'un encadré (« En bref »…) était remplacé par le titre standard du type, et deux encadrés voisins du même type étaient fusionnés.
+- **Correction.** L'éditeur garde sur chaque ligne le repère de son encadré et son titre. Ces repères ne sont pas enregistrés : le format HTML des articles ne change pas. Aucune migration.
+- **Saisie.** L'outil « Insérer ou modifier un encadré » a un champ « Titre (facultatif) » ; vide, le titre standard est utilisé. L'aperçu dans l'éditeur affiche le titre réel.
+- **Comportement modifié.** Appliquer un encadré à un paragraphe libre crée un encadré distinct, même à côté d'un encadré du même type ; pour allonger un encadré, sélectionner aussi une de ses lignes, ou appuyer sur Entrée à l'intérieur.
+- **Articles déjà abîmés.** La correction ne restaure pas un titre déjà remplacé.
+- **Tests** : `tools/test_editor_callouts_browser.cjs` (ajouté à la CI).
+
 # Statistiques 2.2.2 — robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026)
 
-**État** : codée, non publiée ; numéro du moteur à fixer à la publication. Aucune migration.
+**État** : codée, non publiée ; à publier avec P3 1.5.6. Aucune migration.
 
 - Le 20 décembre, environ 150 faux visiteurs sur 368 sont entrés par un lien interne sur 145 pages, une ou deux pages par adresse : la règle par visiteur ne voyait rien.
 - À la clôture de chaque journée, une hausse anormale et dispersée des entrées par lien interne fait passer les visites d'une ou deux pages ainsi entrées dans « trafic automatisé probable », articles et accueil compris. Règle et limites : [docs/statistiques-robot-reparti.md](docs/statistiques-robot-reparti.md).
