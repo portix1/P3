@@ -1,6 +1,6 @@
 # Statistiques — robot réparti sur plusieurs adresses
 
-Cadrage du 22 décembre 2026, demande de Marc (point 2 des demandes du 22/12). Règle codée dans Statistiques 2.2.2 ; le numéro du moteur sera fixé à la publication.
+Cadrage du 22 décembre 2026, demande de Marc (point 2 des demandes du 22/12). Règle codée dans Statistiques 2.2.2 ; livrée avec P3 1.5.6.
 
 ## Constat
 
