@@ -22,7 +22,7 @@
 {% if meta_has_json_ld == "1" %}<script type="application/ld+json">{{ meta_json_ld }}</script>{% endif %}
 <link rel="stylesheet" href="var/templates/six-cordes-ux-clair/style.min.css?v={{ asset_version }}" media="screen" />
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
-<script src="var/templates/six-cordes-ux-clair/assets/reading-mobile.js?v=0.1.3" defer></script>
+<script src="var/templates/six-cordes-ux-clair/assets/reading-mobile.js?v=0.1.4" defer></script>
 <script src="var/templates/six-cordes-ux-clair/assets/clair-ui.js?v=0.1.0" defer></script>
 </head>
 <body class="theme-six-cordes theme-six-cordes-clair{% if is_authenticated == "1" %} is-authenticated{% endif %}">

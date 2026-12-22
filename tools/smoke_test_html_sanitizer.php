@@ -119,6 +119,12 @@ if (class_exists('DOMDocument')) {
     }
 }
 
+$noZoom = PortixHtmlSanitizer::clean('<figure class="portix-image-figure" data-zoom="off"><img src="var/uploads/images/0123456789abcdef0123456789abcdef.png" alt="Plan" data-zoom="x"></figure>');
+if (class_exists('DOMDocument') && (!str_contains($noZoom, '<figure class="portix-image-figure" data-zoom="off">')
+    || substr_count($noZoom, 'data-zoom') !== 1 || PortixHtmlSanitizer::clean($noZoom) !== $noZoom)) {
+    throw new RuntimeException('Refus d’agrandir une image non conservé : ' . $noZoom);
+}
+
 $editorScript = (string) file_get_contents(dirname(__DIR__) . '/var/editor/portix-editor.js');
 $editorStyles = (string) file_get_contents(dirname(__DIR__) . '/var/editor/portix-editor.css');
 foreach (array(

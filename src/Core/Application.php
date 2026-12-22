@@ -293,6 +293,12 @@ final class Application
         $html = $template->render();
         if (!$isAdministrationRequest) {
             $html = \Portix\Seo\PageMetadata::withSocialTags($html, (string) @file_get_contents($templateFile), $socialTags);
+            $html = \Portix\View\ImageZoom::inject(
+                $html,
+                (bool) ($CONFIG['image_zoom'] ?? true),
+                $translator,
+                (string) $template->get('portix_version', '')
+            );
         }
         if ($isAdministrationRequest) {
             $html = \Portix\Navigation\AdminNavigation::withPageHeading($html, (string) $template->get('ux_page_heading', ''));

@@ -83,7 +83,8 @@ async function run(engine, origin) {
         await page.screenshot({path:'/tmp/p3-rc15-image.png',fullPage:true});
         await page.locator('[data-image-properties]').click();
         const properties=page.locator('dialog[open]');
-        assert.equal(await properties.locator('input[type="checkbox"]').count(),1,'explicit decorative image option in properties');
+        assert.equal(await properties.locator('input[type="checkbox"]').count(),2,'decorative and enlargement options in properties');
+        assert.equal(await properties.getByRole('checkbox',{name:/ouvrir en grand/}).isChecked(),true,'enlargement allowed by default');
         const caption=properties.locator('input[maxlength="500"]'); await caption.fill('Légende test'); await caption.dispatchEvent('input');
         const number=properties.locator('input[type="number"]'); await number.fill('40'); await number.press('Tab');
         await properties.getByRole('button',{name:'Fermer',exact:true}).click();
@@ -103,7 +104,7 @@ async function run(engine, origin) {
         await page.locator('dialog[open]').getByRole('button',{name:'Fermer',exact:true}).click();
         assert.match(await page.locator('.portix-editor-source').inputValue(),new RegExp('data-width="'+width+'"'));
         await page.locator('[data-image-properties]').click();
-        const decorativeCheck=page.locator('dialog[open] input[type="checkbox"]');
+        const decorativeCheck=page.locator('dialog[open]').getByRole('checkbox',{name:/décorative/});
         await decorativeCheck.check();
         assert.equal(await page.locator('dialog[open] input[maxlength="250"]').isDisabled(),true,
             'decorative image disables alt input');
@@ -130,6 +131,24 @@ async function run(engine, origin) {
         assert.match(await page.locator('link[data-portix-editor-style="portix"]').getAttribute('href'),/\?v=image-fix-2-tables-0\.1\.0$/,'update changes CSS URL in a warm cache');
         assert.equal(await page.locator('.ql-editor img').count(),1); assert.equal(await page.locator('.ql-editor img').getAttribute('data-width'),width);
         assert.equal(await page.locator('.ql-editor .portix-image-caption').textContent(),'Légende test');
+        // Refus d'ouvrir en grand : conservé à travers plusieurs ouvertures et enregistrements, puis retiré.
+        const zoomBox=()=>page.locator('dialog[open]').getByRole('checkbox',{name:/ouvrir en grand/});
+        const openProperties=async()=>{await page.locator('.ql-editor img').click();await page.locator('[data-image-properties]').click();};
+        const closeProperties=()=>page.locator('dialog[open]').getByRole('button',{name:'Fermer',exact:true}).click();
+        const reopen=async()=>{saved=await page.locator('.portix-editor-source').inputValue();await page.reload({waitUntil:'domcontentloaded'});await page.locator('.is-enhanced').waitFor();
+            await page.waitForFunction(()=>document.querySelector('link[data-portix-editor-style="portix"]').sheet);};
+        assert.doesNotMatch(await page.locator('.portix-editor-source').inputValue(),/data-zoom/,'no mark while allowed');
+        await openProperties(); await zoomBox().uncheck(); await closeProperties();
+        for (let pass=1;pass<=3;pass++) {
+            assert.match(await page.locator('.portix-editor-source').inputValue(),/<figure[^>]* data-zoom="off"/,'refusal serialized, pass '+pass);
+            await reopen();
+            await openProperties(); assert.equal(await zoomBox().isChecked(),false,'refusal restored, pass '+pass);
+            const altField=page.locator('dialog[open] input[maxlength="500"]'); await altField.fill('Légende test'); await altField.dispatchEvent('input');
+            await closeProperties();
+        }
+        await openProperties(); await zoomBox().check(); await closeProperties();
+        assert.doesNotMatch(await page.locator('.portix-editor-source').inputValue(),/data-zoom/,'mark removed once allowed again');
+        await reopen();
         await page.locator('.ql-editor td').first().click();
         await page.locator('.portix-table-tools').waitFor({state:'visible'});
         const rowBefore=await page.locator('.ql-editor tr').count();

@@ -2225,6 +2225,7 @@
             var caption = figure.querySelector('figcaption');
             image.setAttribute('data-caption', caption ? caption.textContent.trim() : '');
             if (figure.getAttribute('data-decorative') === '1') { image.setAttribute('data-decorative', '1'); image.setAttribute('alt', ''); }
+            if (figure.getAttribute('data-zoom') === 'off') { image.setAttribute('data-zoom', 'off'); }
             image.setAttribute('data-wrap', figure.classList.contains('portix-image-wrap-none') ? 'none' : 'square');
             if (figure.hasAttribute('data-width')) { image.setAttribute('data-width', figure.getAttribute('data-width')); }
             imageSizes.forEach(function (size) {
@@ -2439,6 +2440,8 @@
         var decorativeLabel = document.createElement('label');
         var decorativeInput = document.createElement('input');
         var accessibilityHint = document.createElement('small');
+        var zoomLabel = document.createElement('label');
+        var zoomInput = document.createElement('input');
         var widthLabel = document.createElement('label');
         var widthInput = document.createElement('input');
         widthInput.type = 'number'; widthInput.min = '10'; widthInput.max = '100';
@@ -2476,6 +2479,9 @@
         decorativeLabel.append(decorativeInput, document.createTextNode(' Image décorative (sans description vocale)'));
         decorativeLabel.title = 'À cocher uniquement si l’image n’apporte aucune information utile au contenu.';
         accessibilityHint.textContent = 'Pour une image informative, décrivez ce qu’elle montre. La légende reste indépendante du texte alternatif.';
+        zoomInput.type = 'checkbox';
+        zoomLabel.append(zoomInput, document.createTextNode(' Permettre d’ouvrir en grand (popup)'));
+        zoomLabel.title = 'Décochez pour que cette image ne s’ouvre pas en grand. Sans effet si l’agrandissement est désactivé pour tout le site.';
         captionLabel.append(document.createTextNode(message('editor-image-caption', 'Légende')));
         captionInput.type = 'text';
         captionInput.maxLength = 500;
@@ -2518,7 +2524,7 @@
         properties.setAttribute('data-image-properties', 'true');
         properties.textContent = 'Propriétés';
         var propertyDialog = makeEditorDialog('Propriétés de l’image');
-        propertyDialog.body.append(captionLabel, altLabel, decorativeLabel, accessibilityHint, widthLabel, sizeLabel);
+        propertyDialog.body.append(captionLabel, altLabel, decorativeLabel, accessibilityHint, zoomLabel, widthLabel, sizeLabel);
         var closeProperties = makeRichButton('Fermer', 'button');
         propertyDialog.actions.appendChild(closeProperties);
         closeProperties.addEventListener('click', propertyDialog.close);
@@ -2567,6 +2573,7 @@
             altInput.value = image.getAttribute('alt') || '';
             decorativeInput.checked = image.getAttribute('data-decorative') === '1';
             altInput.disabled = decorativeInput.checked;
+            zoomInput.checked = image.getAttribute('data-zoom') !== 'off';
             captionInput.value = image.getAttribute('data-caption') || '';
             widthInput.value = image.getAttribute('data-width') || imageFormat(image, 'portix-image-size-', imageSizes) || '100';
             var blot = imageBlot(image);
@@ -2681,6 +2688,9 @@
             accessibilityHint.textContent = decorativeInput.checked
                 ? 'Cette image sera ignorée par le lecteur d’écran. Ne cochez pas cette option si elle explique une opération.'
                 : 'Pour une image informative, renseignez le texte alternatif. Une légende peut compléter cette description.';
+        });
+        zoomInput.addEventListener('change', function () {
+            applyFormat('image-zoom', zoomInput.checked ? '' : 'off', false);
         });
         captionInput.addEventListener('input', function () {
             applyFormat('image-caption', captionInput.value, false);
@@ -3035,7 +3045,8 @@
             'image-align': imageFormat(image, 'portix-image-align-', imageAlignments),
             'image-caption': image.getAttribute('data-caption') || '',
             'image-wrap': image.getAttribute('data-wrap') || 'square',
-            'image-width': image.getAttribute('data-width') || ''
+            'image-width': image.getAttribute('data-width') || '',
+            'image-zoom': image.getAttribute('data-zoom') === 'off' ? 'off' : ''
         };
     }
 
@@ -3048,6 +3059,8 @@
         image.setAttribute('alt', decorative ? '' : String(data.alt || '').slice(0, 250));
         if (decorative) { image.setAttribute('data-decorative', '1'); }
         else { image.removeAttribute('data-decorative'); }
+        if (data['image-zoom'] === 'off') { image.setAttribute('data-zoom', 'off'); }
+        else { image.removeAttribute('data-zoom'); }
         image.setAttribute('data-caption', String(data['image-caption'] || '').slice(0, 500));
         image.setAttribute('data-wrap', data['image-wrap'] === 'none' ? 'none' : 'square');
         image.className = '';
@@ -3095,6 +3108,7 @@
         clone.className = 'portix-content-image';
         var figure = document.createElement('figure'); figure.className = 'portix-image-figure';
         if (data['image-decorative'] === '1') { figure.setAttribute('data-decorative', '1'); }
+        if (data['image-zoom'] === 'off') { figure.setAttribute('data-zoom', 'off'); }
         if (data['image-size']) { figure.classList.add('portix-image-size-' + data['image-size']); }
         if (data['image-align']) { figure.classList.add('portix-image-align-' + data['image-align']); }
         if (data['image-width']) { figure.setAttribute('data-width', data['image-width']); }
@@ -3120,7 +3134,7 @@
             static value(node) { var img = node.querySelector('img'); return { src: img ? img.getAttribute('src') : '' }; }
             static formats(node) { var img = node.querySelector('img'); var data = img ? imageData(img) : {}; delete data.src; return data; }
             format(name, value) {
-                if (['alt', 'image-decorative', 'image-size', 'image-align', 'image-caption', 'image-wrap', 'image-width'].indexOf(name) !== -1) {
+                if (['alt', 'image-decorative', 'image-size', 'image-align', 'image-caption', 'image-wrap', 'image-width', 'image-zoom'].indexOf(name) !== -1) {
                     var data = imageData(this.domNode.querySelector('img')); data[name] = value || '';
                     paintImageObject(this.domNode, data); return;
                 }
@@ -3136,6 +3150,7 @@
         // 1.4.3 (recette du 11 décembre 2026) : format déclaré dans « formats » mais jamais enregistré ;
         // Quill l'ignorait, et cocher « Image décorative » après coup ne s'appliquait pas.
         Quill.register(new Parchment.Attributor('image-decorative', 'data-decorative', { scope: Parchment.Scope.INLINE, whitelist: ['1'] }), true);
+        Quill.register(new Parchment.Attributor('image-zoom', 'data-zoom', { scope: Parchment.Scope.INLINE, whitelist: ['off'] }), true);
         class Divider extends BlockEmbed { static value() { return true; } html() { return '<hr>'; } }
         Divider.blotName = 'portix-divider'; Divider.tagName = 'HR';
         Quill.register(Divider, true);
@@ -3385,7 +3400,7 @@
                     'header', 'bold', 'italic', 'underline', 'strike', 'blockquote',
                     'list', 'link', 'link-target', 'image', 'align', 'color', 'size', 'portix-break',
                     'image-size', 'image-align', 'alt', 'image-decorative', 'image-caption', 'formula', 'portix-video', 'table',
-                    'portix-image', 'image-wrap', 'image-width', 'portix-divider', 'background', 'font', 'code', 'code-block',
+                    'portix-image', 'image-wrap', 'image-width', 'image-zoom', 'portix-divider', 'background', 'font', 'code', 'code-block',
                     'callout', 'callout-box', 'callout-label', 'callout-title', 'script', 'indent', 'direction', 'table-header', 'table-width', 'cell-vertical', 'cell-width', 'cell-colspan', 'cell-rowspan', 'table-caption', 'table-section'
                 ],
                 modules: {

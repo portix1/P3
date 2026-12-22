@@ -27,6 +27,7 @@ final class SiteConfiguration
         'seo_indexnow_key' => '',
         'mail_sender_name' => '',
         'mail_sender_email' => '',
+        'image_zoom' => true,
         'debug' => false,
     ];
 
