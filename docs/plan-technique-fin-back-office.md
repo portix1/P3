@@ -1,6 +1,8 @@
-# P3 1.5.10 à 1.5.12 : fin du back-office
+# P3 1.5.9 : fin du back-office
 
-Cadrage fait avec Opus le 22 décembre 2026 ([document](https://claude.ai/artifact/C8mFMSfYoeLUBaUtGxkL6x)). Marc a choisi **A pour les sept questions**. Ce plan sert de consigne pour le code (Sonnet). Il suppose le [lot 5](plan-technique-1-5-9.md) (1.5.9) fusionné. Trois versions, trois branches, publiées une à une : `feature/1.5.10-themes-fonctions`, `feature/1.5.11-ecrire-programmer`, `feature/1.5.12-emails-accueil`.
+Cadrage fait avec Opus le 22 décembre 2026 ([document](https://claude.ai/artifact/C8mFMSfYoeLUBaUtGxkL6x)). Marc a choisi **A pour les sept questions**. Ce plan sert de consigne pour le code (Sonnet).
+
+**Une seule version (décision de Marc du 22 décembre 2026, après le cadrage)** : « je préfère valider quand tout sera terminé plutôt qu'en X fois. On reste dans la série 1.5.X ». Le [lot 5](plan-technique-1-5-9.md) et les trois parties ci-dessous sortent ensemble dans **P3 1.5.9**, avec un seul essai de Marc, une seule fusion et une seule publication. Les parties se codent dans l'ordre (lot 5, puis 1, 2, 3) sur la branche du lot 5, `feature/1.5.9-lot5`, chacune avec ses tests verts avant la suivante.
 
 ## 0. Ce qui est décidé
 
@@ -11,10 +13,10 @@ Cadrage fait avec Opus le 22 décembre 2026 ([document](https://claude.ai/artifa
 | 3A | « Demander la publication » pour les actualités comme pour les articles |
 | 4A | Tous les administrateurs sont prévenus par e-mail ; chacun peut le couper dans « Mon compte » |
 | 5A | Envoi par l'hébergeur (`mail()`), pas de SMTP |
-| 6A | Le lot 7 est clos avec ces trois versions, sans autre assistant |
-| 7A | Trois versions : 1.5.10, 1.5.11, 1.5.12 |
+| 6A | Le lot 7 est clos avec cette version, sans autre assistant |
+| 7 | Tout dans une seule 1.5.9 (remplace le « A, trois versions » choisi d'abord) |
 
-## 1. P3 1.5.10 : thèmes en galerie, fonctions décrites
+## 1. Thèmes en galerie, fonctions décrites
 
 ### 1.1 Galerie (`Admin-config-themes.html`)
 
@@ -39,9 +41,7 @@ Cadrage fait avec Opus le 22 décembre 2026 ([document](https://claude.ai/artifa
 - Nom affiché : clé facultative `function_name_<prefix>`, pour écrire « Téléchargements » au lieu de « Download Manager » sans toucher à la base.
 - Relire chaque phrase « désactiver » contre le code (routes, tâches, encarts qui suivent le module) avant de l'écrire.
 
-Versions : moteur 1.5.10.
-
-## 2. P3 1.5.11 : écrire et programmer
+## 2. Écrire et programmer
 
 ### 2.1 Écran d'article
 
@@ -73,11 +73,11 @@ Versions : moteur 1.5.10.
 - Sans droit de publier : « Demander la publication ». Enregistrer une actualité en relecture annule la demande, comme pour un article. L'administrateur accepte, programme ou renvoie avec une note obligatoire (2 000 caractères au plus) ; contrôle de version comme `ArticleReviewPolicy`.
 - « À faire » compte les actualités en relecture ; le rédacteur voit celles qui lui sont renvoyées.
 
-Tests : migration depuis une base 1.5.10 puis écriture réelle ; droits (visiteur, rédacteur relu, autonome, administrateur) ; parution à l'heure, une seule fois ; flux, plan du site et recherche avant et après ; corbeille.
+Tests : migration depuis une base 1.5.8 puis écriture réelle ; droits (visiteur, rédacteur relu, autonome, administrateur) ; parution à l'heure, une seule fois ; flux, plan du site et recherche avant et après ; corbeille.
 
-Versions : moteur 1.5.11, Articles, Actualités, Protection des contenus.
+Versions de modules : Articles, Actualités, Protection des contenus.
 
-## 3. P3 1.5.12 : e-mails et accueil
+## 3. E-mails et accueil
 
 ### 3.1 Trois e-mails
 
@@ -103,17 +103,16 @@ Versions : moteur 1.5.11, Articles, Actualités, Protection des contenus.
 - Rédacteur : « En relecture » et « Programmés », en plus des brouillons et des renvois.
 - Administrateur : visites des 7 derniers jours, évolution par rapport aux 7 précédents, article le plus lu. Seulement si les statistiques sont actives et mesurent ; sinon rien, pas de zéro trompeur. Vérifier le format de `analytics_pages.route` avant de le rapprocher des articles.
 
-Versions : moteur 1.5.12.
+## 4. Pour la version (une fois, à la fin)
 
-## 4. Pour chaque version
-
-- Numéro de schéma : le suivant libre ; relever les tests qui le comptent.
+- Moteur 1.5.9 et notes de version uniques pour tout l'ensemble, lot 5 compris.
+- Numéros de schéma : les suivants libres ; relever les tests qui les comptent. Tester la migration depuis la 1.5.7, dernière version publiée.
 - `UX-BACK-OFFICE.md`, guides administrateur et rédacteur ; si les guides intégrés changent, `default-content.json`, `build_default_content_history.py` (après `git fetch --tags`) et une étape `DefaultContentRefresher`.
 - Textes français et anglais, vocabulaire « fonction » et « votre site ».
 - `validate_release.php`, `smoke_test_admin_navigation.php`, `smoke_test_home_http.php`, `smoke_test_install_routes.php`, test navigateur, `recette_back_office.php`.
 - Le PC XAMPP de Marc est en panne : essais dans l'environnement de Claude, captures (ordinateur et téléphone) envoyées à Marc avant toute demande de fusion. Fusion et publication sur son accord.
 
-Après la 1.5.12 : « test du canapé » (une personne débutante, cinq tâches, sans aide).
+Après la 1.5.9 : « test du canapé » (une personne débutante, cinq tâches, sans aide).
 
 ## 5. Hors du back-office
 
