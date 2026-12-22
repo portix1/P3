@@ -48,6 +48,15 @@ final class ArticleAdminController
 
     private bool $trashVisible = true;
 
+    private ?\Portix\Mail\EditorialNotifier $notifier = null;
+
+    /** 1.5.9 : e-mails de relecture, envoyés après la transaction. */
+    public function usingNotifier(\Portix\Mail\EditorialNotifier $notifier): self
+    {
+        $this->notifier = $notifier;
+        return $this;
+    }
+
     /** 1.5.9 : module « Protection des contenus » actif (corbeille, « Annuler », versions précédentes). */
     public function usingTrash(bool $visible): self
     {
@@ -433,9 +442,10 @@ final class ArticleAdminController
                         throw new RuntimeException($section->message($sectionError->getMessage()));
                     }
                 }
-                $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds,$publishAt): void {
+                $savedId = $id;
+                $this->articles->transaction(function () use (&$savedId,$id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds,$publishAt): void {
                 if ($id === null) {
-                    $id = $this->articles->createArticle(
+                    $id = $savedId = $this->articles->createArticle(
                         $categoryId,
                         $title,
                         $slug,
@@ -488,6 +498,14 @@ final class ArticleAdminController
                     }
                 }
                 });
+                $author = (string) ($existing['created_by'] ?? $user->pseudo());
+                if ($requestReview && ($existing['status'] ?? '') !== 'pending') {
+                    $this->notifier?->reviewRequested('article', (int) $savedId, $title, $user->pseudo());
+                } elseif ($publishAt !== null && $publishAt !== ($existing['publish_at'] ?? null)) {
+                    $this->notifier?->published('article', $title, 'Admin-articles.html', $author, $user->pseudo(), $publishAt);
+                } elseif ($status === 'published' && ($existing['status'] ?? '') !== 'published') {
+                    $this->notifier?->published('article', $title, $slug . '.html', $author, $user->pseudo());
+                }
                 // Saving the article replaces its private recovery copy.
                 $this->articles->autosaves()->delete($user->pseudo(), $id ?? 0);
                 \Portix\Support\Flash::set($publishAt !== null
@@ -780,7 +798,8 @@ final class ArticleAdminController
         $id = $this->numericId($arguments[3] ?? null);
 
         try {
-            $this->articles->transaction(function () use ($id, $user, $status): void {
+            $notice = null;
+            $this->articles->transaction(function () use ($id, $user, $status, &$notice): void {
                 // Read, compare, check permissions and write in the same transaction.
                 $existing = $this->articles->find($id);
                 if ($existing === null) {
@@ -799,6 +818,8 @@ final class ArticleAdminController
                 }
                 $this->articles->updateArticleStatus($id, $status, gmdate('Y-m-d H:i:s'));
                 $this->articles->saveReviewNote($id, $note);
+                $notice = ['was' => (string) $existing['status'], 'title' => (string) $existing['title'],
+                    'slug' => (string) $existing['slug'], 'author' => (string) $existing['created_by'], 'note' => (string) $note];
             });
         } catch (RuntimeException $error) {
             $locked = $error instanceof \PDOException && in_array(
@@ -810,6 +831,13 @@ final class ArticleAdminController
             http_response_code(409);
             $template->setSlot('main', './var/modules/articles/templates/review-conflict.tpl');
             return;
+        }
+        if ($notice !== null && $status === 'pending' && $notice['was'] !== 'pending') {
+            $this->notifier?->reviewRequested('article', $id, $notice['title'], $user->pseudo());
+        } elseif ($notice !== null && $status === 'published' && $notice['was'] !== 'published') {
+            $this->notifier?->published('article', $notice['title'], $notice['slug'] . '.html', $notice['author'], $user->pseudo());
+        } elseif ($notice !== null && $status === 'draft' && $notice['was'] === 'pending' && $notice['note'] !== '') {
+            $this->notifier?->returned('article', $id, $notice['title'], $notice['author'], $user->pseudo(), $notice['note']);
         }
         \Portix\Support\Flash::set($this->translator->text(match ($status) {
             'published' => 'articles_flash_published',

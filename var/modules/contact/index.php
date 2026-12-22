@@ -86,6 +86,9 @@ if (isset($_POST['contact_action'])) {
         $conversationId = $repositories->contact()->createConversation($name, $email, $subject, $body);
         $notificationEmail = (string) ($settings['notification_email'] ?? '');
         $notificationSent = false;
+        if (filter_var($notificationEmail, FILTER_VALIDATE_EMAIL) && $systemSenderEmail === '') {
+            (new \Portix\Mail\MailStatus())->recordMissingSender();
+        }
         if (filter_var($notificationEmail, FILTER_VALIDATE_EMAIL)
             && filter_var($systemSenderEmail, FILTER_VALIDATE_EMAIL)) {
             $siteUrl = rtrim((string) ($CONFIG['site_url'] ?? ''), '/');

@@ -40,6 +40,20 @@ final class NewsRepository
         return (int) $statement->fetchColumn();
     }
 
+    /** @return list<array<string,mixed>> actualités de cette personne en relecture ou programmées */
+    public function ownWaiting(string $pseudo, bool $scheduled, int $limit = 5): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT id, title, publish_at FROM news WHERE status = 'draft' AND created_by = :pseudo AND "
+            . ($scheduled ? 'publish_at IS NOT NULL' : 'review_requested_at IS NOT NULL')
+            . ' ORDER BY publish_at, updated_at DESC, id DESC LIMIT :limit'
+        );
+        $statement->bindValue(':pseudo', $pseudo);
+        $statement->bindValue(':limit', max(1, $limit), \PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     /**
      * Programmation et relecture. Écrites à chaque enregistrement : ce qui n'est pas redemandé est retiré.
      */

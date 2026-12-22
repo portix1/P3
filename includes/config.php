@@ -94,6 +94,35 @@ if (isset($_POST['ux_section']) || array_intersect_key($_POST, array_flip($scope
         $configurationMessage = $translator->exception($error);
     }
 }
+// 1.5.9 : essai immédiat, vers l'adresse du compte connecté seulement, avec les réglages déjà validés.
+if ($configSection === 'mail' && ($_POST['mail_test'] ?? '') === '1') {
+    try {
+        PortixSecurity::requirePostWithCsrf();
+        if (filter_var($user->email(), FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException('mail_test_no_address');
+        }
+        $senderEmail = trim((string) ($CONFIG['mail_sender_email'] ?? ''));
+        if ($senderEmail === '') {
+            throw new RuntimeException('mail_test_no_sender');
+        }
+        if (PortixSecurity::consumeMailTestRateLimit($user->pseudo()) > 0) {
+            throw new RuntimeException('mail_test_wait');
+        }
+        $siteTitle = trim((string) ($CONFIG['title'] ?? '')) ?: 'P3';
+        if (!(new \Portix\Mail\NativeMailTransport())->send(
+            $user->email(),
+            $siteTitle . ' — ' . $translator->text('mail_test_subject'),
+            $translator->text('mail_test_body'),
+            trim((string) ($CONFIG['mail_sender_name'] ?? '')) ?: $siteTitle,
+            $senderEmail
+        )) {
+            throw new RuntimeException('mail_test_failed');
+        }
+        $configurationMessage = sprintf($translator->text('mail_test_sent'), $user->email());
+    } catch (RuntimeException $error) {
+        $configurationMessage = $translator->exception($error);
+    }
+}
 $pendingDraft = $pendingSettings->draftFor($user->pseudo(), $configSection);
 // Le bandeau reflète l'enregistrement qui vient d'avoir lieu.
 $pendingNow = $pendingSettings->count($user->pseudo());

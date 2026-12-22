@@ -44,8 +44,11 @@ try{
 
  $news=new NewsRepository($pdo);
  $newsId=$news->create('Épinglée','epinglee','marc','Intro','<p>Corps</p>','published','2026-11-01 08:00:00','2026-11-01 08:00:00');
- $news->setPinned($newsId,true); $beforeNews=$news->find($newsId);
- foreach($columns('news') as $column) $check(($beforeNews[$column]??null)!==null,'colonne news non remplie par le test : '.$column);
+ $news->setPinned($newsId,true);
+ $pdo->exec("UPDATE news SET review_note='Note', publish_at='2030-01-01 00:00:00' WHERE id=".$newsId);
+ $beforeNews=$news->find($newsId);
+ // review_requested_at est remis à zéro à la récupération (vérifié dans smoke_test_confirmation).
+ foreach(array_diff($columns('news'),['review_requested_at']) as $column) $check(($beforeNews[$column]??null)!==null,'colonne news non remplie par le test : '.$column);
  $trashAndRestore('news',$newsId,$beforeNews,fn()=>$news->delete($newsId));
  $check($news->find($newsId)===$beforeNews,'actualité épinglée récupérée différente de l’originale');
 

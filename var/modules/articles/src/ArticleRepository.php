@@ -63,6 +63,37 @@ final class ArticleRepository
         return (int) $statement->fetchColumn();
     }
 
+    /** @return list<array{id:int,title:string}> articles de cette personne envoyés en relecture */
+    public function inReviewBy(string $pseudo, int $limit = 5): array
+    {
+        return $this->ownList($pseudo, "status = 'pending'", $limit);
+    }
+
+    /** @return list<array{id:int,title:string,publish_at:string}> */
+    public function scheduledBy(string $pseudo, int $limit = 5): array
+    {
+        return $this->ownList($pseudo, "status = 'draft' AND publish_at IS NOT NULL", $limit);
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function ownList(string $pseudo, string $condition, int $limit): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT id, title, publish_at FROM articles WHERE ' . $condition . ' AND created_by = :pseudo '
+            . 'ORDER BY publish_at, updated_at DESC, id DESC LIMIT :limit'
+        );
+        $statement->bindValue(':pseudo', $pseudo);
+        $statement->bindValue(':limit', max(1, $limit), \PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<string,string> adresse (sans .html) => titre des articles publiés */
+    public function publishedTitlesBySlug(): array
+    {
+        return $this->pdo->query("SELECT slug, title FROM articles WHERE status = 'published'")->fetchAll(\PDO::FETCH_KEY_PAIR);
+    }
+
     public function countPublished(): int
     {
         return (int) $this->pdo->query("SELECT COUNT(*) FROM articles WHERE status = 'published'")->fetchColumn();

@@ -197,6 +197,9 @@ final class InvitationAdminController
         $senderName = trim((string) ($this->config['mail_sender_name'] ?? '')) ?: $siteTitle;
         $senderEmail = trim((string) ($this->config['mail_sender_email'] ?? ''));
         $mail = 'not_configured';
+        if ($senderEmail === '') {
+            (new \Portix\Mail\MailStatus())->recordMissingSender();
+        }
         if ($senderEmail !== '') {
             $inviter = trim($actor->firstName() . ' ' . $actor->lastName()) ?: $actor->pseudo();
             $body = sprintf($this->translator->text('invite_mail_intro'), $inviter, $siteTitle,

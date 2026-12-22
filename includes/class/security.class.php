@@ -339,6 +339,12 @@ final class PortixSecurity
         self::rateLimiter()->release([self::rateKey('login-ip', self::clientIp())]);
     }
 
+    /** 1.5.9 : un e-mail d'essai par minute et par compte. */
+    public static function consumeMailTestRateLimit($pseudo)
+    {
+        return self::rateLimiter()->consumeMany([self::rateKey('mail-test', strtolower((string) $pseudo))], 60, 1);
+    }
+
     public static function consumeContactRateLimit()
     {
         return self::rateLimiter()->consumeMany([

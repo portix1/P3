@@ -132,6 +132,26 @@ final class InsightRepository
         return $statement->fetchAll();
     }
 
+    /**
+     * 1.5.9 : visites des 7 derniers jours et des 7 précédents, pour l'accueil de l'administration.
+     * Null quand rien n'est mesuré : pas de zéro trompeur.
+     *
+     * @return array{visits:int,previous:int}|null
+     */
+    public function weekVisits(?int $now = null): ?array
+    {
+        $now ??= time();
+        $statement = $this->pdo->prepare(
+            'SELECT COALESCE(SUM(CASE WHEN day >= :week THEN visits_estimated ELSE 0 END), 0) AS visits, '
+            . 'COALESCE(SUM(CASE WHEN day < :split THEN visits_estimated ELSE 0 END), 0) AS previous '
+            . 'FROM analytics_daily WHERE day >= :start AND day <= :today'
+        );
+        $week = gmdate('Y-m-d', $now - 6 * 86400);
+        $statement->execute(['week' => $week, 'split' => $week, 'start' => gmdate('Y-m-d', $now - 13 * 86400), 'today' => gmdate('Y-m-d', $now)]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        return (int) ($row['visits'] ?? 0) > 0 ? ['visits' => (int) $row['visits'], 'previous' => (int) $row['previous']] : null;
+    }
+
     /** @return list<array<string, mixed>> */
     public function topPages(int $days, int $limit = 10): array
     {

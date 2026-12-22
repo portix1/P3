@@ -557,6 +557,67 @@ if ($confirmationDenied !== '') {
                     $template->set('home_drafts_visible', $drafts !== [] ? '1' : '0');
                 }
             }
+            // 1.5.9 : le rédacteur voit ce qui attend une relecture et ce qui est programmé.
+            foreach (['review' => false, 'scheduled' => true] as $block => $scheduledBlock) {
+                $waiting = [];
+                if (!$isAdmin) {
+                    if (isset($articleRepository)) {
+                        foreach ($scheduledBlock ? $articleRepository->scheduledBy($user->pseudo()) : $articleRepository->inReviewBy($user->pseudo()) as $row) {
+                            $waiting[] = $row + ['url' => 'Admin-articles-edit-' . (int) $row['id'] . '.html'];
+                        }
+                    }
+                    if ($adminNewsEnabled) {
+                        foreach ($repositories->news()->ownWaiting($user->pseudo(), $scheduledBlock) as $row) {
+                            $waiting[] = $row + ['url' => 'Admin-news-edit-' . (int) $row['id'] . '.html'];
+                        }
+                    }
+                }
+                foreach ($waiting as $row) {
+                    $template->addRow('home_my_' . $block, [
+                        'title' => (string) $row['title'], 'url' => $row['url'],
+                        'date' => $scheduledBlock ? \Portix\Support\HumanDate::format((string) $row['publish_at'], $translator) : '',
+                    ]);
+                }
+                $template->set('home_my_' . $block . '_visible', $waiting !== [] ? '1' : '0');
+                $template->set('home_my_' . $block . '_heading', $translator->text('home_heading_' . $block));
+            }
+            // 1.5.9 : audience de la semaine, seulement quand les statistiques sont actives et mesurent.
+            $template->set('home_audience_visible', '0');
+            $insightsModule = $isAdmin ? $repositories->modules()->findByPrefix('insights') : null;
+            if (is_array($insightsModule) && !empty($insightsModule['enabled'])) {
+                try {
+                    $insights = new \Portix\Repository\InsightRepository($database->connection());
+                    $week = $insights->weekVisits();
+                    if ($week !== null) {
+                        $best = '';
+                        if (isset($articleRepository)) {
+                            $titles = $articleRepository->publishedTitlesBySlug();
+                            foreach ($insights->topPages(7, 200) as $page) {
+                                $slug = preg_replace('/^articles-page-|\.html$/', '', (string) $page['route']);
+                                if (isset($titles[$slug])) { $best = (string) $titles[$slug]; break; }
+                            }
+                        }
+                        $change = $week['previous'] > 0 ? (int) round(100 * ($week['visits'] - $week['previous']) / $week['previous']) : null;
+                        $template->set('home_audience_visible', '1');
+                        $template->set('home_audience_heading', $translator->text('home_audience'));
+                        $template->set('home_audience_visits', sprintf($translator->text($week['visits'] === 1 ? 'home_audience_visit' : 'home_audience_visits'), $week['visits']));
+                        $template->set('home_audience_change', $change === null ? '' : sprintf($translator->text('home_audience_change'), ($change > 0 ? '+' : '') . $change));
+                        $template->set('home_audience_best', $best === '' ? '' : sprintf($translator->text('home_audience_best'), $best));
+                        $template->set('home_audience_link', $translator->text('home_audience_link'));
+                    }
+                } catch (\Throwable $error) {
+                    error_log('P3 home audience: ' . $error->getMessage());
+                }
+            }
+            // 1.5.9 : un envoi d'e-mail refusé, ou impossible faute d'expéditeur.
+            $mailProblem = $isAdmin ? (new \Portix\Mail\MailStatus())->problem(trim((string) ($CONFIG['mail_sender_email'] ?? ''))) : 'ok';
+            $template->set('home_mail_visible', '0');
+            if ($mailProblem !== 'ok') {
+                $todo++;
+                $template->set('home_mail_visible', '1');
+                $template->set('home_mail_message', $translator->text('home_todo_mail_' . $mailProblem));
+                $template->set('home_mail_action', $translator->text('home_todo_mail_action'));
+            }
             // 1.5.9 : actualités en relecture (administrateur) ou renvoyées (rédacteur).
             $template->set('home_news_visible', '0');
             $template->set('home_news_message', '');
@@ -614,7 +675,8 @@ if ($confirmationDenied !== '') {
                 array_values(array_unique($reservedSlugs)),
                 $translator,
                 $repositories->contentSafety(),
-                ($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1
+                ($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1,
+                new \Portix\Mail\EditorialNotifier($CONFIG, $repositories->users(), $translator)
             ))->handle($template, $argument, $user);
             break;
 

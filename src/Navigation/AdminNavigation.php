@@ -285,7 +285,7 @@ final class AdminNavigation
         // 1.5.0 : enregistrer un réglage le met seulement en attente ; le mot de passe est demandé à la validation.
         'Admin-config' => [['ux_section', 'identity']],
         'Admin-config-seo' => [['ux_section', 'seo']],
-        'Admin-config-mail' => [['ux_section', 'mail']],
+        'Admin-config-mail' => [['ux_section', 'mail'], ['mail_test', '1', ['ux_section', 'mail_sender_email', 'mail_sender_name']]],
         'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove'], ['pending_action', 'remove_task'], ['pending_action', 'apply']],
         // 1.5.1 (décision de Marc du 15 décembre 2026) : les vérifications sans effet sur le site restent immédiates.
         'Admin-diagnostics' => [['diagnostic_mode', 'quick'], ['diagnostic_mode', 'full']],

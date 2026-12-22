@@ -49,7 +49,7 @@ foreach ($modules as $currentModule) {
     array_values(array_unique($reservedArticleSlugs)),
     $repositories->contentSafety()->usingParticipants(\Portix\Module\ArticleEditorSections::trashParticipants(
         dirname(__DIR__, 3), $modules, $database->connection(), (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []))
-))->usingTrash(($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1)->usingSettingsPage(\Portix\Configuration\SettingsPage::open('articles_display', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
+))->usingNotifier(new \Portix\Mail\EditorialNotifier($CONFIG, $repositories->users(), $translator))->usingTrash(($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1)->usingSettingsPage(\Portix\Configuration\SettingsPage::open('articles_display', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
     $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []))
     ->usingEditorSections(\Portix\Module\ArticleEditorSections::load(dirname(__DIR__, 3), $modules, $database->connection(),
         (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []))

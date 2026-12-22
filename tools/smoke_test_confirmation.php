@@ -192,6 +192,28 @@ try {
     $decide(['status' => 'published', 'news_version' => $version()]);
     $check($one('SELECT status FROM news WHERE id = ' . (int) $news['id'])['status'] === 'published', 'actualité acceptée et publiée');
 
+    // 1.5.9 : e-mail d'essai, case de « Mon compte » et accueil.
+    $mailPage = $request('/Admin-config-mail.html', 'GET', '', $auth);
+    $check(str_contains($mailPage[1], 'name="mail_test"'), 'bouton d’essai présent');
+    $answer = $post('/Admin-config-mail.html', ['mail_test' => '1'], $auth);
+    $check($answer[0] === 200 && !$queuedResponse($answer) && str_contains($answer[1], 'adresse d’expéditeur'), 'essai immédiat, expéditeur demandé');
+    $profile = $request('/personnal.html', 'GET', '', $auth);
+    $check(str_contains($profile[1], 'name="notify_review" value="1" checked'), 'case cochée par défaut');
+    $post('/personnal.html', ['name' => 'Durand', 'firstname' => 'Alice', 'mail' => 'alice@example.test', 'notify_review_present' => '1'], $auth);
+    $check((int) $one("SELECT notify_review FROM users WHERE pseudo = 'alice'")['notify_review'] === 0, 'case décochée enregistrée');
+    $check(!str_contains($request('/personnal.html', 'GET', '', $redactorAuth)[1], 'notify_review'), 'pas de case pour un rédacteur');
+    $post('/Admin-news-new.html', ['title' => 'Actu en attente de Dave', 'intro' => '', 'content' => '<p>N.</p>', 'status' => 'draft', 'submit_review' => '1'], $redactorAuth);
+    $pdo->exec("INSERT INTO articles (title, slug, summary, body, status, position, created_by, publish_at, created_at, updated_at) VALUES ('Prévu de Dave', 'prevu-de-dave', '', '<p>P.</p>', 'draft', 950, 'dave', '2099-01-01 10:00:00', '2026-01-01', '2026-01-01')");
+    $home = $request('/Admin.html', 'GET', '', $redactorAuth)[1];
+    $check(str_contains($home, 'Actu en attente de Dave') && str_contains($home, 'En relecture') && str_contains($home, 'Prévu de Dave') && str_contains($home, 'Programmés'), 'accueil du rédacteur : relecture et programmés');
+    Portix\Configuration\SiteConfiguration::load($fixture)->update(['mail_sender_email' => 'site@example.test']);
+    (new Portix\Mail\MailStatus($fixture))->record(false);
+    $pdo->exec("INSERT OR REPLACE INTO analytics_daily (day, page_views, visits_estimated, bot_views) VALUES ('" . gmdate('Y-m-d') . "', 9, 4, 0)");
+    $home = $request('/Admin.html', 'GET', '', $auth)[1];
+    $check(str_contains($home, 'le serveur l’a refusé'), 'accueil : envoi refusé signalé');
+    $check(str_contains($home, '4 visites'), 'accueil : visites de la semaine');
+    Portix\Configuration\SiteConfiguration::load($fixture)->update(['mail_sender_email' => '']);
+
     // Règle de Marc (22 décembre 2026) : ce qu'un administrateur a supprimé, seul un administrateur le récupère,
     // même pour le rédacteur auteur qui a le droit de supprimer ; la récupération ne demande pas de mot de passe.
     $pdo->prepare('UPDATE users SET article_permissions = ? WHERE pseudo = ?')

@@ -9,3 +9,12 @@
 </div>
 <div class="form-actions"><button type="submit" data-admin-icon="circle-check" title="{{ config_save }}">{{ config_save }}</button></div>
 </form>
+<section class="mail-test">
+<h2>{{ mail_test_title }}</h2>
+<p class="field-help">{{ mail_test_help }}</p>
+{% if pending_banner == "1" %}<p class="field-help">{{ mail_test_pending }}</p>{% endif %}
+<form action="Admin-config-mail.html" method="post" data-p3-confirm="none">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<button type="submit" name="mail_test" value="1" class="secondary">{{ mail_test_button }}</button>
+</form>
+</section>

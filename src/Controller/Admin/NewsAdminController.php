@@ -21,7 +21,8 @@ final class NewsAdminController
         private readonly array $reservedSlugs,
         private readonly Translator $translator,
         private readonly ContentSafetyRepository $safety,
-        private readonly bool $trashVisible = true
+        private readonly bool $trashVisible = true,
+        private readonly ?\Portix\Mail\EditorialNotifier $notifier = null
     ) {
     }
 
@@ -183,6 +184,14 @@ final class NewsAdminController
                     if (NewsPermissions::allows($user, 'pin')) { $this->news->setPinned($id, $pinned); }
                     $this->news->setEditorial($id, $publishAt, $requestReview ? $now : null, null);
                 }
+                $author = (string) ($existing['created_by'] ?? $user->pseudo());
+                if ($requestReview && ($existing['review_requested_at'] ?? '') === '') {
+                    $this->notifier?->reviewRequested('news', (int) ($id ?? $savedId), $title, $user->pseudo());
+                } elseif ($publishAt !== null && $publishAt !== ($existing['publish_at'] ?? null)) {
+                    $this->notifier?->published('news', $title, 'Admin-news.html', $author, $user->pseudo(), $publishAt);
+                } elseif ($status === 'published' && ($existing['status'] ?? '') !== 'published') {
+                    $this->notifier?->published('news', $title, $slug . '.html', $author, $user->pseudo());
+                }
                 \Portix\Support\Flash::set($publishAt !== null
                     ? sprintf($this->translator->text('news_flash_scheduled'), \Portix\Support\HumanDate::format($publishAt, $this->translator))
                     : $this->translator->text($requestReview ? 'news_flash_review'
@@ -272,6 +281,7 @@ final class NewsAdminController
             if ($status === 'published') {
                 $this->safety->captureRevision('news', $id, $existing, $user->pseudo());
                 $this->news->approve($id, gmdate('Y-m-d H:i:s'));
+                $this->notifier?->published('news', (string) $existing['title'], $existing['slug'] . '.html', (string) $existing['created_by'], $user->pseudo());
                 $message = $this->translator->text('news_flash_published');
             } else {
                 $note = trim(strip_tags((string) ($_POST['review_note'] ?? '')));
@@ -279,6 +289,7 @@ final class NewsAdminController
                     throw new RuntimeException('content_review_note_required');
                 }
                 $this->news->setEditorial($id, null, null, $note);
+                $this->notifier?->returned('news', $id, (string) $existing['title'], (string) $existing['created_by'], $user->pseudo(), $note);
                 $message = $this->translator->text('content_flash_back_to_draft');
             }
         } catch (RuntimeException $error) {

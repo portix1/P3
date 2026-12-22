@@ -29,6 +29,12 @@
 <p><a href="Admin-contact.html">{{ home_unread_action }}</a></p>
 </div>
 {% endif %}
+{% if home_mail_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_mail_message }}</p>
+<p><a href="Admin-config-mail.html">{{ home_mail_action }}</a></p>
+</div>
+{% endif %}
 {% if home_fix_visible == "1" %}
 <div class="dashboard-review-notice">
 <p>{{ home_fix_message }}</p>
@@ -43,6 +49,30 @@
 {% for draft in home_drafts %}<li><a href="{{ draft.url }}">{{ draft.title }}</a>{% if draft.note %} <small>{{ home_reviewer_note }} {{ draft.note }}</small>{% endif %}</li>{% endfor %}
 </ul>
 <p><a href="Admin-articles.html">{{ home_my_drafts_all }}</a></p>
+</section>
+{% endif %}
+{% if home_my_review_visible == "1" %}
+<section class="home-drafts" aria-labelledby="home-review-heading">
+<h2 id="home-review-heading">{{ home_my_review_heading }}</h2>
+<ul>
+{% for item in home_my_review %}<li><a href="{{ item.url }}">{{ item.title }}</a></li>{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% if home_my_scheduled_visible == "1" %}
+<section class="home-drafts" aria-labelledby="home-scheduled-heading">
+<h2 id="home-scheduled-heading">{{ home_my_scheduled_heading }}</h2>
+<ul>
+{% for item in home_my_scheduled %}<li><a href="{{ item.url }}">{{ item.title }}</a> <small>{{ item.date }}</small></li>{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% if home_audience_visible == "1" %}
+<section class="home-drafts" aria-labelledby="home-audience-heading">
+<h2 id="home-audience-heading">{{ home_audience_heading }}</h2>
+<p><strong>{{ home_audience_visits }}</strong>{% if home_audience_change %} <small>{{ home_audience_change }}</small>{% endif %}</p>
+{% if home_audience_best %}<p>{{ home_audience_best }}</p>{% endif %}
+<p><a href="Admin-insights.html">{{ home_audience_link }}</a></p>
 </section>
 {% endif %}
 <nav class="management-grid home-tasks" aria-label="{{ home_question }}">
