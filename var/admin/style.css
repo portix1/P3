@@ -1203,3 +1203,9 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .theme-trying { border: 1px solid #a67c00; border-radius: 10px; background: #fff3c4; padding: .75rem 1rem; margin-bottom: 1rem; }
 .theme-trying p { margin: 0 0 .5rem; }
 .theme-webmaster > summary { cursor: pointer; font-weight: 700; padding: .75rem 0; }
+
+/* 1.5.9 : fonctions décrites. */
+.module-about { display: block; margin: .35rem 0 0; max-width: 62ch; }
+.module-off { display: block; margin-top: .25rem; color: var(--muted); max-width: 62ch; }
+.module-settings { margin: .25rem 0 0 .25rem; }
+.module-row-link > .portix-admin-icon { display: none; }

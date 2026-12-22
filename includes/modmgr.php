@@ -288,8 +288,12 @@ if ($renderView === 'overview') {
                 // Keep the module list available if an older manifest cannot be parsed.
             }
         }
+        $function = \Portix\Module\FunctionDescription::of(dirname(__DIR__), $description, (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
         $row = array(
-            'name' => $description['name'],
+            'name' => $function['name'],
+            'about' => $function['about'],
+            'off' => !empty($description['enabled']) ? $function['off'] : '',
+            'settings_url' => $function['settings_url'],
             'prefix' => $description['prefix'],
             'update_url' => $updates['module'][$description['prefix']]['url'] ?? '',
             'update_version' => $updates['module'][$description['prefix']]['version'] ?? '',
@@ -330,7 +334,11 @@ if ($renderView === 'overview') {
         }
         $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [$moduleRow], []);
         $bundled = ModuleManifest::isBundled($renderPrefix);
-        $template->set('module_name', (string) $moduleRow['name']);
+        $function = \Portix\Module\FunctionDescription::of(dirname(__DIR__), $moduleRow, (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
+        $template->set('module_name', $function['name']);
+        $template->set('module_about', $function['about']);
+        $template->set('module_off', !empty($moduleRow['enabled']) ? $function['off'] : '');
+        $template->set('module_settings_url', $function['settings_url']);
         $template->set('module_prefix', $renderPrefix);
         $template->set('module_version', $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'));
         $template->set('module_update_url', $updates['module'][$renderPrefix]['url'] ?? '');

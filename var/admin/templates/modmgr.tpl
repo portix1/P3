@@ -38,6 +38,8 @@
 <div class="module-identity">
 <strong>{{ engine_module.name }}</strong>
 <small class="module-version">{{ modules_version_label }} {{ engine_module.version }}</small>
+{% if engine_module.about %}<p class="module-about">{{ engine_module.about }}</p>{% endif %}
+{% if engine_module.settings_url %}<p><a href="{{ engine_module.settings_url }}">{{ function_settings_link }}</a></p>{% endif %}
 {% if engine_module.enabled == "0" %}<form action="Admin-config-modules.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="module_action" value="enable" /><input type="hidden" name="prefix" value="{{ engine_module.prefix }}" /><small>{{ modules_bundled_disabled_help }}</small> <button type="submit" class="button-enable">{{ modules_enable }}</button></form>{% endif %}
 {% if engine_module.update_url %}<a href="{{ engine_module.update_url }}">{{ extension_updates_download }} {{ engine_module.update_version }}</a>{% endif %}
 </div>
@@ -51,6 +53,7 @@
 <p class="section-help">{{ modules_group_other_help }}</p>
 <div class="module-list" id="module-list">
 {% for other_module in other_module %}
+<div class="module-item">
 <a class="module-row module-row-link" href="Admin-config-modules-{{ other_module.prefix }}.html">
 <span class="module-state">
 {% if other_module.enabled == "1" %}<span class="state-enabled">{{ modules_enabled }}</span>{% endif %}
@@ -60,9 +63,13 @@
 <strong>{{ other_module.name }}</strong>
 <small class="module-version">{{ modules_version_label }} {{ other_module.version }}</small>
 {% if other_module.update_url %}<span class="module-update-note">{{ extension_updates_download }} {{ other_module.update_version }}</span>{% endif %}
+{% if other_module.about %}<span class="module-about">{{ other_module.about }}</span>{% endif %}
+{% if other_module.off %}<small class="module-off">{{ function_disable_help }}{{ other_module.off }}</small>{% endif %}
 </div>
 <span class="module-open">{{ modules_open }} →</span>
 </a>
+{% if other_module.settings_url %}<p class="module-settings"><a href="{{ other_module.settings_url }}">{{ function_settings_link }}</a></p>{% endif %}
+</div>
 {% endfor %}
 </div>
 </section>
