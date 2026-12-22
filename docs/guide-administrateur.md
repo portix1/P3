@@ -56,6 +56,16 @@ Avec la relecture obligatoire, le rédacteur peut demander la publication direct
 
 Dans **Rédaction → Articles**, utilisez **Voir les demandes** ou filtrez les articles sur **En attente de relecture**. Ouvrez l’article et vérifiez son aperçu si nécessaire. Dans la liste, **Accepter et publier** met en ligne la version associée à cette liste. Si l’article a changé entre-temps, P3 refuse l’action et vous invite à recharger la liste et à relire la version actuelle. Cette vérification s’applique aussi au retour pour correction. **Renvoyer pour correction** demande un commentaire et remet l’article en brouillon. Le rédacteur pourra soumettre une nouvelle version.
 
+**Publier à une date prévue** : indiquez la date et l’heure de parution puis **Programmer**. L’heure est celle du fuseau réglé dans **Identité du site** (détecté automatiquement si rien n’est choisi). Le contenu paraît à la première visite après l’heure prévue ; aucune tâche planifiée n’est à installer. Les actualités demandées en relecture se traitent de la même façon dans **Actualités**.
+
+## E-mails de relecture
+
+Quand un rédacteur demande la publication, chaque administrateur qui a une adresse reçoit un e-mail avec un lien. Pour ne plus les recevoir : **Mon compte → E-mails**. L’auteur est prévenu quand son texte est publié, programmé ou renvoyé. Les liens sont construits avec l’adresse du site réglée dans **Identité du site** : sans elle, les messages n’en contiennent pas.
+
+Dans **Configuration → E-mails**, **M’envoyer un e-mail d’essai** vérifie l’envoi vers l’adresse de votre compte. P3 sait si le serveur a accepté le message, pas s’il est arrivé. Un refus, ou un expéditeur manquant, apparaît dans **À faire** et dans **Santé du site**.
+
+L’accueil de l’administration montre aussi les visites des 7 derniers jours et l’article le plus lu, quand les statistiques sont actives.
+
 ## Installer une mise à jour
 
 1. Sauvegardez les fichiers du site et la base SQLite. Conservez une copie hors de l’hébergement et repérez les règles HTTP propres au site.
@@ -106,7 +116,11 @@ Dans Administration, ouvrir **Organiser les articles**. Cette page-menu donne ac
 
 ## Gérer les modules
 
-**Configuration → Régler les services → Gérer les fonctions** liste les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
+**Configuration → Régler les services → Gérer les fonctions** liste les fonctions installées, avec pour chacune ce qu’elle apporte et ce que change sa désactivation. Les termes « fonction » et « module » désignent la même chose.
+
+Les thèmes se choisissent en galerie, avec une image de chaque. **Essayer sur mon site** montre votre site avec un autre thème à vous seul ; les visiteurs continuent de voir le thème actuel jusqu’à ce que vous validiez le changement.
+
+La liste donne les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
 
 - **Installer** : importez le ZIP du module (ou choisissez-le au catalogue). Avant toute installation, P3 contrôle automatiquement le module. Les fautes graves (manifeste invalide, fichier exécutable interdit, erreur de syntaxe PHP, table du moteur réutilisée, etc.) le **refusent**, avec le nom du fichier en cause ; les points douteux (appel risqué, écriture hors du dossier du module, texte non traduit…) sont **signalés** sans bloquer l'installation. Les mêmes règles valent pour un ZIP manuel et pour le catalogue.
 - **Mettre à jour** : réimportez le ZIP d'une version plus récente ; la version ne peut pas reculer et le contrôle de conformité s'applique de la même façon.

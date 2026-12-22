@@ -44,7 +44,7 @@ return [
     'setting_timezone_label' => 'Site time',
     'setting_timezone_question' => 'Which time zone are your hours in?',
     'setting_timezone_help' => 'Displayed dates and scheduled publications follow this time.',
-    'setting_timezone_teaching' => 'When you schedule an article for “Monday at 8”, it is 8 o’clock there, daylight saving included. If in doubt, keep the automatic choice.',
+    'setting_timezone_teaching' => "When you schedule an article for “Monday at 8”, it is 8 o’clock there, daylight saving included.\n\nIf in doubt, keep the automatic choice.",
     'setting_timezone_automatic' => 'Automatic (%s)',
     'setting_image_zoom_label' => 'Enlarge images on click',
     'setting_image_zoom_question' => 'Can your visitors open images larger?',

@@ -60,6 +60,14 @@ Administration → Récupérer un contenu supprimé (`Admin-trash.html`, sous R�
 
 « Versions précédentes » s’ouvre depuis le formulaire d’un article ou d’une actualité (`Admin-articles-versions-<id>.html`, `Admin-news-versions-<id>.html`), avec les droits de la modification. Seul le contenu est restauré.
 
+## Écran d’article, programmation, e-mails et accueil — 1.5.9
+
+- Écran d’article : titre, catégorie, texte et image d’emblée ; le reste sous « Plus d’options », rouvert en cas d’erreur. Les boutons disent le geste (brouillon, demander, publier, programmer) selon l’état et les droits.
+- Une actualité se relit comme un article ; les dates se saisissent à l’heure du site, rappelée sous le champ.
+- E-mails : seulement les trois événements utiles, envoyés après l’action et sans jamais la bloquer ; la case « E-mails » de Mon compte est cochée par défaut. L’essai est immédiat, sans mot de passe, vers l’adresse du compte connecté.
+- Accueil : « En relecture » et « Programmés » (rédacteur), audience de la semaine seulement si elle est mesurée, envoi refusé dans « À faire ».
+- Thèmes en galerie avec essai privé ; chaque fonction est décrite, avec ce que change sa désactivation.
+
 ## Remettre le site à une date antérieure
 
 Configuration → Protéger les contenus → Remettre le site à une date antérieure (`Admin-safety-rollback.html`). Chaque point est annoncé par sa date et la version de P3. Créer, revenir à un point et supprimer un point restent protégés par le mot de passe ; il n’y a aucune purge automatique.

@@ -11,6 +11,8 @@
 
 <form method="post" action="{{ articles_form_action }}" class="news-editor-form" data-unsaved-warning="1" data-article-autosave="{{ articles_autosave_url }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    {% if articles_mode == "published" %}<input type="hidden" name="status" value="published" />{% endif %}
+    {% if articles_mode == "scheduled" %}<input type="hidden" name="status" value="scheduled" />{% endif %}
     <input type="hidden" name="from_page" value="{{ articles_return_page }}" />
     <input type="hidden" name="from_state" value="{{ articles_return_state }}" />
     <input type="hidden" name="from_q" value="{{ articles_return_q }}" />

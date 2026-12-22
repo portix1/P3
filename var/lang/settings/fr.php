@@ -47,7 +47,7 @@ return [
     'setting_timezone_label' => 'Heure du site',
     'setting_timezone_question' => 'Dans quel fuseau horaire sont vos heures ?',
     'setting_timezone_help' => 'Les dates affichées et les publications programmées suivent cette heure.',
-    'setting_timezone_teaching' => 'Quand vous programmez un article « lundi à 8 h », c’est 8 h à cet endroit, heure d’été comprise. Si vous hésitez, laissez le choix automatique.',
+    'setting_timezone_teaching' => "Quand vous programmez un article « lundi à 8 h », c’est 8 h à cet endroit, heure d’été comprise.\n\nSi vous hésitez, laissez le choix automatique.",
     'setting_timezone_automatic' => 'Automatique (%s)',
     'setting_image_zoom_label' => 'Agrandir les images au clic',
     'setting_image_zoom_question' => 'Vos visiteurs peuvent-ils ouvrir les images en grand ?',

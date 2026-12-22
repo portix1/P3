@@ -12,6 +12,8 @@
 
 <form method="post" action="{{ news_form_action }}" class="news-editor-form" data-unsaved-warning="1">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    {% if news_mode == "published" %}<input type="hidden" name="status" value="published" />{% endif %}
+    {% if news_mode == "scheduled" %}<input type="hidden" name="status" value="scheduled" />{% endif %}
     <div class="news-form-grid">
         <label>{{ news_admin_title }}
             <input type="text" name="title" value="{{ news_title }}" maxlength="250" required />
