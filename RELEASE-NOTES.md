@@ -1,3 +1,14 @@
+# P3 1.5.6 (en préparation) — titres des encadrés conservés par l'éditeur (demande de Marc du 22 décembre 2026)
+
+**État au 22 décembre 2026** : corrigé et testé automatiquement ; reste l'essai de Marc sur XAMPP avant fusion.
+
+- **Défaut.** À l'ouverture puis à l'enregistrement d'un article, le titre personnalisé d'un encadré (« En bref »…) était remplacé par le titre standard du type, et deux encadrés voisins du même type étaient fusionnés.
+- **Correction.** L'éditeur garde sur chaque ligne le repère de son encadré et son titre. Ces repères ne sont pas enregistrés : le format HTML des articles ne change pas. Aucune migration.
+- **Saisie.** L'outil « Insérer ou modifier un encadré » a un champ « Titre (facultatif) » ; vide, le titre standard est utilisé. L'aperçu dans l'éditeur affiche le titre réel.
+- **Comportement modifié.** Appliquer un encadré à un paragraphe libre crée un encadré distinct, même à côté d'un encadré du même type ; pour allonger un encadré, sélectionner aussi une de ses lignes, ou appuyer sur Entrée à l'intérieur.
+- **Articles déjà abîmés.** La correction ne restaure pas un titre déjà remplacé.
+- **Tests** : `tools/test_editor_callouts_browser.cjs` (ajouté à la CI).
+
 # P3 1.5.5 — partages marqués et provenance Facebook (demande de Marc du 16 décembre 2026)
 
 **État au 16 décembre 2026** : **publiée** (PR #90, `381eefc`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour ; contrôle public : VERSION 1.5.5, Partage 1.0.3, Statistiques 2.2.1, bouton Facebook marqué, canonical sans paramètre. Essayée par Marc sur XAMPP avant fusion. À vérifier dans les jours qui viennent : « Campagnes et liens marqués » et « Réseau social : Facebook » se remplissent ; sinon, le cache ou l'hébergeur retire les paramètres. Constat de Marc sur Univers Guitare : sur 30 jours, « Campagnes et liens marqués » vide et « Réseau social » à un seul visiteur (WhatsApp), alors que des articles sont régulièrement partagés sur Facebook.
