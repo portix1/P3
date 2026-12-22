@@ -1,6 +1,10 @@
-# P3 1.5.6 (en préparation) — titres des encadrés conservés par l'éditeur (demande de Marc du 22 décembre 2026)
+# P3 1.5.6 — titres des encadrés, robot réparti, images de l'accueil sur téléphone
 
-**État au 22 décembre 2026** : corrigé et testé automatiquement ; reste l'essai de Marc sur XAMPP avant fusion.
+**État au 22 décembre 2026** : en préparation, non publiée ; reste la signature de l'archive par Marc. Les images de l'accueil sur téléphone ont été essayées par Marc sur XAMPP ; les encadrés et le robot réparti sont testés automatiquement seulement, sans essai sur un site réel.
+
+- **Versions** : P3 1.5.6, Accueil 1.2.8, Statistiques 2.2.2. Aucune migration (schéma 19).
+
+## Titres des encadrés conservés par l'éditeur (demande de Marc du 22 décembre 2026, PR #95)
 
 - **Défaut.** À l'ouverture puis à l'enregistrement d'un article, le titre personnalisé d'un encadré (« En bref »…) était remplacé par le titre standard du type, et deux encadrés voisins du même type étaient fusionnés.
 - **Correction.** L'éditeur garde sur chaque ligne le repère de son encadré et son titre. Ces repères ne sont pas enregistrés : le format HTML des articles ne change pas. Aucune migration.
@@ -9,21 +13,19 @@
 - **Articles déjà abîmés.** La correction ne restaure pas un titre déjà remplacé.
 - **Tests** : `tools/test_editor_callouts_browser.cjs` (ajouté à la CI).
 
-# Statistiques 2.2.2 — robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026)
-
-**État** : codée, non publiée ; à publier avec P3 1.5.6. Aucune migration.
+## Statistiques 2.2.2 — robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026, PR #94)
 
 - Le 20 décembre, environ 150 faux visiteurs sur 368 sont entrés par un lien interne sur 145 pages, une ou deux pages par adresse : la règle par visiteur ne voyait rien.
 - À la clôture de chaque journée, une hausse anormale et dispersée des entrées par lien interne fait passer les visites d'une ou deux pages ainsi entrées dans « trafic automatisé probable », articles et accueil compris. Règle et limites : [docs/statistiques-robot-reparti.md](docs/statistiques-robot-reparti.md).
 - **Tests** : `var/modules/insights/tests/smoke_test_distributed_traffic.php`.
 
-# Accueil 1.2.8 — images masquées sur téléphone (demande de Marc du 18 décembre 2026)
+## Accueil 1.2.8 — images masquées sur téléphone (demande de Marc du 18 décembre 2026, PR #92)
 
-**État au 18 décembre 2026** : codée, livrée comme mise à jour du module (ZIP `P3-home-1.2.8.zip`), essayée par Marc sur XAMPP le 18 décembre 2026 (« ça marche parfaitement »), fusion dans main acceptée par Marc le 22 décembre 2026, à publier avec P3 1.5.6. Suggestion issue d'un audit d'Univers Guitare.
+Suggestion issue d'un audit d'Univers Guitare. Essayée par Marc sur XAMPP le 18 décembre 2026 (« ça marche parfaitement »).
 
 - **Nouveau réglage** « Masquer les images sur téléphone » (Configuration › Présenter le site › Régler le tirage et les images de l'accueil, et assistant « Me guider »), désactivé par défaut : rien ne change sur les sites existants tant qu'on ne le coche pas. Il suit la file de validation comme les autres réglages du panneau (déclaré dans `<SettingsPanels>`, clé `hide_mobile_images`).
 - **Effet** : sur un écran de 640 px ou moins (même seuil que la grille de l'accueil), les vignettes des zones et l'image de zone ne s'affichent plus ; ordinateurs et tablettes les gardent. Les images étant en chargement différé, le téléphone ne les télécharge pas. Les pages des articles ne changent pas. L'aperçu de Composer l'accueil applique la même règle.
-- **Aucun changement du moteur ni de la base** : le module seul évolue, il s'installe par Régler les services › Ajouter ou retirer des fonctions › Ajouter un module (ZIP). Avec P3 1.5.6, l'entrée de menu (texte du moteur) devient « Régler le tirage et les images de l'accueil ».
+- **Menu** : l'entrée devient « Régler le tirage et les images de l'accueil ».
 - **Tests** : `smoke_test_home_http.php` (images présentes par défaut, règle téléphone ajoutée quand le réglage est actif), `smoke_test_config_wizard.php`, `smoke_test_module_settings_declaration.php`, `check_module.php`.
 
 # P3 1.5.5 — partages marqués et provenance Facebook (demande de Marc du 16 décembre 2026)
