@@ -15,3 +15,4 @@ created_at; date; notnull; ; ; ; ; ;
 updated_at; date; notnull; ; ; index; ; ;
 review_note; text; null; ; ; ; ; ;
 content_updated_at; date; null; ; ; ; ; ;
+publish_at; date; null; ; ; index; ; ;

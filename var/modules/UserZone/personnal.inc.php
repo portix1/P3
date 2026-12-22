@@ -57,6 +57,9 @@ if (!empty($_SESSION['authenticated']) && isset($user) && $user->pseudo() !== ''
             }
         }
         $repositories->users()->updateProfile($user->pseudo(), $lastName, $firstName, $email);
+        if ($user->isAdmin() && isset($_POST['notify_review_present'])) {
+            $repositories->users()->setReviewNotice($user->pseudo(), isset($_POST['notify_review']));
+        }
         if ($emailChanged) {
             $portixEventLogger->audit($user->pseudo(), 'user.email_changed', 'account', [], $requestId);
         }
@@ -96,4 +99,6 @@ if (!empty($_SESSION['authenticated']) && isset($user) && $user->pseudo() !== ''
     $template->set('usrname', $user->lastName());
     $template->set('usrfirstname', $user->firstName());
     $template->set('usrmail', $user->email());
+    $template->set('usr_is_admin', $user->isAdmin() ? '1' : '0');
+    $template->set('usr_notify_review', $user->isAdmin() && $repositories->users()->wantsReviewNotice($user->pseudo()) ? 'checked' : '');
 }

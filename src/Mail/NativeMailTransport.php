@@ -5,6 +5,10 @@ namespace Portix\Mail;
 
 final class NativeMailTransport implements MailTransport
 {
+    public function __construct(private readonly ?string $root = null)
+    {
+    }
+
     public function send(
         string $recipient,
         string $subject,
@@ -12,9 +16,17 @@ final class NativeMailTransport implements MailTransport
         string $senderName,
         string $senderEmail
     ): bool {
-        if (!function_exists('mail')
-            || filter_var($recipient, FILTER_VALIDATE_EMAIL) === false
-            || filter_var($senderEmail, FILTER_VALIDATE_EMAIL) === false) {
+        if (filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+            return false;
+        }
+        // 1.5.9 : chaque envoi laisse une trace datée (sans adresse ni contenu) pour « À faire » et la santé du site.
+        $status = new MailStatus($this->root);
+        if (filter_var($senderEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $status->recordMissingSender();
+            return false;
+        }
+        if (!function_exists('mail')) {
+            $status->record(false);
             return false;
         }
         $subject = trim(str_replace(["\r", "\n"], ' ', $subject));
@@ -27,6 +39,8 @@ final class NativeMailTransport implements MailTransport
             'Content-Transfer-Encoding: 8bit',
             'X-Mailer: Portix 3',
         ];
-        return mail($recipient, $subject, $body, implode("\r\n", $headers));
+        $accepted = mail($recipient, $subject, $body, implode("\r\n", $headers));
+        $status->record($accepted);
+        return $accepted;
     }
 }

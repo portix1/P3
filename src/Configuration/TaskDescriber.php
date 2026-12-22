@@ -37,6 +37,10 @@ final class TaskDescriber
                     return $text('tasks_d_user_admin_removed', $routeTail('Admin-users-edit-'));
                 }
                 return $text('tasks_d_user_role', $routeTail('Admin-users-role-'), $translator->text('role_name_' . $field('role'), $field('role')));
+            case 'trash.delete':
+                return $text('tasks_d_trash_delete', $field('trash_title'));
+            case 'trash.empty':
+                return $text('tasks_d_trash_empty', $field('trash_count'));
             case 'user.invite_admin':
                 return $text('tasks_d_user_invite_admin', $field('email'));
         }

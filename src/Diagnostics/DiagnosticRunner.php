@@ -62,6 +62,7 @@ final class DiagnosticRunner
         $this->checkConfiguration($rows);
         $this->checkModules($rows);
         $this->checkThemes($rows);
+        $this->checkMail($rows);
 
         if ($mode === 'full') {
             $this->checkTemplates($rows);            $this->checkServerRules($rows);
@@ -69,6 +70,19 @@ final class DiagnosticRunner
         }
 
         return $this->summarize($rows);
+    }
+
+    /** @param list<array<string,string>> $rows */
+    private function checkMail(array &$rows): void
+    {
+        $configuration = json_decode((string) @file_get_contents($this->root . '/var/sys/config.json'), true);
+        $sender = trim((string) ($configuration['mail_sender_email'] ?? ''));
+        $problem = (new \Portix\Mail\MailStatus($this->root))->problem($sender);
+        $this->add($rows, 'mail-send', 'E-mail — dernier envoi', $problem === 'ok', match ($problem) {
+            'failed' => 'Le serveur a refusé le dernier e-mail : vérifier l’adresse d’expéditeur et l’envoi d’e-mails chez l’hébergeur.',
+            'missing_sender' => 'Un e-mail devait partir : régler l’adresse d’expéditeur dans Configuration › E-mail.',
+            default => 'Aucun refus connu (l’arrivée des messages n’est pas vérifiée).',
+        });
     }
 
     /** @param list<array<string,string>> $rows */

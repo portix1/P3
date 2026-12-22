@@ -1,3 +1,29 @@
+# P3 1.5.9 — fin du back-office
+
+**État au 22 décembre 2026** : validée par Marc sur captures et fusionnée dans `main` sur son accord ([PR #104](https://github.com/portix1/P3/pull/104)) ; publication (archive signée par Marc) à venir. Testée automatiquement et au navigateur sur un site neuf. L’arrivée réelle d’un e-mail reste à constater.
+
+- **Versions** : P3 1.5.9, Articles 1.6.8, Protection des contenus 1.0.3, Affiliation 1.1.9, Contact 1.1.5, Comptes 1.0.1. Schéma 22 (depuis 19) : guides restés tels que livrés (20), relecture et programmation des actualités (21), case d’e-mail de relecture (22). La publication programmée des articles ajoute une colonne à la mise à jour du module Articles.
+
+## Pour les personnes qui s’occupent du site
+
+- **Administration → Récupérer un contenu supprimé** (articles, actualités, catégories, séries), sans mot de passe ; vider la corbeille en demande un. Un rédacteur qui peut supprimer ses articles retrouve les siens dans Rédaction. Ce qu’un administrateur a supprimé, seul un administrateur le récupère.
+- **« Annuler »** juste après une suppression, et **Versions précédentes** dans chaque article et actualité.
+- « Points de restauration » devient **Remettre le site à une date antérieure**.
+- **Thèmes en galerie**, avec **Essayer sur mon site** (visible de vous seul).
+- **Gérer les fonctions** dit ce que chaque fonction apporte et ce que change sa désactivation.
+- **Écran d’article** recentré sur titre, catégorie, texte et image ; le reste sous **Plus d’options**.
+- **Publication programmée** des articles et actualités, dans le **fuseau du site** (nouveau réglage, automatique par défaut).
+- **Relecture des actualités** : demander la publication, publier ou renvoyer avec une explication.
+- **E-mails** : demande de relecture aux administrateurs (désactivable dans Mon compte), publication, programmation ou renvoi à l’auteur ; e-mail d’essai ; alerte si l’envoi est refusé.
+- **Accueil** : « En relecture » et « Programmés » pour le rédacteur ; visites de la semaine et article le plus lu pour l’administrateur.
+
+## Technique
+
+- Route `Admin-trash.html` ; `Admin-safety.html` et `Admin-safety-revisions.html` redirigent. Les tâches déjà en file restent rejouables.
+- Interface facultative `Portix\Module\ArticleTrashParticipant` pour les données de module rattachées à un article.
+- `var/sys/mail_status.json` (dates seulement) réservé au moteur.
+- **Limites** : la parution programmée se fait à la première visite après l’heure. P3 sait si le serveur a accepté un e-mail, pas s’il est arrivé. Si Affiliation est désactivée entre suppression et récupération, les produits de l’article ne reviennent pas.
+
 # P3 1.5.8 — récupérer un article depuis la corbeille
 
 **État au 22 décembre 2026** : **publiée** (release `v1.5.8`, `b843a00`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour. Contrôle public : VERSION 1.5.8, 24 pages du plan du site sans erreur. La récupération est testée automatiquement sur une base neuve ; elle reste à constater en production.

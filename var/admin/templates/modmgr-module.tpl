@@ -11,6 +11,10 @@
 </header>
 <p><a href="Admin-config-modules.html">← {{ modules_back_to_overview }}</a></p>
 
+{% if module_about %}<p class="module-about">{{ module_about }}</p>{% endif %}
+{% if module_off %}<p class="module-off">{{ function_disable_help }}{{ module_off }}</p>{% endif %}
+{% if module_settings_url %}<p><a class="button-link" href="{{ module_settings_url }}">{{ function_settings_link }}</a></p>{% endif %}
+
 {% if module_bundled == "1" %}
 <section class="admin-section">
 <p class="section-help">{{ modules_detail_bundled_note }}</p>

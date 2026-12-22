@@ -21,7 +21,8 @@
    "dbe95bceddd4ef4b1fdb15ea93bb092b08dc8a03023f801806438e480256bdd9",
    "b660886bac41bd24b33d967d34d0cd5d812d7380d42adeea4d43cb470b72be0d",
    "0e42ad54594ec2ac1be064d62721b68acc262a87df319518155722e8186b9629",
-   "999c846317d237404b6f5bc5f81fb08fde9fa2fa6eb3f24fcf6db4593b393e0f"
+   "999c846317d237404b6f5bc5f81fb08fde9fa2fa6eb3f24fcf6db4593b393e0f",
+   "c23dc8494b415c9ca3bee911f8a6ee0fea9eb56dd5f959d7b6ee6c603c8ff0cc"
   ],
   "guide-du-redacteur-portix-3": [
    "2b48136a3d0b80e5e8158157e1a9af3eaff37a2723d2047e1b39309b0d8e8887",
@@ -63,6 +64,6 @@
  },
  "versions": [
   "v0.8.1",
-  "v1.4.3"
+  "v1.5.8"
  ]
 }

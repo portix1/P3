@@ -19,6 +19,13 @@
         <input type="email" id="profile-mail" name="mail" value="{{ usrmail }}" required autocomplete="email" />
     </div>
 </fieldset>
+{% if usr_is_admin == "1" %}
+<fieldset>
+    <legend>{{ profile_notifications }}</legend>
+    <input type="hidden" name="notify_review_present" value="1" />
+    <label class="checkbox-field"><input type="checkbox" name="notify_review" value="1" {{ usr_notify_review }} /> {{ profile_notify_review }}</label>
+</fieldset>
+{% endif %}
 <fieldset>
     <legend>{{ profile_change_password }}</legend>
     <p class="field-help">{{ profile_password_optional }}</p>

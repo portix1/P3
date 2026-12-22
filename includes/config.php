@@ -58,6 +58,7 @@ $themeOptionLabel = static fn (string $theme): string => isset($themeById[$theme
 $settingsChoices = [
     'languages' => array_map(static fn (string $code): array => ['value' => $code, 'label' => \Portix\Support\LanguageNames::label($code)], $languages),
     'theme' => array_map(static fn (string $theme): array => ['value' => $theme, 'label' => $themeOptionLabel($theme)], $templates),
+    'timezones' => \Portix\Configuration\SettingsCatalog::timezoneChoices($translator),
 ];
 $settingsBlocked = array_keys(array_filter($themeById, static fn (array $entry): bool => $entry['compatible'] === false));
 $settingsTexts = array_merge($_LANG ?? [], \Portix\Configuration\SettingsForm::texts(dirname(__DIR__), (string) ($CONFIG['lang'] ?? 'fr')));
@@ -90,6 +91,35 @@ if (isset($_POST['ux_section']) || array_intersect_key($_POST, array_flip($scope
         $settingsDraft = [];
         $configurationMessage = $translator->text('config_pending_saved');
     } catch (Throwable $error) {
+        $configurationMessage = $translator->exception($error);
+    }
+}
+// 1.5.9 : essai immédiat, vers l'adresse du compte connecté seulement, avec les réglages déjà validés.
+if ($configSection === 'mail' && ($_POST['mail_test'] ?? '') === '1') {
+    try {
+        PortixSecurity::requirePostWithCsrf();
+        if (filter_var($user->email(), FILTER_VALIDATE_EMAIL) === false) {
+            throw new RuntimeException('mail_test_no_address');
+        }
+        $senderEmail = trim((string) ($CONFIG['mail_sender_email'] ?? ''));
+        if ($senderEmail === '') {
+            throw new RuntimeException('mail_test_no_sender');
+        }
+        if (PortixSecurity::consumeMailTestRateLimit($user->pseudo()) > 0) {
+            throw new RuntimeException('mail_test_wait');
+        }
+        $siteTitle = trim((string) ($CONFIG['title'] ?? '')) ?: 'P3';
+        if (!(new \Portix\Mail\NativeMailTransport())->send(
+            $user->email(),
+            $siteTitle . ' — ' . $translator->text('mail_test_subject'),
+            $translator->text('mail_test_body'),
+            trim((string) ($CONFIG['mail_sender_name'] ?? '')) ?: $siteTitle,
+            $senderEmail
+        )) {
+            throw new RuntimeException('mail_test_failed');
+        }
+        $configurationMessage = sprintf($translator->text('mail_test_sent'), $user->email());
+    } catch (RuntimeException $error) {
         $configurationMessage = $translator->exception($error);
     }
 }

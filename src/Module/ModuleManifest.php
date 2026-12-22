@@ -43,7 +43,7 @@ final class ModuleManifest
      */
     public const ENGINE_SETTINGS = [
         'config', 'release', 'diagnostics', 'retired_modules', 'install', 'maintenance',
-        'core-update', 'core-release-public',
+        'core-update', 'core-release-public', 'mail_status',
     ];
 
     /** Owner of a run-time table of a module shipped with the engine, before it is registered. */

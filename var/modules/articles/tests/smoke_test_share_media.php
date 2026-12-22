@@ -123,7 +123,8 @@ try {
 
     // 6. Les copies de sécurité d'un article (historique, corbeille) contiennent le champ.
     $safety = (string) file_get_contents($root . '/src/Repository/ContentSafetyRepository.php');
-    mediaCheck(substr_count($safety, 'share_media') >= 5, 'historique et corbeille : le média est restauré avec l’article');
+    // 1.5.9 : la récupération réinsère toutes les colonnes de la table (vérifié dans smoke_test_content_safety).
+    mediaCheck(str_contains($safety, 'PRAGMA table_info') && str_contains($safety, "'featured_image', 'share_media'"), 'historique et corbeille : le média est restauré avec l’article');
 
     echo "Média de partage des articles : rattrapage d'un site existant, écriture, conservation et éditeur OK\n";
     $status = 0;

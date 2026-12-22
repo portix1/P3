@@ -63,6 +63,37 @@ final class ArticleRepository
         return (int) $statement->fetchColumn();
     }
 
+    /** @return list<array{id:int,title:string}> articles de cette personne envoyés en relecture */
+    public function inReviewBy(string $pseudo, int $limit = 5): array
+    {
+        return $this->ownList($pseudo, "status = 'pending'", $limit);
+    }
+
+    /** @return list<array{id:int,title:string,publish_at:string}> */
+    public function scheduledBy(string $pseudo, int $limit = 5): array
+    {
+        return $this->ownList($pseudo, "status = 'draft' AND publish_at IS NOT NULL", $limit);
+    }
+
+    /** @return list<array<string,mixed>> */
+    private function ownList(string $pseudo, string $condition, int $limit): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT id, title, publish_at FROM articles WHERE ' . $condition . ' AND created_by = :pseudo '
+            . 'ORDER BY publish_at, updated_at DESC, id DESC LIMIT :limit'
+        );
+        $statement->bindValue(':pseudo', $pseudo);
+        $statement->bindValue(':limit', max(1, $limit), \PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<string,string> adresse (sans .html) => titre des articles publiés */
+    public function publishedTitlesBySlug(): array
+    {
+        return $this->pdo->query("SELECT slug, title FROM articles WHERE status = 'published'")->fetchAll(\PDO::FETCH_KEY_PAIR);
+    }
+
     public function countPublished(): int
     {
         return (int) $this->pdo->query("SELECT COUNT(*) FROM articles WHERE status = 'published'")->fetchColumn();
@@ -512,7 +543,7 @@ final class ArticleRepository
             ? ((string) ($article['published_at'] ?? '') ?: $now)
             : null;
         $statement = $this->pdo->prepare(
-            'UPDATE articles SET status = :status, published_at = :published_at, '
+            'UPDATE articles SET status = :status, published_at = :published_at, publish_at = NULL, '
             . 'updated_at = :updated_at WHERE id = :id'
         );
         $statement->execute([
@@ -522,6 +553,13 @@ final class ArticleRepository
             'updated_at' => $now,
         ]);
         $this->announceChange($article, $status, (string) $article['slug']);
+    }
+
+    /** 1.5.9 : date de parution programmée (UTC), ou aucune. */
+    public function setPublishAt(int $id, ?string $publishAt): void
+    {
+        $this->pdo->prepare('UPDATE articles SET publish_at = :publish_at WHERE id = :id')
+            ->execute(['id' => $id, 'publish_at' => $publishAt]);
     }
 
     /** Only the administrator may save an explanatory return-to-author message. */

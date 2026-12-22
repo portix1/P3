@@ -164,6 +164,13 @@ $template->set('can_access_admin', $canAccessAdmin ? '1' : '0');
 $flashMessage = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pull() : '';
 $template->set('flash_on', $flashMessage !== '' ? '1' : '0');
 $template->set('flash_message', $flashMessage);
+// 1.5.9 : « Annuler » dans le message ; un petit formulaire, jamais de HTML libre.
+$flashAction = !empty($isAdministrationRequest) ? \Portix\Support\Flash::pullAction() : null;
+$template->set('flash_action_url', $flashMessage !== '' && $flashAction !== null ? (string) $flashAction['url'] : '');
+$template->set('flash_action_label', (string) ($flashAction['label'] ?? ''));
+foreach ((array) ($flashAction['fields'] ?? []) as $flashField => $flashValue) {
+    $template->addRow('flashfield', ['name' => (string) $flashField, 'value' => (string) $flashValue]);
+}
 
 // P3 1.5.1 : file des tâches en attente de validation (demande de Marc du 15 décembre 2026). Une action
 // protégée n'est plus exécutée au moment du geste : elle est gardée, avec une description, jusqu'à ce que
@@ -242,7 +249,7 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             try {
                 $sections = \Portix\Navigation\AdminNavigation::sections(dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang']);
                 $best = 0;
-                foreach (['configuration', 'management'] as $area) {
+                foreach (['configuration', 'management', 'writing'] as $area) {
                     foreach ($sections[$area] ?? [] as $entry) {
                         $match = (string) $entry['match'];
                         if (($routeId === $match || str_starts_with($routeId, $match . '-')) && strlen($match) > $best) {
@@ -292,6 +299,8 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
         });
     }
 }
+// 1.5.9 : un rédacteur ne voit la corbeille que s'il peut supprimer ses articles.
+$p3RedactorTrash = $isRedactor && !$isAdmin && $user->articlePermissions()['delete_own'];
 $isAuthenticated = !($user instanceof \Portix\Domain\AnonymousUser);
 $template->set('is_authenticated', $isAuthenticated ? '1' : '0');
 $template->set('has_auxiliary_sidebar', ($template->rows('menu1') !== [] || $template->rows('menu2') !== []) ? '1' : '0');
@@ -301,7 +310,9 @@ if ($isAdmin) {
 $adminRoute = $route === 'Admin' && isset($argument[1]) ? (string) $argument[1] : '';
 $adminAreaClass = 'admin-area-dashboard';
 if ($route === 'Admin' && $adminRoute !== '') {
-    if ($adminRoute === 'news') {
+    if ($adminRoute === 'trash') {
+        $adminAreaClass = $isAdmin ? 'admin-area-config' : 'admin-area-content';
+    } elseif ($adminRoute === 'news') {
         $adminAreaClass = 'admin-area-content';
     } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'assistant'], true)) {
         $adminAreaClass = 'admin-area-config';
@@ -379,7 +390,7 @@ foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
 }
 if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
     );
     $draftPages = [];
     foreach (\Portix\Configuration\SettingsCatalog::modulePanels(dirname(__DIR__), $modules) as $draftPanel) {
@@ -490,7 +501,7 @@ if ($confirmationDenied !== '') {
         case '':
             // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
             $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
+                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
             );
             $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
             foreach ($homeTasks as $index => $task) {
@@ -546,6 +557,80 @@ if ($confirmationDenied !== '') {
                     $template->set('home_drafts_visible', $drafts !== [] ? '1' : '0');
                 }
             }
+            // 1.5.9 : le rédacteur voit ce qui attend une relecture et ce qui est programmé.
+            foreach (['review' => false, 'scheduled' => true] as $block => $scheduledBlock) {
+                $waiting = [];
+                if (!$isAdmin) {
+                    if (isset($articleRepository)) {
+                        foreach ($scheduledBlock ? $articleRepository->scheduledBy($user->pseudo()) : $articleRepository->inReviewBy($user->pseudo()) as $row) {
+                            $waiting[] = $row + ['url' => 'Admin-articles-edit-' . (int) $row['id'] . '.html'];
+                        }
+                    }
+                    if ($adminNewsEnabled) {
+                        foreach ($repositories->news()->ownWaiting($user->pseudo(), $scheduledBlock) as $row) {
+                            $waiting[] = $row + ['url' => 'Admin-news-edit-' . (int) $row['id'] . '.html'];
+                        }
+                    }
+                }
+                foreach ($waiting as $row) {
+                    $template->addRow('home_my_' . $block, [
+                        'title' => (string) $row['title'], 'url' => $row['url'],
+                        'date' => $scheduledBlock ? \Portix\Support\HumanDate::format((string) $row['publish_at'], $translator) : '',
+                    ]);
+                }
+                $template->set('home_my_' . $block . '_visible', $waiting !== [] ? '1' : '0');
+                $template->set('home_my_' . $block . '_heading', $translator->text('home_heading_' . $block));
+            }
+            // 1.5.9 : audience de la semaine, seulement quand les statistiques sont actives et mesurent.
+            $template->set('home_audience_visible', '0');
+            $insightsModule = $isAdmin ? $repositories->modules()->findByPrefix('insights') : null;
+            if (is_array($insightsModule) && !empty($insightsModule['enabled'])) {
+                try {
+                    $insights = new \Portix\Repository\InsightRepository($database->connection());
+                    $week = $insights->weekVisits();
+                    if ($week !== null) {
+                        $best = '';
+                        if (isset($articleRepository)) {
+                            $titles = $articleRepository->publishedTitlesBySlug();
+                            foreach ($insights->topPages(7, 200) as $page) {
+                                $slug = preg_replace('/^articles-page-|\.html$/', '', (string) $page['route']);
+                                if (isset($titles[$slug])) { $best = (string) $titles[$slug]; break; }
+                            }
+                        }
+                        $change = $week['previous'] > 0 ? (int) round(100 * ($week['visits'] - $week['previous']) / $week['previous']) : null;
+                        $template->set('home_audience_visible', '1');
+                        $template->set('home_audience_heading', $translator->text('home_audience'));
+                        $template->set('home_audience_visits', sprintf($translator->text($week['visits'] === 1 ? 'home_audience_visit' : 'home_audience_visits'), $week['visits']));
+                        $template->set('home_audience_change', $change === null ? '' : sprintf($translator->text('home_audience_change'), ($change > 0 ? '+' : '') . $change));
+                        $template->set('home_audience_best', $best === '' ? '' : sprintf($translator->text('home_audience_best'), $best));
+                        $template->set('home_audience_link', $translator->text('home_audience_link'));
+                    }
+                } catch (\Throwable $error) {
+                    error_log('P3 home audience: ' . $error->getMessage());
+                }
+            }
+            // 1.5.9 : un envoi d'e-mail refusé, ou impossible faute d'expéditeur.
+            $mailProblem = $isAdmin ? (new \Portix\Mail\MailStatus())->problem(trim((string) ($CONFIG['mail_sender_email'] ?? ''))) : 'ok';
+            $template->set('home_mail_visible', '0');
+            if ($mailProblem !== 'ok') {
+                $todo++;
+                $template->set('home_mail_visible', '1');
+                $template->set('home_mail_message', $translator->text('home_todo_mail_' . $mailProblem));
+                $template->set('home_mail_action', $translator->text('home_todo_mail_action'));
+            }
+            // 1.5.9 : actualités en relecture (administrateur) ou renvoyées (rédacteur).
+            $template->set('home_news_visible', '0');
+            $template->set('home_news_message', '');
+            $template->set('home_news_action', $translator->text('dashboard_news_action'));
+            if ($adminNewsEnabled) {
+                $newsCount = $isAdmin ? $repositories->news()->countPendingReview() : $repositories->news()->countReturnedTo($user->pseudo());
+                if ($newsCount > 0) {
+                    $todo++;
+                    $template->set('home_news_visible', '1');
+                    $newsKey = $isAdmin ? 'dashboard_news_review_' : 'home_todo_news_fix_';
+                    $template->set('home_news_message', sprintf($translator->text($newsKey . ($newsCount === 1 ? 'one' : 'many')), $newsCount));
+                }
+            }
             $template->set('home_unread_visible', '0');
             $template->set('home_unread_message', '');
             $template->set('home_unread_action', $translator->text('home_unread_action'));
@@ -589,8 +674,31 @@ if ($confirmationDenied !== '') {
                 dirname(__DIR__),
                 array_values(array_unique($reservedSlugs)),
                 $translator,
-                $repositories->contentSafety()
+                $repositories->contentSafety(),
+                ($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) == 1,
+                new \Portix\Mail\EditorialNotifier($CONFIG, $repositories->users(), $translator)
             ))->handle($template, $argument, $user);
+            break;
+
+        case 'trash':
+            // 1.5.9 : la corbeille suit le module « Protection des contenus ».
+            if (($repositories->modules()->findByPrefix('safety')['enabled'] ?? 0) != 1) {
+                http_response_code(404);
+                $template->setSlot('main', './var/admin/templates/not-found.tpl');
+                break;
+            }
+            $trashArticles = $repositories->modules()->findByPrefix('articles');
+            $trashCategories = [];
+            if (!empty($trashArticles['enabled'])) {
+                require_once dirname(__DIR__) . '/var/modules/articles/src/ArticleRepository.php';
+                $trashCategories = (new \PortixModule\Articles\ArticleRepository($database->connection()))->flattenedCategories();
+            }
+            (new \Portix\Controller\Admin\TrashAdminController(
+                $repositories->contentSafety()->usingParticipants(\Portix\Module\ArticleEditorSections::trashParticipants(
+                    dirname(__DIR__), $modules, $database->connection(), (string) $CONFIG['lang'], $_LANG ?? [])),
+                $translator, $trashCategories,
+                new \Portix\Observability\EventLogger($database->connection()), (string) $requestId
+            ))->handle($template, $user);
             break;
 
         case 'users':
@@ -730,7 +838,7 @@ if ($confirmationDenied !== '') {
 
 if ($route === 'Admin') {
     $adminSections = $adminSectionsEarly ?? \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
     );
     $configurationGroups = \Portix\Navigation\AdminNavigation::configurationGroups(
         $adminSections['configuration'], $argument
@@ -874,7 +982,7 @@ if ($p3TaskReplay !== null && !$p3ReplayState['answered']) {
     $p3ReplayMessage = $confirmationDenied !== '' ? $confirmationDenied : \Portix\Support\Flash::pull();
     if ($p3ReplayMessage === '') {
         foreach (['confmessage', 'modmgr_message', 'safety_message', 'menu_message', 'footer_message', 'users_message', 'home_fix_message',
-            'share_message', 'diagnostics_message', 'articles_message', 'news_message', 'usrmsg', 'inv_error', 'invitation_error', 'core_update_message'] as $p3MessageKey) {
+            'share_message', 'diagnostics_message', 'trash_message', 'articles_message', 'news_message', 'usrmsg', 'inv_error', 'invitation_error', 'core_update_message'] as $p3MessageKey) {
             $p3Value = $template->get($p3MessageKey, '');
             if (is_scalar($p3Value) || $p3Value instanceof Stringable) {
                 $p3ReplayMessage = trim((string) $p3Value);

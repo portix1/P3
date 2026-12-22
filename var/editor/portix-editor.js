@@ -2957,10 +2957,12 @@
             }
             if (event.key === 'Tab' && (leaveTable || !inTable)) {
                 event.stopImmediatePropagation();
-                var summary = !event.shiftKey && source.id === 'article-body' && document.getElementById('article-summary');
-                if (summary && summary.form === source.form) {
+                // Le champ qui suit à l'écran : la description si elle est visible, sinon l'image principale.
+                var next = !event.shiftKey && source.id === 'article-body' && source.form
+                    && (source.form.querySelector('details[open] #article-summary') || source.form.querySelector('[name="featured_image"]'));
+                if (next) {
                     event.preventDefault();
-                    summary.focus();
+                    next.focus();
                 }
             }
             leaveTable = false;

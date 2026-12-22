@@ -14,7 +14,7 @@ Les fonctions proposées dépendent des modules activés. Les catégories, séri
 
 Configuration affiche une seule entrée par module, dans la page et dans le menu latéral. Cliquez sur le composant à régler. S’il propose plusieurs fonctions, une page-menu permet de choisir l’action.
 
-**Réglages de l’accueil** reste directement accessible dans Configuration. **Composer l’accueil** et **Résultats de l’accueil** sont regroupés dans Administration. **Protection des contenus** regroupe ses fonctions et ses réglages. **Configuration du site** ouvre les fonctions du moteur, notamment l’identité, le référencement, la messagerie, les thèmes, les modules, les mises à jour et les diagnostics.
+**Réglages de l’accueil** reste directement accessible dans Configuration. **Composer l’accueil** et **Résultats de l’accueil** sont regroupés dans Administration. **Protéger les contenus** regroupe la remise du site à une date antérieure et la durée de conservation. **Configuration du site** ouvre les fonctions du moteur, notamment l’identité, le référencement, la messagerie, les thèmes, les modules, les mises à jour et les diagnostics.
 
 Sous chaque réglage de **Identité du site**, **Référencement et partages**, **Messagerie du site** et **Apparence**, le lien **En savoir plus** déroule une explication : à quoi sert le réglage, un exemple, et quoi faire si l’on hésite. Si une valeur est refusée, le message s’affiche sous le champ concerné et ce que vous avez saisi est conservé.
 
@@ -56,6 +56,16 @@ Avec la relecture obligatoire, le rédacteur peut demander la publication direct
 
 Dans **Rédaction → Articles**, utilisez **Voir les demandes** ou filtrez les articles sur **En attente de relecture**. Ouvrez l’article et vérifiez son aperçu si nécessaire. Dans la liste, **Accepter et publier** met en ligne la version associée à cette liste. Si l’article a changé entre-temps, P3 refuse l’action et vous invite à recharger la liste et à relire la version actuelle. Cette vérification s’applique aussi au retour pour correction. **Renvoyer pour correction** demande un commentaire et remet l’article en brouillon. Le rédacteur pourra soumettre une nouvelle version.
 
+**Publier à une date prévue** : indiquez la date et l’heure de parution puis **Programmer**. L’heure est celle du fuseau réglé dans **Identité du site** (détecté automatiquement si rien n’est choisi). Le contenu paraît à la première visite après l’heure prévue ; aucune tâche planifiée n’est à installer. Les actualités demandées en relecture se traitent de la même façon dans **Actualités**.
+
+## E-mails de relecture
+
+Quand un rédacteur demande la publication, chaque administrateur qui a une adresse reçoit un e-mail avec un lien. Pour ne plus les recevoir : **Mon compte → E-mails**. L’auteur est prévenu quand son texte est publié, programmé ou renvoyé. Les liens sont construits avec l’adresse du site réglée dans **Identité du site** : sans elle, les messages n’en contiennent pas.
+
+Dans **Configuration → E-mails**, **M’envoyer un e-mail d’essai** vérifie l’envoi vers l’adresse de votre compte. P3 sait si le serveur a accepté le message, pas s’il est arrivé. Un refus, ou un expéditeur manquant, apparaît dans **À faire** et dans **Santé du site**.
+
+L’accueil de l’administration montre aussi les visites des 7 derniers jours et l’article le plus lu, quand les statistiques sont actives.
+
 ## Installer une mise à jour
 
 1. Sauvegardez les fichiers du site et la base SQLite. Conservez une copie hors de l’hébergement et repérez les règles HTTP propres au site.
@@ -64,9 +74,19 @@ Dans **Rédaction → Articles**, utilisez **Voir les demandes** ou filtrez les 
 
 Si la vérification des mises à jour est indisponible, notez le message exact. En cas de refus lié à la signature ou à la clé, vérifiez la distribution avec la [procédure de signature](../SIGNED-RELEASES.md#vérifier-une-distribution-téléchargée).
 
-## Restaurer après une mise à jour
+## Récupérer un contenu supprimé
 
-Dans **Configuration → Protéger les contenus → Récupérer ou restaurer un contenu**, onglet **Points de restauration**, choisissez le point voulu et cliquez sur **Restaurer ce point**. Le point complet rétablit les fichiers applicatifs, la base, la configuration et les médias sauvegardés. Les modifications effectuées depuis ce point peuvent être perdues. P3 crée un point de secours de l’état courant avant la restauration.
+Un article, une actualité, une catégorie ou une série que l’on supprime va à la corbeille. Juste après, le message propose **Annuler**. Plus tard, ouvrez **Administration → Récupérer un contenu supprimé** (un rédacteur qui peut supprimer ses articles retrouve les siens dans Rédaction) : chaque ligne indique qui a supprimé, quand le contenu sera effacé et s’il reviendra en ligne ou en brouillon. Un article retrouve sa série, ses articles liés, son sommaire et ses produits affiliés. Si son ancienne adresse a été reprise, il en reçoit une nouvelle, annoncée à l’écran. **Effacer définitivement** et **Vider la corbeille** demandent votre mot de passe. La durée de conservation se règle dans **Configuration → Protéger les contenus**.
+
+Un rédacteur qui peut supprimer ses articles y retrouve ceux qu’il a lui-même supprimés.
+
+## Revenir à une version précédente
+
+Dans un article ou une actualité, **Versions précédentes** liste les enregistrements passés. **Lire** les montre sans rien changer ; **Restaurer cette version** reprend le texte et les images. L’état, l’adresse, la catégorie et les dates de publication ne changent pas ; la version remplacée reste dans la liste.
+
+## Remettre le site à une date antérieure
+
+Dans **Configuration → Protéger les contenus → Remettre le site à une date antérieure**, choisissez le point voulu et cliquez sur **Revenir à cette date**. Tout ce qui a été écrit ou reçu depuis cette date disparaît du site : articles, messages, comptes. L’état actuel est d’abord gardé comme point de retour.
 
 Si un écran 503 empêche l’accès au back-office après une interruption, utilisez la [procédure de reprise par FTP ou depuis le panneau de l’hébergeur](installation-et-maintenance.md#reprendre-un-site-bloqué-en-maintenance).
 
@@ -96,7 +116,11 @@ Dans Administration, ouvrir **Organiser les articles**. Cette page-menu donne ac
 
 ## Gérer les modules
 
-**Configuration → Régler les services → Gérer les fonctions** liste les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
+**Configuration → Régler les services → Gérer les fonctions** liste les fonctions installées, avec pour chacune ce qu’elle apporte et ce que change sa désactivation. Les termes « fonction » et « module » désignent la même chose.
+
+Les thèmes se choisissent en galerie, avec une image de chaque. **Essayer sur mon site** montre votre site avec un autre thème à vous seul ; les visiteurs continuent de voir le thème actuel jusqu’à ce que vous validiez le changement.
+
+La liste donne les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
 
 - **Installer** : importez le ZIP du module (ou choisissez-le au catalogue). Avant toute installation, P3 contrôle automatiquement le module. Les fautes graves (manifeste invalide, fichier exécutable interdit, erreur de syntaxe PHP, table du moteur réutilisée, etc.) le **refusent**, avec le nom du fichier en cause ; les points douteux (appel risqué, écriture hors du dossier du module, texte non traduit…) sont **signalés** sans bloquer l'installation. Les mêmes règles valent pour un ZIP manuel et pour le catalogue.
 - **Mettre à jour** : réimportez le ZIP d'une version plus récente ; la version ne peut pas reculer et le contrôle de conformité s'applique de la même façon.

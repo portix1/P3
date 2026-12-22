@@ -144,11 +144,11 @@ try {
     }
     foreach (['fr', 'en'] as $language) {
         $html = rollbackController($root, 'admin', 'GET', [], $language);
-        rollbackCheck(str_contains($html, 'name="confirm_delete_point" value="yes" required'), 'Confirmation absent from template.');
+        rollbackCheck(str_contains($html, 'name="confirm_delete_point" value="yes"') && str_contains($html, 'value="delete_point"') && str_contains($html, 'data-confirm'), 'Confirmation absent from template.');
         rollbackCheck(str_contains($html, '0.8.3-rc3'), 'Saved version missing from table.');
     }
     $html = rollbackController($root, 'admin', 'POST', $post);
-    rollbackCheck(str_contains($html, 'Point de restauration supprimé définitivement.') && UpdateSafety::listRollbackPoints($root) === [], 'Confirmed controller deletion failed.');
+    rollbackCheck(str_contains($html, 'Point de retour supprimé définitivement.') && UpdateSafety::listRollbackPoints($root) === [], 'Confirmed controller deletion failed.');
     echo "PASS controller: admin-only POST, CSRF, explicit confirmation, French/English rendering.\n";
 } finally {
     if (is_string($previousDirectory)) { chdir($previousDirectory); }

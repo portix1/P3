@@ -201,6 +201,32 @@ final class UserRepository
         return $statement->fetchColumn() !== false;
     }
 
+    /** @return list<string> adresses des administrateurs à avertir d'une demande de relecture */
+    public function reviewRecipients(string $except): array
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT email FROM users WHERE is_admin = 1 AND notify_review = 1 AND email <> '' AND pseudo <> :except ORDER BY pseudo"
+        );
+        $statement->execute(['except' => $except]);
+        return array_values(array_filter(
+            array_map('strval', $statement->fetchAll(PDO::FETCH_COLUMN)),
+            static fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+        ));
+    }
+
+    public function wantsReviewNotice(string $pseudo): bool
+    {
+        $statement = $this->pdo->prepare('SELECT notify_review FROM users WHERE pseudo = :pseudo');
+        $statement->execute(['pseudo' => $pseudo]);
+        return (int) $statement->fetchColumn() === 1;
+    }
+
+    public function setReviewNotice(string $pseudo, bool $wanted): void
+    {
+        $this->pdo->prepare('UPDATE users SET notify_review = :wanted WHERE pseudo = :pseudo')
+            ->execute(['wanted' => $wanted ? 1 : 0, 'pseudo' => $pseudo]);
+    }
+
     public function updateProfile(string $pseudo, string $lastName, string $firstName, string $email): void
     {
         $statement = $this->pdo->prepare(

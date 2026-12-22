@@ -28,6 +28,7 @@ final class SiteConfiguration
         'mail_sender_name' => '',
         'mail_sender_email' => '',
         'image_zoom' => true,
+        'timezone' => '',
         'debug' => false,
     ];
 
