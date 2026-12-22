@@ -1,6 +1,25 @@
+# P3 1.5.6 (en préparation) — titres des encadrés conservés par l'éditeur (demande de Marc du 22 décembre 2026)
+
+**État au 22 décembre 2026** : corrigé et testé automatiquement ; reste l'essai de Marc sur XAMPP avant fusion.
+
+- **Défaut.** À l'ouverture puis à l'enregistrement d'un article, le titre personnalisé d'un encadré (« En bref »…) était remplacé par le titre standard du type, et deux encadrés voisins du même type étaient fusionnés.
+- **Correction.** L'éditeur garde sur chaque ligne le repère de son encadré et son titre. Ces repères ne sont pas enregistrés : le format HTML des articles ne change pas. Aucune migration.
+- **Saisie.** L'outil « Insérer ou modifier un encadré » a un champ « Titre (facultatif) » ; vide, le titre standard est utilisé. L'aperçu dans l'éditeur affiche le titre réel.
+- **Comportement modifié.** Appliquer un encadré à un paragraphe libre crée un encadré distinct, même à côté d'un encadré du même type ; pour allonger un encadré, sélectionner aussi une de ses lignes, ou appuyer sur Entrée à l'intérieur.
+- **Articles déjà abîmés.** La correction ne restaure pas un titre déjà remplacé.
+- **Tests** : `tools/test_editor_callouts_browser.cjs` (ajouté à la CI).
+
+# Statistiques 2.2.2 — robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026)
+
+**État** : codée, non publiée ; à publier avec P3 1.5.6. Aucune migration.
+
+- Le 20 décembre, environ 150 faux visiteurs sur 368 sont entrés par un lien interne sur 145 pages, une ou deux pages par adresse : la règle par visiteur ne voyait rien.
+- À la clôture de chaque journée, une hausse anormale et dispersée des entrées par lien interne fait passer les visites d'une ou deux pages ainsi entrées dans « trafic automatisé probable », articles et accueil compris. Règle et limites : [docs/statistiques-robot-reparti.md](docs/statistiques-robot-reparti.md).
+- **Tests** : `var/modules/insights/tests/smoke_test_distributed_traffic.php`.
+
 # Accueil 1.2.8 — images masquées sur téléphone (demande de Marc du 18 décembre 2026)
 
-**État au 18 décembre 2026** : codée, livrée comme mise à jour du module (ZIP `P3-home-1.2.8.zip`), essayée par Marc sur XAMPP le 18 décembre 2026 (« ça marche parfaitement »), à intégrer à la prochaine version du moteur. Suggestion issue d'un audit d'Univers Guitare.
+**État au 18 décembre 2026** : codée, livrée comme mise à jour du module (ZIP `P3-home-1.2.8.zip`), essayée par Marc sur XAMPP le 18 décembre 2026 (« ça marche parfaitement »), fusion dans main acceptée par Marc le 22 décembre 2026, à publier avec P3 1.5.6. Suggestion issue d'un audit d'Univers Guitare.
 
 - **Nouveau réglage** « Masquer les images sur téléphone » (Configuration › Présenter le site › Régler le tirage de l'accueil, et assistant « Me guider »), désactivé par défaut : rien ne change sur les sites existants tant qu'on ne le coche pas. Il suit la file de validation comme les autres réglages du panneau (déclaré dans `<SettingsPanels>`, clé `hide_mobile_images`).
 - **Effet** : sur un écran de 640 px ou moins (même seuil que la grille de l'accueil), les vignettes des zones et l'image de zone ne s'affichent plus ; ordinateurs et tablettes les gardent. Les images étant en chargement différé, le téléphone ne les télécharge pas. Les pages des articles ne changent pas. L'aperçu de Composer l'accueil applique la même règle.
@@ -9,7 +28,7 @@
 
 # P3 1.5.5 — partages marqués et provenance Facebook (demande de Marc du 16 décembre 2026)
 
-**État au 16 décembre 2026** : codée, en attente d'essai. Constat de Marc sur Univers Guitare : sur 30 jours, « Campagnes et liens marqués » vide et « Réseau social » à un seul visiteur (WhatsApp), alors que des articles sont régulièrement partagés sur Facebook.
+**État au 16 décembre 2026** : **publiée** (PR #90, `381eefc`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour ; contrôle public : VERSION 1.5.5, Partage 1.0.3, Statistiques 2.2.1, bouton Facebook marqué, canonical sans paramètre. Essayée par Marc sur XAMPP avant fusion. À vérifier dans les jours qui viennent : « Campagnes et liens marqués » et « Réseau social : Facebook » se remplissent ; sinon, le cache ou l'hébergeur retire les paramètres. Constat de Marc sur Univers Guitare : sur 30 jours, « Campagnes et liens marqués » vide et « Réseau social » à un seul visiteur (WhatsApp), alors que des articles sont régulièrement partagés sur Facebook.
 
 - **Boutons de partage marqués (Partage social 1.0.3).** Chaque moyen partage l'adresse canonique suivie de `utm_source=<moyen>&utm_medium=social&utm_campaign=partage` (`facebook`, `whatsapp`, `x`, `linkedin`, `bluesky`, `telegram`, `mastodon` ; copie du lien : `lien-copie` ; partage natif du téléphone : `partage-natif` ; courriel : `utm_medium=email`). Les moyens qui passent par JavaScript (copie, partage natif, Mastodon) reçoivent leur adresse marquée par des attributs `data-share-url-<moyen>`. La balise canonique de la page reste sans paramètre et les Statistiques comptent déjà la page sous son adresse canonique : aucune page distincte par article (vérifié par `smoke_test_home_http.php`).
 - **fbclid et navigateur intégré (vérification, Statistiques 2.2.1).** Le code 1.5.4 classait déjà correctement « Réseau social : Facebook » une première page vue avec `fbclid` sans référent ni utm, et avec la signature `FBAN/FBAV/FB_IAB` : vérifié en réel sur une installation de test (requêtes HTTP, comptage en base). Le test HTTP de bout en bout le garde désormais. Si la production n'en montre pas, la cause n'est donc pas la classification : voir la section suivante.

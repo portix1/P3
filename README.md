@@ -1,19 +1,19 @@
 # P3 — CMS PHP modulaire
 
-**Dernière version publiée :** `1.0.1` (29 novembre 2026)\
-**Correctif préparé :** `1.0.2` (essai, signature et publication en attente)\
-**Dernière candidate de la série 0.8 :** `0.8.4-rc4`  
+**Dernière version publiée :** `1.5.5` (16 décembre 2026), voir [GitHub Releases](https://github.com/portix1/P3/releases/latest)  
 **Licence :** `GPL-3.0-or-later`
 
 P3 est un CMS PHP modulaire avec des espaces distincts pour la Rédaction, l'Administration courante et la Configuration du site.
 
-## Distribution de la version 1.0
+## Versions
 
-La 1.0.0, publiée le 20 novembre 2026, regroupe les correctifs validés après 0.9.9. Elle contient le moteur, les modules et les thèmes, avec Articles 1.4.12, Accueil 1.1.2 et Téléchargements 1.0.1. La 1.0.1 corrige les sauvegardes sous Windows et apporte Statistiques 2.1.0 ; la 1.0.2 traite les signalements de bêta-test et ajoute l'auteur et les dates sous le titre des articles (Articles 1.5.0). Voir RELEASE-NOTES.md. Une distribution ne doit être annoncée comme publiée qu'après vérification de son archive et de sa signature.
+La version de référence est toujours la dernière de [GitHub Releases](https://github.com/portix1/P3/releases/latest), qui fait foi si ce fichier est en retard. Le détail de chaque version est dans [RELEASE-NOTES.md](RELEASE-NOTES.md). Depuis la 1.0.0 (20 novembre 2026), les versions ont notamment apporté les rôles et les invitations (1.4.0), un assistant de configuration, l'accueil « Que voulez-vous faire ? » et des menus classés par tâche (1.4.3), la configuration pré-enregistrée et validée en une fois (1.5.0 et 1.5.1), le menu du site composé par choix (1.5.3) et les aperçus de partage (1.3.2, 1.5.5).
 
-Pour une installation neuve, extraire le dossier P3 dans le répertoire Web local et ouvrir install.php. Le ZIP inclut les fichiers cachés de protection et de routage, dont le .htaccess corrigé. Pour tester une installation existante, travailler sur une copie sauvegardée et suivre le guide de maintenance, en conservant configuration, base, médias et personnalisations.
+Un site déjà installé, même en 1.0.x, se met à jour en suivant le [guide de maintenance](docs/installation-et-maintenance.md) : les migrations de la base sont appliquées automatiquement aux sites existants. Pour une installation neuve, extraire le dossier P3 dans le répertoire Web et ouvrir install.php. Le ZIP inclut les fichiers cachés de protection et de routage, dont le .htaccess. Pour tester une installation existante, travailler sur une copie sauvegardée en conservant configuration, base, médias et personnalisations.
 
-Les correctifs regroupés proviennent de la consolidation 0.9.10 (PR #52 à #57), des améliorations du back-office (PR #58) et de la validation 0.9.11 (PR #59). Le module Articles (1.5.0 depuis P3 1.0.2) est fourni avec le moteur ; le catalogue autonome figé continue de proposer Articles 1.4.9, jusqu'à une publication séparée du catalogue. La réécriture complète de Téléchargements, le MCP et les autres pistes futures restent dans la roadmap.
+## Signaler un problème
+
+Les signalements se font dans les [issues du dépôt](https://github.com/portix1/P3/issues) : version, navigateur, écran concerné, étapes, résultat attendu et obtenu (voir le [guide du bêta-testeur](docs/guide-beta-testeur.md)). Une issue est fermée, avec un commentaire qui nomme la version corrigée, dès que cette version est publiée ; les notes de version citent le numéro de l'issue.
 
 ## Documentation
 

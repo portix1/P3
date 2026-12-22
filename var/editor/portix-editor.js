@@ -4,18 +4,54 @@
     function typeOf(node) {
         return Object.keys(labels).find(function (type) { return node.classList.contains('portix-callout-' + type); }) || '';
     }
+    // Chaque ligne d'un encadré porte, en plus du type, le repère de son encadré
+    // (deux voisins du même type restent séparés) et son titre s'il est personnalisé.
+    var BOX = 'data-portix-box', TITLE = 'data-portix-box-label', CONTINUED = 'data-portix-box-cont';
+    function newBoxId() { return 'b' + Math.random().toString(36).slice(2, 10); }
+    function customTitle(text, type) {
+        text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        return text === labels[type] ? '' : text;
+    }
+    function copyBox(from, to) {
+        [BOX, TITLE].forEach(function (name) { if (from.hasAttribute(name)) { to.setAttribute(name, from.getAttribute(name)); } });
+    }
+    function clearBox(node) { [BOX, TITLE, CONTINUED].forEach(function (name) { node.removeAttribute(name); }); }
+    function lineFormats(type, box, title) {
+        return { callout: type || false, 'callout-box': (type && box) || false, 'callout-label': (type && title) || false };
+    }
+    // Marque les lignes qui suivent une ligne du même encadré : l'aperçu n'y répète pas le titre.
+    function markPreview(quill) {
+        var previous = '';
+        quill.getLines().forEach(function (line) {
+            var node = line.domNode, type = typeOf(node), key = type ? type + ' ' + (node.getAttribute(BOX) || '') : '';
+            var continued = Boolean(key) && key === previous;
+            if (continued !== node.hasAttribute(CONTINUED)) {
+                if (continued) { node.setAttribute(CONTINUED, ''); } else { node.removeAttribute(CONTINUED); }
+            }
+            previous = key;
+        });
+    }
     function register() {
         var P = Quill.import('parchment');
         Quill.register(new P.ClassAttributor('callout', 'portix-callout', { scope: P.Scope.BLOCK, whitelist: Object.keys(labels) }), true);
+        Quill.register(new P.Attributor('callout-box', BOX, { scope: P.Scope.BLOCK }), true);
+        Quill.register(new P.Attributor('callout-label', TITLE, { scope: P.Scope.BLOCK }), true);
         Quill.register(new P.ClassAttributor('callout-title', 'portix-box-title', { scope: P.Scope.BLOCK, whitelist: ['yes'] }), true);
     }
     function editable(root) {
         root.querySelectorAll('div.portix-callout').forEach(function (box) {
-            var type = typeOf(box);
+            var type = typeOf(box), id = newBoxId();
+            var heading = Array.from(box.children).find(function (node) { return node.classList.contains('portix-callout-label'); });
+            var title = heading ? customTitle(heading.textContent, type) : '';
             box.querySelectorAll('.portix-callout-label').forEach(function (label) { label.remove(); });
             Array.from(box.children).forEach(function (node) {
                 var lines = /^(UL|OL)$/.test(node.tagName) ? node.querySelectorAll('li') : [node];
-                Array.from(lines).forEach(function (line) { if (type) { line.classList.add('portix-callout-' + type); } });
+                Array.from(lines).forEach(function (line) {
+                    if (!type) { return; }
+                    line.classList.add('portix-callout-' + type);
+                    line.setAttribute(BOX, id);
+                    if (title) { line.setAttribute(TITLE, title); }
+                });
             });
             box.querySelectorAll('.portix-callout-title').forEach(function (title) { title.classList.replace('portix-callout-title', 'portix-box-title-yes'); });
             box.replaceWith.apply(box, Array.from(box.childNodes));
@@ -31,7 +67,7 @@
             var text = ownText(li), original = originals[cursor];
             if (!original || ownText(original) !== text) { return; }
             cursor++;
-            var type = typeOf(original); if (type) { li.classList.add('portix-callout-' + type); }
+            var type = typeOf(original); if (type) { li.classList.add('portix-callout-' + type); copyBox(original, li); }
             if (original.classList.contains('portix-box-title-yes')) { li.classList.add('portix-box-title-yes'); }
         });
         // An image is a Quill inline embed, but its public HTML is a <figure>.
@@ -44,29 +80,33 @@
             if (!live) { return; }
             var parent = live.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote');
             var type = parent ? typeOf(parent) : '';
-            if (type) { figure.classList.add('portix-callout-' + type); }
+            if (type) { figure.classList.add('portix-callout-' + type); copyBox(parent, figure); }
         });
         // Split lists into runs before grouping so a partially selected list stays a list.
         Array.from(root.querySelectorAll('ul,ol')).reverse().forEach(function (list) {
             var run = null, previous = null;
             Array.from(list.children).forEach(function (li) {
-                var type = typeOf(li);
-                if (!run || type !== previous) { run = list.cloneNode(false); list.before(run); previous = type; if (type) { run.classList.add('portix-callout-' + type); } }
+                var type = typeOf(li), key = type + ' ' + (li.getAttribute(BOX) || '');
+                if (!run || key !== previous) { run = list.cloneNode(false); list.before(run); previous = key; if (type) { run.classList.add('portix-callout-' + type); copyBox(li, run); } }
                 if (type) { li.classList.remove('portix-callout-' + type); }
+                clearBox(li);
                 run.appendChild(li);
             });
             list.remove();
         });
         function group(parent) {
-            var box = null, current = '';
+            var box = null, current = '', currentId = '', label = null;
             Array.from(parent.children).forEach(function (node) {
-                var type = typeOf(node);
+                var type = typeOf(node), id = node.getAttribute(BOX) || '', title = node.getAttribute(TITLE) || '';
+                clearBox(node);
                 if (!type) { box = null; current = ''; if (!node.matches('div.portix-video,figure,table')) { group(node); } return; }
-                if (!box || current !== type) {
+                if (!box || current !== type || (id && currentId && id !== currentId)) {
                     box = document.createElement('div'); box.className = 'portix-callout portix-callout-' + type;
-                    var label = document.createElement('p'); label.className = 'portix-callout-label'; label.textContent = labels[type]; box.appendChild(label);
-                    node.before(box); current = type;
+                    label = document.createElement('p'); label.className = 'portix-callout-label'; label.textContent = labels[type]; box.appendChild(label);
+                    node.before(box); current = type; currentId = '';
                 }
+                currentId = currentId || id;
+                if (title) { label.textContent = title; }
                 node.classList.remove('portix-callout-' + type);
                 if (node.classList.contains('portix-box-title-yes')) { node.classList.replace('portix-box-title-yes', 'portix-callout-title'); }
                 if (!node.className) { node.removeAttribute('class'); }
@@ -86,6 +126,11 @@
         var label = document.createElement('label'); label.textContent = 'Type d’encadré ';
         var select = document.createElement('select'); select.title = 'Type d’encadré'; select.setAttribute('aria-label', select.title);
         Object.keys(labels).forEach(function (type) { var o = document.createElement('option'); o.value = type; o.textContent = labels[type]; select.appendChild(o); }); label.appendChild(select); panel.appendChild(label);
+        var titleLabel = document.createElement('label'); titleLabel.textContent = 'Titre (facultatif) ';
+        var titleInput = document.createElement('input'); titleInput.type = 'text'; titleInput.maxLength = 80; titleInput.setAttribute('aria-label', 'Titre de l’encadré (facultatif)');
+        titleLabel.appendChild(titleInput); panel.appendChild(titleLabel);
+        function proposeTitle() { titleInput.placeholder = labels[select.value]; }
+        select.addEventListener('change', proposeTitle);
         var apply = button('Appliquer', 'apply'), title = button('Titre d’encadré', 'title'), remove = button('Retirer l’encadré', 'remove'), exit = button('Continuer après', 'exit'), close = button('Fermer', 'close');
         title.setAttribute('aria-pressed', 'false'); panel.append(apply, title, remove, exit, close); wrapper.querySelector('.ql-toolbar').after(panel);
         var saved = null;
@@ -93,10 +138,31 @@
         function linesInBox() {
             var r = range(), line = quill.getLine(r.index)[0], type = line && line.formats().callout;
             if (!type || r.length) { return quill.getLines(r.index, Math.max(r.length, 1)); }
-            var all = quill.getLines(), i = all.indexOf(line), start = i, end = i;
-            while (start > 0 && all[start - 1].formats().callout === type) { start--; }
-            while (end + 1 < all.length && all[end + 1].formats().callout === type) { end++; }
+            return boxLines(line);
+        }
+        function boxKey(line) { var f = line.formats(); return f.callout ? f.callout + ' ' + (f['callout-box'] || '') : ''; }
+        function boxLines(line) {
+            var all = quill.getLines(), key = boxKey(line), start = all.indexOf(line), end = start;
+            while (start > 0 && boxKey(all[start - 1]) === key) { start--; }
+            while (end + 1 < all.length && boxKey(all[end + 1]) === key) { end++; }
             return all.slice(start, end + 1);
+        }
+        // Un seul encadré touché : on le modifie en entier (et on l'étend aux lignes libres
+        // sélectionnées). Changer le type d'une partie seulement en fait un nouvel encadré.
+        function applyBox() {
+            var r = range(), selected = quill.getLines(r.index, Math.max(r.length, 1));
+            var boxed = selected.filter(boxKey), keys = boxed.map(boxKey).filter(function (k, i, all) { return all.indexOf(k) === i; });
+            var lines = selected, id = newBoxId();
+            if (keys.length === 1) {
+                var whole = boxLines(boxed[0]), format = boxed[0].formats();
+                var partial = boxed.length === selected.length && selected.length < whole.length && r.length && format.callout !== select.value;
+                if (!partial) {
+                    id = format['callout-box'] || id;
+                    lines = whole.concat(selected.filter(function (l) { return whole.indexOf(l) === -1; }));
+                }
+            }
+            var value = lineFormats(select.value, id, customTitle(titleInput.value, select.value));
+            lines.forEach(function (line) { if (line.domNode.closest('td,th')) { return; } quill.formatLine(quill.getIndex(line), 1, value, 'user'); });
         }
         function hide() { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
         function restore() { var r = range(); quill.setSelection(r.index, r.length, 'silent'); }
@@ -104,17 +170,20 @@
             if (!panel.hidden) { hide(); return; }
             var r = quill.getSelection() || quill.selection.savedRange; saved = r ? { index: r.index, length: r.length } : null;
             var format = quill.getFormat(range().index, range().length); select.value = typeof format.callout === 'string' ? format.callout : 'advice'; title.setAttribute('aria-pressed', format['callout-title'] === 'yes' ? 'true' : 'false');
+            titleInput.value = typeof format['callout-label'] === 'string' ? format['callout-label'] : ''; proposeTitle();
             panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); select.focus();
         });
         function mutate(fn) { restore(); quill.getModule('history').cutoff(); fn(); quill.getModule('history').cutoff(); hide(); quill.focus(); }
-        apply.addEventListener('click', function () { mutate(function () { linesInBox().forEach(function (line) { if (line.domNode.closest('td,th')) { return; } quill.formatLine(quill.getIndex(line), 1, 'callout', select.value, 'user'); }); }); });
-        title.addEventListener('click', function () { mutate(function () { var r = range(), formats = quill.getFormat(r.index, 0); if (quill.getLine(r.index)[0].domNode.closest('td,th')) { return; } if (!formats['callout-title']) { quill.formatLine(r.index, 1, { header: false, list: false, blockquote: false }, 'user'); } if (!formats.callout) { quill.formatLine(r.index, 1, 'callout', select.value, 'user'); } quill.formatLine(r.index, 1, 'callout-title', formats['callout-title'] === 'yes' ? false : 'yes', 'user'); }); });
-        remove.addEventListener('click', function () { mutate(function () { linesInBox().forEach(function (line) { quill.formatLine(quill.getIndex(line), 1, { callout: false, 'callout-title': false }, 'user'); }); }); });
-        exit.addEventListener('click', function () { mutate(function () { var lines = linesInBox(), last = lines[lines.length - 1]; if (!last) { return; } var index = quill.getIndex(last) + last.length(); quill.insertText(index, '\n', {}, 'user'); quill.formatLine(index, 1, { callout: false, 'callout-title': false, list: false, header: false, blockquote: false }, 'user'); quill.setSelection(index, 0, 'silent'); }); });
+        apply.addEventListener('click', function () { mutate(applyBox); });
+        // Entrée dans le champ applique l'encadré au lieu d'envoyer le formulaire de l'article.
+        titleInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply.click(); } });
+        title.addEventListener('click', function () { mutate(function () { var r = range(), formats = quill.getFormat(r.index, 0); if (quill.getLine(r.index)[0].domNode.closest('td,th')) { return; } if (!formats['callout-title']) { quill.formatLine(r.index, 1, { header: false, list: false, blockquote: false }, 'user'); } if (!formats.callout) { quill.formatLine(r.index, 1, lineFormats(select.value, newBoxId(), customTitle(titleInput.value, select.value)), 'user'); } quill.formatLine(r.index, 1, 'callout-title', formats['callout-title'] === 'yes' ? false : 'yes', 'user'); }); });
+        remove.addEventListener('click', function () { mutate(function () { linesInBox().forEach(function (line) { quill.formatLine(quill.getIndex(line), 1, { callout: false, 'callout-box': false, 'callout-label': false, 'callout-title': false }, 'user'); }); }); });
+        exit.addEventListener('click', function () { mutate(function () { var lines = linesInBox(), last = lines[lines.length - 1]; if (!last) { return; } var index = quill.getIndex(last) + last.length(); quill.insertText(index, '\n', {}, 'user'); quill.formatLine(index, 1, { callout: false, 'callout-box': false, 'callout-label': false, 'callout-title': false, list: false, header: false, blockquote: false }, 'user'); quill.setSelection(index, 0, 'silent'); }); });
         close.addEventListener('click', function () { hide(); restore(); quill.focus(); });
         panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); hide(); toggle.focus(); } });
     }
-    window.PortixCallouts = { register: register, editable: editable, semantic: semantic, tools: tools };
+    window.PortixCallouts = { register: register, editable: editable, semantic: semantic, tools: tools, copyBox: copyBox, lineFormats: lineFormats, markPreview: markPreview };
 }());
 
 (function () {
@@ -267,9 +336,11 @@
     // enclosing callout or the public <figure> is serialized outside the box.
     function imageCalloutAttributes(quill, index) {
         var line = quill.getLine(Math.max(0, Math.min(index, quill.getLength() - 1)))[0];
-        var type = line && line.formats().callout;
-        return ['advice', 'warning', 'equipment', 'note'].indexOf(type) !== -1
-            ? { callout: type } : {};
+        var formats = line ? line.formats() : {}, type = formats.callout;
+        if (['advice', 'warning', 'equipment', 'note'].indexOf(type) === -1) { return {}; }
+        var result = { callout: type };
+        ['callout-box', 'callout-label'].forEach(function (name) { if (formats[name]) { result[name] = formats[name]; } });
+        return result;
     }
 
     function insertImages(files, quill, wrapper) {
@@ -303,7 +374,7 @@
                 quill.insertEmbed(position, 'portix-image', { src: url }, 'user');
                 // P3 image-callout 0.1.4: set the image line explicitly, not just the inserted newline.
                 if (!insideTable && imageCallout.callout) {
-                    quill.formatLine(position, 1, 'callout', imageCallout.callout, 'user');
+                    quill.formatLine(position, 1, imageCallout, 'user');
                 }
                 if (insideTable) {
                     position += 1;
@@ -453,7 +524,7 @@
                 if(imageDecorative.checked){quill.formatText(imageIndex,1,'image-decorative','1','user');}
                 // Keep the image inside the selected callout on save and reopen.
                 if (!insideTable && imageCallout.callout) {
-                    quill.formatLine(range.index + prefix.length, 1, 'callout', imageCallout.callout, 'user');
+                    quill.formatLine(range.index + prefix.length, 1, imageCallout, 'user');
                 }
                 quill.setSelection(range.index+prefix.length+1,0,'silent');
             } else {
@@ -2171,6 +2242,7 @@
             ['advice', 'warning', 'equipment', 'note'].forEach(function (type) {
                 if (figure.classList.contains('portix-callout-' + type)) {
                     paragraph.classList.add('portix-callout-' + type);
+                    window.PortixCallouts.copyBox(figure, paragraph);
                 }
             });
             paragraph.appendChild(image);
@@ -2588,7 +2660,7 @@
                 var imageCallout = imageCalloutAttributes(quill, index);
                 if (line[1] > 0) { quill.insertText(index, '\n', imageCallout, 'user'); index += 1; }
                 if (quill.getText(index + 1, 1) !== '\n') { quill.insertText(index + 1, '\n', imageCallout, 'user'); }
-                if (imageCallout.callout) { quill.formatLine(index, 1, 'callout', imageCallout.callout, 'user'); }
+                if (imageCallout.callout) { quill.formatLine(index, 1, imageCallout, 'user'); }
             }
             applyFormat('image-wrap', 'square', false);
             applyFormat('image-align', alignment);
@@ -3197,7 +3269,7 @@
                 var offset = quill.getLine(destination)[1];
                 if (quill.getText(destination + 1, 1) !== '\n') { quill.insertText(destination + 1, '\n', targetCallout, 'user'); }
                 if (offset > 0) { quill.insertText(destination, '\n', targetCallout, 'user'); destination += 1; }
-                quill.formatLine(destination, 1, 'callout', targetCallout.callout || false, 'user');
+                quill.formatLine(destination, 1, window.PortixCallouts.lineFormats(targetCallout.callout, targetCallout['callout-box'], targetCallout['callout-label']), 'user');
             }
             quill.getModule('history').cutoff();
             quill.setSelection(destination, 0, 'silent'); hide();
@@ -3314,7 +3386,7 @@
                     'list', 'link', 'link-target', 'image', 'align', 'color', 'size', 'portix-break',
                     'image-size', 'image-align', 'alt', 'image-decorative', 'image-caption', 'formula', 'portix-video', 'table',
                     'portix-image', 'image-wrap', 'image-width', 'portix-divider', 'background', 'font', 'code', 'code-block',
-                    'callout', 'callout-title', 'script', 'indent', 'direction', 'table-header', 'table-width', 'cell-vertical', 'cell-width', 'cell-colspan', 'cell-rowspan', 'table-caption', 'table-section'
+                    'callout', 'callout-box', 'callout-label', 'callout-title', 'script', 'indent', 'direction', 'table-header', 'table-width', 'cell-vertical', 'cell-width', 'cell-colspan', 'cell-rowspan', 'table-caption', 'table-section'
                 ],
                 modules: {
                     table: true,
@@ -3371,7 +3443,7 @@
                             portixCalloutEmpty: {
                                 key: 'Enter', shiftKey: false, collapsed: true, empty: true, format: ['callout'],
                                 handler: function (range) {
-                                    this.quill.formatLine(range.index, 1, { callout: false, 'callout-title': false }, 'user');
+                                    this.quill.formatLine(range.index, 1, { callout: false, 'callout-box': false, 'callout-label': false, 'callout-title': false }, 'user');
                                     return false;
                                 }
                             },
@@ -3379,8 +3451,8 @@
                                 key: 'Enter', shiftKey: false, format: ['callout-title'],
                                 handler: function (range) {
                                     if (range.length) { this.quill.deleteText(range.index, range.length, 'user'); }
-                                    var type = this.quill.getFormat(range.index, 0).callout;
-                                    this.quill.insertText(range.index, '\n', { callout: type }, 'user');
+                                    var format = this.quill.getFormat(range.index, 0);
+                                    this.quill.insertText(range.index, '\n', window.PortixCallouts.lineFormats(format.callout, format['callout-box'], format['callout-label']), 'user');
                                     this.quill.formatLine(range.index + 1, 1, { 'callout-title': false }, 'user');
                                     this.quill.setSelection(range.index + 1, 0, 'silent');
                                     return false;
@@ -3435,10 +3507,12 @@
             installAllTooltips(wrapper);
             quill.on('text-change', function () {
                 refreshTableMetadata(quill);
+                window.PortixCallouts.markPreview(quill);
                 Array.from(quill.root.querySelectorAll('img')).forEach(syncCaptionPreview);
                 source.value = semanticHtml(quill);
                 source.dispatchEvent(new Event('input', { bubbles: true }));
             });
+            window.PortixCallouts.markPreview(quill);
             source.value = semanticHtml(quill);
             enhanceLinkTooltip(quill);
 
