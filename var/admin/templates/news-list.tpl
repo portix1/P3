@@ -10,9 +10,9 @@
     {% if news_can_create == "1" %}<a class="button" href="Admin-news-new.html">{{ news_admin_new }}</a>{% endif %}
 </section>
 
-<section class="admin-section news-admin-list">
+<section class="admin-section news-admin-list article-admin-list">
     <div class="news-admin-header" aria-hidden="true">
-        <span>{{ ui_news }}</span><span>{{ ui_state }}</span><span>{{ ui_actions }}</span>
+        <span>{{ ui_news }}</span><span>{{ ui_state }}</span>
     </div>
     {% for newsrow in newsrow %}
     <article class="news-admin-row">
