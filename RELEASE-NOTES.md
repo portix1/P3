@@ -1,6 +1,6 @@
 # P3 1.5.7 — agrandir les images des articles
 
-**État au 22 décembre 2026** : version prête ; codée et testée automatiquement (CI), pas encore essayée par Marc sur un site ; fusion, signature et publication à venir.
+**État au 22 décembre 2026** : **publiée** (release `v1.5.7`, `c43ddf3`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour. Contrôle public : VERSION 1.5.7, fichiers de l'agrandissement et de l'éditeur identiques au commit, sur « Le truss rod » en largeur téléphone une seule popup par clic (malgré l'ancien script du thème installé), original demandé à l'ouverture seulement, taille réelle au second clic ; 24 pages du plan du site sans erreur. Restent à constater : le toucher et le pincement sur un vrai téléphone, et la case par image dans l'éditeur en production.
 
 - **Versions** : P3 1.5.7. Versions des modules inchangées. Aucune migration (schéma 19).
 
