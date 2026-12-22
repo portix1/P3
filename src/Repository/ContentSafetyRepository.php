@@ -238,9 +238,9 @@ final class ContentSafetyRepository
             $s['category_id'] = null;
         }
         $st = $this->pdo->prepare('INSERT INTO articles '
-            . '(id, category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, share_media, published_at, created_at, updated_at) '
-            . 'VALUES (:id,:category_id,:title,:slug,:summary,:body,:status,:position,:created_by,:author_name,:featured_image,:share_media,:published_at,:created_at,:updated_at)');
-        $st->execute($this->pick($s, ['id','category_id','title','slug','summary','body','status','position','created_by','author_name','featured_image','share_media','published_at','created_at','updated_at','review_note']));
+            . '(id, category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, share_media, published_at, created_at, updated_at, review_note, content_updated_at) '
+            . 'VALUES (:id,:category_id,:title,:slug,:summary,:body,:status,:position,:created_by,:author_name,:featured_image,:share_media,:published_at,:created_at,:updated_at,:review_note,:content_updated_at)');
+        $st->execute($this->pick($s, ['id','category_id','title','slug','summary','body','status','position','created_by','author_name','featured_image','share_media','published_at','created_at','updated_at','review_note','content_updated_at']));
         if (($s['status'] ?? '') === 'published') {
             \Portix\Seo\PublishedContentEvents::announce((string) $s['slug'] . '.html');
         }
@@ -254,6 +254,10 @@ final class ContentSafetyRepository
             . '(id,title,slug,created_by,intro,body,status,published_at,created_at,updated_at) '
             . 'VALUES (:id,:title,:slug,:created_by,:intro,:body,:status,:published_at,:created_at,:updated_at)');
         $st->execute($this->pick($s, ['id','title','slug','created_by','intro','body','status','published_at','created_at','updated_at']));
+        // L'épingle vit dans news_pins, effacée à la suppression ; une ancienne entrée sans la clé reste non épinglée.
+        if (!empty($s['is_pinned'])) {
+            (new NewsRepository($this->pdo))->setPinned((int) $s['id'], true);
+        }
         if (($s['status'] ?? '') === 'published') {
             \Portix\Seo\PublishedContentEvents::announce((string) $s['slug'] . '.html');
         }
