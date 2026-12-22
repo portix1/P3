@@ -1,0 +1,18 @@
+/* P3 : popup d'agrandissement des images, commune à tous les thèmes. */
+img.p3-zoomable { cursor: zoom-in; }
+.p3-zoom-badges { position: absolute; top: 0; left: 0; width: 0; height: 0; z-index: 1; pointer-events: none; }
+.p3-zoom-badge { position: absolute; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(0 0 0 / .65); color: #fff; }
+.p3-zoom-badge[hidden] { display: none; }
+dialog.p3-zoom { box-sizing: border-box; width: 98vw; width: 98dvw; height: 96vh; height: 96dvh; max-width: none; max-height: none; margin: auto; padding: 8px; border: 0; border-radius: 6px; background: #151515; color: #eee; overflow: hidden; }
+dialog.p3-zoom[open] { display: flex; flex-direction: column; gap: 6px; }
+dialog.p3-zoom::backdrop { background: rgb(0 0 0 / .88); }
+dialog.p3-zoom .p3-zoom-bar { display: flex; flex: none; justify-content: flex-end; align-items: center; gap: 16px; }
+dialog.p3-zoom .p3-zoom-open { margin: 0; color: #ddd; font-size: .875rem; text-decoration: underline; }
+dialog.p3-zoom .p3-zoom-close { width: auto; min-height: 40px; margin: 0; padding: 6px 14px; border: 1px solid #777; border-radius: 4px; background: #2a2a2a; color: #fff; font: inherit; font-size: .875rem; cursor: pointer; }
+dialog.p3-zoom .p3-zoom-stage { display: flex; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: manipulation; }
+dialog.p3-zoom .p3-zoom-image { flex: none; display: block; max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; transition: none; float: none; }
+dialog.p3-zoom .p3-zoom-image.is-zoomable { cursor: zoom-in; }
+dialog.p3-zoom .p3-zoom-image.is-zoomed { cursor: zoom-out; }
+dialog.p3-zoom .p3-zoom-caption { flex: none; max-height: 4.5em; margin: 0; overflow: auto; color: #ccc; font-size: .875rem; text-align: center; overflow-wrap: anywhere; }
+dialog.p3-zoom .p3-zoom-caption[hidden] { display: none; }
+@media print { .p3-zoom-badges { display: none; } }

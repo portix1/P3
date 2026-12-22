@@ -1,3 +1,16 @@
+# P3 1.5.7 (en préparation) — agrandir les images des articles
+
+**État au 22 décembre 2026** : codé et testé automatiquement, à essayer par Marc ; ni fusionné ni publié.
+
+## Images en grand, pour tous les thèmes (demande de Marc du 22 décembre 2026)
+
+- Dans les articles et les actualités, une petite loupe signale une image dont l'original est au moins 1,3 fois plus grand que l'affichage. Un clic, un toucher ou Entrée l'ouvre presque en plein écran ; un second clic montre la taille réelle, à déplacer à la souris ou au doigt. Légende, Échap, fermeture à côté, « Ouvrir l'image », Ctrl/Cmd + clic conservés.
+- L'original n'est demandé qu'à l'ouverture. Le contenu enregistré n'est pas modifié. Sans JavaScript, l'article reste inchangé.
+- Une image placée dans un lien vers une page garde son lien. Une image liée à un autre fichier image a toujours la loupe (sa taille n'est pas connue sans le télécharger).
+- **Réglage** « Agrandir les images au clic » (Identité du site et assistant), activé par défaut. Aucune migration.
+- **Thèmes** : la popup est retirée de Six Cordes Lecture (0.1.12), UX Clair (0.1.9) et UX Clair v018 (0.1.16). Les thèmes déjà installés ne sont pas remplacés par la mise à jour : le moteur neutralise leur ancienne popup.
+- **Tests** : `tools/smoke_test_image_zoom.php` ; essais navigateur (ordinateur, téléphone portrait et paysage, clavier, rotation, sans JavaScript, thèmes anciens et nouveaux), à refaire sur un vrai téléphone.
+
 # P3 1.5.6 — titres des encadrés, robot réparti, images de l'accueil sur téléphone
 
 **État au 22 décembre 2026** : **publiée** (release `v1.5.6`, `1485f84`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour ; contrôle public : VERSION 1.5.6, Accueil 1.2.8, Statistiques 2.2.2, éditeur identique au commit, 31 pages du plan du site sans erreur. Les images de l'accueil sur téléphone ont été essayées par Marc sur XAMPP ; les encadrés et le robot réparti sont testés automatiquement ; leur effet reste à constater en production (réenregistrement d'un article à encadrés, prochaine journée de robot réparti).

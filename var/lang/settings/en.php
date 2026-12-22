@@ -41,6 +41,11 @@ return [
     'setting_defpage_help' => 'Page shown when someone arrives on your site. Choose it from the list; you can also paste the address of one of your pages.',
     'setting_defpage_teaching' => "This is the first page seen by someone who simply types your site’s address: the list of your posts, an introduction page, the contact page.\n\nTo choose it, open the page on your site, copy its address and paste it here. Only the page name is kept, for example “presentation.html”.\n\nIf in doubt, keep “news.html”: the list of your latest posts. You can then build a richer home page with “Compose the home page”.",
 
+    'setting_image_zoom_label' => 'Enlarge images on click',
+    'setting_image_zoom_question' => 'Can your visitors open images larger?',
+    'setting_image_zoom_help' => 'On by default. A small magnifier marks the images in articles and news whose original is noticeably larger.',
+    'setting_image_zoom_teaching' => "A diagram, a plan or a detailed photo is often shown small inside an article. With this setting, a click (or a tap on a phone) opens it almost full screen without leaving the page; a second click shows its actual size.\n\nThe magnifier only appears when the original image is at least 1.3 times larger than what is displayed. An image placed in a link to a page keeps its link.\n\nIf in doubt, leave this setting on.",
+
     'setting_seo_home_title_label' => 'Home page title in search engines',
     'setting_seo_home_title_question' => 'Which title do you want shown on Google for your home page?',
     'setting_seo_home_title_help' => 'Optional. Leave empty to use the site name.',

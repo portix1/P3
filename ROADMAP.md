@@ -6,6 +6,8 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
+- [ ] **P3 1.5.7 — agrandir les images des articles** (demande de Marc du 22 décembre 2026) : popup commune à tous les thèmes, loupe au-delà de 1,3 fois, taille réelle au second clic, réglage activé par défaut. Codé et testé automatiquement ; reste l'essai de Marc, la fusion et la publication. Voir RELEASE-NOTES.md.
+
 - [x] Statistiques 2.2.2 : robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026). Codée et testée en automatique, fusionnée dans main le 22 décembre 2026 (PR #94, `77767c6`) ; publiée avec P3 1.5.6 et installée sur Univers Guitare le même jour. Reste à constater sur une vraie journée de robot réparti. [Règle](docs/statistiques-robot-reparti.md).
 
 - [x] 1.0.1 publiée le 29 novembre 2026 (#63, #65, #67) et installée sur Univers Guitare : correctif Windows/XAMPP, Statistiques 2.1.0, lien unique « Tableau de bord », texte à gauche sur téléphone.

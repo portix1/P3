@@ -30,6 +30,7 @@ final class SettingsCatalog
                 $s(['name' => 'defpage', 'key' => 'defaultpage', 'type' => 'page', 'default' => 'news',
                     'required' => true, 'maxlength' => 512, 'wide' => false, 'placeholder' => 'mon-article.html',
                     'panel' => 'identity']),
+                $s(['name' => 'image_zoom', 'type' => 'toggle', 'default' => true, 'panel' => 'identity']),
             ]),
             new SettingsPanel('seo', 'ux_seo', 'settings', 190, 'Admin-config-seo.html', [
                 $s(['name' => 'seo_home_title', 'type' => 'text', 'default' => '', 'filters' => ['striptags'],

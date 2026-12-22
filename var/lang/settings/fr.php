@@ -44,6 +44,11 @@ return [
     'setting_defpage_help' => 'Page affichée quand on arrive sur votre site. Choisissez-la dans la liste ; vous pouvez aussi coller l’adresse d’une de vos pages.',
     'setting_defpage_teaching' => "C’est la première page que voit une personne qui tape simplement l’adresse de votre site : la liste de vos publications, une page de présentation, la page de contact.\n\nPour la choisir, ouvrez la page voulue sur votre site, copiez son adresse et collez-la ici. Seul le nom de la page est conservé, par exemple « presentation.html ».\n\nSi vous hésitez, gardez « news.html » : la liste de vos dernières publications. Vous pourrez ensuite composer un accueil plus travaillé avec « Composer l’accueil ».",
 
+    'setting_image_zoom_label' => 'Agrandir les images au clic',
+    'setting_image_zoom_question' => 'Vos visiteurs peuvent-ils ouvrir les images en grand ?',
+    'setting_image_zoom_help' => 'Activé par défaut. Une petite loupe signale les images des articles et des actualités dont l’original est nettement plus grand.',
+    'setting_image_zoom_teaching' => "Un schéma, un plan ou une photo détaillée est souvent affiché en petit dans un article. Avec ce réglage, un clic (ou un toucher sur téléphone) l’ouvre presque en plein écran, sans quitter la page ; un second clic montre la taille réelle.\n\nLa loupe n’apparaît que si l’image d’origine est au moins 1,3 fois plus grande que l’affichage. Une image placée dans un lien vers une page garde son lien.\n\nSi vous hésitez, laissez ce réglage activé.",
+
     'setting_seo_home_title_label' => 'Titre de l’accueil dans les moteurs de recherche',
     'setting_seo_home_title_question' => 'Quel titre voulez-vous voir sur Google pour votre page d’accueil ?',
     'setting_seo_home_title_help' => 'Facultatif. Laissez vide pour reprendre le nom du site.',
