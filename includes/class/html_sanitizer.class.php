@@ -268,6 +268,11 @@ final class PortixHtmlSanitizer
             }
         }
 
+        // Choix du rédacteur : cette image ne s'ouvre pas en grand.
+        if ($tag === 'figure' && ($attributes['data-zoom'] ?? '') === 'off') {
+            $node->setAttribute('data-zoom', 'off');
+        }
+
         if ($tag === 'figcaption') {
             $caption = self::shortAttribute($node->textContent, 500);
             while ($node->firstChild) {

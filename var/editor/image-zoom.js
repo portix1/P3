@@ -29,7 +29,8 @@
   // Une image placée dans un lien vers une page garde son lien.
   if (link && (link.hasAttribute('download') || !imageFile.test(link.getAttribute('href') || ''))) continue;
   var image = detach(found[i]);
-  if (enabled && dialogSupported) items.push({ img: image, link: link, badge: null, active: false });
+  // Le rédacteur peut refuser l'agrandissement d'une image.
+  if (enabled && dialogSupported && !image.closest('[data-zoom="off"]')) items.push({ img: image, link: link, badge: null, active: false });
  }
  if (!items.length) return;
 
