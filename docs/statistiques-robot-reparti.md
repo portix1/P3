@@ -1,6 +1,6 @@
 # Statistiques — robot réparti sur plusieurs adresses
 
-Cadrage du 22 décembre 2026, demande de Marc (point 2 des demandes du 22/12). Règle définie, code à écrire. Versions prévues : Statistiques 2.2.2, moteur : prochain correctif.
+Cadrage du 22 décembre 2026, demande de Marc (point 2 des demandes du 22/12). Règle codée dans Statistiques 2.2.2 ; le numéro du moteur sera fixé à la publication.
 
 ## Constat
 
@@ -73,7 +73,7 @@ Simulation du 22 décembre 2026, 3 000 journées par cas. Hypothèses : 20 entr�
 | Petit site, robot de 60 adresses | 100 % |
 | Site de 10 pages, robot de 100 adresses | 0 % |
 
-## Tests à écrire
+## Tests (`tests/smoke_test_distributed_traffic.php`)
 
 - Journée du type 20 décembre : signalée, totaux et chaque compteur revenus exactement à ceux des autres visiteurs.
 - Jour normal, vraie affluence, article viral, moins de 7 jours de référence : rien ne change.

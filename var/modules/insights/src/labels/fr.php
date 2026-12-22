@@ -85,7 +85,7 @@ return [
     'insights_automated_title' => 'Trafic automatisé probable',
     'insights_automated_visitors' => 'Visiteurs écartés',
     'insights_automated_pages' => 'Pages vues écartées',
-    'insights_automated_help' => 'Un visiteur qui dépasse le nombre de pages par jour réglé, ou qui enchaîne dix pages ou plus à moins de cinq secondes d’intervalle en moyenne, ressemble à un robot qui se fait passer pour un navigateur. Il est retiré des visiteurs et des pages vues ci-dessus et compté ici. Son passage est noté dans le journal technique (« insights.automated_traffic »), sans adresse IP.',
+    'insights_automated_help' => 'Un visiteur qui dépasse le nombre de pages par jour réglé, ou qui enchaîne dix pages ou plus à moins de cinq secondes d’intervalle en moyenne, ressemble à un robot qui se fait passer pour un navigateur. Il est retiré des visiteurs et des pages vues ci-dessus et compté ici. Son passage est noté dans le journal technique (« insights.automated_traffic »), sans adresse IP. Sont aussi comptés ici, le lendemain, les visiteurs d’une ou deux pages venus par un lien interne un jour où ces entrées sont anormalement nombreuses et réparties sur de nombreuses pages : c’est le signe d’un robot qui change d’adresse.',
     'insights_day' => 'Jour',
     'insights_automated_pages_setting' => 'Pages par jour avant de juger un visiteur automatisé',
     'insights_automated_pages_help' => 'Au-delà, le visiteur est écarté des totaux et compté à part (de 10 à 5000). Une rafale de dix pages ou plus à moins de cinq secondes d’intervalle est aussi écartée.',

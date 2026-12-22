@@ -6,6 +6,8 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
+- [ ] Statistiques 2.2.2 : robot réparti sur plusieurs adresses (demande de Marc du 22 décembre 2026). Codée et testée en automatique (PR #94) ; non publiée, non essayée sur un site réel. [Règle](docs/statistiques-robot-reparti.md).
+
 - [x] 1.0.1 publiée le 29 novembre 2026 (#63, #65, #67) et installée sur Univers Guitare : correctif Windows/XAMPP, Statistiques 2.1.0, lien unique « Tableau de bord », texte à gauche sur téléphone.
 - [x] Statistiques 2.1.0 ([#65](https://github.com/portix1/P3/pull/65)) : provenance classée et passages des robots et des IA. [Cadrage](docs/statistiques-2-1.md). Essai local et installation sur Univers Guitare par Marc le 27 novembre ; fusion le 29 novembre.
 - [x] Classement de l'accueil aligné sur le code 1.0.0 : Composer et Résultats en Administration, Réglages en Configuration (arbitrage délégué par Marc le 26 novembre). Documentation corrigée le 27 novembre.
