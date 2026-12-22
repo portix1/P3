@@ -1,6 +1,6 @@
 # P3 1.5.9 — fin du back-office
 
-**État au 22 décembre 2026** : en préparation, ni fusionnée ni publiée. Testée automatiquement et au navigateur sur un site neuf ; à valider par Marc.
+**État au 22 décembre 2026** : validée par Marc sur captures et fusionnée dans `main` sur son accord ([PR #104](https://github.com/portix1/P3/pull/104)) ; publication (archive signée par Marc) à venir. Testée automatiquement et au navigateur sur un site neuf. L’arrivée réelle d’un e-mail reste à constater.
 
 - **Versions** : P3 1.5.9, Articles 1.6.8, Protection des contenus 1.0.3, Affiliation 1.1.9, Contact 1.1.5, Comptes 1.0.1. Schéma 22 (depuis 19) : guides restés tels que livrés (20), relecture et programmation des actualités (21), case d’e-mail de relecture (22). La publication programmée des articles ajoute une colonne à la mise à jour du module Articles.
 
