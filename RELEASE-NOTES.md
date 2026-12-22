@@ -1,6 +1,6 @@
 # P3 1.5.6 — titres des encadrés, robot réparti, images de l'accueil sur téléphone
 
-**État au 22 décembre 2026** : en préparation, non publiée ; reste la signature de l'archive par Marc. Les images de l'accueil sur téléphone ont été essayées par Marc sur XAMPP ; les encadrés et le robot réparti sont testés automatiquement seulement, sans essai sur un site réel.
+**État au 22 décembre 2026** : **publiée** (release `v1.5.6`, `1485f84`, CI verte ; archive signée par Marc) et installée sur Univers Guitare le même jour ; contrôle public : VERSION 1.5.6, Accueil 1.2.8, Statistiques 2.2.2, éditeur identique au commit, 31 pages du plan du site sans erreur. Les images de l'accueil sur téléphone ont été essayées par Marc sur XAMPP ; les encadrés et le robot réparti sont testés automatiquement ; leur effet reste à constater en production (réenregistrement d'un article à encadrés, prochaine journée de robot réparti).
 
 - **Versions** : P3 1.5.6, Accueil 1.2.8, Statistiques 2.2.2. Aucune migration (schéma 19).
 
