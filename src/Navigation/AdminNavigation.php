@@ -9,7 +9,7 @@ use Throwable;
 
 final class AdminNavigation
 {
-    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = []): array
+    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = [], bool $redactorTrash = false): array
     {
         $sections = ['writing' => [], 'management' => [], 'configuration' => []];
         if (!$isAdmin && !$isRedactor) {
@@ -54,6 +54,14 @@ final class AdminNavigation
             'safety' => ['configuration', 'triangle-alert'],
         ];
         $settings = ['contact', 'affiliation', 'insights', 'safety'];
+        // 1.5.9 : la corbeille est dans Administration (décision de Marc du 22 décembre 2026). Le rédacteur, qui
+        // n'a pas cet espace, retrouve ses propres suppressions dans Rédaction. Elle suit « Protection des contenus ».
+        foreach ($modules as $module) {
+            if ((string) ($module['prefix'] ?? '') === 'safety' && !empty($module['enabled']) && ($isAdmin || $redactorTrash)) {
+                $add($isAdmin ? 'management' : 'writing', 'nav_trash', 'Admin-trash.html', 'rotate-ccw');
+            }
+        }
+
         foreach ($modules as $module) {
             $path = (string) $module['path'];
             if ($path !== basename($path) || $path === '.' || $path === '..') {
@@ -105,7 +113,8 @@ final class AdminNavigation
             if (!$isAdmin && $section !== 'writing') {
                 continue;
             }
-            $add($section, $manifest['name'], 'Admin-' . $prefix . '.html', $icon);
+            // 1.5.9 : il ne reste de l'écran de la protection que la remise du site à une date antérieure.
+            $add($section, $manifest['name'], 'Admin-' . $prefix . ($prefix === 'safety' ? '-rollback' : '') . '.html', $icon);
             if ($isAdmin && $prefix === 'articles') {
                 $add('management', 'ux_articles_categories', 'Admin-articles-categories.html', 'folder');
                 $add('management', 'ux_articles_series', 'Admin-articles-series.html', 'list');
@@ -272,11 +281,11 @@ final class AdminNavigation
         'Admin-home' => [['home_action', 'preview']],
         // Activer ou désactiver : pré-enregistré pour un module tiers ; la page redemande le mot de passe pour les autres cas.
         'Admin-config-modules' => [['module_action', 'uninstall'], ['module_action', 'enable'], ['module_action', 'disable']],
-        'Admin-config-themes' => [['themes_action', 'cancel'], ['ux_section', 'appearance']],
+        'Admin-config-themes' => [['themes_action', 'cancel'], ['themes_action', 'try'], ['themes_action', 'stop_try'], ['ux_section', 'appearance']],
         // 1.5.0 : enregistrer un réglage le met seulement en attente ; le mot de passe est demandé à la validation.
         'Admin-config' => [['ux_section', 'identity']],
         'Admin-config-seo' => [['ux_section', 'seo']],
-        'Admin-config-mail' => [['ux_section', 'mail']],
+        'Admin-config-mail' => [['ux_section', 'mail'], ['mail_test', '1', ['ux_section', 'mail_sender_email', 'mail_sender_name']]],
         'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove'], ['pending_action', 'remove_task'], ['pending_action', 'apply']],
         // 1.5.1 (décision de Marc du 15 décembre 2026) : les vérifications sans effet sur le site restent immédiates.
         'Admin-diagnostics' => [['diagnostic_mode', 'quick'], ['diagnostic_mode', 'full']],
@@ -287,7 +296,7 @@ final class AdminNavigation
     public const GROUPS = [
         'management' => [
             'messages' => 'mail', 'people' => 'users', 'articles' => 'folder',
-            'follow' => 'chart-bar', 'offer' => 'download',
+            'follow' => 'chart-bar', 'offer' => 'download', 'trash' => 'rotate-ccw',
         ],
         'configuration' => [
             'site' => 'settings', 'presentation' => 'images', 'services' => 'boxes',
@@ -309,6 +318,7 @@ final class AdminNavigation
                 'Admin-articles.html' => ['', 'nav_manage_articles', 10],
                 'Admin-news.html' => ['', 'nav_manage_news', 20],
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
+                'Admin-trash.html' => ['', 'nav_trash', 40],
             ],
             'management' => [
                 'Admin-users.html' => ['people', 'nav_manage_people', 10],
@@ -321,6 +331,7 @@ final class AdminNavigation
                 'Admin-home-report.html' => ['follow', 'nav_home_report', 43],
                 'Admin-affiliation.html' => ['offer', 'nav_affiliation', 50],
                 'Admin-dwl.html' => ['offer', 'nav_downloads', 51],
+                'Admin-trash.html' => ['trash', 'nav_trash', 60],
             ],
             'configuration' => [
                 'Admin-assistant.html' => ['site', 'nav_assistant', 10],
@@ -337,7 +348,7 @@ final class AdminNavigation
                 'Admin-affiliation-settings.html' => ['services', 'nav_affiliation_settings', 31],
                 'Admin-insights-settings.html' => ['services', 'nav_insights_settings', 32],
                 'Admin-share.html' => ['services', 'nav_share', 33],
-                'Admin-safety.html' => ['protection', 'nav_safety', 34],
+                'Admin-safety-rollback.html' => ['protection', 'nav_safety', 34],
                 'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
                 'Admin-config-updates.html' => ['upkeep', 'nav_updates', 41],
@@ -379,11 +390,13 @@ final class AdminNavigation
             ['task_appearance', 'Admin-config-themes.html', 'images', 'Admin-config-themes.html'],
             ['task_health', 'Admin-diagnostics.html', 'activity', 'Admin-diagnostics.html'],
             ['task_updates', 'Admin-config-updates.html', 'settings', 'Admin-config-updates.html'],
+            ['task_trash', 'Admin-trash.html', 'rotate-ccw', 'Admin-trash.html'],
         ] : [
             ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
             ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
             ['task_my_articles', 'Admin-articles.html', 'file-text', 'Admin-articles.html'],
+            ['task_trash', 'Admin-trash.html', 'rotate-ccw', 'Admin-trash.html'],
         ];
         $tasks = [];
         foreach ($catalog as [$label, $url, $icon, $requires]) {

@@ -5,6 +5,7 @@ namespace PortixModule\Affiliation;
 
 use Portix\Domain\UserAccount;
 use Portix\Module\ArticleEditorSection;
+use Portix\Module\ArticleTrashParticipant;
 use Portix\Support\Translator;
 use RuntimeException;
 
@@ -13,12 +14,31 @@ use RuntimeException;
  * Administrateurs et rédacteurs choisissent parmi les produits existants et règlent leur ordre ;
  * créer ou modifier un produit, un lien ou un marchand reste réservé aux administrateurs.
  */
-final class AffiliationArticleSection implements ArticleEditorSection
+final class AffiliationArticleSection implements ArticleEditorSection, ArticleTrashParticipant
 {
     public function __construct(
         private readonly AffiliationRepository $repository,
         private readonly Translator $translator
     ) {
+    }
+
+    public function snapshot(int $articleId): array
+    {
+        return $this->repository->isInstalled() ? $this->repository->articleLinks($articleId) : [];
+    }
+
+    public function restore(int $articleId, array $data): void
+    {
+        if ($this->repository->isInstalled()) {
+            $this->repository->restoreArticleLinks($articleId, $data);
+        }
+    }
+
+    public function forget(int $articleId): void
+    {
+        if ($this->repository->isInstalled()) {
+            $this->repository->forgetArticle($articleId);
+        }
     }
 
     public function render(?int $articleId, ?array $submitted, UserAccount $user): string

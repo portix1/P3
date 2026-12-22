@@ -96,7 +96,8 @@ final class ConfigurationContext
                 $themes[] = ['value' => $id, 'label' => isset($info[$id]) ? $info[$id]['name'] : ucfirst($id)];
             }
         }
-        $form = new SettingsForm($texts, ['languages' => $languages, 'theme' => $themes], $blocked);
+        $form = new SettingsForm($texts, ['languages' => $languages, 'theme' => $themes,
+            'timezones' => SettingsCatalog::timezoneChoices(new \Portix\Support\Translator($texts))], $blocked);
         $store = new SettingsStore($configuration, $root, $pdo);
         $store->withAdapter('modules', [
             'read' => static function () use ($toggleable): array {

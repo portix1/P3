@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="var/admin/style.css?v={{ asset_version }}" media="screen" />
 <link rel="stylesheet" href="var/admin/icons.css?v={{ asset_version }}&amp;icons=3" media="screen" />
 <script src="var/modules/articles/article-autosave.js?v={{ asset_version }}" defer></script>
-<script src="var/editor/portix-editor.js?v={{ asset_version }}&amp;media=4" defer></script>
+<script src="var/editor/portix-editor.js?v={{ asset_version }}&amp;media=5" defer></script>
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/image-field.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/page-picker.js?v={{ asset_version }}" defer></script>
@@ -235,7 +235,7 @@
     <main class="admin-content" id="admin-content" tabindex="-1">
 {% if pending_banner %}<div class="pending-banner tasks-banner" role="status"><span>{{ pending_banner_text }}</span> (<a href="Admin-config-pending.html">{{ pending_banner_link }}</a>){% if pending_banner_here %} <span class="tasks-banner-here">{{ pending_banner_here }}</span>{% endif %}</div>{% endif %}
         {% if flash_on == "1" %}
-        <div class="flash-notice" role="status">{{ flash_message }}</div>
+        <div class="flash-notice" role="status">{{ flash_message }}{% if flash_action_url %}<form method="post" action="{{ flash_action_url }}" data-p3-confirm="none"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% for flashfield in flashfield %}<input type="hidden" name="{{ flashfield.name }}" value="{{ flashfield.value }}">{% endfor %}<button class="flash-action" type="submit">{{ flash_action_label }}</button></form>{% endif %}</div>
         {% endif %}
         {% if ux_active_area %}
         <nav class="ux-breadcrumb" aria-label="{{ ui_breadcrumb }}"><a href="Admin.html">{{ ui_admin_home }}</a><span aria-hidden="true">›</span><a href="Admin-{{ ux_active_area }}.html">{{ ux_active_label }}</a>{% if ux_breadcrumb_group_url %}<span aria-hidden="true">›</span><a href="{{ ux_breadcrumb_group_url }}">{{ ux_breadcrumb_group_label }}</a>{% endif %}{% if ux_breadcrumb_leaf %}<span aria-hidden="true">›</span><span>{{ ux_breadcrumb_leaf }}</span>{% endif %}</nav>

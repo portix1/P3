@@ -245,6 +245,34 @@ final class AffiliationRepository
         return $st->fetchAll();
     }
 
+    /** @return list<array{product:int,position:int}> liens de l'article, pour la corbeille (P3 1.5.9) */
+    public function articleLinks(int $articleId): array
+    {
+        $st = $this->pdo->prepare('SELECT product_id, position FROM affiliate_article_products WHERE article_id=:id ORDER BY position,id');
+        $st->execute(['id' => $articleId]);
+        return array_map(static fn (array $r): array => ['product' => (int) $r['product_id'], 'position' => (int) $r['position']], $st->fetchAll());
+    }
+
+    /** @param array<mixed> $links liens copiés par articleLinks() ; un produit disparu est ignoré */
+    public function restoreArticleLinks(int $articleId, array $links): void
+    {
+        $this->forgetArticle($articleId);
+        $exists = $this->pdo->prepare('SELECT 1 FROM affiliate_products WHERE id=:id');
+        $insert = $this->pdo->prepare('INSERT INTO affiliate_article_products(article_id,product_id,position) VALUES(:article,:product,:position)');
+        foreach ($links as $link) {
+            $exists->execute(['id' => (int) ($link['product'] ?? 0)]);
+            if ($exists->fetchColumn() !== false) {
+                $insert->execute(['article' => $articleId, 'product' => (int) $link['product'], 'position' => (int) ($link['position'] ?? 0)]);
+            }
+            $exists->closeCursor();
+        }
+    }
+
+    public function forgetArticle(int $articleId): void
+    {
+        $this->pdo->prepare('DELETE FROM affiliate_article_products WHERE article_id=:id')->execute(['id' => $articleId]);
+    }
+
     /** @return list<int> produits de l'article, dans l'ordre d'affichage */
     public function articleProductIds(int $articleId): array
     {

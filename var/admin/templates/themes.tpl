@@ -1,7 +1,14 @@
 <header class="page-heading"><p class="eyebrow">{{ ux_configuration }}</p><h1>{{ ux_themes }}</h1></header>
 {% if confmessage %}<p role="status">{{ confmessage }}</p>{% endif %}
 {% if extension_updates_warning %}<p role="alert" class="error-box">{{ extension_updates_warning }}</p>{% endif %}
+{% if themes_trying == "1" %}
+<div class="theme-trying" role="status"><p>{{ themes_trying_text }}</p>
+<p class="theme-card-actions"><a class="button-link" href="./">{{ theme_preview_see }}</a></p>
+<form method="post" action="Admin-config-themes.html" data-p3-confirm="none"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="themes_action" value="stop_try" /><button type="submit" class="secondary" title="{{ theme_preview_stop }}">{{ theme_preview_stop }}</button></form></div>
+{% endif %}
 {% include "var/admin/templates/config-appearance.tpl" %}
+<details class="theme-webmaster" {% if themes_webmaster_open == "1" %}open="open"{% endif %}>
+<summary>{{ themes_webmaster }}</summary>
 <section class="admin-section" aria-labelledby="theme-inventory-title">
 <h2 id="theme-inventory-title">{{ themes_inventory_title }}</h2><p>{{ themes_inventory_help }}</p>
 <div class="table-scroll" role="region" aria-labelledby="theme-inventory-title" tabindex="0"><table class="theme-inventory-table">
@@ -31,3 +38,4 @@
 <section class="admin-section"><h2>{{ themes_backups_title }}</h2><p>{{ themes_backups_help }}</p>
 {% for themebackup in themebackup %}<article><h3>{{ themebackup.id }} — {{ themes_before_version }} {{ themebackup.version }}</h3><p>{{ themebackup.date }}</p><form method="post" action="Admin-config-themes.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="themes_action" value="restore" /><input type="hidden" name="backup_token" value="{{ themebackup.token }}" /><input type="hidden" name="themes_confirm" value="yes" /><span class="checkbox-label">{{ themes_confirm_restore }}</span><button type="submit" title="{{ themes_restore }}">{{ themes_restore }}</button></form></article>{% endfor %}
 </section>
+</details>

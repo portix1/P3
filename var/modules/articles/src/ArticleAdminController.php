@@ -46,6 +46,24 @@ final class ArticleAdminController
         return $this;
     }
 
+    private bool $trashVisible = true;
+
+    private ?\Portix\Mail\EditorialNotifier $notifier = null;
+
+    /** 1.5.9 : e-mails de relecture, envoyés après la transaction. */
+    public function usingNotifier(\Portix\Mail\EditorialNotifier $notifier): self
+    {
+        $this->notifier = $notifier;
+        return $this;
+    }
+
+    /** 1.5.9 : module « Protection des contenus » actif (corbeille, « Annuler », versions précédentes). */
+    public function usingTrash(bool $visible): self
+    {
+        $this->trashVisible = $visible;
+        return $this;
+    }
+
     /** 1.5.0 : la page du menu et de l'affichage met ses réglages en attente au lieu de les écrire. */
     public function usingSettingsPage(\Portix\Configuration\SettingsPage $page): self
     {
@@ -68,7 +86,7 @@ final class ArticleAdminController
         if ($action === 'autosave') {
             $this->autosaveArticle($arguments, $user);
         }
-        if (in_array($action, ['edit','preview','status','delete','new'], true)) {
+        if (in_array($action, ['edit','preview','status','delete','new','versions'], true)) {
             $targetCategory = $targetArticle === null || $targetArticle['category_id'] === null ? null : (int)$targetArticle['category_id'];
             if ($targetArticle === null && in_array($action, ['new','preview'], true) && !$user->isAdmin()) {
                 $hasCategory = $user->articlePermissions()['all_categories'];
@@ -95,12 +113,16 @@ final class ArticleAdminController
         if ($action === 'preview') {
             $this->previewArticle($arguments, $user);
         }
+        if ($action === 'versions') {
+            $this->versions($template, $arguments, $user, $targetArticle);
+            return;
+        }
         if ($action === 'new' || $action === 'edit') {
             $this->editArticle($template, $arguments, $user, $action === 'new', $targetArticle);
             return;
         }
         if ($action === 'series') {
-            (new SeriesAdminController($this->articles, $this->translator))->handle($template, $arguments);
+            (new SeriesAdminController($this->articles, $this->translator, $this->safety, $this->trashVisible, $user->pseudo()))->handle($template, $arguments);
             return;
         }
         if ($action === 'menu') {
@@ -135,7 +157,7 @@ final class ArticleAdminController
             fn (array $row): bool => $this->allowed($user, 'edit', $row, $row['category_id'] === null ? null : (int)$row['category_id'])
         ));
         $template->set('articles_total', (string) count($visibleRows));
-        if ($this->safety !== null) {
+        if ($this->safety !== null && $this->trashVisible) {
             // Avec la protection des contenus, supprimer met l'article à la corbeille : le dire.
             $template->set('articles_delete_description', $this->translator->text('articles_delete_description_trash'));
             $template->set('articles_delete_confirm', $this->translator->text('articles_delete_confirm_trash'));
@@ -217,8 +239,10 @@ final class ArticleAdminController
                 'title' => (string) $row['title'],
                 'slug' => (string) $row['slug'],
                 'category' => (string) ($row['category_name'] ?: $this->translator->text('articles_uncategorized')),
-                'status' => $this->translator->text('articles_status_' . $status, $status),
-                'status_class' => $pending ? 'state-pending' : ($published ? 'state-enabled' : 'state-draft'),
+                'status' => $status === 'draft' && (string) ($row['publish_at'] ?? '') !== ''
+                    ? sprintf($this->translator->text('articles_scheduled_on'), \Portix\Support\HumanDate::format((string) $row['publish_at'], $this->translator))
+                    : $this->translator->text('articles_status_' . $status, $status),
+                'status_class' => $pending || (string) ($row['publish_at'] ?? '') !== '' ? 'state-pending' : ($published ? 'state-enabled' : 'state-draft'),
                 'row_class' => $pending ? 'article-row-pending' : '',
                 'date' => \Portix\Support\HumanDate::format((string) $row['updated_at'], $this->translator),
                 'public_url' => $published ? (string) $row['slug'] . '.html' : '',
@@ -334,18 +358,36 @@ final class ArticleAdminController
                 }
                 $categoryId = $this->optionalNumericId($_POST['category_id'] ?? null);
                 $requestedStatus = is_scalar($_POST['status'] ?? null) ? (string) $_POST['status'] : '';
-                if (!in_array($requestedStatus, ['draft', 'published'], true)) {
+                if (!in_array($requestedStatus, ['draft', 'published', 'scheduled'], true)) {
                     throw new RuntimeException('articles_invalid_status');
                 }
+                // 1.5.9 : un article programmé reste un brouillon qui porte une date de parution.
+                $schedule = $requestedStatus === 'scheduled';
+                if ($schedule) { $requestedStatus = 'draft'; }
                 // Editors requiring review may submit the saved article directly.
                 // An ordinary save of a pending article still returns it to draft.
                 $requestReview = isset($_POST['submit_review']) && !$user->isAdmin()
                     && !$user->articlePermissions()['publish'];
+                // Modifier un article en relecture annule la demande ; l'administrateur, lui, peut l'accepter ici.
+                $approves = $user->isAdmin() && ($schedule || $requestedStatus === 'published');
                 $status = $requestReview ? 'pending'
-                    : (($existing['status'] ?? '') === 'pending' ? 'draft' : $requestedStatus);
+                    : (($existing['status'] ?? '') === 'pending' && !$approves ? 'draft' : $requestedStatus);
                 if (!$this->allowed($user, 'edit', $existing, $categoryId)
-                    || (($status === 'published' || ($existing['status'] ?? '') === 'published') && !$this->allowed($user, 'publish', $existing, $categoryId))) {
+                    || (($schedule || $status === 'published' || ($existing['status'] ?? '') === 'published') && !$this->allowed($user, 'publish', $existing, $categoryId))) {
                     throw new RuntimeException('security_access_denied');
+                }
+                $publishAt = null;
+                if ($schedule) {
+                    if (($existing['status'] ?? '') === 'published') {
+                        throw new RuntimeException('articles_schedule_published');
+                    }
+                    $publishAt = \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? ''));
+                    if ($publishAt === null) {
+                        throw new RuntimeException('articles_schedule_invalid');
+                    }
+                    if ($publishAt <= gmdate('Y-m-d H:i:s')) {
+                        throw new RuntimeException('articles_schedule_past');
+                    }
                 }
                 $slugSource = trim((string) ($_POST['slug'] ?? ''));
                 $slug = $this->articles->uniqueArticleSlug(
@@ -400,9 +442,10 @@ final class ArticleAdminController
                         throw new RuntimeException($section->message($sectionError->getMessage()));
                     }
                 }
-                $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds): void {
+                $savedId = $id;
+                $this->articles->transaction(function () use (&$savedId,$id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds,$publishAt): void {
                 if ($id === null) {
-                    $id = $this->articles->createArticle(
+                    $id = $savedId = $this->articles->createArticle(
                         $categoryId,
                         $title,
                         $slug,
@@ -438,6 +481,8 @@ final class ArticleAdminController
                 if ($existing !== null) {
                     $this->articles->saveReviewNote($id, null);
                 }
+                // Toujours écrite : un enregistrement sans « Programmer » retire la programmation.
+                $this->articles->setPublishAt($id, $publishAt);
                 // Readers see "Mis à jour le" only when the editor signals it on an
                 // article that was already published before this save.
                 if ($existing !== null && $status === 'published' && ($existing['status'] ?? '') === 'published'
@@ -453,13 +498,23 @@ final class ArticleAdminController
                     }
                 }
                 });
+                $author = (string) ($existing['created_by'] ?? $user->pseudo());
+                if ($requestReview && ($existing['status'] ?? '') !== 'pending') {
+                    $this->notifier?->reviewRequested('article', (int) $savedId, $title, $user->pseudo());
+                } elseif ($publishAt !== null && $publishAt !== ($existing['publish_at'] ?? null)) {
+                    $this->notifier?->published('article', $title, 'Admin-articles.html', $author, $user->pseudo(), $publishAt);
+                } elseif ($status === 'published' && ($existing['status'] ?? '') !== 'published') {
+                    $this->notifier?->published('article', $title, $slug . '.html', $author, $user->pseudo());
+                }
                 // Saving the article replaces its private recovery copy.
                 $this->articles->autosaves()->delete($user->pseudo(), $id ?? 0);
-                \Portix\Support\Flash::set($this->translator->text(match (true) {
-                    $requestReview => 'articles_flash_review',
-                    $status === 'published' => 'articles_flash_published',
-                    default => 'articles_flash_draft_saved',
-                }));
+                \Portix\Support\Flash::set($publishAt !== null
+                    ? sprintf($this->translator->text('articles_flash_scheduled'), \Portix\Support\HumanDate::format($publishAt, $this->translator))
+                    : $this->translator->text(match (true) {
+                        $requestReview => 'articles_flash_review',
+                        $status === 'published' => 'articles_flash_published',
+                        default => 'articles_flash_draft_saved',
+                    }));
                 header('Location: ' . ($requestReview ? 'Admin-articles.html?state=pending' : $returnUrl), true, 303);
                 exit;
             } catch (RuntimeException $error) {
@@ -469,7 +524,8 @@ final class ArticleAdminController
                     'title' => (string) ($_POST['title'] ?? ''),
                     'slug' => (string) ($_POST['slug'] ?? ''),
                     'body' => \PortixHtmlSanitizer::clean($_POST['content'] ?? ''),
-                    'status' => ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft',
+                    'status' => ($existing['status'] ?? '') === 'published' ? 'published' : 'draft',
+                    'publish_at' => \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? '')) ?? ($existing['publish_at'] ?? null),
                     'published_at' => $existing['published_at'] ?? null,
                     'author_name' => trim(strip_tags((string) ($_POST['author_name'] ?? ''))),
                     'featured_image' => trim((string) ($_POST['featured_image'] ?? '')),
@@ -519,6 +575,8 @@ final class ArticleAdminController
         $template->set('articles_form_action', $isNew
             ? 'Admin-articles-new.html'
             : 'Admin-articles-edit-' . $id . '.html');
+        $template->set('articles_versions_url', !$isNew && $this->trashVisible && $this->safety !== null
+            ? 'Admin-articles-versions-' . $id . '.html' : '');
         $template->set('articles_message', $message);
         $template->set('articles_title_value', (string) $draft['title']);
         $template->set('articles_slug_value', (string) $draft['slug']);
@@ -553,8 +611,18 @@ final class ArticleAdminController
         $template->set('articles_preview_action', $id === null
             ? 'Admin-articles-preview.html'
             : 'Admin-articles-preview-' . $id . '.html');
-        $template->set('articles_draft_selected', $draft['status'] === 'draft' ? 'selected' : '');
-        $template->set('articles_published_selected', $draft['status'] === 'published' ? 'selected' : '');
+        // 1.5.9 : les boutons dépendent de l'état enregistré ; la touche Entrée déclenche le premier,
+        // qui ne retire jamais du site et ne perd jamais une programmation.
+        $scheduledAt = (string) ($existing['publish_at'] ?? '');
+        $template->set('articles_mode', ($existing['status'] ?? '') === 'published' ? 'published'
+            : ($scheduledAt !== '' ? 'scheduled' : 'draft'));
+        $template->set('articles_publish_at_value', \Portix\Support\SiteTime::toLocalInput((string) ($draft['publish_at'] ?? '')));
+        $template->set('articles_publish_min', \Portix\Support\SiteTime::toLocalInput(gmdate('Y-m-d H:i:s')));
+        $template->set('articles_schedule_zone_text', sprintf($this->translator->text('articles_schedule_zone'), str_replace('_', ' ', \Portix\Support\SiteTime::zone()->getName())));
+        $template->set('articles_scheduled_notice', $scheduledAt !== ''
+            ? sprintf($this->translator->text('articles_scheduled_on'), \Portix\Support\HumanDate::format($scheduledAt, $this->translator)) : '');
+        $template->set('articles_options_open', $message !== '' ? '1' : '0');
+        $template->set('articles_save_first', $this->translator->text('articles_save_published'));
         if ($this->categoryAllowed($user, null)) {
         $template->addRow('categoryoption', [
             'id' => '',
@@ -633,6 +701,70 @@ final class ArticleAdminController
         exit;
     }
 
+    /**
+     * Versions précédentes d'un article (1.5.9) : les lire, ou en restaurer le contenu.
+     *
+     * @param list<string> $arguments
+     */
+    private function versions(\Portix\View\Template $template, array $arguments, UserAccount $user, ?array $article): void
+    {
+        if ($this->safety === null || !$this->trashVisible || $article === null) {
+            http_response_code(404);
+            $template->setSlot('main', './var/admin/templates/not-found.tpl');
+            return;
+        }
+        $id = (int) $article['id'];
+        $categoryId = $article['category_id'] === null ? null : (int) $article['category_id'];
+        $message = '';
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            try {
+                \PortixSecurity::requirePostWithCsrf();
+                $revision = $this->safety->revisionOf('article', $id, $this->numericId($_POST['version'] ?? null));
+                if ($revision === null) {
+                    throw new RuntimeException('safety_revision_not_found');
+                }
+                $action = (string) ($_POST['version_action'] ?? '');
+                if ($action === 'read') {
+                    $old = $revision['snapshot'];
+                    $token = (new \Portix\Preview\SessionPreviewStore())->create('article', [
+                        'title' => (string) ($old['title'] ?? ''), 'slug' => (string) $article['slug'],
+                        'category_id' => $categoryId, 'body' => \PortixHtmlSanitizer::clean((string) ($old['body'] ?? '')),
+                        'toc_enabled' => $this->articles->editorial()->reading($id)['toc_enabled'],
+                        'summary' => (string) ($old['summary'] ?? ''), 'author_name' => (string) ($article['author_name'] ?? ''),
+                        'featured_image' => (string) ($old['featured_image'] ?? ''), 'share_media' => (string) ($old['share_media'] ?? ''),
+                        'created_by' => (string) $article['created_by'],
+                        'published_at' => (string) ($article['published_at'] ?? gmdate('Y-m-d H:i:s')),
+                        'updated_at' => (string) $revision['created_at'],
+                    ]);
+                    header('Location: articles-preview-' . $token . '.html');
+                    exit;
+                }
+                if ($action !== 'restore') {
+                    throw new RuntimeException('articles_invalid_status');
+                }
+                if (($article['status'] ?? '') === 'published' && !$this->allowed($user, 'publish', $article, $categoryId)) {
+                    throw new RuntimeException('security_access_denied');
+                }
+                ArticleReviewPolicy::assertVersion($article, $_POST['article_version'] ?? null);
+                $this->safety->restoreRevision((int) $revision['id'], $user->pseudo());
+                $this->articles->autosaves()->delete($user->pseudo(), $id);
+                \Portix\Support\Flash::set($this->translator->text('versions_flash_restored'));
+                header('Location: Admin-articles-edit-' . $id . '.html', true, 303);
+                exit;
+            } catch (RuntimeException $error) {
+                $message = $this->translator->exception($error);
+            }
+        }
+        \Portix\Controller\Admin\VersionsPage::render($template, $this->translator, $this->safety->revisionsFor('article', $id), [
+            'title' => (string) $article['title'],
+            'action' => 'Admin-articles-versions-' . $id . '.html',
+            'back' => 'Admin-articles-edit-' . $id . '.html',
+            'guard_name' => 'article_version',
+            'guard_value' => ArticleReviewPolicy::version($article),
+            'message' => $message,
+        ]);
+    }
+
     /** @param list<string> $arguments */
     private function deleteArticle(array $arguments, UserAccount $user): never
     {
@@ -644,10 +776,16 @@ final class ArticleAdminController
         }
         if (!$this->allowed($user, 'delete', $existing, $existing['category_id'] === null ? null : (int)$existing['category_id'])) { throw new RuntimeException('security_access_denied'); }
         if ($this->safety !== null) {
-            $this->safety->moveToTrash('article', $id, (string) $existing['title'], $existing, $user->pseudo());
+            $trashId = $this->safety->trashContent('article', $id, $user->pseudo(), fn () => $this->articles->deleteArticle($id));
+        } else {
+            $trashId = 0;
+            $this->articles->deleteArticle($id);
         }
-        $this->articles->deleteArticle($id);
-        \Portix\Support\Flash::set($this->translator->text($this->safety !== null ? 'articles_flash_trashed' : 'articles_flash_deleted'));
+        $undoable = $trashId > 0 && $this->trashVisible;
+        \Portix\Support\Flash::set(
+            $this->translator->text($undoable ? 'articles_flash_trashed' : 'articles_flash_deleted'),
+            $undoable ? \Portix\Support\Flash::undo($trashId, 'articles', $this->translator->text('flash_undo')) : null
+        );
         header('Location: Admin-articles.html');
         exit;
     }
@@ -660,7 +798,8 @@ final class ArticleAdminController
         $id = $this->numericId($arguments[3] ?? null);
 
         try {
-            $this->articles->transaction(function () use ($id, $user, $status): void {
+            $notice = null;
+            $this->articles->transaction(function () use ($id, $user, $status, &$notice): void {
                 // Read, compare, check permissions and write in the same transaction.
                 $existing = $this->articles->find($id);
                 if ($existing === null) {
@@ -679,6 +818,8 @@ final class ArticleAdminController
                 }
                 $this->articles->updateArticleStatus($id, $status, gmdate('Y-m-d H:i:s'));
                 $this->articles->saveReviewNote($id, $note);
+                $notice = ['was' => (string) $existing['status'], 'title' => (string) $existing['title'],
+                    'slug' => (string) $existing['slug'], 'author' => (string) $existing['created_by'], 'note' => (string) $note];
             });
         } catch (RuntimeException $error) {
             $locked = $error instanceof \PDOException && in_array(
@@ -690,6 +831,13 @@ final class ArticleAdminController
             http_response_code(409);
             $template->setSlot('main', './var/modules/articles/templates/review-conflict.tpl');
             return;
+        }
+        if ($notice !== null && $status === 'pending' && $notice['was'] !== 'pending') {
+            $this->notifier?->reviewRequested('article', $id, $notice['title'], $user->pseudo());
+        } elseif ($notice !== null && $status === 'published' && $notice['was'] !== 'published') {
+            $this->notifier?->published('article', $notice['title'], $notice['slug'] . '.html', $notice['author'], $user->pseudo());
+        } elseif ($notice !== null && $status === 'draft' && $notice['was'] === 'pending' && $notice['note'] !== '') {
+            $this->notifier?->returned('article', $id, $notice['title'], $notice['author'], $user->pseudo(), $notice['note']);
         }
         \Portix\Support\Flash::set($this->translator->text(match ($status) {
             'published' => 'articles_flash_published',
@@ -713,10 +861,16 @@ final class ArticleAdminController
             $existing = $this->articles->findCategory($id);
             if ($existing === null) { throw new RuntimeException('articles_category_not_found'); }
             if ($this->safety !== null) {
-                $snapshot = $this->safety->categorySnapshot($id);
-                $this->safety->moveToTrash('article_category', $id, (string) $existing['name'], $snapshot, $user->pseudo());
+                $trashId = $this->safety->trashContent('article_category', $id, $user->pseudo(), fn () => $this->articles->deleteCategory($id));
+            } else {
+                $trashId = 0;
+                $this->articles->deleteCategory($id);
             }
-            $this->articles->deleteCategory($id);
+            $undoable = $trashId > 0 && $this->trashVisible;
+            \Portix\Support\Flash::set(
+                $this->translator->text($undoable ? 'articles_flash_category_trashed' : 'articles_flash_category_deleted'),
+                $undoable ? \Portix\Support\Flash::undo($trashId, 'categories', $this->translator->text('flash_undo')) : null
+            );
             header('Location: Admin-articles-categories.html');
             exit;
         }
@@ -730,6 +884,10 @@ final class ArticleAdminController
     private function categoryListing(\Portix\View\Template $template, UserAccount $user): void
     {
         $template->setSlot('main', './var/modules/articles/templates/admin-categories.tpl');
+        if ($this->safety !== null && $this->trashVisible) {
+            $template->set('articles_category_delete_description', $this->translator->text('articles_category_delete_description_trash'));
+            $template->set('articles_delete_confirm', $this->translator->text('articles_delete_confirm_trash'));
+        }
         foreach ($this->articles->flattenedCategories() as $category) {
             $visible = $this->articles->isCategoryVisibleOnSite((int) $category['id']);
             $template->addRow('categoryrow', [

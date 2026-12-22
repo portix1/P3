@@ -44,6 +44,10 @@ final class ThemeManifest
                 throw new RuntimeException('Empreinte ou chemin de fichier invalide.');
             }
         }
+        if (($data['preview'] ?? null) !== null && (!is_string($data['preview']) || !isset($data['files'][$data['preview']])
+            || !in_array(strtolower(pathinfo($data['preview'], PATHINFO_EXTENSION)), ['webp', 'png', 'jpg', 'jpeg'], true))) {
+            throw new RuntimeException('Image d’aperçu du thème invalide.');
+        }
         if ($data['kind'] === 'theme') {
             foreach (['index.tpl', 'menu.tpl', 'not-found.tpl', 'style.css', 'style.min.css'] as $required) {
                 if (!isset($data['files'][$required])) { throw new RuntimeException('Fichier contractuel non suivi : ' . $required); }

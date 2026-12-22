@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 19;
+    private const VERSION = 22;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -57,6 +57,8 @@ final class Migrator
             $this->createEventLogSchema($pdo);
             $this->createPendingSettingsSchema($pdo);
             $this->createPendingTasksSchema($pdo);
+            $this->addNewsScheduling($pdo);
+            $this->addUserReviewNotice($pdo);
             $this->recordVersion($pdo, self::VERSION);
             return;
         }
@@ -89,9 +91,35 @@ final class Migrator
                 // 18 (P3 1.5.0) : réglages pré-enregistrés ; les guides ne parlent plus du mode intervention.
                 case 18: $this->createPendingSettingsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 case 19: $this->createPendingTasksSchema($pdo); break; // 19 : file des tâches en attente de validation (P3 1.5.1)
+                // 20 (P3 1.5.9) : corbeille, versions et remise à une date antérieure dans les guides restés tels que livrés.
+                case 20: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
+                case 21: $this->addNewsScheduling($pdo); break; // 21 (P3 1.5.9) : actualités à relire et programmées
+                case 22: $this->addUserReviewNotice($pdo); break; // 22 (P3 1.5.9) : e-mail quand un contenu attend une relecture
             }
             $this->recordVersion($pdo, $next);
         }
+    }
+
+    private function addUserReviewNotice(PDO $pdo): void
+    {
+        $columns = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($columns !== [] && !in_array('notify_review', $columns, true)) {
+            $pdo->exec('ALTER TABLE users ADD COLUMN notify_review INTEGER NOT NULL DEFAULT 1');
+        }
+    }
+
+    private function addNewsScheduling(PDO $pdo): void
+    {
+        $columns = array_column($pdo->query('PRAGMA table_info(news)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($columns === []) {
+            return;
+        }
+        foreach (['review_requested_at', 'review_note', 'publish_at'] as $column) {
+            if (!in_array($column, $columns, true)) {
+                $pdo->exec('ALTER TABLE news ADD COLUMN ' . $column . ' TEXT');
+            }
+        }
+        $pdo->exec('CREATE INDEX IF NOT EXISTS idx_news_schedule ON news (publish_at)');
     }
 
     /** Modifications de la Configuration en attente de validation, par administrateur (P3 1.5.0). */

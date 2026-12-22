@@ -55,6 +55,26 @@ final class Application
             \PortixSecurity::configureRateLimiter($this->database->connection());
             $repositories = $this->repositories();
             $modules = $repositories->modules()->allOrdered();
+            // 1.5.9 : l'heure du site, puis les contenus programmés qui doivent paraître, avant les flux
+            // et le plan du site. IndexNow est branché avant pour recevoir leur annonce.
+            \Portix\Support\SiteTime::configure((string) $this->configuration->get('timezone', ''));
+            \Portix\Seo\IndexNow::register(
+                $this->root,
+                $this->configuration,
+                $this->database->connection(),
+                PublicUrl::resolve((string) $this->configuration->get('site_url', ''), $this->request),
+                str_starts_with(strtolower($this->request->routeName()), 'admin')
+            );
+            $enabledPrefixes = [];
+            foreach ($modules as $module) {
+                if (!empty($module['enabled'])) {
+                    $enabledPrefixes[] = strtolower((string) $module['prefix']);
+                }
+            }
+            (new \Portix\Content\ScheduledPublication($this->database->connection()))->run(
+                in_array('articles', $enabledPrefixes, true),
+                in_array('news', $enabledPrefixes, true)
+            );
             if ((new \Portix\Seo\DiscoveryFiles($this->root, $this->database->connection()))->respond($this->request, $this->configuration, $repositories, $modules)) {
                 return;
             }
@@ -172,6 +192,21 @@ final class Application
             if ($privateResponse) { header('Cache-Control: private, no-store, max-age=0'); }
             if (in_array(strtolower($requestedRoute), ['reset-password', 'invitation'], true)) { header('Referrer-Policy: no-referrer'); }
         }
+        // 1.5.9 : essai d'un thème, pour l'administrateur qui l'a demandé. Copie locale : rien n'est écrit.
+        $themePreview = null;
+        if (!$isAdministrationRequest && session_status() === PHP_SESSION_ACTIVE && isset($_SESSION[\Portix\Theme\ThemePreview::KEY])) {
+            $themePreview = \Portix\Theme\ThemePreview::current(
+                $this->root,
+                trim((string) file_get_contents($this->root . '/VERSION')),
+                $repositories->users()->find(trim((string) ($_SESSION['user_nick'] ?? '')))
+            );
+            if ($themePreview !== null) {
+                $CONFIG['template'] = $themePreview;
+                $_LANG['TEMPLATE_PATH'] = $themePreview;
+                $privateResponse = true;
+                if (!headers_sent()) { header('Cache-Control: private, no-store, max-age=0'); }
+            }
+        }
         $templateFile = $isAdministrationRequest
             ? './var/admin/index.tpl'
             : './var/templates/' . basename((string) $CONFIG['template']) . '/index.tpl';
@@ -210,15 +245,6 @@ final class Application
             (string) ($CONFIG['seo_x_account'] ?? ''),
             (string) ($CONFIG['lang'] ?? ''),
             $this->root
-        );
-
-        // Notification IndexNow des pages publiées qui changent (réglage « seo_indexnow », désactivé par défaut).
-        \Portix\Seo\IndexNow::register(
-            $this->root,
-            $this->configuration,
-            $this->database->connection(),
-            PublicUrl::resolve((string) ($CONFIG['site_url'] ?? ''), $this->request),
-            $isAdministrationRequest
         );
 
         $request = $this->request;
@@ -299,6 +325,10 @@ final class Application
                 $translator,
                 (string) $template->get('portix_version', '')
             );
+            if ($themePreview !== null) {
+                $previewEntry = (new \Portix\Theme\ThemeCatalog($this->root, (string) $template->get('portix_version', '')))->inspect($themePreview, false);
+                $html = \Portix\Theme\ThemePreview::banner($html, (string) $previewEntry['name'], \PortixSecurity::csrfToken(), $translator);
+            }
         }
         if ($isAdministrationRequest) {
             $html = \Portix\Navigation\AdminNavigation::withPageHeading($html, (string) $template->get('ux_page_heading', ''));

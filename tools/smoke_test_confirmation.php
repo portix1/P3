@@ -133,7 +133,7 @@ try {
 
     // 1. Consulter est libre : toutes les pages de la Configuration s'ouvrent sans rien.
     foreach (['Admin-config.html', 'Admin-config-modules.html', 'Admin-config-themes.html', 'Admin-config-seo.html', 'Admin-config-mail.html',
-        'Admin-modmgr.html', 'Admin-safety-trash.html', 'Admin-safety-rollback.html', 'Admin-articles-menu.html', 'Admin-menu.html',
+        'Admin-modmgr.html', 'Admin-trash.html', 'Admin-safety-rollback.html', 'Admin-articles-menu.html', 'Admin-menu.html',
         'Admin-config-updates.html', 'Admin-diagnostics.html', 'Admin-assistant.html', 'Admin-configuration.html',
         'Admin-configuration-site.html', 'Admin-configuration-services.html', 'Admin.html', 'Admin-users.html'] as $page) {
         $get = $request('/' . $page, 'GET', '', $auth);
@@ -143,6 +143,95 @@ try {
     $check(str_contains($configPage[1], 'data-p3-protected="1"'), 'les pages de la Configuration sont marquées pour la fenêtre');
     $check(str_contains($request('/Admin-users.html', 'GET', '', $auth)[1], 'data-p3-protected="0"'), 'les autres pages ne le sont pas');
     $check($request('/Admin-intervention.html', 'GET', '', $auth)[0] === 303, 'l’ancienne adresse du mode intervention revient au tableau de bord');
+
+    // 1.5.9 : essai d'un thème. Immédiat, sans effet sur la configuration, visible de l'administrateur seul.
+    $activeTheme = (string) Portix\Configuration\SiteConfiguration::load($fixture)->get('template');
+    $tried = $activeTheme === 'brutal' ? 'valve' : 'brutal';
+    $queuedBefore = $tasks();
+    $answer = $post('/Admin-config-themes.html', ['themes_action' => 'try', 'theme_id' => $tried], $auth);
+    $check($answer[0] === 303 && $locationOf($answer) === './' && $tasks() === $queuedBefore, 'essai d’un thème immédiat, hors file (code ' . $answer[0] . ')');
+    $mine = $request('/', 'GET', '', $auth);
+    $check($mine[0] === $request('/')[0] && str_contains($mine[1], 'var/templates/' . $tried . '/') && str_contains($mine[1], 'p3-theme-preview')
+        && str_contains(implode("\n", $mine[2]), 'Cache-Control: private, no-store'), 'l’administrateur voit le thème essayé, avec le bandeau, en réponse privée');
+    $other = $request('/');
+    $check(!str_contains($other[1], 'p3-theme-preview') && !str_contains($other[1], 'var/templates/' . $tried . '/'), 'le visiteur voit le thème actif');
+    $redactorAuth = $signIn('bob');
+    $check(!str_contains($request('/', 'GET', '', $redactorAuth)[1], 'p3-theme-preview'), 'le rédacteur voit le thème actif');
+    $post('/Admin-config-themes.html', ['themes_action' => 'try', 'theme_id' => '../shared'], $auth);
+    $check(str_contains($request('/', 'GET', '', $auth)[1], 'var/templates/' . $tried . '/'), 'thème inconnu refusé, l’essai en cours ne change pas');
+    $check((string) Portix\Configuration\SiteConfiguration::load($fixture)->get('template') === $activeTheme, 'configuration inchangée par l’essai');
+    $post('/Admin-config-themes.html', ['themes_action' => 'stop_try'], $auth);
+    $check(!str_contains($request('/', 'GET', '', $auth)[1], 'p3-theme-preview') && $tasks() === $queuedBefore, 'arrêt de l’essai');
+
+    // 1.5.9 : publication programmée et relecture des actualités, par les vrais formulaires.
+    $one = static function (string $sql) use ($pdo): array { $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC); return is_array($row) ? $row : []; };
+    $answer = $post('/Admin-articles-new.html', ['title' => 'Article programmé', 'content' => '<p>Texte.</p>', 'category_id' => '', 'status' => 'scheduled', 'publish_at' => '2099-05-01T08:00'], $auth);
+    $row = $one("SELECT * FROM articles WHERE slug = 'article-programme'");
+    $check($answer[0] === 303 && ($row['status'] ?? '') === 'draft' && str_starts_with((string) ($row['publish_at'] ?? ''), '2099-05-01'), 'article programmé : brouillon daté (code ' . $answer[0] . ')');
+    $check(!str_contains($request('/article-programme.html')[1], 'Texte.'), 'un article programmé n’est pas public');
+    $post('/Admin-articles-edit-' . $row['id'] . '.html', ['title' => 'Article programmé', 'content' => '<p>Texte.</p>', 'category_id' => '', 'status' => 'scheduled', 'publish_at' => '2020-01-01T08:00'], $auth);
+    $check(str_starts_with((string) $one("SELECT publish_at FROM articles WHERE slug = 'article-programme'")['publish_at'], '2099'), 'date passée refusée');
+    $pdo->exec("UPDATE articles SET publish_at = '2020-01-01 00:00:00' WHERE slug = 'article-programme'");
+    $check(str_contains($request('/article-programme.html')[1], 'Texte.'), 'paru à la première visite après l’heure');
+    $redactorAuth = $signIn('dave');
+    $post('/Admin-news-new.html', ['title' => 'Actualité à relire', 'intro' => '', 'content' => '<p>Nouvelle.</p>', 'status' => 'scheduled', 'publish_at' => '2099-05-01T08:00'], $redactorAuth);
+    $check($one("SELECT id FROM news WHERE title = 'Actualité à relire'") === [], 'programmer exige le droit de publier');
+    $post('/Admin-news-new.html', ['title' => 'Actualité à relire', 'intro' => '', 'content' => '<p>Nouvelle.</p>', 'status' => 'draft', 'submit_review' => '1'], $redactorAuth);
+    $news = $one("SELECT * FROM news WHERE title = 'Actualité à relire'");
+    $check(($news['status'] ?? '') === 'draft' && ($news['review_requested_at'] ?? null) !== null, 'publication demandée');
+    $version = static function () use ($request, &$auth): string { preg_match('/name="news_version" value="([a-f0-9]{64})"/', $request('/Admin-news.html', 'GET', '', $auth)[1], $m); return $m[1] ?? ''; };
+    $decide = static function (array $fields) use ($request, $tokenOf, &$auth, $news): array {
+        $page = $request('/Admin-news.html', 'GET', '', $auth);
+        return $request('/Admin-news-status-' . $news['id'] . '.html', 'POST', http_build_query(['csrf_token' => $tokenOf($page[1])] + $fields), $auth);
+    };
+    $check(str_contains($request('/Admin.html', 'GET', '', $auth)[1], 'attend votre relecture'), '« À faire » compte l’actualité');
+    $check($decide(['status' => 'draft', 'news_version' => $version(), 'review_note' => ''])[0] === 302, 'renvoi traité');
+    $check($one('SELECT review_requested_at FROM news WHERE id = ' . (int) $news['id'])['review_requested_at'] !== null, 'renvoi sans explication refusé');
+    $decide(['status' => 'published', 'news_version' => str_repeat('0', 64)]);
+    $check($one('SELECT status FROM news WHERE id = ' . (int) $news['id'])['status'] === 'draft', 'version périmée refusée');
+    $decide(['status' => 'published', 'news_version' => $version()]);
+    $check($one('SELECT status FROM news WHERE id = ' . (int) $news['id'])['status'] === 'published', 'actualité acceptée et publiée');
+
+    // 1.5.9 : e-mail d'essai, case de « Mon compte » et accueil.
+    $mailPage = $request('/Admin-config-mail.html', 'GET', '', $auth);
+    $check(str_contains($mailPage[1], 'name="mail_test"'), 'bouton d’essai présent');
+    $answer = $post('/Admin-config-mail.html', ['mail_test' => '1'], $auth);
+    $check($answer[0] === 200 && !$queuedResponse($answer) && str_contains($answer[1], 'adresse d’expéditeur'), 'essai immédiat, expéditeur demandé');
+    $profile = $request('/personnal.html', 'GET', '', $auth);
+    $check(str_contains($profile[1], 'name="notify_review" value="1" checked'), 'case cochée par défaut');
+    $post('/personnal.html', ['name' => 'Durand', 'firstname' => 'Alice', 'mail' => 'alice@example.test', 'notify_review_present' => '1'], $auth);
+    $check((int) $one("SELECT notify_review FROM users WHERE pseudo = 'alice'")['notify_review'] === 0, 'case décochée enregistrée');
+    $check(!str_contains($request('/personnal.html', 'GET', '', $redactorAuth)[1], 'notify_review'), 'pas de case pour un rédacteur');
+    $post('/Admin-news-new.html', ['title' => 'Actu en attente de Dave', 'intro' => '', 'content' => '<p>N.</p>', 'status' => 'draft', 'submit_review' => '1'], $redactorAuth);
+    $pdo->exec("INSERT INTO articles (title, slug, summary, body, status, position, created_by, publish_at, created_at, updated_at) VALUES ('Prévu de Dave', 'prevu-de-dave', '', '<p>P.</p>', 'draft', 950, 'dave', '2099-01-01 10:00:00', '2026-01-01', '2026-01-01')");
+    $home = $request('/Admin.html', 'GET', '', $redactorAuth)[1];
+    $check(str_contains($home, 'Actu en attente de Dave') && str_contains($home, 'En relecture') && str_contains($home, 'Prévu de Dave') && str_contains($home, 'Programmés'), 'accueil du rédacteur : relecture et programmés');
+    Portix\Configuration\SiteConfiguration::load($fixture)->update(['mail_sender_email' => 'site@example.test']);
+    (new Portix\Mail\MailStatus($fixture))->record(false);
+    $pdo->exec("INSERT OR REPLACE INTO analytics_daily (day, page_views, visits_estimated, bot_views) VALUES ('" . gmdate('Y-m-d') . "', 9, 4, 0)");
+    $home = $request('/Admin.html', 'GET', '', $auth)[1];
+    $check(str_contains($home, 'le serveur l’a refusé'), 'accueil : envoi refusé signalé');
+    $check(str_contains($home, '4 visites'), 'accueil : visites de la semaine');
+    Portix\Configuration\SiteConfiguration::load($fixture)->update(['mail_sender_email' => '']);
+
+    // Règle de Marc (22 décembre 2026) : ce qu'un administrateur a supprimé, seul un administrateur le récupère,
+    // même pour le rédacteur auteur qui a le droit de supprimer ; la récupération ne demande pas de mot de passe.
+    $pdo->prepare('UPDATE users SET article_permissions = ? WHERE pseudo = ?')
+        ->execute([json_encode(['create' => true, 'edit_own' => true, 'delete_own' => true, 'all_categories' => true]), 'bob']);
+    $pdo->exec("INSERT INTO articles (title, slug, summary, body, status, position, created_by, created_at, updated_at) VALUES ('Texte de Bob', 'texte-de-bob', '', '<p>B.</p>', 'draft', 900, 'bob', '2026-01-01', '2026-01-01')");
+    $bobArticle = (int) $pdo->lastInsertId();
+    $post('/Admin-articles.html', [], $auth);
+    $token = $tokenOf($request('/Admin-articles.html', 'GET', '', $auth)[1]);
+    $request('/Admin-articles-delete-' . $bobArticle . '.html', 'POST', http_build_query(['csrf_token' => $token]), $auth);
+    $trashId = (int) ($one("SELECT id FROM content_trash WHERE title = 'Texte de Bob'")['id'] ?? 0);
+    $bobAuth = $signIn('bob');
+    $bobTrash = $request('/Admin-trash.html', 'GET', '', $bobAuth);
+    $check($trashId > 0 && $bobTrash[0] === 200 && !str_contains($bobTrash[1], 'Texte de Bob'), 'le rédacteur ne voit pas ce qu’un administrateur a supprimé');
+    $request('/Admin-trash.html', 'POST', http_build_query(['csrf_token' => $tokenOf($bobTrash[1]), 'trash_action' => 'restore', 'id' => $trashId]), $bobAuth);
+    $check($one('SELECT id FROM articles WHERE id = ' . $bobArticle) === [], 'ni ne le récupère par un envoi forgé');
+    $token = $tokenOf($request('/Admin-trash.html', 'GET', '', $auth)[1]);
+    $request('/Admin-trash.html', 'POST', http_build_query(['csrf_token' => $token, 'trash_action' => 'restore', 'id' => $trashId]), $auth);
+    $check($one('SELECT id FROM articles WHERE id = ' . $bobArticle) !== [], 'l’administrateur le récupère sans mot de passe');
 
     // 2. Sans mot de passe : l'action est mise en file, rien ne se passe sur le site (1.5.1).
     $answer = $post('/Admin-users-delete-bob.html', [], $auth);
@@ -162,7 +251,8 @@ try {
         ['/Admin-config-modules.html', ['module_action' => 'enable', 'prefix' => 'search'], 'réactivation d’un module du moteur'],
         ['/Admin-config-themes.html', ['themes_action' => 'analyse'], 'envoi d’un thème'],
         ['/Admin-config-themes.html', ['themes_action' => 'install', 'theme_token' => 'x', 'themes_confirm' => 'yes'], 'installation d’un thème sans analyse'],
-        ['/Admin-safety-trash.html', ['safety_action' => 'delete_trash', 'id' => '1'], 'vidage de la corbeille'],
+        ['/Admin-trash.html', ['trash_action' => 'empty', 'max_id' => '0', 'trash_count' => '1'], 'vidage de la corbeille (1.5.9)'],
+        ['/Admin-trash.html', ['trash_action' => 'delete', 'id' => '1', 'trash_title' => 'x'], 'effacement définitif (1.5.9)'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'restore_point', 'name' => 'x'], 'restauration d’un point'],
         ['/Admin-safety-rollback.html', ['safety_action' => 'delete_point', 'name' => 'x', 'confirm_delete_point' => 'yes'], 'suppression d’un point'],
         ['/Admin-config-updates.html', ['install_core_update' => '1', 'confirm_core_update' => '1', 'core_target_version' => '9.9.9'], 'installation d’une mise à jour'],

@@ -1181,3 +1181,39 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .page-picker-list h3{margin:.75rem 0 .25rem;font-size:.95rem}
 .page-picker-choice{justify-content:flex-start;text-align:left}
 .page-picker-button{margin-top:.35rem}
+
+/* 1.5.9 : corbeille et versions précédentes. */
+.news-admin-row.trash-row { grid-template-columns: minmax(0, 1fr) auto; }
+.flash-notice form { display: inline; margin-left: .75rem; }
+.flash-notice .flash-action { font: inherit; font-weight: 700; text-decoration: underline; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; min-height: 0; }
+@media (max-width: 40rem) { .news-admin-row.trash-row { grid-template-columns: 1fr; } }
+
+/* 1.5.9 : galerie de thèmes. */
+.theme-gallery { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.theme-card { display: flex; flex-direction: column; border: 1px solid #d6d3d1; border-radius: 10px; overflow: hidden; background: #fff; }
+.theme-card img, .theme-card-blank { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; border-bottom: 1px solid #e7e5e4; }
+.theme-card-blank { display: grid; place-items: center; padding: 1rem; background: #f5f5f4; color: var(--muted); font-weight: 600; text-align: center; }
+.theme-card-body { display: flex; flex-direction: column; flex: 1; gap: .4rem; padding: .85rem 1rem 1rem; }
+.theme-card-body h3, .theme-card-body p { margin: 0; }
+.theme-card-note { color: var(--muted); font-size: .9rem; }
+.theme-badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; background: #dcfce7; color: #14532d; font-size: .85rem; font-weight: 700; }
+.theme-badge.is-pending { background: #ede9fe; color: #5b21b6; }
+.theme-card-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+.theme-card-actions form { margin: 0; }
+.theme-trying { border: 1px solid #a67c00; border-radius: 10px; background: #fff3c4; padding: .75rem 1rem; margin-bottom: 1rem; }
+.theme-trying p { margin: 0 0 .5rem; }
+.theme-webmaster > summary { cursor: pointer; font-weight: 700; padding: .75rem 0; }
+
+/* 1.5.9 : fonctions décrites. */
+.module-about { display: block; margin: .35rem 0 0; max-width: 62ch; }
+.module-off { display: block; margin-top: .25rem; color: var(--muted); max-width: 62ch; }
+.module-settings { margin: .25rem 0 0 .25rem; }
+.module-row-link > .portix-admin-icon { display: none; }
+
+/* 1.5.9 : écran d'article et programmation. */
+.article-more-options > summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+.article-more-options > * + * { margin-top: .9rem; }
+.schedule-field { display: grid; gap: .25rem; max-width: 22rem; margin: 1rem 0; }
+.article-summary-suggestion q { display: block; margin: .25rem 0 .5rem; color: var(--muted); }
+/* 1.5.9 : case à cocher d’un réglage, libellé et explication sous la case (ils se serraient en colonnes). */
+.setting-field > label:has(> input[type="checkbox"]) { display: flex; flex-direction: column; align-items: flex-start; }

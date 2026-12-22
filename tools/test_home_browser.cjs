@@ -309,6 +309,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
           ['/Admin-config-themes.html', '.table-scroll']
         ]) {
           assert.equal((await tab.goto(base + url)).status(), 200);
+          // 1.5.9 : le tableau des thèmes est replié dans le bloc du webmaster.
+          await tab.evaluate(() => document.querySelectorAll('details.theme-webmaster').forEach(d => { d.open = true; }));
           const region = tab.locator(selector).first();
           const label = await region.getAttribute('aria-labelledby');
           assert(label && (await tab.locator('#' + label).innerText()).trim());
@@ -325,11 +327,10 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
       const body = tab.locator('.portix-editor .ql-editor[role="textbox"]').first();
       await body.waitFor();
       assert.equal(await body.getAttribute('aria-describedby'), 'article-body-help');
-      const statusOptions = await tab.locator('select[name=status] option').evaluateAll(options => options.map(option => option.value));
-      assert.equal(statusOptions.includes('published'), actor !== 'editor');
+      assert.equal(await tab.locator('button[name=status][value=published]').count() > 0, actor !== 'editor');
       await body.focus();
       await tab.keyboard.press('Tab');
-      assert.equal(await tab.evaluate(() => document.activeElement.id), 'article-summary');
+      assert.equal(await tab.evaluate(() => document.activeElement.getAttribute('name')), 'featured_image', 'Tab leaves the editor for the next visible field');
       assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Article form fits at 320 px');
       if (actor !== 'admin') {
         const title = 'Article clavier ' + actor;
