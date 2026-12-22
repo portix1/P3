@@ -8,7 +8,7 @@ use PDO;
 final class NewsRepository
 {
     private const PUBLIC_LIST_FIELDS = 'n.id, n.title, n.slug, n.intro, n.published_at';
-    private const ADMIN_LIST_FIELDS = 'n.id, n.title, n.slug, n.created_by, n.status, n.published_at, n.updated_at';
+    private const ADMIN_LIST_FIELDS = 'n.id, n.title, n.slug, n.created_by, n.status, n.published_at, n.updated_at, n.publish_at, n.review_requested_at, n.review_note';
 
     public function __construct(private readonly PDO $pdo)
     {
@@ -22,6 +22,45 @@ final class NewsRepository
     public function countPublished(): int
     {
         return (int) $this->pdo->query("SELECT COUNT(*) FROM news WHERE status = 'published'")->fetchColumn();
+    }
+
+    /** 1.5.9 : brouillons dont la publication est demandée. */
+    public function countPendingReview(): int
+    {
+        return (int) $this->pdo->query("SELECT COUNT(*) FROM news WHERE status = 'draft' AND review_requested_at IS NOT NULL")->fetchColumn();
+    }
+
+    /** Actualités renvoyées pour correction à cette personne. */
+    public function countReturnedTo(string $pseudo): int
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT COUNT(*) FROM news WHERE status = 'draft' AND created_by = :pseudo AND COALESCE(review_note, '') <> ''"
+        );
+        $statement->execute(['pseudo' => $pseudo]);
+        return (int) $statement->fetchColumn();
+    }
+
+    /**
+     * Programmation et relecture. Écrites à chaque enregistrement : ce qui n'est pas redemandé est retiré.
+     */
+    public function setEditorial(int $id, ?string $publishAt, ?string $reviewRequestedAt, ?string $reviewNote): void
+    {
+        $this->pdo->prepare(
+            'UPDATE news SET publish_at = :publish_at, review_requested_at = :requested, review_note = :note WHERE id = :id'
+        )->execute(['id' => $id, 'publish_at' => $publishAt, 'requested' => $reviewRequestedAt, 'note' => $reviewNote]);
+    }
+
+    /** Publication (accord de relecture) depuis la liste. */
+    public function approve(int $id, string $now): void
+    {
+        $before = $this->find($id);
+        $this->pdo->prepare(
+            "UPDATE news SET status = 'published', published_at = COALESCE(published_at, :published), updated_at = :updated, "
+            . 'publish_at = NULL, review_requested_at = NULL, review_note = NULL WHERE id = :id'
+        )->execute(['id' => $id, 'published' => $now, 'updated' => $now]);
+        if ($before !== null) {
+            $this->announceChange($before, 'published', (string) $before['slug']);
+        }
     }
 
     public function countPublishedUnpinned(): int

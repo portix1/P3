@@ -5,6 +5,9 @@
 </header>
 
 {% if news_message %}<p class="status-message" role="status">{{ news_message }}</p>{% endif %}
+{% if news_review_pending == "1" %}<p class="review-banner" role="status">{{ news_review_pending_notice }}</p>{% endif %}
+{% if news_review_note %}<p class="review-note-banner">{{ content_review_returned }} : {{ news_review_note }}</p>{% endif %}
+{% if news_scheduled_notice %}<p class="review-banner" role="status">{{ news_scheduled_notice }}</p>{% endif %}
 {% if news_versions_url %}<p><a href="{{ news_versions_url }}">{{ versions_link }}</a></p>{% endif %}
 
 <form method="post" action="{{ news_form_action }}" class="news-editor-form" data-unsaved-warning="1">
@@ -12,12 +15,6 @@
     <div class="news-form-grid">
         <label>{{ news_admin_title }}
             <input type="text" name="title" value="{{ news_title }}" maxlength="250" required />
-        </label>
-        <label>{{ news_admin_status }}
-            <select name="status">
-                <option value="draft" {{ news_draft_selected }}>{{ news_admin_option_draft }}</option>
-                {% if news_can_publish == "1" %}<option value="published" {{ news_published_selected }}>{{ news_admin_option_published }}</option>{% endif %}
-            </select>
         </label>
         {% if news_can_pin == "1" %}<label class="news-pin-option">
             <span>{{ news_admin_pin }}</span>
@@ -46,8 +43,33 @@
         <div class="portix-editor-surface"></div>
     </div>
 
+    {% if news_can_publish == "1" %}{% if news_mode != "published" %}<div class="schedule-field">
+        <label>{{ content_schedule_label }}
+            <input type="datetime-local" name="publish_at" value="{{ news_publish_at_value }}" min="{{ news_publish_min }}" />
+        </label>
+        <small>{{ news_schedule_zone_text }}</small>
+    </div>{% endif %}{% endif %}
     <div class="form-actions news-form-actions">
-        <button type="submit">{{ ui_save }}</button>
+        {% if news_review_required == "1" %}
+        <button type="submit" name="status" value="draft">{{ content_save_draft }}</button>
+        <button type="submit" name="submit_review" value="1">{{ content_review_request }}</button>
+        {% endif %}
+        {% if news_can_publish == "1" %}
+        {% if news_mode == "published" %}
+        <button type="submit" name="status" value="published">{{ content_save_published }}</button>
+        <button type="submit" name="status" value="draft" class="button button-quiet">{{ content_unpublish }}</button>
+        {% endif %}
+        {% if news_mode == "scheduled" %}
+        <button type="submit" name="status" value="scheduled">{{ content_schedule_save }}</button>
+        <button type="submit" name="status" value="published">{{ content_publish_now }}</button>
+        <button type="submit" name="status" value="draft" class="button button-quiet">{{ content_schedule_cancel }}</button>
+        {% endif %}
+        {% if news_mode == "draft" %}
+        <button type="submit" name="status" value="draft">{{ content_save_draft }}</button>
+        <button type="submit" name="status" value="published">{{ content_publish }}</button>
+        <button type="submit" name="status" value="scheduled" class="button button-quiet">{{ content_schedule_button }}</button>
+        {% endif %}
+        {% endif %}
         <button class="button button-quiet" type="submit" formaction="{{ news_preview_action }}" formtarget="_blank" formnovalidate data-preview-submit="1">{{ ui_preview }}</button>
         <a class="button button-quiet" href="Admin-news.html">{{ ui_cancel }}</a>
     </div>

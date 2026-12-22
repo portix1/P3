@@ -1205,3 +1205,39 @@ $_LANG['function_off_share'] = 'Les boutons de partage disparaissent des pages.'
 $_LANG['function_about_usr'] = 'Gère la connexion des personnes qui s’occupent du site.';
 $_LANG['function_disable_help'] = 'Si vous la désactivez : ';
 $_LANG['function_settings_link'] = 'Régler cette fonction';
+
+// P3 1.5.9 : actualités à relire et programmées.
+$_LANG['news_admin_in_review'] = 'En relecture';
+$_LANG['news_review_pending_notice'] = 'Publication demandée. Si vous enregistrez une modification, il faudra la demander à nouveau.';
+$_LANG['news_flash_scheduled'] = 'Programmée : l’actualité paraîtra le %s.';
+$_LANG['news_flash_review'] = 'Publication demandée : un administrateur va relire votre actualité.';
+$_LANG['news_schedule_published'] = 'Cette actualité est déjà publiée : elle ne peut pas être programmée.';
+$_LANG['news_review_changed'] = 'Cette actualité a changé entre-temps. Relisez-la avant de décider.';
+$_LANG['dashboard_news_action'] = 'Voir les actualités';
+$_LANG['dashboard_news_review_one'] = '%d actualité attend votre relecture.';
+$_LANG['dashboard_news_review_many'] = '%d actualités attendent votre relecture.';
+$_LANG['home_todo_news_fix_one'] = '%d actualité vous a été renvoyée pour correction.';
+$_LANG['home_todo_news_fix_many'] = '%d actualités vous ont été renvoyées pour correction.';
+$_LANG['navgroup_management_trash'] = 'Récupérer un contenu supprimé';
+
+// P3 1.5.9: publication and review buttons shared with news.
+$_LANG['content_flash_back_to_draft'] = 'Article repassé en brouillon : il n’est plus visible sur le site.';
+$_LANG['content_publish'] = 'Publier';
+$_LANG['content_publish_now'] = 'Publier maintenant';
+$_LANG['content_review_approve'] = 'Accepter et publier';
+$_LANG['content_review_note_label'] = 'Expliquer les corrections demandées';
+$_LANG['content_review_note_required'] = 'Expliquez les corrections demandées (2 000 caractères maximum).';
+$_LANG['content_review_request'] = 'Demander la publication';
+$_LANG['content_review_returned'] = 'Corrections demandées';
+$_LANG['content_review_send_back'] = 'Renvoyer pour correction';
+$_LANG['content_save_draft'] = 'Enregistrer le brouillon';
+$_LANG['content_save_published'] = 'Enregistrer';
+$_LANG['content_schedule_button'] = 'Programmer';
+$_LANG['content_schedule_cancel'] = 'Annuler la programmation';
+$_LANG['content_schedule_invalid'] = 'Indiquez une date et une heure valides.';
+$_LANG['content_schedule_label'] = 'Date et heure de parution (pour « Programmer »)';
+$_LANG['content_schedule_past'] = 'Cette date est déjà passée. Choisissez une date à venir, ou publiez maintenant.';
+$_LANG['content_schedule_save'] = 'Enregistrer la programmation';
+$_LANG['content_schedule_zone'] = 'Heure du site : %s.';
+$_LANG['content_scheduled_on'] = 'Programmé le %s';
+$_LANG['content_unpublish'] = 'Retirer du site';

@@ -17,6 +17,12 @@
 <p><a href="Admin-articles.html?state=pending">{{ dashboard_review_action }}</a></p>
 </div>
 {% endif %}
+{% if home_news_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_news_message }}</p>
+<p><a href="Admin-news.html">{{ home_news_action }}</a></p>
+</div>
+{% endif %}
 {% if home_unread_visible == "1" %}
 <div class="dashboard-review-notice">
 <p>{{ home_unread_message }}</p>

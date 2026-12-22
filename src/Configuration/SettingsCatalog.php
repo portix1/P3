@@ -30,6 +30,8 @@ final class SettingsCatalog
                 $s(['name' => 'defpage', 'key' => 'defaultpage', 'type' => 'page', 'default' => 'news',
                     'required' => true, 'maxlength' => 512, 'wide' => false, 'placeholder' => 'mon-article.html',
                     'panel' => 'identity']),
+                $s(['name' => 'timezone', 'type' => 'choice', 'default' => '', 'options' => 'timezones',
+                    'wide' => false, 'panel' => 'identity']),
                 $s(['name' => 'image_zoom', 'type' => 'toggle', 'default' => true, 'panel' => 'identity']),
             ]),
             new SettingsPanel('seo', 'ux_seo', 'settings', 190, 'Admin-config-seo.html', [
@@ -59,6 +61,20 @@ final class SettingsCatalog
                     'required' => true, 'panel' => 'appearance']),
             ]),
         ];
+    }
+
+    /**
+     * 1.5.9 : fuseaux proposés pour l'heure du site. La première option laisse P3 choisir.
+     *
+     * @return list<array{value:string,label:string}>
+     */
+    public static function timezoneChoices(\Portix\Support\Translator $translator): array
+    {
+        $choices = [['value' => '', 'label' => sprintf($translator->text('setting_timezone_automatic', 'Automatique (%s)'), \Portix\Support\SiteTime::automaticName())]];
+        foreach (\DateTimeZone::listIdentifiers() as $zone) {
+            $choices[] = ['value' => $zone, 'label' => str_replace('_', ' ', $zone)];
+        }
+        return $choices;
     }
 
     /**

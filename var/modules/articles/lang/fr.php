@@ -236,3 +236,21 @@ $_LANG['articles_category_delete_description_trash'] = 'Les articles et sous-cat
 $_LANG['articles_series_delete_title'] = 'Supprimer cette série ?';
 $_LANG['articles_series_delete_description'] = 'Les articles restent en place. Vous allez supprimer définitivement la série';
 $_LANG['articles_series_delete_description_trash'] = 'Les articles restent en place. La série est mise à la corbeille, d’où vous pouvez la récupérer :';
+
+// P3 1.5.9 : écran et programmation.
+$_LANG['articles_save_published'] = 'Enregistrer';
+$_LANG['articles_unpublish'] = 'Retirer du site';
+$_LANG['articles_schedule_button'] = 'Programmer';
+$_LANG['articles_schedule_save'] = 'Enregistrer la programmation';
+$_LANG['articles_publish_now'] = 'Publier maintenant';
+$_LANG['articles_schedule_cancel'] = 'Annuler la programmation';
+$_LANG['articles_schedule_label'] = 'Date et heure de parution (pour « Programmer »)';
+$_LANG['articles_schedule_zone'] = 'Heure du site : %s.';
+$_LANG['articles_more_options'] = 'Plus d’options';
+$_LANG['articles_scheduled_on'] = 'Programmé le %s';
+$_LANG['articles_flash_scheduled'] = 'Programmé : l’article paraîtra le %s.';
+$_LANG['articles_schedule_invalid'] = 'Indiquez une date et une heure valides.';
+$_LANG['articles_schedule_past'] = 'Cette date est déjà passée. Choisissez une date à venir, ou publiez maintenant.';
+$_LANG['articles_schedule_published'] = 'Cet article est déjà publié : il ne peut pas être programmé.';
+$_LANG['articles_summary_suggestion'] = 'Proposition tirée du texte :';
+$_LANG['articles_summary_use'] = 'Reprendre ces phrases';

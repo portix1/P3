@@ -17,28 +17,11 @@
     <input type="hidden" name="base_updated_at" value="{{ articles_autosave_base }}" />
     <textarea id="article-autosave-snapshot" hidden aria-hidden="true" aria-label="Sauvegarde de récupération privée">{{ articles_autosave_snapshot }}</textarea>
     <p class="article-autosave-status" id="article-autosave-status" role="status" aria-live="polite"></p>
-    <div class="news-form-grid article-title-row{% if articles_can_publish != "1" %} article-title-only{% endif %}">
-        <label>{{ articles_field_title }}
-            <input type="text" name="title" value="{{ articles_title_value }}" maxlength="250" required />
-        </label>
-        {% if articles_can_publish == "1" %}
-        <label>{{ articles_field_status }}
-            <select name="status">
-                <option value="draft" {{ articles_draft_selected }}>{{ articles_status_option_draft }}</option>
-                <option value="published" {{ articles_published_selected }}>{{ articles_status_option_published }}</option>
-            </select>
-        </label>
-        {% else %}
-        <input type="hidden" name="status" value="draft" />
-        {% endif %}
-    </div>
-    <details class="field-optional">
-        <summary>{{ articles_field_url }}</summary>
-        <label><span class="visually-hidden">{{ articles_field_url }}</span>
-            <span class="slug-field"><span>/</span><input type="text" name="slug" value="{{ articles_slug_value }}" maxlength="180" placeholder="{{ articles_slug_placeholder }}" /><span>.html</span></span>
-        </label>
-        <small>{{ articles_slug_help }}</small>
-    </details>
+    {% if articles_scheduled_notice %}<p class="review-banner" role="status">{{ articles_scheduled_notice }}</p>{% endif %}
+    {% if articles_can_publish != "1" %}<input type="hidden" name="status" value="draft" />{% endif %}
+    <label>{{ articles_field_title }}
+        <input type="text" name="title" value="{{ articles_title_value }}" maxlength="250" required />
+    </label>
     {% if review_required == "1" %}<p class="field-help">{{ articles_review_next_step }}</p>{% endif %}
 
     <label>{{ articles_field_category }}
@@ -56,9 +39,26 @@
         <div class="portix-editor-surface"></div>
     </div>
 
+    <div class="article-featured">
+        <label class="form-grid-wide">{{ articles_field_featured_image }}
+            <input type="text" name="featured_image" value="{{ articles_featured_image_value }}" maxlength="500" placeholder="var/uploads/images/image.webp" data-p3-image-field />
+            <small>{{ articles_field_featured_image_help }}</small>
+        </label>
+    </div>
+
+    <details class="article-more-options" {% if articles_options_open == "1" %}open="open"{% endif %}>
+        <summary>{{ articles_more_options }}</summary>
+    <details class="field-optional">
+        <summary>{{ articles_field_url }}</summary>
+        <label><span class="visually-hidden">{{ articles_field_url }}</span>
+            <span class="slug-field"><span>/</span><input type="text" name="slug" value="{{ articles_slug_value }}" maxlength="180" placeholder="{{ articles_slug_placeholder }}" /><span>.html</span></span>
+        </label>
+        <small>{{ articles_slug_help }}</small>
+    </details>
     <label for="article-summary">{{ articles_field_summary }}</label>
     <textarea id="article-summary" name="summary" rows="3" maxlength="170">{{ articles_summary_value }}</textarea>
     <small>{{ articles_field_summary_help }}</small>
+    <p class="article-summary-suggestion" data-summary-suggestion hidden><span>{{ articles_summary_suggestion }}</span> <q></q> <button type="button" class="button button-quiet">{{ articles_summary_use }}</button></p>
 
     <fieldset>
         <legend>{{ articles_reading_settings }}</legend>
@@ -89,18 +89,15 @@
     <link rel="stylesheet" href="var/modules/articles/article-picker.css?v={{ articles_asset_version }}">
     <script src="var/modules/articles/article-picker.js?v={{ articles_asset_version }}" defer></script>
     <script src="var/modules/articles/series-order.js?v={{ articles_asset_version }}" defer></script>
+    <script src="var/modules/articles/summary-suggestion.js?v={{ articles_asset_version }}" defer></script>
 
-    <details class="article-optional-metadata">
-        <summary>{{ articles_optional_metadata }}</summary>
+    <div class="article-optional-metadata">
+        <h3>{{ articles_optional_metadata }}</h3>
         <p class="field-help">{{ articles_optional_metadata_help }}</p>
     <div class="news-form-grid">
         <label>{{ articles_field_author }}
             <input type="text" name="author_name" value="{{ articles_author_value }}" maxlength="160" />
             <small>{{ articles_field_author_help }}</small>
-        </label>
-        <label class="form-grid-wide">{{ articles_field_featured_image }}
-            <input type="text" name="featured_image" value="{{ articles_featured_image_value }}" maxlength="500" placeholder="var/uploads/images/image.webp" data-p3-image-field />
-            <small>{{ articles_field_featured_image_help }}</small>
         </label>
         <label class="form-grid-wide">{{ articles_field_share_media }}
             <input type="text" name="share_media" value="{{ articles_share_media_value }}" maxlength="500" placeholder="var/uploads/media/podcast.mp3" />
@@ -108,15 +105,41 @@
         </label>
     </div>
 
+    </div>
+
     </details>
 
+    {% if articles_can_publish == "1" %}{% if articles_mode != "published" %}<div class="schedule-field">
+        <label>{{ articles_schedule_label }}
+            <input type="datetime-local" name="publish_at" value="{{ articles_publish_at_value }}" min="{{ articles_publish_min }}" />
+        </label>
+        <small>{{ articles_schedule_zone_text }}</small>
+    </div>{% endif %}{% endif %}
     {% if articles_signal_update_visible == "1" %}<label class="checkbox-label article-signal-update">
         <input type="checkbox" name="signal_update" value="1" checked />
         <span><strong>{{ articles_signal_update }}</strong><small>{{ articles_signal_update_help }}</small></span>
     </label>{% endif %}
     <div class="form-actions news-form-actions">
-        <button type="submit">{% if review_required == "1" %}{{ articles_save_draft }}{% else %}{{ ui_save }}{% endif %}</button>
+        {% if articles_can_publish != "1" %}
+        <button type="submit">{{ articles_save_draft }}</button>
         {% if review_required == "1" %}<button type="submit" name="submit_review" value="1">{{ articles_review_request }}</button>{% endif %}
+        {% endif %}
+        {% if articles_can_publish == "1" %}
+        {% if articles_mode == "published" %}
+        <button type="submit" name="status" value="published">{{ articles_save_first }}</button>
+        <button type="submit" name="status" value="draft" class="button button-quiet">{{ articles_unpublish }}</button>
+        {% endif %}
+        {% if articles_mode == "scheduled" %}
+        <button type="submit" name="status" value="scheduled">{{ articles_schedule_save }}</button>
+        <button type="submit" name="status" value="published">{{ articles_publish_now }}</button>
+        <button type="submit" name="status" value="draft" class="button button-quiet">{{ articles_schedule_cancel }}</button>
+        {% endif %}
+        {% if articles_mode == "draft" %}
+        <button type="submit" name="status" value="draft">{{ articles_save_draft }}</button>
+        <button type="submit" name="status" value="published">{{ articles_publish }}</button>
+        <button type="submit" name="status" value="scheduled" class="button button-quiet">{{ articles_schedule_button }}</button>
+        {% endif %}
+        {% endif %}
 
         <button class="button button-quiet" type="submit" formaction="{{ articles_preview_action }}" formtarget="_blank" formnovalidate data-preview-submit="1">{{ ui_preview }}</button>
         <a class="button button-quiet" href="{{ articles_return_url }}">{{ ui_cancel }}</a>

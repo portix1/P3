@@ -1205,3 +1205,39 @@ $_LANG['function_off_share'] = 'Share buttons disappear from pages.';
 $_LANG['function_about_usr'] = 'Handles sign-in for the people who look after the site.';
 $_LANG['function_disable_help'] = 'If you disable it: ';
 $_LANG['function_settings_link'] = 'Set up this feature';
+
+// P3 1.5.9: news review and scheduling.
+$_LANG['news_admin_in_review'] = 'In review';
+$_LANG['news_review_pending_notice'] = 'Publication requested. If you save a change, you will need to request it again.';
+$_LANG['news_flash_scheduled'] = 'Scheduled: the news item will appear on %s.';
+$_LANG['news_flash_review'] = 'Publication requested: an administrator will read your news item.';
+$_LANG['news_schedule_published'] = 'This news item is already published: it cannot be scheduled.';
+$_LANG['news_review_changed'] = 'This news item changed in the meantime. Read it again before deciding.';
+$_LANG['dashboard_news_action'] = 'See the news';
+$_LANG['dashboard_news_review_one'] = '%d news item is waiting for your review.';
+$_LANG['dashboard_news_review_many'] = '%d news items are waiting for your review.';
+$_LANG['home_todo_news_fix_one'] = '%d news item was sent back to you for changes.';
+$_LANG['home_todo_news_fix_many'] = '%d news items were sent back to you for changes.';
+$_LANG['navgroup_management_trash'] = 'Recover deleted content';
+
+// P3 1.5.9: publication and review buttons shared with news.
+$_LANG['content_flash_back_to_draft'] = 'Article moved back to draft: it is no longer visible on the site.';
+$_LANG['content_publish'] = 'Publish';
+$_LANG['content_publish_now'] = 'Publish now';
+$_LANG['content_review_approve'] = 'Approve and publish';
+$_LANG['content_review_note_label'] = 'Explain the changes requested';
+$_LANG['content_review_note_required'] = 'Describe the requested changes (up to 2,000 characters).';
+$_LANG['content_review_request'] = 'Request publication';
+$_LANG['content_review_returned'] = 'Changes requested';
+$_LANG['content_review_send_back'] = 'Return for changes';
+$_LANG['content_save_draft'] = 'Save draft';
+$_LANG['content_save_published'] = 'Save';
+$_LANG['content_schedule_button'] = 'Schedule';
+$_LANG['content_schedule_cancel'] = 'Cancel the schedule';
+$_LANG['content_schedule_invalid'] = 'Enter a valid date and time.';
+$_LANG['content_schedule_label'] = 'Publication date and time (for “Schedule”)';
+$_LANG['content_schedule_past'] = 'This date has already passed. Choose a later date, or publish now.';
+$_LANG['content_schedule_save'] = 'Save the schedule';
+$_LANG['content_schedule_zone'] = 'Site time: %s.';
+$_LANG['content_scheduled_on'] = 'Scheduled for %s';
+$_LANG['content_unpublish'] = 'Remove from the site';

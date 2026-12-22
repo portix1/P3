@@ -237,3 +237,21 @@ $_LANG['articles_category_delete_description_trash'] = 'Articles and subcategori
 $_LANG['articles_series_delete_title'] = 'Delete this series?';
 $_LANG['articles_series_delete_description'] = 'The articles stay where they are. You are about to permanently delete the series';
 $_LANG['articles_series_delete_description_trash'] = 'The articles stay where they are. The series goes to the trash, where you can recover it:';
+
+// P3 1.5.9: screen and scheduling.
+$_LANG['articles_save_published'] = 'Save';
+$_LANG['articles_unpublish'] = 'Remove from the site';
+$_LANG['articles_schedule_button'] = 'Schedule';
+$_LANG['articles_schedule_save'] = 'Save the schedule';
+$_LANG['articles_publish_now'] = 'Publish now';
+$_LANG['articles_schedule_cancel'] = 'Cancel the schedule';
+$_LANG['articles_schedule_label'] = 'Publication date and time (for “Schedule”)';
+$_LANG['articles_schedule_zone'] = 'Site time: %s.';
+$_LANG['articles_more_options'] = 'More options';
+$_LANG['articles_scheduled_on'] = 'Scheduled for %s';
+$_LANG['articles_flash_scheduled'] = 'Scheduled: the article will appear on %s.';
+$_LANG['articles_schedule_invalid'] = 'Enter a valid date and time.';
+$_LANG['articles_schedule_past'] = 'This date has already passed. Choose a later date, or publish now.';
+$_LANG['articles_schedule_published'] = 'This article is already published: it cannot be scheduled.';
+$_LANG['articles_summary_suggestion'] = 'Suggestion from the text:';
+$_LANG['articles_summary_use'] = 'Use these sentences';

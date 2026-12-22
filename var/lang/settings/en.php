@@ -41,6 +41,11 @@ return [
     'setting_defpage_help' => 'Page shown when someone arrives on your site. Choose it from the list; you can also paste the address of one of your pages.',
     'setting_defpage_teaching' => "This is the first page seen by someone who simply types your site’s address: the list of your posts, an introduction page, the contact page.\n\nTo choose it, open the page on your site, copy its address and paste it here. Only the page name is kept, for example “presentation.html”.\n\nIf in doubt, keep “news.html”: the list of your latest posts. You can then build a richer home page with “Compose the home page”.",
 
+    'setting_timezone_label' => 'Site time',
+    'setting_timezone_question' => 'Which time zone are your hours in?',
+    'setting_timezone_help' => 'Displayed dates and scheduled publications follow this time.',
+    'setting_timezone_teaching' => 'When you schedule an article for “Monday at 8”, it is 8 o’clock there, daylight saving included. If in doubt, keep the automatic choice.',
+    'setting_timezone_automatic' => 'Automatic (%s)',
     'setting_image_zoom_label' => 'Enlarge images on click',
     'setting_image_zoom_question' => 'Can your visitors open images larger?',
     'setting_image_zoom_help' => 'On by default. A small magnifier marks the images in articles and news whose original is noticeably larger.',

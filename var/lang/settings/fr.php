@@ -44,6 +44,11 @@ return [
     'setting_defpage_help' => 'Page affichée quand on arrive sur votre site. Choisissez-la dans la liste ; vous pouvez aussi coller l’adresse d’une de vos pages.',
     'setting_defpage_teaching' => "C’est la première page que voit une personne qui tape simplement l’adresse de votre site : la liste de vos publications, une page de présentation, la page de contact.\n\nPour la choisir, ouvrez la page voulue sur votre site, copiez son adresse et collez-la ici. Seul le nom de la page est conservé, par exemple « presentation.html ».\n\nSi vous hésitez, gardez « news.html » : la liste de vos dernières publications. Vous pourrez ensuite composer un accueil plus travaillé avec « Composer l’accueil ».",
 
+    'setting_timezone_label' => 'Heure du site',
+    'setting_timezone_question' => 'Dans quel fuseau horaire sont vos heures ?',
+    'setting_timezone_help' => 'Les dates affichées et les publications programmées suivent cette heure.',
+    'setting_timezone_teaching' => 'Quand vous programmez un article « lundi à 8 h », c’est 8 h à cet endroit, heure d’été comprise. Si vous hésitez, laissez le choix automatique.',
+    'setting_timezone_automatic' => 'Automatique (%s)',
     'setting_image_zoom_label' => 'Agrandir les images au clic',
     'setting_image_zoom_question' => 'Vos visiteurs peuvent-ils ouvrir les images en grand ?',
     'setting_image_zoom_help' => 'Activé par défaut. Une petite loupe signale les images des articles et des actualités dont l’original est nettement plus grand.',

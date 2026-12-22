@@ -58,6 +58,7 @@ $themeOptionLabel = static fn (string $theme): string => isset($themeById[$theme
 $settingsChoices = [
     'languages' => array_map(static fn (string $code): array => ['value' => $code, 'label' => \Portix\Support\LanguageNames::label($code)], $languages),
     'theme' => array_map(static fn (string $theme): array => ['value' => $theme, 'label' => $themeOptionLabel($theme)], $templates),
+    'timezones' => \Portix\Configuration\SettingsCatalog::timezoneChoices($translator),
 ];
 $settingsBlocked = array_keys(array_filter($themeById, static fn (array $entry): bool => $entry['compatible'] === false));
 $settingsTexts = array_merge($_LANG ?? [], \Portix\Configuration\SettingsForm::texts(dirname(__DIR__), (string) ($CONFIG['lang'] ?? 'fr')));

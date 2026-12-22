@@ -55,6 +55,26 @@ final class Application
             \PortixSecurity::configureRateLimiter($this->database->connection());
             $repositories = $this->repositories();
             $modules = $repositories->modules()->allOrdered();
+            // 1.5.9 : l'heure du site, puis les contenus programmés qui doivent paraître, avant les flux
+            // et le plan du site. IndexNow est branché avant pour recevoir leur annonce.
+            \Portix\Support\SiteTime::configure((string) $this->configuration->get('timezone', ''));
+            \Portix\Seo\IndexNow::register(
+                $this->root,
+                $this->configuration,
+                $this->database->connection(),
+                PublicUrl::resolve((string) $this->configuration->get('site_url', ''), $this->request),
+                str_starts_with(strtolower($this->request->routeName()), 'admin')
+            );
+            $enabledPrefixes = [];
+            foreach ($modules as $module) {
+                if (!empty($module['enabled'])) {
+                    $enabledPrefixes[] = strtolower((string) $module['prefix']);
+                }
+            }
+            (new \Portix\Content\ScheduledPublication($this->database->connection()))->run(
+                in_array('articles', $enabledPrefixes, true),
+                in_array('news', $enabledPrefixes, true)
+            );
             if ((new \Portix\Seo\DiscoveryFiles($this->root, $this->database->connection()))->respond($this->request, $this->configuration, $repositories, $modules)) {
                 return;
             }
@@ -225,15 +245,6 @@ final class Application
             (string) ($CONFIG['seo_x_account'] ?? ''),
             (string) ($CONFIG['lang'] ?? ''),
             $this->root
-        );
-
-        // Notification IndexNow des pages publiées qui changent (réglage « seo_indexnow », désactivé par défaut).
-        \Portix\Seo\IndexNow::register(
-            $this->root,
-            $this->configuration,
-            $this->database->connection(),
-            PublicUrl::resolve((string) ($CONFIG['site_url'] ?? ''), $this->request),
-            $isAdministrationRequest
         );
 
         $request = $this->request;

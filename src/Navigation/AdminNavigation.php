@@ -54,10 +54,11 @@ final class AdminNavigation
             'safety' => ['configuration', 'triangle-alert'],
         ];
         $settings = ['contact', 'affiliation', 'insights', 'safety'];
-        // 1.5.9 : la corbeille est une entrée de Rédaction ; elle suit le module « Protection des contenus ».
+        // 1.5.9 : la corbeille est dans Administration (décision de Marc du 22 décembre 2026). Le rédacteur, qui
+        // n'a pas cet espace, retrouve ses propres suppressions dans Rédaction. Elle suit « Protection des contenus ».
         foreach ($modules as $module) {
             if ((string) ($module['prefix'] ?? '') === 'safety' && !empty($module['enabled']) && ($isAdmin || $redactorTrash)) {
-                $add('writing', 'nav_trash', 'Admin-trash.html', 'rotate-ccw');
+                $add($isAdmin ? 'management' : 'writing', 'nav_trash', 'Admin-trash.html', 'rotate-ccw');
             }
         }
 
@@ -295,7 +296,7 @@ final class AdminNavigation
     public const GROUPS = [
         'management' => [
             'messages' => 'mail', 'people' => 'users', 'articles' => 'folder',
-            'follow' => 'chart-bar', 'offer' => 'download',
+            'follow' => 'chart-bar', 'offer' => 'download', 'trash' => 'rotate-ccw',
         ],
         'configuration' => [
             'site' => 'settings', 'presentation' => 'images', 'services' => 'boxes',
@@ -330,6 +331,7 @@ final class AdminNavigation
                 'Admin-home-report.html' => ['follow', 'nav_home_report', 43],
                 'Admin-affiliation.html' => ['offer', 'nav_affiliation', 50],
                 'Admin-dwl.html' => ['offer', 'nav_downloads', 51],
+                'Admin-trash.html' => ['trash', 'nav_trash', 60],
             ],
             'configuration' => [
                 'Admin-assistant.html' => ['site', 'nav_assistant', 10],

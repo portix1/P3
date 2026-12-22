@@ -11,7 +11,7 @@ use Throwable;
  * Dates lisibles dans l'administration (« 11 décembre 2026 à 11:43 »).
  *
  * Les dates enregistrées sans fuseau sont des heures UTC (gmdate). Elles sont
- * affichées dans le fuseau de PHP (date.timezone), sinon Europe/Brussels.
+ * affichées à l'heure du site (voir SiteTime).
  */
 final class HumanDate
 {
@@ -26,7 +26,7 @@ final class HumanDate
         } catch (Throwable) {
             return $value;
         }
-        $date = $date->setTimezone(self::zone());
+        $date = $date->setTimezone(SiteTime::zone());
 
         $months = array_map('trim', explode(',', $translator->text(
             'ui_months',
@@ -38,15 +38,5 @@ final class HumanDate
             : $translator->text('ui_date_format', '%1$d %2$s %3$d');
 
         return sprintf($pattern, (int) $date->format('j'), $month, (int) $date->format('Y'), $date->format('H:i'));
-    }
-
-    private static function zone(): DateTimeZone
-    {
-        $configured = (string) ini_get('date.timezone');
-        try {
-            return new DateTimeZone($configured !== '' ? $configured : 'Europe/Brussels');
-        } catch (Throwable) {
-            return new DateTimeZone('Europe/Brussels');
-        }
     }
 }

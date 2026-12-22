@@ -29,7 +29,7 @@ try {
     $database = new Database(':memory:');
     (new Migrator($database))->migrate();
     $pdo = $database->connection();
-    inCheck((int) $pdo->query('PRAGMA user_version')->fetchColumn() === 20, 'schéma en version 20');
+    inCheck((int) $pdo->query('PRAGMA user_version')->fetchColumn() === 21, 'schéma en version 21');
     $pdo->exec('DROP TABLE indexnow_queue');
     $pdo->exec('DELETE FROM schema_migrations');
     $pdo->exec("INSERT INTO schema_migrations (version, applied_at) VALUES (14, '2026-12-08 00:00:00')");

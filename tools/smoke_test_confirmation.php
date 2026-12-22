@@ -163,6 +163,54 @@ try {
     $post('/Admin-config-themes.html', ['themes_action' => 'stop_try'], $auth);
     $check(!str_contains($request('/', 'GET', '', $auth)[1], 'p3-theme-preview') && $tasks() === $queuedBefore, 'arrêt de l’essai');
 
+    // 1.5.9 : publication programmée et relecture des actualités, par les vrais formulaires.
+    $one = static function (string $sql) use ($pdo): array { $row = $pdo->query($sql)->fetch(PDO::FETCH_ASSOC); return is_array($row) ? $row : []; };
+    $answer = $post('/Admin-articles-new.html', ['title' => 'Article programmé', 'content' => '<p>Texte.</p>', 'category_id' => '', 'status' => 'scheduled', 'publish_at' => '2099-05-01T08:00'], $auth);
+    $row = $one("SELECT * FROM articles WHERE slug = 'article-programme'");
+    $check($answer[0] === 303 && ($row['status'] ?? '') === 'draft' && str_starts_with((string) ($row['publish_at'] ?? ''), '2099-05-01'), 'article programmé : brouillon daté (code ' . $answer[0] . ')');
+    $check(!str_contains($request('/article-programme.html')[1], 'Texte.'), 'un article programmé n’est pas public');
+    $post('/Admin-articles-edit-' . $row['id'] . '.html', ['title' => 'Article programmé', 'content' => '<p>Texte.</p>', 'category_id' => '', 'status' => 'scheduled', 'publish_at' => '2020-01-01T08:00'], $auth);
+    $check(str_starts_with((string) $one("SELECT publish_at FROM articles WHERE slug = 'article-programme'")['publish_at'], '2099'), 'date passée refusée');
+    $pdo->exec("UPDATE articles SET publish_at = '2020-01-01 00:00:00' WHERE slug = 'article-programme'");
+    $check(str_contains($request('/article-programme.html')[1], 'Texte.'), 'paru à la première visite après l’heure');
+    $redactorAuth = $signIn('dave');
+    $post('/Admin-news-new.html', ['title' => 'Actualité à relire', 'intro' => '', 'content' => '<p>Nouvelle.</p>', 'status' => 'scheduled', 'publish_at' => '2099-05-01T08:00'], $redactorAuth);
+    $check($one("SELECT id FROM news WHERE title = 'Actualité à relire'") === [], 'programmer exige le droit de publier');
+    $post('/Admin-news-new.html', ['title' => 'Actualité à relire', 'intro' => '', 'content' => '<p>Nouvelle.</p>', 'status' => 'draft', 'submit_review' => '1'], $redactorAuth);
+    $news = $one("SELECT * FROM news WHERE title = 'Actualité à relire'");
+    $check(($news['status'] ?? '') === 'draft' && ($news['review_requested_at'] ?? null) !== null, 'publication demandée');
+    $version = static function () use ($request, &$auth): string { preg_match('/name="news_version" value="([a-f0-9]{64})"/', $request('/Admin-news.html', 'GET', '', $auth)[1], $m); return $m[1] ?? ''; };
+    $decide = static function (array $fields) use ($request, $tokenOf, &$auth, $news): array {
+        $page = $request('/Admin-news.html', 'GET', '', $auth);
+        return $request('/Admin-news-status-' . $news['id'] . '.html', 'POST', http_build_query(['csrf_token' => $tokenOf($page[1])] + $fields), $auth);
+    };
+    $check(str_contains($request('/Admin.html', 'GET', '', $auth)[1], 'attend votre relecture'), '« À faire » compte l’actualité');
+    $check($decide(['status' => 'draft', 'news_version' => $version(), 'review_note' => ''])[0] === 302, 'renvoi traité');
+    $check($one('SELECT review_requested_at FROM news WHERE id = ' . (int) $news['id'])['review_requested_at'] !== null, 'renvoi sans explication refusé');
+    $decide(['status' => 'published', 'news_version' => str_repeat('0', 64)]);
+    $check($one('SELECT status FROM news WHERE id = ' . (int) $news['id'])['status'] === 'draft', 'version périmée refusée');
+    $decide(['status' => 'published', 'news_version' => $version()]);
+    $check($one('SELECT status FROM news WHERE id = ' . (int) $news['id'])['status'] === 'published', 'actualité acceptée et publiée');
+
+    // Règle de Marc (22 décembre 2026) : ce qu'un administrateur a supprimé, seul un administrateur le récupère,
+    // même pour le rédacteur auteur qui a le droit de supprimer ; la récupération ne demande pas de mot de passe.
+    $pdo->prepare('UPDATE users SET article_permissions = ? WHERE pseudo = ?')
+        ->execute([json_encode(['create' => true, 'edit_own' => true, 'delete_own' => true, 'all_categories' => true]), 'bob']);
+    $pdo->exec("INSERT INTO articles (title, slug, summary, body, status, position, created_by, created_at, updated_at) VALUES ('Texte de Bob', 'texte-de-bob', '', '<p>B.</p>', 'draft', 900, 'bob', '2026-01-01', '2026-01-01')");
+    $bobArticle = (int) $pdo->lastInsertId();
+    $post('/Admin-articles.html', [], $auth);
+    $token = $tokenOf($request('/Admin-articles.html', 'GET', '', $auth)[1]);
+    $request('/Admin-articles-delete-' . $bobArticle . '.html', 'POST', http_build_query(['csrf_token' => $token]), $auth);
+    $trashId = (int) ($one("SELECT id FROM content_trash WHERE title = 'Texte de Bob'")['id'] ?? 0);
+    $bobAuth = $signIn('bob');
+    $bobTrash = $request('/Admin-trash.html', 'GET', '', $bobAuth);
+    $check($trashId > 0 && $bobTrash[0] === 200 && !str_contains($bobTrash[1], 'Texte de Bob'), 'le rédacteur ne voit pas ce qu’un administrateur a supprimé');
+    $request('/Admin-trash.html', 'POST', http_build_query(['csrf_token' => $tokenOf($bobTrash[1]), 'trash_action' => 'restore', 'id' => $trashId]), $bobAuth);
+    $check($one('SELECT id FROM articles WHERE id = ' . $bobArticle) === [], 'ni ne le récupère par un envoi forgé');
+    $token = $tokenOf($request('/Admin-trash.html', 'GET', '', $auth)[1]);
+    $request('/Admin-trash.html', 'POST', http_build_query(['csrf_token' => $token, 'trash_action' => 'restore', 'id' => $trashId]), $auth);
+    $check($one('SELECT id FROM articles WHERE id = ' . $bobArticle) !== [], 'l’administrateur le récupère sans mot de passe');
+
     // 2. Sans mot de passe : l'action est mise en file, rien ne se passe sur le site (1.5.1).
     $answer = $post('/Admin-users-delete-bob.html', [], $auth);
     $check($queuedResponse($answer) && $exists('bob'), 'suppression d’un compte mise en file sans rien changer');

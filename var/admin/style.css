@@ -1209,3 +1209,15 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .module-off { display: block; margin-top: .25rem; color: var(--muted); max-width: 62ch; }
 .module-settings { margin: .25rem 0 0 .25rem; }
 .module-row-link > .portix-admin-icon { display: none; }
+
+/* 1.5.9 : écran d'article et programmation. */
+.article-more-options > summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+.article-more-options > * + * { margin-top: .9rem; }
+.schedule-field { display: grid; gap: .25rem; max-width: 22rem; margin: 1rem 0; }
+.article-summary-suggestion q { display: block; margin: .25rem 0 .5rem; color: var(--muted); }
+
+/* 1.5.9 : écran d'article et programmation. */
+.article-more-options > summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+.article-more-options > * + * { margin-top: .9rem; }
+.schedule-field { display: grid; gap: .25rem; max-width: 22rem; margin: 1rem 0; }
+.article-summary-suggestion q { display: block; margin: .25rem 0 .5rem; color: var(--muted); }

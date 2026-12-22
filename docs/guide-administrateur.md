@@ -66,7 +66,7 @@ Si la vérification des mises à jour est indisponible, notez le message exact. 
 
 ## Récupérer un contenu supprimé
 
-Un article, une actualité, une catégorie ou une série que l’on supprime va à la corbeille. Juste après, le message propose **Annuler**. Plus tard, ouvrez **Rédaction → Récupérer un contenu supprimé** : chaque ligne indique qui a supprimé, quand le contenu sera effacé et s’il reviendra en ligne ou en brouillon. Un article retrouve sa série, ses articles liés, son sommaire et ses produits affiliés. Si son ancienne adresse a été reprise, il en reçoit une nouvelle, annoncée à l’écran. **Effacer définitivement** et **Vider la corbeille** demandent votre mot de passe. La durée de conservation se règle dans **Configuration → Protéger les contenus**.
+Un article, une actualité, une catégorie ou une série que l’on supprime va à la corbeille. Juste après, le message propose **Annuler**. Plus tard, ouvrez **Administration → Récupérer un contenu supprimé** (un rédacteur qui peut supprimer ses articles retrouve les siens dans Rédaction) : chaque ligne indique qui a supprimé, quand le contenu sera effacé et s’il reviendra en ligne ou en brouillon. Un article retrouve sa série, ses articles liés, son sommaire et ses produits affiliés. Si son ancienne adresse a été reprise, il en reçoit une nouvelle, annoncée à l’écran. **Effacer définitivement** et **Vider la corbeille** demandent votre mot de passe. La durée de conservation se règle dans **Configuration → Protéger les contenus**.
 
 Un rédacteur qui peut supprimer ses articles y retrouve ceux qu’il a lui-même supprimés.
 

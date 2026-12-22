@@ -21,8 +21,19 @@
             <p><code>{{ newsrow.slug }}.html</code> · {{ news_admin_last_activity }} {{ newsrow.date }}</p>
             <p class="news-internal-meta">{{ news_admin_created_by }} {{ newsrow.created_by }}</p>
         </div>
-        <div><span class="{{ newsrow.status_class }}">{{ newsrow.status }}</span></div>
+        <div><span class="{{ newsrow.status_class }}">{{ newsrow.status }}</span>{% if newsrow.review_note %}<p class="review-note">{{ content_review_returned }} : {{ newsrow.review_note }}</p>{% endif %}</div>
         <div class="news-row-actions">
+            {% if newsrow.can_review == "1" %}<form method="post" action="Admin-news-status-{{ newsrow.id }}.html" class="inline-action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="news_version" value="{{ newsrow.version }}" /><input type="hidden" name="status" value="published" />
+                <button class="button button-publish" type="submit">{{ content_review_approve }}</button>
+            </form>
+            <details class="article-review-details"><summary>{{ content_review_send_back }}</summary>
+                <form method="post" action="Admin-news-status-{{ newsrow.id }}.html" class="article-review-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="news_version" value="{{ newsrow.version }}" /><input type="hidden" name="status" value="draft" />
+                <label>{{ content_review_note_label }}<textarea name="review_note" rows="2" maxlength="2000" required></textarea></label>
+                <button class="button button-quiet button-review" type="submit">{{ content_review_send_back }}</button>
+                </form>
+            </details>{% endif %}
             <a class="button button-quiet" href="Admin-news-edit-{{ newsrow.id }}.html">{{ ui_edit }}</a>
             {% if newsrow.public_url %}<a class="button button-quiet" href="{{ newsrow.public_url }}">{{ ui_view }}</a>{% endif %}
             {% if newsrow.public_url == "" %}<form method="post" action="Admin-news-preview-{{ newsrow.id }}.html" class="inline-action" target="_blank"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button class="button button-quiet" type="submit">{{ ui_preview }}</button></form>{% endif %}

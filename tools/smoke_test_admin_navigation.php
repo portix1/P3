@@ -52,9 +52,10 @@ try {
     navigationCheck(in_array('Admin-config-updates.html', array_column($moduleManager['configuration'], 'url'), true),
         'Mises à jour P3 présentes dans Configuration');
     navigationCheck(in_array('Admin-safety-rollback.html', array_column($moduleManager['configuration'], 'url'), true), 'Protection des contenus dans Configuration');
-    // 1.5.9 : corbeille dans Rédaction ; rédacteur seulement s'il peut supprimer ; rien si le module est désactivé.
+    // 1.5.9 : corbeille dans Administration ; dans Rédaction pour le rédacteur qui peut supprimer ; rien si le module est désactivé.
     $urls = static fn (array $list): array => array_column($list['writing'], 'url');
-    navigationCheck(in_array('Admin-trash.html', $urls($moduleManager), true), 'Corbeille dans Rédaction pour l’administrateur');
+    navigationCheck(in_array('Admin-trash.html', array_column($sections['management'], 'url'), true)
+        && !in_array('Admin-trash.html', array_column($sections['writing'], 'url'), true), 'Corbeille dans Administration pour l’administrateur');
     $plainWriter = AdminNavigation::sections($root, $modules, false, true, ['Admin'], $translator);
     $trashWriter = AdminNavigation::sections($root, $modules, false, true, ['Admin'], $translator, 'fr', [], true);
     navigationCheck(!in_array('Admin-trash.html', $urls($plainWriter), true), 'Pas de corbeille sans droit de supprimer');

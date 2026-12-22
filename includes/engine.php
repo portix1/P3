@@ -310,7 +310,9 @@ if ($isAdmin) {
 $adminRoute = $route === 'Admin' && isset($argument[1]) ? (string) $argument[1] : '';
 $adminAreaClass = 'admin-area-dashboard';
 if ($route === 'Admin' && $adminRoute !== '') {
-    if ($adminRoute === 'news') {
+    if ($adminRoute === 'trash') {
+        $adminAreaClass = $isAdmin ? 'admin-area-config' : 'admin-area-content';
+    } elseif ($adminRoute === 'news') {
         $adminAreaClass = 'admin-area-content';
     } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'assistant'], true)) {
         $adminAreaClass = 'admin-area-config';
@@ -553,6 +555,19 @@ if ($confirmationDenied !== '') {
                         ]);
                     }
                     $template->set('home_drafts_visible', $drafts !== [] ? '1' : '0');
+                }
+            }
+            // 1.5.9 : actualités en relecture (administrateur) ou renvoyées (rédacteur).
+            $template->set('home_news_visible', '0');
+            $template->set('home_news_message', '');
+            $template->set('home_news_action', $translator->text('dashboard_news_action'));
+            if ($adminNewsEnabled) {
+                $newsCount = $isAdmin ? $repositories->news()->countPendingReview() : $repositories->news()->countReturnedTo($user->pseudo());
+                if ($newsCount > 0) {
+                    $todo++;
+                    $template->set('home_news_visible', '1');
+                    $newsKey = $isAdmin ? 'dashboard_news_review_' : 'home_todo_news_fix_';
+                    $template->set('home_news_message', sprintf($translator->text($newsKey . ($newsCount === 1 ? 'one' : 'many')), $newsCount));
                 }
             }
             $template->set('home_unread_visible', '0');

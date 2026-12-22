@@ -34,6 +34,10 @@ final class NewsAdminController
         if (!$user->isAdmin() && !$user->isRedactor()) { $this->deny($template); return; }
         $action = (string) ($arguments[2] ?? 'list');
         if ($action === 'delete' && !NewsPermissions::allows($user, 'delete')) { $this->deny($template); return; }
+        if ($action === 'status') {
+            $this->changeStatus($template, $arguments, $user);
+            return;
+        }
         if (in_array($action, ['new', 'edit', 'preview', 'versions'], true)) {
             $id = $action === 'new' || !isset($arguments[3]) ? null : $this->numericId($arguments[3]);
             $target = $id === null ? null : $this->news->find($id);
@@ -80,15 +84,23 @@ final class NewsAdminController
         $template->set('news_can_create', NewsPermissions::allows($user, 'edit') ? '1' : '0');
         foreach ($rows as $row) {
             $published = (string) $row['status'] === 'published';
+            $scheduled = !$published && (string) ($row['publish_at'] ?? '') !== '';
+            $inReview = !$published && (string) ($row['review_requested_at'] ?? '') !== '';
             $template->addRow('newsrow', [
                 'id' => (string) $row['id'],
                 'title' => (string) $row['title'],
                 'slug' => (string) $row['slug'],
                 'created_by' => (string) $row['created_by'],
-                'status' => $published
-                    ? $this->translator->text('news_admin_published')
-                    : $this->translator->text('news_admin_draft'),
-                'status_class' => $published ? 'state-enabled' : 'state-draft',
+                'status' => match (true) {
+                    $published => $this->translator->text('news_admin_published'),
+                    $scheduled => sprintf($this->translator->text('content_scheduled_on'), \Portix\Support\HumanDate::format((string) $row['publish_at'], $this->translator)),
+                    $inReview => $this->translator->text('news_admin_in_review'),
+                    default => $this->translator->text('news_admin_draft'),
+                },
+                'status_class' => $published ? 'state-enabled' : ($inReview || $scheduled ? 'state-pending' : 'state-draft'),
+                'review_note' => $published ? '' : (string) ($row['review_note'] ?? ''),
+                'can_review' => $inReview && $user->isAdmin() ? '1' : '0',
+                'version' => $inReview && $user->isAdmin() ? $this->version((int) $row['id']) : '',
                 'date' => \Portix\Support\HumanDate::format((string) ($row['published_at'] ?: $row['updated_at']), $this->translator),
                 'public_url' => $published ? (string) $row['slug'] . '.html' : '',
                 'is_pinned' => !empty($row['is_pinned']) ? '1' : '0',
@@ -125,10 +137,27 @@ final class NewsAdminController
                 if ($title === '' || $titleLength > 250) {
                     throw new RuntimeException($this->translator->text('news_admin_invalid_title'));
                 }
+                // 1.5.9 : programmée, l'actualité reste un brouillon qui porte une date de parution.
+                $schedule = ($_POST['status'] ?? '') === 'scheduled';
                 $status = ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft';
-                if (($status === 'published' || ($existing['status'] ?? '') === 'published') && !NewsPermissions::allows($user, 'publish', $existing)) {
+                if (($schedule || $status === 'published' || ($existing['status'] ?? '') === 'published') && !NewsPermissions::allows($user, 'publish', $existing)) {
                     throw new RuntimeException($this->translator->text('news_admin_access_denied'));
                 }
+                $publishAt = null;
+                if ($schedule) {
+                    if (($existing['status'] ?? '') === 'published') {
+                        throw new RuntimeException('news_schedule_published');
+                    }
+                    $publishAt = \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? ''));
+                    if ($publishAt === null) {
+                        throw new RuntimeException('content_schedule_invalid');
+                    }
+                    if ($publishAt <= gmdate('Y-m-d H:i:s')) {
+                        throw new RuntimeException('content_schedule_past');
+                    }
+                }
+                $requestReview = isset($_POST['submit_review']) && $status === 'draft' && !$schedule
+                    && !NewsPermissions::allows($user, 'publish', $existing);
                 $slugSource = trim((string) ($_POST['slug'] ?? ''));
                 $slugBase = Slugger::editorial($slugSource !== '' ? $slugSource : $title, 'actualite', isset($existing['slug']) ? (string) $existing['slug'] : null);
                 $slug = $this->news->uniqueSlug($slugBase, $this->reservedSlugs, $id);
@@ -147,12 +176,17 @@ final class NewsAdminController
                         $title, $slug, $user->pseudo(), $intro, $body, $status, $publishedAt, $now
                     );
                     if (NewsPermissions::allows($user, 'pin')) { $this->news->setPinned($savedId, $pinned); }
+                    $this->news->setEditorial($savedId, $publishAt, $requestReview ? $now : null, null);
                 } else {
                     $this->safety->captureRevision('news', $id, $existing, $user->pseudo());
                     $this->news->update($id, $title, $slug, $intro, $body, $status, $publishedAt, $now);
                     if (NewsPermissions::allows($user, 'pin')) { $this->news->setPinned($id, $pinned); }
+                    $this->news->setEditorial($id, $publishAt, $requestReview ? $now : null, null);
                 }
-                \Portix\Support\Flash::set($this->translator->text($status === 'published' ? 'news_flash_published' : 'news_flash_draft_saved'));
+                \Portix\Support\Flash::set($publishAt !== null
+                    ? sprintf($this->translator->text('news_flash_scheduled'), \Portix\Support\HumanDate::format($publishAt, $this->translator))
+                    : $this->translator->text($requestReview ? 'news_flash_review'
+                        : ($status === 'published' ? 'news_flash_published' : 'news_flash_draft_saved')));
                 header('Location: Admin-news.html');
                 exit;
             } catch (RuntimeException $error) {
@@ -162,7 +196,8 @@ final class NewsAdminController
                     'slug' => (string) ($_POST['slug'] ?? ''),
                     'intro' => \PortixHtmlSanitizer::clean($_POST['intro'] ?? ''),
                     'body' => \PortixHtmlSanitizer::clean($_POST['content'] ?? ''),
-                    'status' => ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft',
+                    'status' => ($existing['status'] ?? '') === 'published' ? 'published' : 'draft',
+                    'publish_at' => \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? '')) ?? ($existing['publish_at'] ?? null),
                     'published_at' => $existing['published_at'] ?? null,
                     'is_pinned' => isset($_POST['is_pinned']) ? 1 : 0,
                 ];
@@ -188,9 +223,70 @@ final class NewsAdminController
             : 'Admin-news-preview-' . $id . '.html');
         $template->set('news_can_publish', NewsPermissions::allows($user, 'publish', $existing) ? '1' : '0');
         $template->set('news_can_pin', NewsPermissions::allows($user, 'pin') ? '1' : '0');
-        $template->set('news_draft_selected', $draft['status'] === 'draft' ? 'selected' : '');
-        $template->set('news_published_selected', $draft['status'] === 'published' ? 'selected' : '');
+        // 1.5.9 : mêmes boutons que pour un article ; la touche Entrée déclenche le premier.
+        $scheduledAt = (string) ($existing['publish_at'] ?? '');
+        $canPublish = NewsPermissions::allows($user, 'publish', $existing);
+        $template->set('news_mode', ($existing['status'] ?? '') === 'published' ? 'published' : ($scheduledAt !== '' ? 'scheduled' : 'draft'));
+        $template->set('news_review_required', $canPublish ? '0' : '1');
+        $template->set('news_publish_at_value', \Portix\Support\SiteTime::toLocalInput((string) ($draft['publish_at'] ?? '')));
+        $template->set('news_publish_min', \Portix\Support\SiteTime::toLocalInput(gmdate('Y-m-d H:i:s')));
+        $template->set('news_schedule_zone_text', sprintf($this->translator->text('content_schedule_zone'), str_replace('_', ' ', \Portix\Support\SiteTime::zone()->getName())));
+        $template->set('news_scheduled_notice', $scheduledAt !== ''
+            ? sprintf($this->translator->text('content_scheduled_on'), \Portix\Support\HumanDate::format($scheduledAt, $this->translator)) : '');
+        $template->set('news_review_pending', ($existing['review_requested_at'] ?? '') !== '' && ($existing['status'] ?? '') === 'draft' ? '1' : '0');
+        $template->set('news_review_note', (string) ($existing['review_note'] ?? ''));
         $template->set('news_pinned_checked', !empty($draft['is_pinned']) ? 'checked' : '');
+    }
+
+    private function version(int $id): string
+    {
+        $row = $this->news->find($id) ?? [];
+        unset($row['is_pinned']);
+        ksort($row);
+        return hash('sha256', json_encode($row, JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Relecture depuis la liste : accepter et publier, ou renvoyer avec une explication.
+     *
+     * @param list<string> $arguments
+     */
+    private function changeStatus(\Portix\View\Template $template, array $arguments, UserAccount $user): void
+    {
+        if (!$user->isAdmin()) {
+            $this->deny($template);
+            return;
+        }
+        \PortixSecurity::requirePostWithCsrf();
+        $id = $this->numericId($arguments[3] ?? null);
+        $existing = $this->news->find($id);
+        $status = (string) ($_POST['status'] ?? '');
+        if ($existing === null || !in_array($status, ['published', 'draft'], true)) {
+            throw new RuntimeException('news_admin_invalid_request');
+        }
+        try {
+            if (($existing['status'] ?? '') !== 'draft' || (string) ($existing['review_requested_at'] ?? '') === ''
+                || !hash_equals($this->version($id), is_string($_POST['news_version'] ?? null) ? $_POST['news_version'] : '')) {
+                throw new RuntimeException('news_review_changed');
+            }
+            if ($status === 'published') {
+                $this->safety->captureRevision('news', $id, $existing, $user->pseudo());
+                $this->news->approve($id, gmdate('Y-m-d H:i:s'));
+                $message = $this->translator->text('news_flash_published');
+            } else {
+                $note = trim(strip_tags((string) ($_POST['review_note'] ?? '')));
+                if ($note === '' || mb_strlen($note, 'UTF-8') > 2000) {
+                    throw new RuntimeException('content_review_note_required');
+                }
+                $this->news->setEditorial($id, null, null, $note);
+                $message = $this->translator->text('content_flash_back_to_draft');
+            }
+        } catch (RuntimeException $error) {
+            $message = $this->translator->exception($error);
+        }
+        \Portix\Support\Flash::set($message);
+        header('Location: Admin-news.html');
+        exit;
     }
 
     /** @param list<string> $arguments */

@@ -337,6 +337,15 @@ final class ContentSafetyRepository
             $snapshot['status'] = 'draft';
             $snapshot['published_at'] = null;
         }
+        // 1.5.9 : pas de parution surprise. Une date passée est effacée ; une date à venir n'est gardée
+        // que si la personne qui récupère peut publier.
+        if (!empty($snapshot['review_requested_at'])) {
+            $snapshot['review_requested_at'] = null;
+        }
+        $scheduled = (string) ($snapshot['publish_at'] ?? '');
+        if ($scheduled !== '' && (!$mayPublish || $scheduled <= gmdate('Y-m-d H:i:s'))) {
+            $snapshot['publish_at'] = null;
+        }
         return $snapshot;
     }
 

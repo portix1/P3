@@ -230,8 +230,10 @@ final class ArticleAdminController
                 'title' => (string) $row['title'],
                 'slug' => (string) $row['slug'],
                 'category' => (string) ($row['category_name'] ?: $this->translator->text('articles_uncategorized')),
-                'status' => $this->translator->text('articles_status_' . $status, $status),
-                'status_class' => $pending ? 'state-pending' : ($published ? 'state-enabled' : 'state-draft'),
+                'status' => $status === 'draft' && (string) ($row['publish_at'] ?? '') !== ''
+                    ? sprintf($this->translator->text('articles_scheduled_on'), \Portix\Support\HumanDate::format((string) $row['publish_at'], $this->translator))
+                    : $this->translator->text('articles_status_' . $status, $status),
+                'status_class' => $pending || (string) ($row['publish_at'] ?? '') !== '' ? 'state-pending' : ($published ? 'state-enabled' : 'state-draft'),
                 'row_class' => $pending ? 'article-row-pending' : '',
                 'date' => \Portix\Support\HumanDate::format((string) $row['updated_at'], $this->translator),
                 'public_url' => $published ? (string) $row['slug'] . '.html' : '',
@@ -347,18 +349,36 @@ final class ArticleAdminController
                 }
                 $categoryId = $this->optionalNumericId($_POST['category_id'] ?? null);
                 $requestedStatus = is_scalar($_POST['status'] ?? null) ? (string) $_POST['status'] : '';
-                if (!in_array($requestedStatus, ['draft', 'published'], true)) {
+                if (!in_array($requestedStatus, ['draft', 'published', 'scheduled'], true)) {
                     throw new RuntimeException('articles_invalid_status');
                 }
+                // 1.5.9 : un article programmé reste un brouillon qui porte une date de parution.
+                $schedule = $requestedStatus === 'scheduled';
+                if ($schedule) { $requestedStatus = 'draft'; }
                 // Editors requiring review may submit the saved article directly.
                 // An ordinary save of a pending article still returns it to draft.
                 $requestReview = isset($_POST['submit_review']) && !$user->isAdmin()
                     && !$user->articlePermissions()['publish'];
+                // Modifier un article en relecture annule la demande ; l'administrateur, lui, peut l'accepter ici.
+                $approves = $user->isAdmin() && ($schedule || $requestedStatus === 'published');
                 $status = $requestReview ? 'pending'
-                    : (($existing['status'] ?? '') === 'pending' ? 'draft' : $requestedStatus);
+                    : (($existing['status'] ?? '') === 'pending' && !$approves ? 'draft' : $requestedStatus);
                 if (!$this->allowed($user, 'edit', $existing, $categoryId)
-                    || (($status === 'published' || ($existing['status'] ?? '') === 'published') && !$this->allowed($user, 'publish', $existing, $categoryId))) {
+                    || (($schedule || $status === 'published' || ($existing['status'] ?? '') === 'published') && !$this->allowed($user, 'publish', $existing, $categoryId))) {
                     throw new RuntimeException('security_access_denied');
+                }
+                $publishAt = null;
+                if ($schedule) {
+                    if (($existing['status'] ?? '') === 'published') {
+                        throw new RuntimeException('articles_schedule_published');
+                    }
+                    $publishAt = \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? ''));
+                    if ($publishAt === null) {
+                        throw new RuntimeException('articles_schedule_invalid');
+                    }
+                    if ($publishAt <= gmdate('Y-m-d H:i:s')) {
+                        throw new RuntimeException('articles_schedule_past');
+                    }
                 }
                 $slugSource = trim((string) ($_POST['slug'] ?? ''));
                 $slug = $this->articles->uniqueArticleSlug(
@@ -413,7 +433,7 @@ final class ArticleAdminController
                         throw new RuntimeException($section->message($sectionError->getMessage()));
                     }
                 }
-                $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds): void {
+                $this->articles->transaction(function () use ($id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds,$publishAt): void {
                 if ($id === null) {
                     $id = $this->articles->createArticle(
                         $categoryId,
@@ -451,6 +471,8 @@ final class ArticleAdminController
                 if ($existing !== null) {
                     $this->articles->saveReviewNote($id, null);
                 }
+                // Toujours écrite : un enregistrement sans « Programmer » retire la programmation.
+                $this->articles->setPublishAt($id, $publishAt);
                 // Readers see "Mis à jour le" only when the editor signals it on an
                 // article that was already published before this save.
                 if ($existing !== null && $status === 'published' && ($existing['status'] ?? '') === 'published'
@@ -468,11 +490,13 @@ final class ArticleAdminController
                 });
                 // Saving the article replaces its private recovery copy.
                 $this->articles->autosaves()->delete($user->pseudo(), $id ?? 0);
-                \Portix\Support\Flash::set($this->translator->text(match (true) {
-                    $requestReview => 'articles_flash_review',
-                    $status === 'published' => 'articles_flash_published',
-                    default => 'articles_flash_draft_saved',
-                }));
+                \Portix\Support\Flash::set($publishAt !== null
+                    ? sprintf($this->translator->text('articles_flash_scheduled'), \Portix\Support\HumanDate::format($publishAt, $this->translator))
+                    : $this->translator->text(match (true) {
+                        $requestReview => 'articles_flash_review',
+                        $status === 'published' => 'articles_flash_published',
+                        default => 'articles_flash_draft_saved',
+                    }));
                 header('Location: ' . ($requestReview ? 'Admin-articles.html?state=pending' : $returnUrl), true, 303);
                 exit;
             } catch (RuntimeException $error) {
@@ -482,7 +506,8 @@ final class ArticleAdminController
                     'title' => (string) ($_POST['title'] ?? ''),
                     'slug' => (string) ($_POST['slug'] ?? ''),
                     'body' => \PortixHtmlSanitizer::clean($_POST['content'] ?? ''),
-                    'status' => ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft',
+                    'status' => ($existing['status'] ?? '') === 'published' ? 'published' : 'draft',
+                    'publish_at' => \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? '')) ?? ($existing['publish_at'] ?? null),
                     'published_at' => $existing['published_at'] ?? null,
                     'author_name' => trim(strip_tags((string) ($_POST['author_name'] ?? ''))),
                     'featured_image' => trim((string) ($_POST['featured_image'] ?? '')),
@@ -568,8 +593,18 @@ final class ArticleAdminController
         $template->set('articles_preview_action', $id === null
             ? 'Admin-articles-preview.html'
             : 'Admin-articles-preview-' . $id . '.html');
-        $template->set('articles_draft_selected', $draft['status'] === 'draft' ? 'selected' : '');
-        $template->set('articles_published_selected', $draft['status'] === 'published' ? 'selected' : '');
+        // 1.5.9 : les boutons dépendent de l'état enregistré ; la touche Entrée déclenche le premier,
+        // qui ne retire jamais du site et ne perd jamais une programmation.
+        $scheduledAt = (string) ($existing['publish_at'] ?? '');
+        $template->set('articles_mode', ($existing['status'] ?? '') === 'published' ? 'published'
+            : ($scheduledAt !== '' ? 'scheduled' : 'draft'));
+        $template->set('articles_publish_at_value', \Portix\Support\SiteTime::toLocalInput((string) ($draft['publish_at'] ?? '')));
+        $template->set('articles_publish_min', \Portix\Support\SiteTime::toLocalInput(gmdate('Y-m-d H:i:s')));
+        $template->set('articles_schedule_zone_text', sprintf($this->translator->text('articles_schedule_zone'), str_replace('_', ' ', \Portix\Support\SiteTime::zone()->getName())));
+        $template->set('articles_scheduled_notice', $scheduledAt !== ''
+            ? sprintf($this->translator->text('articles_scheduled_on'), \Portix\Support\HumanDate::format($scheduledAt, $this->translator)) : '');
+        $template->set('articles_options_open', $message !== '' ? '1' : '0');
+        $template->set('articles_save_first', $this->translator->text('articles_save_published'));
         if ($this->categoryAllowed($user, null)) {
         $template->addRow('categoryoption', [
             'id' => '',

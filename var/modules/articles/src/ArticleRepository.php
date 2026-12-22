@@ -512,7 +512,7 @@ final class ArticleRepository
             ? ((string) ($article['published_at'] ?? '') ?: $now)
             : null;
         $statement = $this->pdo->prepare(
-            'UPDATE articles SET status = :status, published_at = :published_at, '
+            'UPDATE articles SET status = :status, published_at = :published_at, publish_at = NULL, '
             . 'updated_at = :updated_at WHERE id = :id'
         );
         $statement->execute([
@@ -522,6 +522,13 @@ final class ArticleRepository
             'updated_at' => $now,
         ]);
         $this->announceChange($article, $status, (string) $article['slug']);
+    }
+
+    /** 1.5.9 : date de parution programmée (UTC), ou aucune. */
+    public function setPublishAt(int $id, ?string $publishAt): void
+    {
+        $this->pdo->prepare('UPDATE articles SET publish_at = :publish_at WHERE id = :id')
+            ->execute(['id' => $id, 'publish_at' => $publishAt]);
     }
 
     /** Only the administrator may save an explanatory return-to-author message. */
