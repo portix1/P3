@@ -21,9 +21,9 @@
 
 **État au 18 décembre 2026** : codée, livrée comme mise à jour du module (ZIP `P3-home-1.2.8.zip`), essayée par Marc sur XAMPP le 18 décembre 2026 (« ça marche parfaitement »), fusion dans main acceptée par Marc le 22 décembre 2026, à publier avec P3 1.5.6. Suggestion issue d'un audit d'Univers Guitare.
 
-- **Nouveau réglage** « Masquer les images sur téléphone » (Configuration › Présenter le site › Régler le tirage de l'accueil, et assistant « Me guider »), désactivé par défaut : rien ne change sur les sites existants tant qu'on ne le coche pas. Il suit la file de validation comme les autres réglages du panneau (déclaré dans `<SettingsPanels>`, clé `hide_mobile_images`).
+- **Nouveau réglage** « Masquer les images sur téléphone » (Configuration › Présenter le site › Régler le tirage et les images de l'accueil, et assistant « Me guider »), désactivé par défaut : rien ne change sur les sites existants tant qu'on ne le coche pas. Il suit la file de validation comme les autres réglages du panneau (déclaré dans `<SettingsPanels>`, clé `hide_mobile_images`).
 - **Effet** : sur un écran de 640 px ou moins (même seuil que la grille de l'accueil), les vignettes des zones et l'image de zone ne s'affichent plus ; ordinateurs et tablettes les gardent. Les images étant en chargement différé, le téléphone ne les télécharge pas. Les pages des articles ne changent pas. L'aperçu de Composer l'accueil applique la même règle.
-- **Aucun changement du moteur ni de la base** : le module seul évolue, il s'installe par Régler les services › Ajouter ou retirer des fonctions › Ajouter un module (ZIP). Le libellé de menu « Régler le tirage de l'accueil » (texte du moteur) pourra devenir « Régler le tirage et les images de l'accueil » avec la prochaine version.
+- **Aucun changement du moteur ni de la base** : le module seul évolue, il s'installe par Régler les services › Ajouter ou retirer des fonctions › Ajouter un module (ZIP). Avec P3 1.5.6, l'entrée de menu (texte du moteur) devient « Régler le tirage et les images de l'accueil ».
 - **Tests** : `smoke_test_home_http.php` (images présentes par défaut, règle téléphone ajoutée quand le réglage est actif), `smoke_test_config_wizard.php`, `smoke_test_module_settings_declaration.php`, `check_module.php`.
 
 # P3 1.5.5 — partages marqués et provenance Facebook (demande de Marc du 16 décembre 2026)
