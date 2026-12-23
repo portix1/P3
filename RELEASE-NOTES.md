@@ -1,6 +1,6 @@
-# Modules et thèmes en préparation — thème « Carnet »
+# Modules et thèmes — thème « Carnet » (liste n° 4)
 
-**État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.
+**État au 23 décembre 2026** : **publié** dans la liste officielle n° 4 ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.
 
 - Nouveau thème **Carnet** 0.1.0 (catalogue), pour un site d’articles.
 - **Accueil 1.3.0** : grande image d’entrée, cartes de rubriques, série d’articles.

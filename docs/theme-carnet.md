@@ -1,6 +1,6 @@
 # Thème « Carnet » (catalogue) — 23 décembre 2026
 
-Premier des nouveaux thèmes : un magazine chaleureux pour un site d'articles. Marc a choisi la maquette puis validé le cadrage ; **la validation visuelle du résultat reste à faire**. Ni fusionné, ni publié.
+Premier des nouveaux thèmes : un magazine chaleureux pour un site d'articles. Marc a validé le résultat sur captures ; fusionné (PR #116) et publié dans la liste officielle n° 4. **Essai sur un site réel à faire.**
 
 ## Ce qui change
 
@@ -25,6 +25,6 @@ Premier des nouveaux thèmes : un magazine chaleureux pour un site d'articles. M
 
 Pas de choix de couleurs, pas de temps de lecture ni de marque « Lu ». Le guide livré avec le moteur n'est pas modifié : il le sera avec la prochaine version du moteur qui embarquera ces modules.
 
-## Publication (après accord de Marc)
+## Publication
 
-Liste n° 4 du catalogue : `module:home`, `module:articles`, `theme:carnet` ([distribution/README.md](../distribution/README.md)). Voir la réserve de ce document sur les sites encore en 1.5.
+Liste n° 4 du catalogue (publiée) : `module:home`, `module:articles`, `theme:carnet` ([distribution/README.md](../distribution/README.md)). Voir la réserve de ce document sur les sites encore en 1.5.
