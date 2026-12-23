@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "six-cordes-ux-clair-v019",
     "name": "Six Cordes Orange",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.0",
@@ -31,7 +31,7 @@
         "index.tpl": "f98253a0bcd43ba0b44725ba7274b5965a523833820ada93c1d120dd3f6e7668",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-        "style.css": "a57b5401e729e1a95e91fcc5a723c41ee3f07a931a21e25f4ebc8c706edb985e",
-        "style.min.css": "cfa12dad7f38714832ee1afd9245f60ebc903b2d40a1a705465b7f5d169d44be"
+        "style.css": "c6a8e1cb509fa4602c13eace6af553f13fd62b62ac7f5280748b4d2699a4a5da",
+        "style.min.css": "f8a83fabf89af531117b16b704233445feb1eb0dfef061eda198dc2c26be070e"
     }
 }

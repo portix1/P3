@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "six-cordes-ux-clair-v021",
     "name": "Six Cordes Surf",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.0",
@@ -31,7 +31,7 @@
         "index.tpl": "9b5f4b7412094ed60b7aab0693dbeaf49db238e929b48002e2eafbdf0a3eab8a",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-        "style.css": "5686adf1691e3d92633ccc08080783c70dc2379b51fd5205ca1c03681ff38019",
-        "style.min.css": "13ca75c8cc7efde700776f9924603f4bc2cf181c6a53d98c845c4440d1e5eebf"
+        "style.css": "36018cb2b59d560606ef42cc5b5829058199a4abdd089131ae2021f8f681ac32",
+        "style.min.css": "7f300137b0949e5614bd08da92a611d7ff1f1a730eef69b4820dd388dd7bebbf"
     }
 }

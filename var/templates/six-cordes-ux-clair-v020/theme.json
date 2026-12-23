@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "six-cordes-ux-clair-v020",
     "name": "Six Cordes Scène",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.0",
@@ -31,7 +31,7 @@
         "index.tpl": "f0b179f235c2742d5521f0e2f768f347f33b7442c6338717dd55f6ba8b109156",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-        "style.css": "af8b699d5012fb30c61debb95031bacf02764a79987a2572daf87f690b4b150a",
-        "style.min.css": "73ca176efa56597852fa19578cf4ae59ff6935757d2390f798566e576a88cfe1"
+        "style.css": "9ec8ca87f0e407ee08debee2cb70ba79837ccf1d88c475db25aedd32c49cddd5",
+        "style.min.css": "429237fe69ca3971c5d1a1c67f2778be33df489a320797bb01297bac5799d2f0"
     }
 }

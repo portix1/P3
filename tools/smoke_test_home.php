@@ -36,6 +36,10 @@ try {
         homeCheck($pictures::supports($root,$lively,'category-images') && Renderer::themeSupports($root,$lively,'large-images')
             && !$pictures::supports($root,$lively,'article-cover'),'Lively Six Cordes themes ask for list and home pictures: '.$lively);
     }
+    foreach (['018','019','020','021'] as $number) {
+        homeCheck(str_contains((string)file_get_contents($root.'/var/templates/six-cordes-ux-clair-v'.$number.'/style.min.css'),
+            '.home-kind-news .home-item .home-thumbnail img{object-fit:contain !important'),'News pictures (wide logos) are never cropped: v'.$number);
+    }
     foreach (['modern','six-cordes-ux-clair','../carnet'] as $other) { homeCheck(!$pictures::supports($root,$other,'article-cover') && !Renderer::themeSupports($root,$other,'large-images'),'Other themes unchanged: '.$other); }
     homeCheck($pictures::cover($root,'carnet','https://example.org/a.jpg','')==='' && $pictures::image($root,'carnet','var/uploads/images/../x.jpg')==='','Only uploaded pictures');
     // 1.3.0 : un site qui avait Accueil 1.2.8 reçoit les nouvelles colonnes et garde ses zones.

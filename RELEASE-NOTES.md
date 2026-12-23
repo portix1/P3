@@ -1,3 +1,10 @@
+# Thèmes Six Cordes — images d’actualités entières
+
+**23 décembre 2026** : Six Cordes UX Clair (évolution) 0.1.19 ; Orange, Scène et Surf 0.1.1. Publication par la liste officielle n° 7. Le moteur reste en 1.6.3.
+
+- Dans l’accueil, l’image d’une actualité s’affiche en entier, sur fond blanc si elle n’a pas le format de la vignette : les logos larges ne sont plus coupés. Les photos des articles restent recadrées.
+- Six Cordes UX Clair (évolution), sur téléphone : un logo large laisse la place au titre.
+
 # P3 1.6.3 — image principale des actualités
 
 **État au 23 décembre 2026** : **publiée** (release `v1.6.3`, code `cd8e05d`, CI verte ; [PR #121](https://github.com/portix1/P3/pull/121) ; archive signée par Marc, empreinte et signature vérifiées) et installée sur Univers Guitare le même jour, images visibles dans l’accueil.

@@ -20,3 +20,7 @@ Tests automatiques du thème, de l’accueil, des images, de la distribution et 
 ## Publication
 
 Liste n° 6 du catalogue : `module:articles` 1.6.10 et `theme:six-cordes-ux-clair-v018` ([distribution/README.md](../distribution/README.md)).
+
+## 0.1.19
+
+Images d’actualités entières dans l’accueil (`object-fit: contain`, fond blanc), demandées par Marc le 23 décembre pour des logos larges. Publication par la liste n° 7.
