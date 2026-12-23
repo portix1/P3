@@ -933,7 +933,7 @@ function p3i_screen($state, $token, $error)
         $inner .= '<fieldset><legend>' . p3i_e($text['theme']) . '</legend><div class="themes">';
         foreach ($offer['themes'] as $id => $entry) {
             $preview = (string) p3i_value($entry, 'preview', '');
-            $image = preg_match('~\A[A-Za-z0-9+/=]{20,100000}\z~', $preview) ? '<img src="data:image/webp;base64,' . $preview . '" alt="">' : '';
+            $image = strlen($preview) <= 100000 && preg_match('~\A[A-Za-z0-9+/=]{20,}+\z~', $preview) ? '<img src="data:image/webp;base64,' . $preview . '" alt="">' : '';
             $inner .= '<label>' . $image . '<input type="radio" name="theme" required value="' . p3i_e($id) . '"'
                 . ($chosen === $id ? ' checked' : '') . '> ' . p3i_e($entry['name']) . '</label>';
         }

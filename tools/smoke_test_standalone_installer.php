@@ -5,6 +5,9 @@ declare(strict_types=1);
  * The stand-alone installer (installer/p3-installer.php) against a local stand-in for GitHub and a
  * local web server which denies and rewrites like the P3 .htaccess. The published file is never
  * changed: the test works on a copy with its own key and addresses.
+ *
+ * With P3_APACHE=1 the sites run under a real Apache (mod_php, Linux), so that the .htaccess files
+ * of P3 are really applied; "unprotected" then means a host which ignores them.
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -119,6 +122,44 @@ final class StandBrowser
     }
 }
 
+/** A private Apache for one web folder, run by the web server's user. */
+function standApache(string $documentRoot, bool $protect): array
+{
+    $socket = stream_socket_server('tcp://127.0.0.1:0');
+    $address = stream_socket_get_name($socket, false);
+    fclose($socket);
+    // The web server user must own what it installs into.
+    $folders = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($documentRoot, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::SELF_FIRST);
+    foreach ($folders as $entry) {
+        @chmod($entry->getPathname(), $entry->isDir() ? 0777 : 0666);
+    }
+    chmod($documentRoot, 0777);
+    chmod(dirname($documentRoot), 0755);
+    $modules = '/usr/lib/apache2/modules';
+    $config = $documentRoot . '-apache.conf';
+    $lines = ['ServerRoot /etc/apache2', 'ServerName 127.0.0.1', 'Listen ' . $address, 'PidFile ' . $documentRoot . '.pid',
+        'ErrorLog ' . $documentRoot . '-error.log', 'User www-data', 'Group www-data', 'DefaultRuntimeDir ' . dirname($documentRoot)];
+    foreach (['mpm_prefork', 'authz_core', 'mime', 'dir', 'rewrite'] as $module) {
+        $lines[] = "LoadModule {$module}_module $modules/mod_$module.so";
+    }
+    $php = glob($modules . '/libphp*.so')[0] ?? '';
+    standCheck($php !== '', 'Apache has its PHP module.');
+    array_push($lines, 'LoadModule php_module ' . $php, '<FilesMatch "\.php$">', 'SetHandler application/x-httpd-php', '</FilesMatch>',
+        'TypesConfig /etc/mime.types', 'DirectoryIndex index.php', 'DocumentRoot ' . $documentRoot,
+        '<Directory ' . $documentRoot . '>', 'AllowOverride ' . ($protect ? 'All' : 'None'), 'Require all granted', '</Directory>');
+    file_put_contents($config, implode("\n", $lines) . "\n");
+    $process = proc_open(['setsid', 'apache2', '-f', $config, '-DFOREGROUND'], [['pipe', 'r'], ['file', $documentRoot . '.log', 'a'], ['file', $documentRoot . '.log', 'a']], $pipes);
+    for ($attempt = 0; $attempt < 100; $attempt++) {
+        $probe = @stream_socket_client('tcp://' . $address, $code, $error, 0.2);
+        if ($probe !== false) {
+            fclose($probe);
+            return [$process, $address];
+        }
+        usleep(50000);
+    }
+    throw new RuntimeException('Apache did not start: ' . file_get_contents($documentRoot . '.log'));
+}
+
 /** @return array{0:string,1:StandBrowser} an empty web folder behind its own server */
 function standSite(string $temporary, string $installer, array &$servers, string $prefix = '', bool $protect = true): array
 {
@@ -126,6 +167,11 @@ function standSite(string $temporary, string $installer, array &$servers, string
     $root = $documentRoot . $prefix;
     mkdir($root, 0770, true);
     copy($installer, $root . '/p3-installer.php');
+    if (getenv('P3_APACHE') === '1') {
+        [$process, $address] = standApache($documentRoot, $protect);
+        $servers[] = $process;
+        return [$root, new StandBrowser('http://' . $address . $prefix)];
+    }
     $router = $documentRoot . '-router.php';
     file_put_contents($router, '<?php
         $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
@@ -199,6 +245,10 @@ try {
     }
     foreach (['modern', 'valve', 'univers-guitare'] as $theme) {
         $add('theme', $theme, json_decode((string) file_get_contents("$source/var/templates/$theme/theme.json"), true)['version'], "$source/var/templates/$theme", ucfirst($theme));
+        $picture = "$source/var/admin/theme-previews/$theme.webp";
+        if (is_file($picture)) {
+            $packages[count($packages) - 1]['preview'] = base64_encode((string) file_get_contents($picture));
+        }
     }
     $payload = json_encode(['schema' => 2, 'serial' => 7, 'published_at' => '2026-12-23', 'packages' => $packages], JSON_THROW_ON_ERROR);
     file_put_contents($hub . '/ext/catalogue.json', json_encode(['format' => 1, 'payload' => $payload,
@@ -249,11 +299,13 @@ try {
     standCheck(str_contains($page, 'value="prepare"'), 'All checks pass: ' . strip_tags($page));
     $page = $browser->send(['a' => 'prepare']);
     standCheck(str_contains($page, 'value="contact" checked') && !str_contains($page, 'value="share" checked'), 'Contact only is preselected: ' . strip_tags($page));
+    standCheck(str_contains($page, 'data:image/webp;base64,') === (bool) array_filter(array_column($packages, 'preview')), 'Theme pictures are shown.');
     standCheck(str_contains($page, 'value="modern" checked') && !str_contains($page, 'univers-guitare'), 'Modern preselected, site themes hidden.');
     $page = $browser->send(['a' => 'choose', 'modules' => ['contact'], 'theme' => 'valve']);
     standCheck(str_contains($page, 'id="site"'), 'Site screen.');
     $created = $browser->run($siteFields);
     standCheck($created['ok'] && $created['removed'], 'Site created and installer removed: ' . ($created['error'] ?? ''));
+    clearstatcache(); // Changed by another process.
     standCheck(!is_file("$root/p3-installer.php") && !is_dir("$root/p3-install-work") && (glob("$root/p3-probe-*") ?: []) === []
         && (glob("$root/database/p3-witness-*") ?: []) === [], 'Nothing of the installer is left.');
     standCheck(is_file("$root/.htaccess") && is_file("$root/install.php"), 'P3 rules and installer are in place.');
@@ -264,7 +316,9 @@ try {
     // English, in a sub-folder, without any feature, next to the host's waiting page and rules.
     [$root, $browser] = standSite($temporary, $installer, $servers, '/nested/site');
     file_put_contents("$root/index.html", 'waiting page');
-    file_put_contents("$root/.htaccess", "AddHandler application/x-httpd-php82 .php\n");
+    file_put_contents("$root/.htaccess", "AddDefaultCharset UTF-8\n");
+    chmod("$root/index.html", 0666);
+    chmod("$root/.htaccess", 0666); // The web server user owns its files, as on a real host.
     $browser->request('/p3-installer.php');
     $browser->send(['a' => 'language', 'language' => 'en']);
     $browser->send(['a' => 'prepare']);
@@ -282,8 +336,9 @@ try {
     $browser->send(['a' => 'choose', 'theme' => 'modern']);
     $refused = $browser->run(['admin_password' => 'short'] + $siteFields);
     standCheck(!$refused['ok'] && str_contains($refused['error'], 'password'), 'A refused creation is explained.');
-    standCheck($browser->step('create', $siteFields)['ok'], 'Second attempt succeeds.');
-    standCheck(str_starts_with((string) file_get_contents("$root/.htaccess"), 'AddHandler'), 'Host rules are kept first.');
+    $second = $browser->step('create', $siteFields);
+    standCheck($second['ok'], 'Second attempt succeeds: ' . ($second['error'] ?? ''));
+    standCheck(str_starts_with((string) file_get_contents("$root/.htaccess"), 'AddDefaultCharset'), 'Host rules are kept first.');
     standCheck(is_file("$root/index.html.avant-p3") && $logIn($browser), 'English site works in a sub-folder.');
 
     // Folder not empty, then a site already there.
@@ -295,6 +350,7 @@ try {
     unlink("$root/wp-config.php");
     mkdir("$root/var/sys", 0770, true);
     file_put_contents("$root/var/sys/config.json", '{}');
+    array_map(static fn (string $path) => chmod("$root/$path", 0755), ['var', 'var/sys']);
     standCheck($browser->request('/p3-installer.php')[0] === 403, 'An existing site closes the installer.');
 
     // Private files readable: nothing is created.
@@ -347,15 +403,30 @@ try {
     standCheck(!str_contains($page, 'Forged') && str_contains($page, 'sans Internet'), 'A modified list is ignored.');
     standCheck(!is_file("$root/index.php"), 'Nothing placed.');
 
+    if (getenv('P3_APACHE') === '1') {
+        [$root, $browser] = standSite($temporary, $installer, $servers);
+        $browser->request('/p3-installer.php');
+        $browser->send(['a' => 'language', 'language' => 'fr']);
+        file_put_contents("$hub/releases/$name.sig", $release[$name . '.sig']);
+        $browser->send(['a' => 'prepare']);
+        $browser->send(['a' => 'choose', 'theme' => 'modern']);
+        standCheck($browser->run($siteFields)['ok'], 'Apache installation.');
+        $database = basename((glob("$root/database/*.sqlite") ?: [''])[0]);
+        foreach (["/database/$database", '/var/sys/config.json', '/var/private/', '/src/Core/Application.php'] as $private) {
+            standCheck($browser->request($private)[0] === 403, 'Private under Apache: ' . $private);
+        }
+        standCheck($browser->request('/login.html')[0] === 200 && $browser->request('/p3-installer.php')[0] !== 200, 'Rewriting works, installer is gone.');
+    }
+
     echo "Installeur autonome : parcours, refus, reprise et hors ligne : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'Installeur autonome : ÉCHEC - ' . $error->getMessage() . ' (ligne ' . $error->getLine() . ")\n");
-    fwrite(STDERR, implode('', array_slice(preg_grep('/Warning|Fatal|installer|P3 :/', file($temporary . '/site.log') ?: []), -8)));
+    fwrite(STDERR, implode('', array_slice(preg_grep('/Warning|Fatal|installer|P3 :/', array_merge(...array_map("file", glob($temporary . "/*.log") ?: [] ?: [__FILE__]))), -8)));
     $status = 1;
 } finally {
     foreach ($servers as $server) {
         proc_terminate($server);
     }
-    standRemove($temporary);
+    getenv('P3_KEEP') === '1' || standRemove($temporary);
 }
 exit($status);
