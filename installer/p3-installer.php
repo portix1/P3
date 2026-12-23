@@ -955,7 +955,7 @@ function watch(phase,update){
   var on=true;
   (async function(){
     while(on){
-      try{var r=await fetch(location.pathname+'?progress=1',{cache:'no-store',credentials:'same-origin'});var p=await r.json();if(on&&p.p===phase)update(p);}catch(e){}
+      try{var r=await fetch(location.pathname+'?progress=1',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout?AbortSignal.timeout(1000):null});var p=await r.json();if(on&&p.p===phase)update(p);}catch(e){}
       await new Promise(function(next){setTimeout(next,300);});
     }
   })();
