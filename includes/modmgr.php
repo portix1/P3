@@ -226,6 +226,18 @@ if ($renderView === 'overview') {
     $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
     $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError(dirname(__DIR__));
     $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
+    $read = \Portix\Maintenance\ExtensionUpdates::catalogue(dirname(__DIR__));
+    if ($read['fresh']) {
+        foreach (\Portix\Maintenance\ExtensionUpdates::offers($read['catalogue']['packages'],
+            array_column($installedModules, 'prefix'), [], trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))) as $offer) {
+            if ($offer['kind'] === 'module') {
+                $template->addRow('offer', $offer + ['notes' => '']);
+            }
+        }
+    }
+    foreach (['catalogue_update', 'catalogue_install_action', 'catalogue_offers_functions'] as $key) {
+        $template->set($key, $translator->text($key));
+    }
     foreach ($installedModules as $description) {
         $modulePath = basename((string) $description['path']);
         $moduleDirectory = './var/modules/' . $modulePath;
@@ -251,6 +263,7 @@ if ($renderView === 'overview') {
             'prefix' => $description['prefix'],
             'update_url' => $updates['module'][$description['prefix']]['url'] ?? '',
             'update_version' => $updates['module'][$description['prefix']]['version'] ?? '',
+            'update_sha256' => $updates['module'][$description['prefix']]['sha256'] ?? '',
             'version' => $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'),
             'enabled' => !empty($description['enabled']) ? '1' : '0',
         );
@@ -296,6 +309,8 @@ if ($renderView === 'overview') {
         $template->set('module_prefix', $renderPrefix);
         $template->set('module_version', $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'));
         $template->set('module_update_url', $updates['module'][$renderPrefix]['url'] ?? '');
+        $template->set('module_update_sha256', $updates['module'][$renderPrefix]['sha256'] ?? '');
+        $template->set('catalogue_update', $translator->text('catalogue_update'));
         $template->set('module_update_version', $updates['module'][$renderPrefix]['version'] ?? '');
         $template->set('module_enabled', !empty($moduleRow['enabled']) ? '1' : '0');
         $template->set('module_bundled', $bundled ? '1' : '0');

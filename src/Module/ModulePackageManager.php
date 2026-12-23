@@ -37,14 +37,15 @@ final class ModulePackageManager
     }
 
     /**
+     * @param array{prefix:string,version:string}|null $expected what the official list announced
      * @return array{module:array<string, mixed>,warnings:list<array{level:string,code:string,file:string,detail:string}>,previous:string}
      */
-    public function install(string $archive): array
+    public function install(string $archive, ?array $expected = null): array
     {
         if (!is_file($archive) || filesize($archive) > self::MAX_ARCHIVE_BYTES) {
             throw new RuntimeException('modules_zip_required');
         }
-        return $this->locked(function () use ($archive): array {
+        return $this->locked(function () use ($archive, $expected): array {
             if (!class_exists(\PortixZip::class, false)) {
                 require_once dirname(__DIR__, 2) . '/includes/class/zip.class.php';
             }
@@ -61,6 +62,9 @@ final class ModulePackageManager
                 $manifest = ModuleManifest::fromXml($staged . '/desc.xml', $folder);
                 ModuleManifest::assertCompatible($manifest, trim((string) file_get_contents(dirname(__DIR__, 2) . '/VERSION')));
                 $installer = new ModuleInstaller($this->database, $this->modules, $this->root);
+                if ($expected !== null && ($manifest['prefix'] !== $expected['prefix'] || $manifest['version'] !== $expected['version'])) {
+                    throw new RuntimeException('catalogue_package_mismatch');
+                }
                 // Refused here, before anything is replaced.
                 $warnings = $installer->conformity($staged);
 

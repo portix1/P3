@@ -159,7 +159,7 @@ $_LANG = array_merge($_LANG, array(
 
     'modules_extensions' => 'Features',
     'modules_activation' => 'Feature activation',
-    'modules_introduction' => 'Enable installed features or upload a P3 feature as a ZIP archive.',
+    'modules_introduction' => 'Enable, update or install the features of your site.',
     'modules_install' => 'Install a feature',
     'modules_archive' => 'Feature archive',
     'modules_install_button' => 'Install feature',
@@ -851,9 +851,9 @@ $_LANG['ux_settings_articles'] = 'Article menu and display';
 
 $_LANG['ux_active_theme'] = 'Active theme';
 
-$_LANG['extension_updates_upload_help'] = 'P3 catalogue ZIPs are checked against SHA-256 before extraction. Other files are unverified manual imports: use trusted sources only.';
-$_LANG['extension_updates_verified'] = 'SHA-256 matches the catalogue.';
-$_LANG['extension_updates_manual_unverified'] = 'Manual import: archive not verified against the catalogue.';
+$_LANG['extension_updates_upload_help'] = 'A file from the official list is recognised and checked. Any other file is not verified: only send files from a source you trust.';
+$_LANG['extension_updates_verified'] = 'This file is the one on the official list.';
+$_LANG['extension_updates_manual_unverified'] = 'This file is not from the official list: it has not been verified.';
 $_LANG['modules_downgrade_denied'] = 'The proposed version is older than the installed version. Replacement refused.';
 $_LANG['modules_contract_unsupported'] = 'This module requires a newer extension contract than this engine provides. Update P3 before installing it.';
 $_LANG['modules_uninstall_unavailable'] = 'This feature cannot be uninstalled.';
@@ -920,9 +920,9 @@ $_LANG['conformity_warnings_title'] = 'Conformity check warnings:';
 $_LANG['modules_identity_mismatch'] = 'The ZIP does not match the identity of the installed module.';
 $_LANG['modules_installed_manifest_missing'] = 'The installed module has no valid manifest: automatic replacement refused.';
 
-$_LANG['extension_updates_checksum_failed'] = 'SHA-256 mismatch: archive rejected before installation.';
-$_LANG['extension_updates_package_type_mismatch'] = 'The catalogue declares this ZIP for a different extension type.';
-$_LANG['extension_updates_catalogue_untrusted'] = 'The extension catalogue does not match the trusted published version. No official update is offered.';
+$_LANG['extension_updates_checksum_failed'] = 'This file differs from the one on the official list: nothing was installed.';
+$_LANG['extension_updates_package_type_mismatch'] = 'This file is meant for another kind of extension.';
+$_LANG['extension_updates_catalogue_untrusted'] = 'The official list received is not correctly signed. No update is offered.';
 
 $_LANG['users_publication_legend'] = 'Publishing permission';
 $_LANG['users_publication_review'] = 'Review required';
@@ -1289,3 +1289,19 @@ $_LANG['modules_busy'] = 'Another update is running. Try again in a moment.';
 $_LANG['tasks_d_module_rollback'] = 'Go back to the previous version of the “%s” feature';
 $_LANG['extension_updates_openssl_missing'] = 'Cannot check: the PHP OpenSSL extension is not enabled on this hosting.';
 $_LANG['extension_updates_key_unavailable'] = 'Cannot check: the key that verifies updates cannot be read.';
+$_LANG['catalogue_update'] = 'Update';
+$_LANG['catalogue_install_action'] = 'Install';
+$_LANG['catalogue_update_all_action'] = 'Update all';
+$_LANG['catalogue_installed'] = '%s %s is installed.';
+$_LANG['catalogue_needs_p3'] = 'Needs P3 %s. Update P3 first.';
+$_LANG['catalogue_last_checked'] = 'Last successful check: %s.';
+$_LANG['catalogue_theme_conflict'] = 'Nothing was installed: you have customised these theme files: %s.';
+$_LANG['catalogue_download_failed'] = 'The download failed. Try again later.';
+$_LANG['catalogue_package_mismatch'] = 'The received file is not the one announced. Nothing was installed.';
+$_LANG['catalogue_package_incompatible'] = 'This version does not work with your P3 or PHP.';
+$_LANG['catalogue_package_gone'] = 'The official list has changed. Nothing was installed: reload the page.';
+$_LANG['core_update_not_ready'] = 'Warning: these are not announced as compatible with P3 %s: %s.';
+$_LANG['tasks_d_catalogue_update'] = 'Update %s (%s → %s)';
+$_LANG['tasks_d_catalogue_install'] = 'Install %s %s';
+$_LANG['catalogue_offers_functions'] = 'Available features';
+$_LANG['catalogue_offers_themes'] = 'More themes available';

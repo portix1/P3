@@ -261,7 +261,20 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             } catch (Throwable) {
                 $pageLabel = '';
             }
-            $description = \Portix\Configuration\TaskDescriber::describe($translator, $routeId, $action, $_POST, $_FILES, $pageLabel);
+            // 1.6.0 : mise à jour ou installation depuis la liste officielle : une tâche par fonction ou thème.
+            $isCatalogueRequest = $routeId === 'Admin-config-updates' && (isset($_POST['catalogue_install']) || isset($_POST['catalogue_update_all']));
+            $catalogueError = '';
+            $catalogueDescriptions = [];
+            if ($isCatalogueRequest) {
+                try {
+                    $catalogueDescriptions = \Portix\Maintenance\CatalogueTasks::queue($p3TaskStore, $user->pseudo(), $routeId, $url, $action, $translator,
+                        dirname(__DIR__), new \Portix\Repository\ModuleRepository($database->connection()), $_POST);
+                } catch (RuntimeException $catalogueFailure) {
+                    $catalogueError = $translator->exception($catalogueFailure);
+                }
+            }
+            $description = $isCatalogueRequest ? implode(' ; ', $catalogueDescriptions)
+                : \Portix\Configuration\TaskDescriber::describe($translator, $routeId, $action, $_POST, $_FILES, $pageLabel);
             // 1.5.3 : un écran de structure (menu, pied de page, accueil) n'a qu'une version en attente : le nouvel envoi remplace le précédent.
             if (\Portix\Configuration\PendingTasks::isSingleVersionRoute($routeId)) {
                 $p3TaskStore->removeForRoute($user->pseudo(), $routeId);
@@ -270,13 +283,17 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             if ($routeId === 'Admin-home' && in_array((string) ($_POST['home_action'] ?? ''), ['reorder', 'publish'], true)) {
                 $p3TaskStore->removeForRouteWhere($user->pseudo(), $routeId, static fn (array $fields): bool => in_array((string) ($fields['home_action'] ?? ''), ['reorder', 'publish'], true));
             }
-            $p3TaskStore->capture($user->pseudo(), $routeId, $url, $action, $description, $_POST, $_FILES);
+            if (!$isCatalogueRequest) {
+                $p3TaskStore->capture($user->pseudo(), $routeId, $url, $action, $description, $_POST, $_FILES);
+            }
             (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.queued', $routeId,
                 ['action' => $action, 'description' => $description], $requestId);
             if (PHP_SAPI === 'cli') {
                 return;
             }
-            $message = sprintf($translator->text('tasks_queued'), $description);
+            $message = $catalogueError !== '' ? $catalogueError
+                : ($isCatalogueRequest && $catalogueDescriptions === [] ? $translator->text('extension_updates_none')
+                : sprintf($translator->text('tasks_queued'), $description));
             if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
                 header('Content-Type: application/json; charset=UTF-8');
                 header('Cache-Control: no-store');

@@ -84,6 +84,18 @@ $template->set('confmessage', $configurationMessage);
 $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [], $themeInventory);
 $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError(dirname(__DIR__));
 $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
+$read = \Portix\Maintenance\ExtensionUpdates::catalogue(dirname(__DIR__));
+if ($read['fresh']) {
+    foreach (\Portix\Maintenance\ExtensionUpdates::offers($read['catalogue']['packages'], [],
+        array_column($themeInventory, 'id'), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))) as $offer) {
+        if ($offer['kind'] === 'theme') {
+            $template->addRow('themeoffer', $offer + ['notes' => '']);
+        }
+    }
+}
+foreach (['catalogue_update', 'catalogue_install_action', 'catalogue_offers_themes'] as $key) {
+    $template->set($key, $translator->text($key));
+}
 // 1.5.9 : galerie. Le thème actif en tête, puis les thèmes par nom, chaque variante sous son thème d'origine.
 $themeCards = array_values(array_filter($themeInventory, static fn (array $e): bool => $e['kind'] === 'theme'));
 $themeByIdForCards = array_column($themeCards, null, 'id');
@@ -122,6 +134,7 @@ foreach ($themeCards as $entry) {
         'can_try' => !$active && $usable && is_file(dirname(__DIR__) . '/var/templates/' . $entry['id'] . '/index.tpl') ? '1' : '0',
         'update_url' => $updates['theme'][$entry['id']]['url'] ?? '',
         'update_version' => $updates['theme'][$entry['id']]['version'] ?? '',
+        'update_sha256' => $updates['theme'][$entry['id']]['sha256'] ?? '',
     ]);
 }
 $template->set('themes_trying', $triedTheme !== '' && isset($themeByIdForCards[$triedTheme]) ? '1' : '0');
@@ -142,6 +155,7 @@ foreach ($themeInventory as $entry) {
         'id' => $entry['id'], 'name' => $entry['name'],
         'update_url' => $updates['theme'][$entry['id']]['url'] ?? '',
         'update_version' => $updates['theme'][$entry['id']]['version'] ?? '',
+        'update_sha256' => $updates['theme'][$entry['id']]['sha256'] ?? '',
         'version' => $entry['version'] !== '' ? $entry['version'] : $translator->text('themes_not_versioned'),
         'type' => $translator->text($entry['kind'] === 'shared' ? 'themes_shared' : ($entry['variant_of'] !== '' ? 'themes_variant' : 'themes_theme')),
         'compatibility' => $translator->text($entry['compatible'] === null ? 'themes_not_declared' : ($entry['compatible'] ? 'themes_compatible' : 'themes_incompatible')),

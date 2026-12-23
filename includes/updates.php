@@ -2,7 +2,6 @@
 PortixSecurity::requireRole($user, 'admin');
 $themeInventory = (new \Portix\Theme\ThemeCatalog(dirname(__DIR__), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))))->all();
 $themeById = array_column($themeInventory, null, 'id');
-$updateStatus = '';
 $root = dirname(__DIR__);
 $installedVersion = trim((string) file_get_contents($root . '/VERSION'));
 $coreVersion = \Portix\Maintenance\ExtensionUpdates::core($installedVersion, $root);
@@ -61,32 +60,81 @@ $template->set('core_update_failed', $coreFailed ? '1' : '0');
 foreach (['heading', 'action', 'confirm', 'help', 'current', 'available', 'none', 'unavailable'] as $name) {
     $template->set('core_update_' . $name, $translator->text('core_update_' . $name));
 }
+$updateStatus = '';
+$catalogueMessage = '';
+// Reached only with the password validated: when a task is replayed.
+if (isset($_POST['catalogue_install']) || isset($_POST['catalogue_update_all'])) {
+    try {
+        PortixSecurity::requirePostWithCsrf();
+        $installer = new \Portix\Maintenance\CatalogueInstaller($database, $repositories->modules(), $root);
+        $wanted = [$_POST];
+        if (isset($_POST['catalogue_update_all'])) {
+            $wanted = array_filter(\Portix\Maintenance\ExtensionUpdates::available(
+                \Portix\Maintenance\ExtensionUpdates::catalogue($root)['catalogue']['packages'] ?? [],
+                \Portix\Maintenance\ExtensionUpdates::installed($root, $repositories->modules()->allOrdered(), $themeInventory),
+                $installedVersion
+            ), static fn (array $update): bool => !$update['blocked']);
+        }
+        foreach ($wanted as $wantedPackage) {
+            $done = $installer->install((string) ($wantedPackage['kind'] ?? ''), (string) ($wantedPackage['id'] ?? ''),
+                (string) ($wantedPackage['version'] ?? ''), (string) ($wantedPackage['sha256'] ?? ''));
+            $catalogueMessage .= ($catalogueMessage === '' ? '' : ' ')
+                . sprintf($translator->text('catalogue_installed'), $done['name'], $done['version']);
+        }
+    } catch (\Portix\Maintenance\CatalogueConflict $conflict) {
+        http_response_code(422);
+        $catalogueMessage = sprintf($translator->text('catalogue_theme_conflict'), implode(', ', $conflict->files));
+    } catch (\Portix\Module\ModuleConformityError $error) {
+        http_response_code(422);
+        $catalogueMessage = $translator->text('conformity_refused_title');
+    } catch (\Throwable $error) {
+        http_response_code(422);
+        $catalogueMessage = $translator->exception($error);
+    }
+    \Portix\Support\Flash::set($catalogueMessage);
+}
+$force = false;
 if (isset($_POST['check_extension_updates'])) {
     try {
         PortixSecurity::requirePostWithCsrf();
-        $read = \Portix\Maintenance\ExtensionUpdates::catalogue($root, true);
-        if (!$read['fresh']) {
-            $updateStatus = $read['error'] !== '' ? $read['error'] : 'extension_updates_failed';
-        } else {
-            $updates = \Portix\Maintenance\ExtensionUpdates::available(
-                $read['catalogue']['packages'],
-                \Portix\Maintenance\ExtensionUpdates::installed($root, $repositories->modules()->allOrdered(), $themeInventory),
-                $installedVersion
-            );
-            foreach ($updates as $update) {
-                if (!$update['blocked']) {
-                    $template->addRow('extensionupdate', $update);
-                }
-            }
-            $updateStatus = $updates === [] ? 'extension_updates_none' : 'extension_updates_found';
-        }
-    } catch (RuntimeException) {
-        $updateStatus = 'extension_updates_failed';
+        $force = true;
+    } catch (RuntimeException $error) {
+        $updateStatus = $translator->exception($error);
     }
 }
-$template->set('extension_updates_status', $updateStatus === '' ? '' : $translator->text($updateStatus));
-foreach (['heading', 'check', 'download'] as $label) {
+$read = \Portix\Maintenance\ExtensionUpdates::catalogue($root, $force);
+$installed = \Portix\Maintenance\ExtensionUpdates::installed($root, $repositories->modules()->allOrdered(), $themeInventory);
+$packages = $read['catalogue']['packages'] ?? [];
+// An older copy may still be shown, with its date; it never says "up to date" and offers no button.
+$updates = \Portix\Maintenance\ExtensionUpdates::available($packages, $installed, $installedVersion);
+$installable = 0;
+foreach ($updates as $update) {
+    $offered = $read['fresh'] && !$update['blocked'];
+    $installable += $offered ? 1 : 0;
+    $template->addRow('extensionupdate', $update + [
+        'offered' => $offered ? '1' : '0',
+        'needs' => $update['needs_p3'] !== '' ? sprintf($translator->text('catalogue_needs_p3'), $update['needs_p3']) : '',
+    ]);
+}
+if (!$read['fresh']) {
+    $updateStatus = $translator->text($read['error'] !== '' ? $read['error'] : 'extension_updates_failed');
+    if ($read['fetched_at'] > 0) {
+        $updateStatus .= ' ' . sprintf($translator->text('catalogue_last_checked'),
+            \Portix\Support\HumanDate::format(date('Y-m-d H:i:s', $read['fetched_at']), $translator));
+    }
+} elseif ($updates === []) {
+    $updateStatus = $translator->text('extension_updates_none');
+}
+$notReady = $coreVersion === '' ? [] : \Portix\Maintenance\ExtensionUpdates::notReadyFor($coreVersion, $installed, $packages);
+$template->set('core_update_warning', $notReady === [] ? '' : sprintf($translator->text('core_update_not_ready'), $coreVersion, implode(', ', $notReady)));
+$template->set('extension_updates_status', $updateStatus);
+$template->set('catalogue_message', $catalogueMessage);
+$template->set('catalogue_update_all', $installable > 1 ? '1' : '0');
+foreach (['heading', 'check'] as $label) {
     $key = 'extension_updates_' . $label;
+    $template->set($key, $translator->text($key));
+}
+foreach (['catalogue_update', 'catalogue_update_all_action'] as $key) {
     $template->set($key, $translator->text($key));
 }
 

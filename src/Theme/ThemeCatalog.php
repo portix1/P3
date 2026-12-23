@@ -34,6 +34,7 @@ final class ThemeCatalog
             if ($manifest === null) { return $row; }
             $row['versioned'] = true;
             foreach (['id', 'name', 'version', 'kind'] as $key) { $row[$key] = $manifest[$key]; }
+            $row['p3_max'] = (string) ($manifest['p3_max'] ?? '');
             $row['variant_of'] = $manifest['variant_of'] ?? '';
             $row['requirements'] = 'P3 ≥ ' . $manifest['p3_min'] . (($manifest['p3_max'] ?? null) !== null ? ' et ≤ ' . $manifest['p3_max'] : '') . ' ; PHP ≥ ' . $manifest['php_min'] . ' ; contrat ' . $manifest['contract'];
             $row['compatible'] = version_compare($this->p3Version, $manifest['p3_min'], '>=') && version_compare($this->phpVersion, $manifest['php_min'], '>=')

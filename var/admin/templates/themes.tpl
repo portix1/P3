@@ -15,7 +15,7 @@
 <caption class="visually-hidden">{{ themes_inventory_title }}</caption>
 <thead><tr><th scope="col">{{ themes_name }}</th><th scope="col">{{ themes_version }}</th><th scope="col">{{ themes_type }}</th><th scope="col">{{ themes_compatibility }}</th><th scope="col">{{ themes_file_state }}</th><th scope="col">{{ themes_details }}</th></tr></thead>
 <tbody>{% for themerow in themerow %}<tr><td><strong>{{ themerow.name }}</strong><br /><small>{{ themerow.id }} {{ themerow.active }}</small></td><td>{{ themerow.version }}
-{% if themerow.update_url %}<br /><a href="{{ themerow.update_url }}">{{ extension_updates_download }} {{ themerow.update_version }}</a>{% endif %}
+{% if themerow.update_url %}<br /><form action="Admin-config-updates.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="kind" value="theme" /><input type="hidden" name="id" value="{{ themerow.id }}" /><input type="hidden" name="version" value="{{ themerow.update_version }}" /><input type="hidden" name="sha256" value="{{ themerow.update_sha256 }}" /><button type="submit" name="catalogue_install" value="1">{{ catalogue_update }} {{ themerow.update_version }}</button></form>{% endif %}
 </td><td>{{ themerow.type }}</td><td>{{ themerow.compatibility }}</td><td>{{ themerow.files }}</td><td><details><summary title="{{ themes_details }}">{{ themes_details }}</summary><p>{{ themerow.details }}</p></details></td></tr>{% endfor %}</tbody>
 </table></div>
 </section>

@@ -67,6 +67,7 @@ $tests = [
     'smoke_test_module_extensions.php',
     'smoke_test_core_modules.php',
     'smoke_test_module_update.php',
+    'smoke_test_catalogue_update.php',
     'smoke_test_module_contract.php',
     'smoke_test_module_conformity.php',
     'smoke_test_module_lifecycle.php',

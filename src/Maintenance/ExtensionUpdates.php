@@ -94,6 +94,7 @@ final class ExtensionUpdates
                 || !version_compare($package['version'], (string) $local['version'], '>')
                 || version_compare(PHP_VERSION, $package['php_min'], '<')
                 || (isset($package['p3_max']) && version_compare($engine, $package['p3_max'], '>'))) {
+                // Never offered: this site cannot run it, and no engine update would change that.
                 continue;
             }
             if (version_compare($engine, $package['p3_min'], '<')) {
@@ -118,6 +119,7 @@ final class ExtensionUpdates
                     'installed' => (string) $installed[$kind][$id]['version'],
                     'version' => $package['version'],
                     'sha256' => $package['sha256'],
+                    'notes' => (string) ($package['notes'] ?? ''),
                     'url' => $offered ? ExtensionCatalogue::url($package) : '',
                     'needs_p3' => !$offered ? $package['p3_min']
                         : ($newer !== null && version_compare($newer['version'], $package['version'], '>') ? $newer['p3_min'] : ''),
@@ -126,6 +128,58 @@ final class ExtensionUpdates
             }
         }
         return $updates;
+    }
+
+    public static function runs(array $package, string $engine): bool
+    {
+        return version_compare(PHP_VERSION, $package['php_min'], '>=') && version_compare($engine, $package['p3_min'], '>=')
+            && (!isset($package['p3_max']) || version_compare($engine, $package['p3_max'], '<='));
+    }
+
+    /**
+     * Official modules and themes this site does not have, in their newest version that runs here.
+     *
+     * @param list<string> $modulePrefixes every module the site knows, enabled or not
+     * @param list<string> $themeIds
+     * @return list<array<string, mixed>>
+     */
+    public static function offers(array $packages, array $modulePrefixes, array $themeIds, string $engine): array
+    {
+        $best = [];
+        foreach ($packages as $package) {
+            $owned = $package['kind'] === 'module' ? $modulePrefixes : $themeIds;
+            $key = $package['kind'] . ':' . $package['id'];
+            if (!in_array($package['id'], $owned, true) && self::runs($package, $engine)
+                && (!isset($best[$key]) || version_compare($package['version'], $best[$key]['version'], '>'))) {
+                $best[$key] = $package;
+            }
+        }
+        ksort($best);
+        return array_values($best);
+    }
+
+    /**
+     * Installed modules and themes that declare they stop before the engine version about to be installed.
+     * Without a declaration, nothing is claimed.
+     *
+     * @return list<string> names
+     */
+    public static function notReadyFor(string $target, array $installed, array $packages): array
+    {
+        $names = [];
+        foreach ($installed['theme'] as $theme) {
+            if (($theme['p3_max'] ?? null) !== null && $theme['p3_max'] !== '' && version_compare($target, $theme['p3_max'], '>')) {
+                $names[] = (string) $theme['name'];
+            }
+        }
+        foreach ($packages as $package) {
+            $local = $installed[$package['kind']][$package['id']] ?? null;
+            if ($local !== null && (string) $local['version'] === $package['version'] && isset($package['p3_max'])
+                && version_compare($target, $package['p3_max'], '>')) {
+                $names[] = (string) $local['name'];
+            }
+        }
+        return array_values(array_unique($names));
     }
 
     public static function core(string $installed, ?string $root = null): string

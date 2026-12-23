@@ -7,7 +7,8 @@
     <p class="eyebrow">{{ modules_extensions }}</p>
     <h1>{{ module_name }}</h1>
     <p><small class="module-version">{{ modules_version_label }} {{ module_version }}</small>
-    {% if module_update_url %}<a href="{{ module_update_url }}">{{ extension_updates_download }} {{ module_update_version }}</a>{% endif %}</p>
+    </p>
+    {% if module_update_url %}<form action="Admin-config-updates.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="kind" value="module" /><input type="hidden" name="id" value="{{ module_prefix }}" /><input type="hidden" name="version" value="{{ module_update_version }}" /><input type="hidden" name="sha256" value="{{ module_update_sha256 }}" /><button type="submit" name="catalogue_install" value="1">{{ catalogue_update }} {{ module_update_version }}</button></form>{% endif %}
 </header>
 <p><a href="Admin-config-modules.html">← {{ modules_back_to_overview }}</a></p>
 
