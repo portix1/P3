@@ -10,7 +10,8 @@ import build_catalogue
 from build_module import ROOT, build as build_module
 from build_theme import build as build_theme
 
-WANTED = ['module:share', 'module:dwl', 'theme:univers-guitare', 'theme:six-cordes-ux-clair-v018']
+WANTED = ['module:share', 'module:dwl', 'theme:univers-guitare', 'theme:six-cordes', 'theme:six-cordes-lecture',
+          'theme:six-cordes-ux-clair', 'theme:six-cordes-ux-clair-v018']
 
 
 def quiet(action, *arguments):

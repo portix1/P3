@@ -1,6 +1,6 @@
 # P3 1.6.0 — fonctions et thèmes mis à jour séparément
 
-**État** : pas encore publiée. Testée automatiquement, au navigateur, et par un passage réel depuis l’archive publiée 1.5.9.
+**État au 23 décembre 2026** : **publiée** (release `v1.6.0`, `42ee750`, CI verte ; [PR #108](https://github.com/portix1/P3/pull/108) ; archive signée par Marc, empreinte et signature vérifiées) et installée sur Univers Guitare le même jour. La liste officielle des fonctions et des thèmes n’est pas encore publiée.
 
 - **Versions** : P3 1.6.0, modules inchangés par rapport à la 1.5.9. Schéma 23 (guide des mises à jour). Cinq thèmes reçoivent une vignette et un nouveau numéro de version (catalogue).
 
