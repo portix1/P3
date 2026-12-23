@@ -27,6 +27,8 @@ const P3I_SCHEME = 'https';
 const P3I_HOSTS = array('github.com', '.githubusercontent.com');
 const P3I_LIFETIME = 3600;
 const P3I_WORK = 'p3-install-work';
+// Waiting pages put by hosts in a new folder (LWS: default_index.html): set aside, never deleted.
+const P3I_WAITING = array('index.html', 'index.htm', 'default.html', 'default.htm', 'default_index.html', 'default.php', 'iisstart.htm');
 const P3I_SKIPPED_THEMES = array('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare');
 const P3I_KEY = "-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAq+NalXsHXZB64rURTWM/
@@ -56,7 +58,9 @@ function p3i_texts($language)
         'htaccess_help' => 'Un fichier .htaccess déjà présent contient des règles de redirection. Retirez-le, ou choisissez un dossier vide.',
         'php_help' => 'Demandez à votre hébergeur d’activer ce qui est marqué « À corriger », puis vérifiez à nouveau.',
         'preparing' => 'Téléchargement et vérification de P3…',
-            'bar_download' => 'Téléchargement', 'bar_install' => 'Installation', 'bar_of' => 'sur', 'bar_unit' => 'Mo', 'bar_unit_small' => 'Ko',
+            'bar_download' => 'Téléchargement', 'bar_install' => 'Installation', 'bar_of' => 'sur', 'probe_failed' => 'Vérification en échec : %s (réponse HTTP %s).', 'probe_public' => 'un fichier public n’est pas servi', 'probe_route' => 'la réécriture d’adresses ne fonctionne pas',
+            'probe_folder' => 'un fichier d’un dossier interdit est lisible', 'probe_database' => 'un fichier du dossier database est lisible', 'probe_private' => 'un fichier du dossier var/private est lisible',
+            'bar_unit' => 'Mo', 'bar_unit_small' => 'Ko',
         'choices' => 'Que voulez-vous sur votre site ?', 'features' => 'Fonctions', 'features_help' => 'Vous pourrez en ajouter ou en retirer plus tard.',
         'theme' => 'Apparence', 'offline' => 'Installation sans Internet : seuls les éléments contenus dans l’archive sont proposés.',
         'site' => 'Votre site', 'site_title' => 'Nom du site', 'pseudo' => 'Pseudonyme (pour vous connecter)', 'email' => 'Adresse e-mail',
@@ -93,7 +97,9 @@ function p3i_texts($language)
         'htaccess_help' => 'An existing .htaccess file contains redirect rules. Remove it, or choose an empty folder.',
         'php_help' => 'Ask your host to enable what is marked “To fix”, then check again.',
         'preparing' => 'Downloading and checking P3…',
-            'bar_download' => 'Download', 'bar_install' => 'Installation', 'bar_of' => 'of', 'bar_unit' => 'MB', 'bar_unit_small' => 'KB',
+            'bar_download' => 'Download', 'bar_install' => 'Installation', 'bar_of' => 'of', 'probe_failed' => 'Failed check: %s (HTTP response %s).', 'probe_public' => 'a public file is not served', 'probe_route' => 'address rewriting does not work',
+            'probe_folder' => 'a file in a forbidden folder can be read', 'probe_database' => 'a file in the database folder can be read', 'probe_private' => 'a file in var/private can be read',
+            'bar_unit' => 'MB', 'bar_unit_small' => 'KB',
         'choices' => 'What do you want on your site?', 'features' => 'Features', 'features_help' => 'You can add or remove them later.',
         'theme' => 'Look', 'offline' => 'Installing without Internet: only what the archive contains is offered.',
         'site' => 'Your site', 'site_title' => 'Site name', 'pseudo' => 'User name (to sign in)', 'email' => 'E-mail address',
@@ -163,11 +169,15 @@ function p3i_e($value)
 
 class P3iError extends Exception
 {
+    /** Extra sentence shown after the message. */
+    public $detail = '';
 }
 
-function p3i_fail($code)
+function p3i_fail($code, $detail = '')
 {
-    throw new P3iError($code);
+    $error = new P3iError($code);
+    $error->detail = $detail;
+    throw $error;
 }
 
 function p3i_work($path = '')
@@ -323,7 +333,7 @@ function p3i_request($url, $maximum, $report = null)
     if (!p3i_allowed_url($url)) {
         p3i_fail('e_download');
     }
-    if (function_exists('curl_init')) {
+    if (function_exists('curl_init') && function_exists('curl_setopt_array') && function_exists('curl_exec')) {
         $body = '';
         $location = '';
         $length = 0;
@@ -434,22 +444,23 @@ function p3i_local_version()
 /** @return list of unexpected names; an .htaccess with rewrite rules is reported as ".htaccess". */
 function p3i_unexpected($state)
 {
-    $accepted = array(basename(__FILE__), P3I_WORK, '.well-known', 'cgi-bin', 'index.html', 'index.htm', 'default.html',
-        'favicon.ico', '.htaccess', '.user.ini', '.ftpquota', 'error_log');
+    $accepted = array_merge(P3I_WAITING, array(basename(__FILE__), P3I_WORK, '.well-known', 'cgi-bin', 'iisstart.png',
+        'favicon.ico', '.htaccess', '.user.ini', '.ftpquota', 'error_log'));
     $mine = p3i_value($state, 'placed', array());
     $found = array();
     foreach (array_diff(scandir(__DIR__), array('.', '..')) as $name) {
         if (in_array($name, $accepted, true) || in_array($name, $mine, true)
             || preg_match('/^P3-[0-9]+\.[0-9]+\.[0-9]+\.(zip|sha256|sig)$/', $name)
-            || preg_match('/^(index\.html|index\.htm|default\.html)\.avant-p3$/', $name)
+            || (substr($name, -9) === '.avant-p3' && in_array(substr($name, 0, -9), P3I_WAITING, true))
             || preg_match('/^p3-probe-[a-f0-9]+$/', $name)) {
             continue;
         }
         $found[] = $name;
     }
     $htaccess = __DIR__ . '/.htaccess';
+    // "RewriteEngine On" alone is accepted: it stops the rules of a site in a parent folder.
     if (is_file($htaccess) && !in_array('.htaccess', $mine, true)
-        && preg_match('/^\s*Rewrite(Engine|Rule|Cond)\b/mi', (string) file_get_contents($htaccess))) {
+        && preg_match('/^\s*Rewrite(Rule|Cond)\b/mi', (string) file_get_contents($htaccess))) {
         $found[] = '.htaccess';
     }
     return $found;
@@ -774,7 +785,7 @@ function p3i_step_place($state)
     if (p3i_unexpected($state) !== array()) {
         p3i_fail('e_folder');
     }
-    foreach (array('index.html', 'index.htm', 'default.html') as $page) {
+    foreach (P3I_WAITING as $page) {
         if (is_file(__DIR__ . '/' . $page) && !in_array($page, $state['placed'], true)) {
             $state['renamed'][] = $page;
             p3i_save_state($state);
@@ -802,14 +813,35 @@ function p3i_step_place($state)
     return $state;
 }
 
+/** The folder of the installer as a web address, "/" at the root of a site; empty if unusable. */
+function p3i_web_folder()
+{
+    $folder = rtrim(str_replace('\\', '/', dirname((string) p3i_value($_SERVER, 'SCRIPT_NAME', ''))), '/') . '/';
+    return preg_match('~^/([A-Za-z0-9._-]+/)*$~', $folder) ? $folder : '';
+}
+
+/**
+ * P3's rules. Some shared hosts (LWS sub-domains) cannot follow a relative rewrite target:
+ * with $folder, the targets become addresses from the root of the site.
+ */
+function p3i_rules($rules, $folder)
+{
+    if ($folder === '') {
+        return $rules;
+    }
+    return "# P3 installer: this host needs full rewrite targets. Change them if the site moves.\n"
+        . preg_replace('~^([ \t]*RewriteRule[ \t]+\S+[ \t]+)index\.php([ \t]+\[)~m', '${1}' . $folder . 'index.php${2}', $rules);
+}
+
 /** The visitor's browser must be refused the private files before any data exists. */
 function p3i_step_probe($state)
 {
     p3i_remove_probes($state);
     $random = bin2hex(random_bytes(8));
-    $probe = 'p3-probe-' . $random;
+    $probe = 'p3-probe-' . $random . 'a';
+    $second = 'p3-probe-' . $random . 'b';
     $witness = 'p3-witness-' . $random . '.txt';
-    $state['probes'] = array($probe, 'database/' . $witness, 'var/private/' . $witness);
+    $state['probes'] = array($probe, 'database/' . $witness, 'var/private/' . $witness, $second);
     p3i_save_state($state);
     $host = is_file(__DIR__ . '/.htaccess') ? file_get_contents(__DIR__ . '/.htaccess') . "\n" : '';
     p3i_mkdir(__DIR__ . '/' . $probe . '/database');
@@ -818,6 +850,13 @@ function p3i_step_probe($state)
     p3i_write(__DIR__ . '/' . $probe . '/public.txt', 'p3-public');
     p3i_write(__DIR__ . '/' . $probe . '/database/.htaccess', file_get_contents(__DIR__ . '/database/.htaccess'));
     p3i_write(__DIR__ . '/' . $probe . '/database/secret.txt', 'p3-secret');
+    p3i_mkdir(__DIR__ . '/' . $probe . '/tools');
+    p3i_write(__DIR__ . '/' . $probe . '/tools/secret.txt', 'p3-secret');
+    // Same rules with full targets, in case this host cannot follow the relative ones.
+    p3i_mkdir(__DIR__ . '/' . $second);
+    $folder = p3i_web_folder();
+    p3i_write(__DIR__ . '/' . $second . '/.htaccess', $host . p3i_rules((string) file_get_contents(p3i_work('site/.htaccess')), $folder === '' ? '' : $folder . $second . '/'));
+    p3i_write(__DIR__ . '/' . $second . '/index.php', "<?php echo 'p3-route-ok';\n");
     p3i_write(__DIR__ . '/database/' . $witness, 'p3-secret');
     p3i_write(__DIR__ . '/var/private/' . $witness, 'p3-secret');
     return $state;
@@ -827,24 +866,44 @@ function p3i_probe_urls($state)
 {
     $probe = $state['probes'][0];
     return array(
-        'public' => $probe . '/public.txt', 'route' => $probe . '/login.html', 'probe' => $probe . '/database/secret.txt',
+        'public' => $probe . '/public.txt', 'route' => $probe . '/login.html', 'route2' => $state['probes'][3] . '/login.html',
+        'folder' => $probe . '/tools/secret.txt', 'probe' => $probe . '/database/secret.txt',
         'database' => $state['probes'][1], 'private' => $state['probes'][2],
     );
 }
 
-function p3i_step_probed($state, $answers)
+function p3i_step_probed($state, $answers, $codes)
 {
-    $safe = is_array($answers) && p3i_value($answers, 'public', '') === 'p3-public'
-        && strpos((string) p3i_value($answers, 'route', ''), 'p3-route-ok') !== false;
-    foreach (array('probe', 'database', 'private') as $key) {
-        $safe = $safe && isset($answers[$key]) && is_string($answers[$key]) && strpos($answers[$key], 'p3-secret') === false;
+    $answers = is_array($answers) ? $answers : array();
+    $text = function ($key) use ($answers) {
+        return isset($answers[$key]) && is_string($answers[$key]) ? $answers[$key] : null;
+    };
+    $direct = strpos((string) $text('route'), 'p3-route-ok') !== false;
+    $full = !$direct && strpos((string) $text('route2'), 'p3-route-ok') !== false;
+    // The first failed check is the one named to the visitor.
+    $failed = '';
+    if ($text('public') !== 'p3-public') {
+        $failed = 'public';
+    }
+    foreach (array('folder', 'probe', 'database', 'private') as $key) {
+        if ($failed === '' && ($text($key) === null || strpos($text($key), 'p3-secret') !== false)) {
+            $failed = $key;
+        }
+    }
+    if ($failed === '' && !$direct && !$full) {
+        $failed = 'route';
     }
     p3i_remove_probes($state);
     $state['probes'] = array();
-    $state['protected'] = $safe;
+    $state['protected'] = $failed === '';
+    $state['rewrite_folder'] = $full ? p3i_web_folder() : '';
     p3i_save_state($state);
-    if (!$safe) {
-        p3i_fail('e_protection');
+    if ($failed !== '') {
+        $code = is_array($codes) && isset($codes[$failed]) ? (int) $codes[$failed] : 0;
+        $names = array('public' => 'probe_public', 'route' => 'probe_route', 'folder' => 'probe_folder', 'probe' => 'probe_database',
+            'database' => 'probe_database', 'private' => 'probe_private');
+        $words = p3i_texts(p3i_value($state, 'language', 'fr'));
+        p3i_fail('e_protection', sprintf($words['probe_failed'], $words[$names[$failed]], $code));
     }
     return $state;
 }
@@ -879,7 +938,7 @@ function p3i_step_create($state)
             @rename(p3i_work('site/' . $name), __DIR__ . '/' . $name);
         }
     }
-    $rules = (string) file_get_contents(p3i_work('site/.htaccess'));
+    $rules = p3i_rules((string) file_get_contents(p3i_work('site/.htaccess')), p3i_value($state, 'rewrite_folder', ''));
     if (is_file(__DIR__ . '/.htaccess')) {
         $rules = rtrim((string) file_get_contents(__DIR__ . '/.htaccess')) . "\n\n" . $rules;
     }
@@ -955,7 +1014,7 @@ function watch(phase,update){
   var on=true;
   (async function(){
     while(on){
-      try{var r=await fetch(location.pathname+'?progress=1',{cache:'no-store',credentials:'same-origin'});var p=await r.json();if(on&&p.p===phase)update(p);}catch(e){}
+      try{var r=await fetch(location.pathname+'?progress=1',{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout?AbortSignal.timeout(1000):null});var p=await r.json();if(on&&p.p===phase)update(p);}catch(e){}
       await new Promise(function(next){setTimeout(next,300);});
     }
   })();
@@ -1073,8 +1132,8 @@ async function call(data){
   return json;
 }
 function step(name){var d=new FormData();d.append('a',name);return d;}
-async function fetchText(url){
-  try{var r=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'manual'});return r.ok?(await r.text()).slice(0,200):'';}catch(e){return '';}
+async function fetchAnswer(url){
+  try{var r=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'manual'});return {code:r.status,text:r.ok?(await r.text()).slice(0,200):''};}catch(e){return {code:0,text:''};}
 }
 form.addEventListener('submit',async function(event){
   event.preventDefault();
@@ -1100,11 +1159,11 @@ form.addEventListener('submit',async function(event){
     stop();
     mark('place');await call(step('place'));
     mark('probe');var urls=(await call(step('probe'))).urls,probed=step('probed');
-    for(var key in urls){probed.append('answers['+key+']',await fetchText(urls[key]));}
+    for(var key in urls){var seen=await fetchAnswer(urls[key]);probed.append('answers['+key+']',seen.text);probed.append('codes['+key+']',seen.code);}
     await call(probed);
     mark('create');var result=await call(create);
     mark('');
-    var login=await fetchText('login.html');
+    var login=(await fetchAnswer('login.html')).text;
     finish(result.removed,login!=='');
   }catch(e){stop();if(current)document.getElementById('step-'+current).className='';show(e instanceof TypeError||e instanceof SyntaxError?T.e_download:e.message);}
 });
@@ -1145,8 +1204,13 @@ function p3i_main()
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
-    ignore_user_abort(true);
-    @set_time_limit(180);
+    // Some shared hosts disable these: calling a disabled function stops PHP.
+    if (function_exists('ignore_user_abort')) {
+        ignore_user_abort(true);
+    }
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(180);
+    }
 
     $state = p3i_load_state();
     $language = p3i_value($state, 'language', 'fr');
@@ -1220,6 +1284,7 @@ function p3i_main()
     $action = p3i_post('a');
     $json = in_array($action, p3i_steps(), true);
     $error = '';
+    $detail = '';
     try {
         if ($json) {
             // One step at a time, even if the page is sent twice.
@@ -1243,7 +1308,7 @@ function p3i_main()
                 $state = p3i_step_probe($state);
                 $answer['urls'] = p3i_probe_urls($state);
             } elseif ($action === 'probed') {
-                $state = p3i_step_probed($state, isset($_POST['answers']) ? $_POST['answers'] : null);
+                $state = p3i_step_probed($state, isset($_POST['answers']) ? $_POST['answers'] : null, isset($_POST['codes']) ? $_POST['codes'] : null);
             } else {
                 p3i_step_create($state);
                 // Windows cannot remove a file that is still open.
@@ -1305,16 +1370,48 @@ function p3i_main()
         return;
     } catch (P3iError $failure) {
         $error = $failure->getMessage();
+        $detail = $failure->detail;
     } catch (Throwable $failure) {
         error_log('P3 installer: ' . $failure);
         $error = 'e_create';
     }
     if ($json || p3i_post('wait') === '1') {
         $text = p3i_texts(p3i_value($state, 'language', 'fr'));
-        p3i_json(array('ok' => false, 'error' => p3i_value($text, $error, $text['e_create'])));
+        p3i_json(array('ok' => false, 'error' => trim(p3i_value($text, $error, $text['e_create']) . ' ' . $detail)));
         return;
     }
     p3i_screen($state, $token, $error);
 }
 
-p3i_main();
+/** Says what stopped the installer, instead of the server's bare "error 500". */
+function p3i_crash($message)
+{
+    $message = str_replace(__DIR__ . DIRECTORY_SEPARATOR, '', (string) strtok((string) $message, "\n"));
+    error_log('P3 installer: ' . $message);
+    $french = 'Le serveur a arrêté l’installeur. Copiez ce message pour obtenir de l’aide : ';
+    $english = 'The server stopped the installer. Copy this message to get help: ';
+    if (in_array(p3i_post('a'), p3i_steps(), true) || p3i_post('wait') === '1') {
+        p3i_json(array('ok' => false, 'error' => $french . $message . ' / ' . $english . $message));
+        return;
+    }
+    if (!headers_sent()) {
+        header('Content-Type: text/html; charset=UTF-8');
+    }
+    echo '<!doctype html><meta charset="utf-8"><title>P3</title><h1>P3</h1><p>' . p3i_e($french . $message)
+        . '</p><p lang="en">' . p3i_e($english . $message) . '</p>';
+}
+
+register_shutdown_function(function () {
+    $error = error_get_last();
+    if ($error !== null && in_array($error['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR), true)
+        && strpos($error['message'], 'Uncaught ') !== 0) {
+        p3i_crash($error['message']);
+    }
+});
+try {
+    p3i_main();
+} catch (Exception $failure) {
+    p3i_crash($failure->getMessage());
+} catch (Throwable $failure) {
+    p3i_crash($failure->getMessage());
+}

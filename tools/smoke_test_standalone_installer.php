@@ -120,18 +120,19 @@ final class StandBrowser
             standCheck($answer['ok'], $action . ': ' . ($answer['error'] ?? ''));
         }
         $urls = $this->step('probe')['urls'];
-        $answers = [];
+        $answers = $codes = [];
         foreach ($urls as $key => $url) {
             [$status, $body] = $this->request('/' . $url);
             $answers[$key] = $status === 200 ? substr($body, 0, 200) : '';
+            $codes[$key] = $status;
         }
-        $probed = $this->step('probed', ['answers' => $answers]);
+        $probed = $this->step('probed', ['answers' => $answers, 'codes' => $codes]);
         return $probed['ok'] ? $this->step('create', $site) : $probed;
     }
 }
 
 /** A private Apache for one web folder, run by the web server's user. */
-function standApache(string $documentRoot, bool $protect): array
+function standApache(string $documentRoot, bool $protect, string $top = '', bool $aliased = false): array
 {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
     $address = stream_socket_get_name($socket, false);
@@ -147,14 +148,16 @@ function standApache(string $documentRoot, bool $protect): array
     $config = $documentRoot . '-apache.conf';
     $lines = ['ServerRoot /etc/apache2', 'ServerName 127.0.0.1', 'Listen ' . $address, 'PidFile ' . $documentRoot . '.pid',
         'ErrorLog ' . $documentRoot . '-error.log', 'User www-data', 'Group www-data', 'DefaultRuntimeDir ' . dirname($documentRoot)];
-    foreach (['mpm_prefork', 'authz_core', 'mime', 'dir', 'rewrite'] as $module) {
+    foreach (['mpm_prefork', 'authz_core', 'mime', 'dir', 'rewrite', 'alias'] as $module) {
         $lines[] = "LoadModule {$module}_module $modules/mod_$module.so";
     }
     $php = glob($modules . '/libphp*.so')[0] ?? '';
     standCheck($php !== '', 'Apache has its PHP module.');
     array_push($lines, 'LoadModule php_module ' . $php, '<FilesMatch "\.php$">', 'SetHandler application/x-httpd-php', '</FilesMatch>',
-        'TypesConfig /etc/mime.types', 'DirectoryIndex index.php', 'DocumentRoot ' . $documentRoot,
-        '<Directory ' . $documentRoot . '>', 'AllowOverride ' . ($protect ? 'All' : 'None'), 'Require all granted', '</Directory>');
+        'TypesConfig /etc/mime.types', 'DirectoryIndex index.php',
+        // "aliased" is a shared host: the document root of the server is not the folder of the site.
+        $aliased ? 'DocumentRoot /usr/share/apache2/error' . "\n" . 'AliasMatch ^/(.*)$ ' . $documentRoot . '/$1' : 'DocumentRoot ' . $documentRoot,
+        '<Directory ' . ($top !== '' ? $top : $documentRoot) . '>', 'AllowOverride ' . ($protect ? 'All' : 'None'), 'Require all granted', '</Directory>');
     file_put_contents($config, implode("\n", $lines) . "\n");
     $process = proc_open(['setsid', 'apache2', '-f', $config, '-DFOREGROUND'], [['pipe', 'r'], ['file', $documentRoot . '.log', 'a'], ['file', $documentRoot . '.log', 'a']], $pipes);
     for ($attempt = 0; $attempt < 100; $attempt++) {
@@ -184,7 +187,7 @@ function standSite(string $temporary, string $installer, array &$servers, string
     file_put_contents($router, '<?php
         $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
         $file = ' . var_export($documentRoot, true) . ' . $path;
-        if (' . ($protect ? 'true' : 'false') . ' && preg_match("~/(database|sessions|tmp|src|var/sys|var/private|p3-install-work)/~", $path)) { http_response_code(403); return true; }
+        if (' . ($protect ? 'true' : 'false') . ' && preg_match("~/(database|sessions|tmp|src|tools|var/sys|var/private|p3-install-work)/~", $path)) { http_response_code(403); return true; }
         if (is_file($file) && !is_dir($file)) { return false; }
         $folder = preg_match("~^(.*/p3-probe-[a-f0-9]+)/~", $path, $m) ? ' . var_export($documentRoot, true) . ' . $m[1] : ' . var_export($root, true) . ';
         if (!is_file($folder . "/index.php")) { http_response_code(404); return true; }
@@ -362,9 +365,21 @@ try {
         unlink($temporary . '/slow');
     }
 
+    // A host which disables these functions must not answer with "error 500"; any other stop says why.
+    foreach (['set_time_limit,ignore_user_abort,disk_free_space' => 'name="k"', 'random_bytes' => 'random_bytes()'] as $disabled => $expected) {
+        $folder = $temporary . '/limited-' . bin2hex(random_bytes(3));
+        mkdir($folder);
+        copy($installer, $folder . '/p3-installer.php');
+        [$process, $address] = standServer(['-d', 'disable_functions=' . $disabled, '-t', $folder], $temporary . '/limited.log');
+        $servers[] = $process;
+        standCheck(str_contains((new StandBrowser('http://' . $address))->request('/p3-installer.php')[1], $expected), 'Readable with ' . $disabled . ' disabled.');
+    }
+
     // English, in a sub-folder, without any feature, next to the host's waiting page and rules.
     [$root, $browser] = standSite($temporary, $installer, $servers, '/nested/site');
     file_put_contents("$root/index.html", 'waiting page');
+    file_put_contents("$root/default_index.html", 'LWS waiting page');
+    file_put_contents("$root/default.php", '<?php // Hostinger waiting page');
     file_put_contents("$root/.htaccess", "AddDefaultCharset UTF-8\n");
     chmod("$root/index.html", 0666);
     chmod("$root/.htaccess", 0666); // The web server user owns its files, as on a real host.
@@ -376,9 +391,10 @@ try {
     foreach (['packages', 'extract', 'place'] as $action) {
         standCheck($browser->step($action)['ok'], $action);
     }
-    standCheck(is_file("$root/index.php") && is_file("$root/index.html.avant-p3"), 'Files placed, waiting page set aside.');
+    standCheck(is_file("$root/index.php") && is_file("$root/index.html.avant-p3")
+        && is_file("$root/default_index.html.avant-p3") && is_file("$root/default.php.avant-p3"), 'Files placed, waiting pages set aside.');
     $browser->send(['a' => 'restart']);
-    standCheck(!is_file("$root/index.php") && is_file("$root/index.html") && !is_dir("$root/var"), 'Start over restores the folder.');
+    standCheck(!is_file("$root/index.php") && is_file("$root/index.html") && is_file("$root/default_index.html") && !is_dir("$root/var"), 'Start over restores the folder.');
     $browser->forgetToken();
     $browser->send(['a' => 'language', 'language' => 'en']);
     $browser->send(['a' => 'prepare']);
@@ -411,6 +427,16 @@ try {
     $answer = $browser->run($siteFields);
     standCheck(!$answer['ok'] && str_contains($answer['error'], 'protégés'), 'An unprotected server blocks installation.');
     standCheck(!$browser->step('create', $siteFields)['ok'] && !is_file("$root/var/sys/config.json"), 'Creation stays closed.');
+    // The next upload removes what that attempt had put in place, and starts from the checks.
+    standCheck(is_file("$root/index.php"), 'The refused attempt left P3 files.');
+    sleep(2);
+    unlink("$root/p3-installer.php");
+    copy($installer, "$root/p3-installer.php");
+    $browser->forgetToken();
+    $browser->request('/p3-installer.php');
+    $page = $browser->send(['a' => 'language', 'language' => 'fr']);
+    clearstatcache();
+    standCheck(!is_file("$root/index.php") && str_contains($page, 'value="prepare"'), 'A new upload resumes cleanly.');
 
     // Closed after its lifetime; a new upload opens it again.
     [$root, $browser] = standSite($temporary, $copy(['const P3I_LIFETIME = 3600;' => 'const P3I_LIFETIME = 2;']), $servers);
@@ -465,6 +491,55 @@ try {
             standCheck($browser->request($private)[0] === 403, 'Private under Apache: ' . $private);
         }
         standCheck($browser->request('/login.html')[0] === 200 && $browser->request('/p3-installer.php')[0] !== 200, 'Rewriting works, installer is gone.');
+    }
+
+    if (getenv('P3_APACHE') === '1') {
+        // A folder inside another P3 site inherits its rules: the server answers 500 before PHP
+        // runs, until the folder has its own "RewriteEngine On".
+        $parent = $temporary . '/parent-site';
+        mkdir($parent . '/child', 0777, true);
+        chmod($parent, 0755);
+        chmod($parent . '/child', 0777);
+        copy($source . '/.htaccess', $parent . '/.htaccess');
+        copy($installer, $parent . '/child/p3-installer.php');
+        [$process, $address] = standApache($parent . '/child', true, $parent);
+        $servers[] = $process;
+        $browser = new StandBrowser('http://' . $address);
+        standCheck($browser->request('/p3-installer.php')[0] === 500, 'The inherited rules are reproduced.');
+        file_put_contents($parent . '/child/.htaccess', "RewriteEngine On\n");
+        chmod($parent . '/child/.htaccess', 0666);
+        $browser->send(['a' => 'language', 'language' => 'fr']);
+        $browser->send(['a' => 'prepare']);
+        $browser->send(['a' => 'choose', 'theme' => 'modern']);
+        standCheck($browser->run($siteFields)['ok'], 'Installation inside another P3 site.');
+        standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'The nested site works.');
+        standCheck($browser->request('/var/sys/config.json')[0] === 403, 'The nested site is protected.');
+
+        // Same folder on a host where relative rewrite targets lead nowhere (LWS sub-domains).
+        $parent = $temporary . '/aliased-site';
+        mkdir($parent . '/child', 0777, true);
+        chmod($parent, 0755);
+        chmod($parent . '/child', 0777);
+        copy($source . '/.htaccess', $parent . '/.htaccess');
+        copy($installer, $parent . '/child/p3-installer.php');
+        file_put_contents($parent . '/child/.htaccess', "RewriteEngine On\n");
+        chmod($parent . '/child/.htaccess', 0666);
+        [$process, $address] = standApache($parent . '/child', true, $parent, true);
+        $servers[] = $process;
+        $browser = new StandBrowser('http://' . $address);
+        $browser->request('/p3-installer.php');
+        $browser->send(['a' => 'language', 'language' => 'fr']);
+        $browser->send(['a' => 'prepare']);
+        $browser->send(['a' => 'choose', 'theme' => 'modern']);
+        $installed = $browser->run($siteFields);
+        standCheck($installed['ok'], 'Installation on a sub-domain of a shared host: ' . ($installed['error'] ?? ''));
+        standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'Its pages work.');
+        foreach (['/sitemap.xml', '/robots.txt', '/feed.xml'] as $path) {
+            standCheck($browser->request($path)[0] === 200, 'Its ' . $path . ' works.');
+        }
+        foreach (['/var/sys/config.json', '/src/Core/Application.php', '/database/'] as $private) {
+            standCheck($browser->request($private)[0] === 403, 'Private on that host: ' . $private);
+        }
     }
 
     echo "Installeur autonome : parcours, refus, reprise et hors ligne : OK\n";

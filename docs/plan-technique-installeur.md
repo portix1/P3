@@ -63,7 +63,7 @@ Un seul fichier, `p3-installer.php`, sans dépendance. Source dans `installer/` 
 - Fermeture une heure après le dépôt, mesurée par `filectime` : un logiciel FTP peut conserver l'ancienne date de modification. Un fichier redéposé après l'état existant remet tout à zéro.
 - Dès que `var/sys/config.json` existe ou qu'une base contient des comptes : refus définitif, quel que soit le jeton.
 
-**Dossier d'arrivée.** Acceptés : l'installeur, les archives déposées pour l'installation hors ligne, `.well-known`, `cgi-bin`, les pages d'attente (`index.html`, `index.htm`, `default.html`, favicon) et un `.htaccess`. Tout autre fichier ou dossier arrête l'installation et est nommé. Les pages d'attente sont renommées en `<nom>.avant-p3`. Un `.htaccess` existant est conservé en tête du nouveau, car il peut fixer la version de PHP ; s'il contient des règles de réécriture, arrêt et explication.
+**Dossier d'arrivée.** Acceptés : l'installeur, les archives déposées pour l'installation hors ligne, `.well-known`, `cgi-bin`, les pages d’attente (`index.html`, `index.htm`, `default.html`, `default.htm`, `default_index.html` chez LWS, `default.php`, `iisstart.htm`, favicon) et un `.htaccess`. Tout autre fichier ou dossier arrête l'installation et est nommé. Les pages d'attente sont renommées en `<nom>.avant-p3`. Un `.htaccess` existant est conservé en tête du nouveau, car il peut fixer la version de PHP ; s'il contient des règles de réécriture, arrêt et explication.
 
 **Réseau.** HTTPS seulement, certificat vérifié, `file_get_contents` ou cURL selon ce qui existe. Redirections acceptées vers `github.com` et `*.githubusercontent.com` seulement. Tailles limitées comme dans `CoreUpdater`.
 
