@@ -213,8 +213,9 @@ function standRemove(string $path): void
 $status = 0;
 try {
     // The complete archive as published, from the tracked files.
-    exec('cd ' . escapeshellarg($source) . ' && python3 tools/build_distribution.py', $output, $exit);
-    standCheck($exit === 0, 'Distribution builds.');
+    $build = proc_open([PHP_OS_FAMILY === 'Windows' ? 'python' : 'python3', 'tools/build_distribution.py'], [1 => ['pipe', 'w']], $pipes, $source);
+    stream_get_contents($pipes[1]);
+    standCheck(proc_close($build) === 0, 'Distribution builds.');
     $version = trim((string) file_get_contents($source . '/VERSION'));
     $name = 'P3-' . $version;
     $hub = $temporary . '/hub';
