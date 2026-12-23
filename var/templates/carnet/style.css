@@ -751,3 +751,27 @@ body.theme-carnet .article-reading .news-body h2{margin:1.7em 0 .5em;font-size:1
 body.theme-carnet .article-reading .news-body h3{margin:1.5em 0 .4em}
 body.theme-carnet .article-series{padding:14px 18px;margin-bottom:1.8rem}
 @media(max-width:680px){body.theme-carnet .site-header{align-items:center}body.theme-carnet .site-header .brand{flex:1 1 auto}body.theme-carnet .site-header-actions{flex:0 0 auto;width:auto;margin:0}}
+
+/* ===== Sans photos ni réglages : motifs du thème à la place des images ===== */
+body.theme-carnet .carnet-intro{display:none}
+body.theme-carnet .content-card:has(.p3-home):not(:has(.home-kind-hero)) .carnet-intro{display:flex;flex-direction:column;justify-content:center;min-height:min(440px,30vw + 180px);padding:48px max(20px,calc((100% - 1240px)/2));background:#1b1410 url(assets/motif-hero.svg) right center/cover no-repeat;color:#eee2d4}
+body.theme-carnet .carnet-intro p{margin:0;max-width:26em;font-size:1.2rem}
+body.theme-carnet .carnet-intro p+p{margin-top:1rem}
+body.theme-carnet .carnet-intro .carnet-intro-title{max-width:11em;font:600 clamp(2.4rem,5vw,4.4rem)/1.05 Literata,Georgia,serif;letter-spacing:-.03em;color:#fff}
+body.theme-carnet .p3-home .home-kind-hero:not(:has(.home-hero-image)){background:#1b1410 url(assets/motif-hero.svg) right center/cover no-repeat;min-height:min(520px,36vw + 180px)}
+body.theme-carnet .p3-home .home-kind-hero:not(:has(.home-hero-image))::before{background:linear-gradient(90deg,#1b1410 20%,#1b141000 75%)}
+body.theme-carnet .p3-home .home-rubric:not(.home-has-image){background:#24564e url(assets/motif-1.svg) center/cover}
+body.theme-carnet .p3-home .home-rubric:not(.home-has-image):nth-child(4n+2){background-image:url(assets/motif-2.svg)}
+body.theme-carnet .p3-home .home-rubric:not(.home-has-image):nth-child(4n+3){background-image:url(assets/motif-3.svg)}
+body.theme-carnet .p3-home .home-rubric:not(.home-has-image):nth-child(4n){background-image:url(assets/motif-4.svg)}
+body.theme-carnet .p3-home .home-rubric:not(.home-has-image)::after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(#1b141000,#1b1410e6)}
+body.theme-carnet .p3-home .home-layout-cards .home-item:not(.home-has-image)::before,body.theme-carnet .p3-home .home-layout-feature .home-item:first-child:not(.home-has-image)::before,body.theme-carnet .p3-home .home-layout-category .home-item:not(.home-has-image)::before,body.theme-carnet .article-toc-pictures li:not(.has-picture) a::before{content:"";display:block;width:100%;aspect-ratio:3/2;border-radius:10px;margin-bottom:1rem;background:url(assets/motif-1.svg) center/cover}
+body.theme-carnet .p3-home .home-item:nth-child(4n+2):not(.home-has-image)::before,body.theme-carnet .article-toc-pictures li:nth-child(4n+2):not(.has-picture) a::before{background-image:url(assets/motif-2.svg)}
+body.theme-carnet .p3-home .home-item:nth-child(4n+3):not(.home-has-image)::before,body.theme-carnet .article-toc-pictures li:nth-child(4n+3):not(.has-picture) a::before{background-image:url(assets/motif-3.svg)}
+body.theme-carnet .p3-home .home-item:nth-child(4n):not(.home-has-image)::before,body.theme-carnet .article-toc-pictures li:nth-child(4n):not(.has-picture) a::before{background-image:url(assets/motif-4.svg)}
+body.theme-carnet .p3-home .home-layout-feature .home-item:not(:first-child):not(.home-has-image){display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px}
+body.theme-carnet .p3-home .home-layout-feature .home-item:not(:first-child):not(.home-has-image)::before{content:"";aspect-ratio:1;border-radius:8px;background:url(assets/motif-2.svg) center/cover}
+body.theme-carnet .p3-home .home-layout-feature .home-item:nth-child(3):not(.home-has-image)::before{background-image:url(assets/motif-3.svg)}
+body.theme-carnet .p3-home .home-layout-feature .home-item:nth-child(4):not(.home-has-image)::before{background-image:url(assets/motif-4.svg)}
+body.theme-carnet .article-toc-pictures li:not(.has-picture) a{display:block;padding:0;background:none}
+@media(max-width:680px){body.theme-carnet .content-card:has(.p3-home):not(:has(.home-kind-hero)) .carnet-intro{justify-content:flex-end;min-height:340px;padding-bottom:28px;background-position:72% top;background-size:auto 70%;background-repeat:no-repeat}body.theme-carnet .p3-home .home-kind-hero:not(:has(.home-hero-image)){background-position:72% top;background-size:auto 45%;padding-top:240px}body.theme-carnet .p3-home .home-kind-hero:not(:has(.home-hero-image))::before{display:none}}
