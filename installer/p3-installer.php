@@ -27,6 +27,8 @@ const P3I_SCHEME = 'https';
 const P3I_HOSTS = array('github.com', '.githubusercontent.com');
 const P3I_LIFETIME = 3600;
 const P3I_WORK = 'p3-install-work';
+// Waiting pages put by hosts in a new folder (LWS: default_index.html): set aside, never deleted.
+const P3I_WAITING = array('index.html', 'index.htm', 'default.html', 'default.htm', 'default_index.html', 'default.php', 'iisstart.htm');
 const P3I_SKIPPED_THEMES = array('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare');
 const P3I_KEY = "-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAq+NalXsHXZB64rURTWM/
@@ -434,14 +436,14 @@ function p3i_local_version()
 /** @return list of unexpected names; an .htaccess with rewrite rules is reported as ".htaccess". */
 function p3i_unexpected($state)
 {
-    $accepted = array(basename(__FILE__), P3I_WORK, '.well-known', 'cgi-bin', 'index.html', 'index.htm', 'default.html',
-        'favicon.ico', '.htaccess', '.user.ini', '.ftpquota', 'error_log');
+    $accepted = array_merge(P3I_WAITING, array(basename(__FILE__), P3I_WORK, '.well-known', 'cgi-bin', 'iisstart.png',
+        'favicon.ico', '.htaccess', '.user.ini', '.ftpquota', 'error_log'));
     $mine = p3i_value($state, 'placed', array());
     $found = array();
     foreach (array_diff(scandir(__DIR__), array('.', '..')) as $name) {
         if (in_array($name, $accepted, true) || in_array($name, $mine, true)
             || preg_match('/^P3-[0-9]+\.[0-9]+\.[0-9]+\.(zip|sha256|sig)$/', $name)
-            || preg_match('/^(index\.html|index\.htm|default\.html)\.avant-p3$/', $name)
+            || (substr($name, -9) === '.avant-p3' && in_array(substr($name, 0, -9), P3I_WAITING, true))
             || preg_match('/^p3-probe-[a-f0-9]+$/', $name)) {
             continue;
         }
@@ -775,7 +777,7 @@ function p3i_step_place($state)
     if (p3i_unexpected($state) !== array()) {
         p3i_fail('e_folder');
     }
-    foreach (array('index.html', 'index.htm', 'default.html') as $page) {
+    foreach (P3I_WAITING as $page) {
         if (is_file(__DIR__ . '/' . $page) && !in_array($page, $state['placed'], true)) {
             $state['renamed'][] = $page;
             p3i_save_state($state);

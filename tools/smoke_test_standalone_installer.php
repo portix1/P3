@@ -375,6 +375,8 @@ try {
     // English, in a sub-folder, without any feature, next to the host's waiting page and rules.
     [$root, $browser] = standSite($temporary, $installer, $servers, '/nested/site');
     file_put_contents("$root/index.html", 'waiting page');
+    file_put_contents("$root/default_index.html", 'LWS waiting page');
+    file_put_contents("$root/default.php", '<?php // Hostinger waiting page');
     file_put_contents("$root/.htaccess", "AddDefaultCharset UTF-8\n");
     chmod("$root/index.html", 0666);
     chmod("$root/.htaccess", 0666); // The web server user owns its files, as on a real host.
@@ -386,9 +388,10 @@ try {
     foreach (['packages', 'extract', 'place'] as $action) {
         standCheck($browser->step($action)['ok'], $action);
     }
-    standCheck(is_file("$root/index.php") && is_file("$root/index.html.avant-p3"), 'Files placed, waiting page set aside.');
+    standCheck(is_file("$root/index.php") && is_file("$root/index.html.avant-p3")
+        && is_file("$root/default_index.html.avant-p3") && is_file("$root/default.php.avant-p3"), 'Files placed, waiting pages set aside.');
     $browser->send(['a' => 'restart']);
-    standCheck(!is_file("$root/index.php") && is_file("$root/index.html") && !is_dir("$root/var"), 'Start over restores the folder.');
+    standCheck(!is_file("$root/index.php") && is_file("$root/index.html") && is_file("$root/default_index.html") && !is_dir("$root/var"), 'Start over restores the folder.');
     $browser->forgetToken();
     $browser->send(['a' => 'language', 'language' => 'en']);
     $browser->send(['a' => 'prepare']);
