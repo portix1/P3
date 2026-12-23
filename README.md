@@ -1,13 +1,13 @@
 # P3 — CMS PHP modulaire
 
-**Dernière version publiée :** `1.5.8` (22 décembre 2026), voir [GitHub Releases](https://github.com/portix1/P3/releases/latest)  
+**Dernière version publiée :** `1.5.9` (23 décembre 2026), voir [GitHub Releases](https://github.com/portix1/P3/releases/latest)  
 **Licence :** `GPL-3.0-or-later`
 
 P3 est un CMS PHP modulaire avec des espaces distincts pour la Rédaction, l'Administration courante et la Configuration du site.
 
 ## Versions
 
-La version de référence est toujours la dernière de [GitHub Releases](https://github.com/portix1/P3/releases/latest), qui fait foi si ce fichier est en retard. Le détail de chaque version est dans [RELEASE-NOTES.md](RELEASE-NOTES.md). Depuis la 1.0.0 (20 novembre 2026), les versions ont notamment apporté les rôles et les invitations (1.4.0), un assistant de configuration, l'accueil « Que voulez-vous faire ? » et des menus classés par tâche (1.4.3), la configuration pré-enregistrée et validée en une fois (1.5.0 et 1.5.1), le menu du site composé par choix (1.5.3), les aperçus de partage (1.3.2, 1.5.5), ainsi que les titres d'encadrés conservés par l'éditeur et les images de l'accueil masquables sur téléphone (1.5.6), puis les images des articles agrandissables d'un clic (1.5.7) et la récupération des articles depuis la corbeille, réparée (1.5.8).
+La version de référence est toujours la dernière de [GitHub Releases](https://github.com/portix1/P3/releases/latest), qui fait foi si ce fichier est en retard. Le détail de chaque version est dans [RELEASE-NOTES.md](RELEASE-NOTES.md). Depuis la 1.0.0 (20 novembre 2026), les versions ont notamment apporté les rôles et les invitations (1.4.0), un assistant de configuration, l'accueil « Que voulez-vous faire ? » et des menus classés par tâche (1.4.3), la configuration pré-enregistrée et validée en une fois (1.5.0 et 1.5.1), le menu du site composé par choix (1.5.3), les aperçus de partage (1.3.2, 1.5.5), ainsi que les titres d'encadrés conservés par l'éditeur et les images de l'accueil masquables sur téléphone (1.5.6), puis les images des articles agrandissables d'un clic (1.5.7) la récupération des articles depuis la corbeille, réparée (1.5.8), et la fin du back-office : corbeille et « Annuler », thèmes en galerie, publication programmée, relecture et e-mails (1.5.9).
 
 Un site déjà installé, même en 1.0.x, se met à jour en suivant le [guide de maintenance](docs/installation-et-maintenance.md) : les migrations de la base sont appliquées automatiquement aux sites existants. Pour une installation neuve, extraire le dossier P3 dans le répertoire Web et ouvrir install.php. Le ZIP inclut les fichiers cachés de protection et de routage, dont le .htaccess. Pour tester une installation existante, travailler sur une copie sauvegardée en conservant configuration, base, médias et personnalisations.
 
