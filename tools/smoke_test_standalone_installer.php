@@ -269,8 +269,8 @@ try {
         $send = static function (string $file): void {
             header("Content-Length: " . filesize($file));
             if (!is_file(' . var_export($temporary . '/slow', true) . ')) { readfile($file); return; }
-            foreach (str_split(file_get_contents($file), max(4096, intdiv(filesize($file), 30))) as $chunk) {
-                echo $chunk; flush(); usleep(100000);
+            foreach (str_split(file_get_contents($file), max(512, intdiv(filesize($file), 30))) as $chunk) {
+                echo $chunk; flush(); usleep(120000);
             }
         };
         if ($path === "/releases/latest") { header("Location: http://" . $_SERVER["HTTP_HOST"] . "/releases/tag/v' . $version . '", true, 302); return true; }
