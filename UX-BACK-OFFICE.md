@@ -158,3 +158,7 @@ Après connexion, les personnes qui gèrent le site arrivent sur le tableau de b
 - Menu : le nom d'une entrée existante se modifie ; le sélecteur de pages propose « Page d'accueil » et « Accueil composé ».
 - Rédacteur sans droit de publication : formulaire sans « Visibilité » ni bloc « Produits affiliés » vide.
 - Le texte posé par un module n'est plus écrasé par les textes de langue du moteur (`includes/lang.php`).
+
+## Mises à jour des fonctions et des thèmes — 1.6.0
+
+Un bouton par élément et « Tout mettre à jour », sans téléchargement de ZIP ni mot technique (ni « catalogue signé » ni « empreinte »). Chaque élément devient une tâche à valider. Trois situations distinctes à l'écran : à jour, mise à jour disponible, vérification impossible ; une version qui demande un P3 plus récent s'affiche sans bouton avec la raison. Les fonctions et thèmes non installés sont listés à part (« Fonctions disponibles », « Autres thèmes disponibles »). L'envoi d'un ZIP reste replié et signalé comme non vérifié.

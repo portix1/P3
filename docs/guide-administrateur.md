@@ -72,6 +72,8 @@ L’accueil de l’administration montre aussi les visites des 7 derniers jours 
 2. Ouvrez **Configuration → Mises à jour**. Si P3 propose une version, lancez l’installation et attendez son résultat.
 3. Contrôlez la version affichée dans Santé du site, puis vérifiez l’accueil, un article et la connexion au back-office. Réouvrez les formulaires commencés avant la mise à jour.
 
+Les fonctions et les thèmes se mettent à jour sur le même écran : **Mettre à jour** pour un seul, ou **Tout mettre à jour**. La demande attend ensuite votre validation avec votre mot de passe.
+
 Si la vérification des mises à jour est indisponible, notez le message exact. En cas de refus lié à la signature ou à la clé, vérifiez la distribution avec la [procédure de signature](../SIGNED-RELEASES.md#vérifier-une-distribution-téléchargée).
 
 ## Récupérer un contenu supprimé
@@ -122,8 +124,8 @@ Les thèmes se choisissent en galerie, avec une image de chaque. **Essayer sur m
 
 La liste donne les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
 
-- **Installer** : importez le ZIP du module (ou choisissez-le au catalogue). Avant toute installation, P3 contrôle automatiquement le module. Les fautes graves (manifeste invalide, fichier exécutable interdit, erreur de syntaxe PHP, table du moteur réutilisée, etc.) le **refusent**, avec le nom du fichier en cause ; les points douteux (appel risqué, écriture hors du dossier du module, texte non traduit…) sont **signalés** sans bloquer l'installation. Les mêmes règles valent pour un ZIP manuel et pour le catalogue.
-- **Mettre à jour** : réimportez le ZIP d'une version plus récente ; la version ne peut pas reculer et le contrôle de conformité s'applique de la même façon.
+- **Installer** : sous **Fonctions disponibles**, ou importez le ZIP du module. Avant toute installation, P3 contrôle automatiquement le module. Les fautes graves (manifeste invalide, fichier exécutable interdit, erreur de syntaxe PHP, table du moteur réutilisée, etc.) le **refusent**, avec le nom du fichier en cause ; les points douteux (appel risqué, écriture hors du dossier du module, texte non traduit…) sont **signalés** sans bloquer l'installation. Les mêmes règles valent pour un ZIP manuel et pour le catalogue.
+- **Mettre à jour** : bouton **Mettre à jour** sur la ligne, ou réimport du ZIP d'une version plus récente. La fiche de la fonction permet ensuite de **revenir à la version précédente** (les fichiers, pas vos contenus). La version ne peut pas reculer et le contrôle de conformité s'applique de la même façon.
 - **Désactiver** : l'interrupteur de la liste. Réversible à tout moment.
 - **Désinstaller** : un seul écran vous demande ce que deviennent les données du module : **« Désinstaller et garder mes données »** (elles reviennent si vous réinstallez le module) ou **« Désinstaller et tout supprimer »** (une copie de sécurité de la base et des réglages du module est faite juste avant, dans `var/private/module-data` ; seules les trois dernières copies sont gardées). Rien n'est à saisir. Seul ce qui appartient au module est supprimé : la configuration du site et les données des autres modules ne sont jamais touchées.
 

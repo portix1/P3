@@ -26,7 +26,7 @@ Les signalements se font dans les [issues du dépôt](https://github.com/portix1
 
 Les versions complètes sont publiées dans [GitHub Releases](https://github.com/portix1/P3/releases). Voir [RELEASE-NOTES.md](RELEASE-NOTES.md) pour les modifications de la branche de consolidation, la procédure de mise à jour et les limites connues.
 
-L'archive complète inclut le moteur, les modules et les thèmes de référence. Elle exclut les bases SQLite d'exploitation, les sessions, sauvegardes, médias importés, configurations privées et données générées. Les archives de modules et le catalogue d'extensions autonomes sont gérés séparément dans [distribution/](distribution/README.md).
+L'archive complète inclut le moteur, les modules et les thèmes de référence. Elle exclut les bases SQLite d'exploitation, les sessions, sauvegardes, médias importés, configurations privées et données générées. Depuis la 1.6.0, les fonctions et les thèmes facultatifs se publient à part, dans une liste signée : voir [distribution/](distribution/README.md).
 
 ## Prérequis
 
