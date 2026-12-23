@@ -61,6 +61,7 @@ final class TaskDescriber
                 case 'analyse': return $text('tasks_d_theme_upload', $fileName('theme_archive'));
                 case 'install': return $text('tasks_d_theme_install');
                 case 'restore': return $text('tasks_d_theme_restore');
+                case 'delete': return $text('tasks_d_theme_delete', $field('theme_id'));
             }
         }
         if ($route === 'Admin-config-updates' && $field('install_core_update') !== '') {

@@ -15,18 +15,21 @@
 <div class="theme-card-actions">
 {% if themecard.can_try == "1" %}<form method="post" action="Admin-config-themes.html" data-p3-confirm="none"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="themes_action" value="try" /><input type="hidden" name="theme_id" value="{{ themecard.id }}" /><button type="submit" class="secondary" title="{{ theme_preview_try }} : {{ themecard.name }}">{{ theme_preview_try }}</button></form>{% endif %}
 {% if themecard.can_use == "1" %}<form method="post" action="Admin-config-themes.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="ux_section" value="appearance" /><input type="hidden" name="templ" value="{{ themecard.id }}" /><button type="submit" title="{{ ux_use_theme }} : {{ themecard.name }}">{{ ux_use_theme }}</button></form>{% endif %}
+{% if themecard.can_delete == "1" %}<form method="post" action="Admin-config-themes.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="themes_action" value="delete" /><input type="hidden" name="theme_id" value="{{ themecard.id }}" /><button type="submit" class="secondary" title="{{ themes_delete }} : {{ themecard.name }}">{{ themes_delete }}</button></form>{% endif %}
 </div></div></li>
 {% endfor %}</ul>
 </section>
 {% if themeoffer %}
 <section class="admin-section">
 <h2>{{ catalogue_offers_themes }}</h2>
-<div class="module-list">
-{% for themeoffer in themeoffer %}
-<div class="module-row module-row-readonly"><span class="module-state"></span><div class="module-identity"><strong>{{ themeoffer.name }}</strong><small class="module-version">{{ themeoffer.version }}</small>{% if themeoffer.notes %}<span class="module-about">{{ themeoffer.notes }}</span>{% endif %}
-<form action="Admin-config-updates.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="kind" value="theme" /><input type="hidden" name="id" value="{{ themeoffer.id }}" /><input type="hidden" name="version" value="{{ themeoffer.version }}" /><input type="hidden" name="sha256" value="{{ themeoffer.sha256 }}" /><button type="submit" name="catalogue_install" value="1">{{ catalogue_install_action }}</button></form>
-</div></div>
-{% endfor %}
-</div>
+<ul class="theme-gallery">{% for themeoffer in themeoffer %}
+<li class="theme-card">
+{% if themeoffer.image %}<img src="{{ themeoffer.image }}" alt="" width="640" height="400" loading="lazy" />{% endif %}
+{% if themeoffer.no_image == "1" %}<div class="theme-card-blank" aria-hidden="true">{{ themeoffer.name }}</div>{% endif %}
+<div class="theme-card-body"><h3>{{ themeoffer.name }}</h3>
+{% if themeoffer.notes %}<p>{{ themeoffer.notes }}</p>{% endif %}
+<p class="theme-card-note">{{ themeoffer.version }}</p>
+<div class="theme-card-actions"><form action="Admin-config-updates.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="kind" value="theme" /><input type="hidden" name="id" value="{{ themeoffer.id }}" /><input type="hidden" name="version" value="{{ themeoffer.version }}" /><input type="hidden" name="sha256" value="{{ themeoffer.sha256 }}" /><button type="submit" name="catalogue_install" value="1">{{ catalogue_install_action }}</button></form></div></div></li>
+{% endfor %}</ul>
 </section>
 {% endif %}

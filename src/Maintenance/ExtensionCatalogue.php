@@ -268,6 +268,19 @@ final class ExtensionCatalogue
             && is_int($package['size'] ?? null) && $package['size'] > 0
             && is_string($package['sha256'] ?? null) && preg_match('/\A[a-f0-9]{64}\z/D', $package['sha256']) === 1
             && is_string($package['name'] ?? null) && $package['name'] !== ''
-            && is_string($package['notes'] ?? '');
+            && is_string($package['notes'] ?? '')
+            && (!isset($package['preview']) || self::preview($package) !== '');
+    }
+
+    /** Picture of a theme not yet installed, ready for an img tag: the site only loads its own images. */
+    public static function preview(array $package): string
+    {
+        $encoded = $package['preview'] ?? null;
+        if (!is_string($encoded) || strlen($encoded) > 100000) {
+            return '';
+        }
+        $bytes = base64_decode($encoded, true);
+        return is_string($bytes) && str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP'
+            ? 'data:image/webp;base64,' . $encoded : '';
     }
 }

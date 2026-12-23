@@ -60,6 +60,12 @@ def describe(kind, identifier, note):
         }
         if manifest.get('p3_max'):
             entry['p3_max'] = numeric(manifest['p3_max'])
+        # A site shows this picture before the theme is installed; it travels inside the signed list.
+        for picture in (ROOT / 'var/templates' / identifier / 'preview.webp',
+                        ROOT / 'var/admin/theme-previews' / (identifier + '.webp')):
+            if picture.is_file():
+                entry['preview'] = base64.b64encode(picture.read_bytes()).decode()
+                break
     else:
         raise ValueError('Expected module:<prefix> or theme:<id>')
     content = archive.read_bytes()
@@ -98,6 +104,9 @@ def compose(folder, wanted, notes, date=None, commit=None):
             # Same version, same content: a published archive is never replaced.
             if known['sha256'] != entry['sha256']:
                 raise ValueError(f'{item}: content changed without a new version number')
+            if 'preview' in entry and known.get('preview') != entry['preview']:
+                known['preview'] = entry['preview']
+                added += 1
             continue
         entry.update(released_at=date, source_commit=commit)
         shutil.copyfile(archive, archives / entry['file'])
@@ -112,7 +121,7 @@ def compose(folder, wanted, notes, date=None, commit=None):
     (folder / 'payload.json').write_bytes(payload.encode())
     digest = hashlib.sha256(payload.encode()).hexdigest()
     (folder / 'to-sign.txt').write_bytes(f'{digest}  P3-catalogue-{serial}.json\n'.encode())
-    print(f'Catalogue {serial}: {added} new package(s). Sign {folder}/to-sign.txt')
+    print(f'Catalogue {serial}: {added} package(s) added or completed. Sign {folder}/to-sign.txt')
 
 
 def seal(folder, signature):
