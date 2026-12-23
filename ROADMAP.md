@@ -6,6 +6,7 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
+- [ ] **P3 1.6.3 — image principale des actualités** (demande de Marc du 23 décembre 2026) : même champ que les articles, affichée dans la zone « Actualités » de l’accueil ; Accueil 1.3.1, Actualités 1.0.3, Médiathèque 0.1.4, schéma 24. Codée et testée en automatique ; validation visuelle, fusion et publication à faire.
 - [ ] **Thèmes Six Cordes Orange, Scène et Surf** (Marc, 23 décembre 2026 : « je garde les 3 ») : thèmes de catalogue 0.1.0 ([détail](docs/theme-six-cordes-variantes.md)). Codés et testés en automatique ; fusion et publication à faire.
 - [ ] **Six Cordes UX Clair (évolution) 0.1.18** (accord de Marc du 23 décembre 2026) : pages de rubrique illustrées, menu brun, accueil aéré, nom lisible ; Articles 1.6.10 ([détail](docs/theme-six-cordes-0-1-18.md)). Codé et testé en automatique ; validation visuelle, fusion et publication à faire.
 - [ ] **Thème « Carnet »** (demande de Marc du 23 décembre 2026 : des thèmes nettement plus professionnels) : thème de catalogue, Accueil 1.3.0, Articles 1.6.9 ([détail](docs/theme-carnet.md)). Codé et testé en automatique ; validation visuelle de Marc, fusion et publication à faire. Ensuite : thème « site vitrine ».

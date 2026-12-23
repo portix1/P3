@@ -210,12 +210,13 @@ final class NewsRepository
         string $body,
         string $status,
         ?string $publishedAt,
-        string $now
+        string $now,
+        string $featuredImage = ''
     ): int {
         $statement = $this->pdo->prepare(
             'INSERT INTO news '
-            . '(title, slug, created_by, intro, body, status, published_at, created_at, updated_at) '
-            . 'VALUES (:title, :slug, :created_by, :intro, :body, :status, :published_at, :created_at, :updated_at)'
+            . '(title, slug, created_by, intro, body, status, published_at, created_at, updated_at, featured_image) '
+            . 'VALUES (:title, :slug, :created_by, :intro, :body, :status, :published_at, :created_at, :updated_at, :featured_image)'
         );
         $statement->execute([
             'title' => $title,
@@ -227,6 +228,7 @@ final class NewsRepository
             'published_at' => $publishedAt,
             'created_at' => $now,
             'updated_at' => $now,
+            'featured_image' => $featuredImage,
         ]);
         $createdId = (int) $this->pdo->lastInsertId();
         if ($status === 'published') {
@@ -243,12 +245,14 @@ final class NewsRepository
         string $body,
         string $status,
         ?string $publishedAt,
-        string $updatedAt
+        string $updatedAt,
+        ?string $featuredImage = null
     ): void {
         $before = $this->find($id);
         $statement = $this->pdo->prepare(
             'UPDATE news SET title = :title, slug = :slug, intro = :intro, body = :body, '
-            . 'status = :status, published_at = :published_at, updated_at = :updated_at WHERE id = :id'
+            . 'status = :status, published_at = :published_at, updated_at = :updated_at, '
+            . 'featured_image = COALESCE(:featured_image, featured_image) WHERE id = :id'
         );
         $statement->execute([
             'id' => $id,
@@ -259,6 +263,7 @@ final class NewsRepository
             'status' => $status,
             'published_at' => $publishedAt,
             'updated_at' => $updatedAt,
+            'featured_image' => $featuredImage,
         ]);
         $this->announceChange($before, $status, $slug);
     }

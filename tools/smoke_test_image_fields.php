@@ -26,6 +26,7 @@ try {
     // 1. Chaque champ image connu des formulaires d'administration porte le marqueur.
     $fields = [
         'var/modules/articles/templates/admin-form.tpl' => 'featured_image',
+        'var/admin/templates/news-form.tpl' => 'featured_image',
         'var/modules/articles/templates/admin-category-form.tpl' => 'share_image',
         'var/modules/affiliation/templates/product-form.tpl' => 'image_url',
     ];
@@ -96,7 +97,7 @@ try {
             }
         }
     }
-    foreach (['var/modules/articles/src/ArticleAdminController.php' => 2, 'var/modules/affiliation/src/AffiliationRepository.php' => 1] as $file => $count) {
+    foreach (['src/Controller/Admin/NewsAdminController.php' => 1, 'var/modules/articles/src/ArticleAdminController.php' => 2, 'var/modules/affiliation/src/AffiliationRepository.php' => 1] as $file => $count) {
         imgCheck(substr_count((string) file_get_contents($root . '/' . $file), 'LocalImage::allowedChange(') === $count, "contrôle serveur dans $file");
     }
 

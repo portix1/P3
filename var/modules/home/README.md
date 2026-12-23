@@ -1,4 +1,4 @@
-# Accueil 1.3.0
+# Accueil 1.3.1
 
 Module générique de composition de la page d’accueil, sans catégorie ni domaine imposé.
 

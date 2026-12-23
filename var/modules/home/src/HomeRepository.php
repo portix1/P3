@@ -328,8 +328,10 @@ final class HomeRepository
                 $q->execute([$date]);
                 return $q->fetchAll(PDO::FETCH_ASSOC);
             }
+            // The engine adds this column in P3 1.6.3; the home page may be updated before it.
+            $image = $this->hasColumn('news', 'featured_image') ? 'n.featured_image' : "''";
             $q = $this->pdo->prepare(
-                "SELECT n.id,n.title,n.slug,n.intro AS summary,n.body,'' AS image FROM ($recent) recent "
+                "SELECT n.id,n.title,n.slug,n.intro AS summary,n.body,$image AS image FROM ($recent) recent "
                 . 'JOIN news n ON n.id=recent.id WHERE n.id IN ('
                 . implode(',', array_fill(0, count($selectedIds), '?')) . ')'
             );
