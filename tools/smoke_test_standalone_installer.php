@@ -6,6 +6,9 @@ declare(strict_types=1);
  * local web server which denies and rewrites like the P3 .htaccess. The published file is never
  * changed: the test works on a copy with its own key and addresses.
  *
+ * With P3_BROWSER=1 the journey is also driven in Chromium (node and Playwright needed);
+ * P3_SCREENSHOTS names a folder for the pictures.
+ *
  * With P3_APACHE=1 the sites run under a real Apache (mod_php, Linux), so that the .htaccess files
  * of P3 are really applied; "unprotected" then means a host which ignores them.
  */
@@ -244,7 +247,7 @@ try {
     foreach (['affiliation' => 'affiliation', 'contact' => 'contact', 'download' => 'dwl', 'insights' => 'insights', 'share' => 'share'] as $folder => $id) {
         $add('module', $id, trim((string) simplexml_load_file("$source/var/modules/$folder/desc.xml")->Version), "$source/var/modules/$folder", ucfirst($folder));
     }
-    foreach (['modern', 'valve', 'univers-guitare'] as $theme) {
+    foreach (array_map(static fn (string $file) => basename(dirname($file)), array_values(array_filter(glob("$source/var/templates/*/theme.json"), static fn (string $file) => basename(dirname($file)) !== "shared"))) as $theme) {
         $add('theme', $theme, json_decode((string) file_get_contents("$source/var/templates/$theme/theme.json"), true)['version'], "$source/var/templates/$theme", ucfirst($theme));
         $picture = "$source/var/admin/theme-previews/$theme.webp";
         if (is_file($picture)) {
@@ -313,6 +316,14 @@ try {
     standCheck(is_dir("$root/var/modules/contact") && !is_dir("$root/var/modules/share") && is_dir("$root/var/templates/valve")
         && !is_dir("$root/var/templates/modern"), 'Only the chosen feature and theme.');
     standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'Home, sign-in and administration work.');
+
+    if (getenv('P3_BROWSER') === '1') {
+        [, $computer] = standSite($temporary, $installer, $servers);
+        [, $phone] = standSite($temporary, $installer, $servers);
+        $address = static fn (StandBrowser $site): string => (fn () => $this->base)->call($site) . '/p3-installer.php';
+        $driver = proc_open(['node', __DIR__ . '/test_installer_browser.cjs', $address($computer), $address($phone)], [], $pipes, $source);
+        standCheck(proc_close($driver) === 0, 'Browser journey.');
+    }
 
     // English, in a sub-folder, without any feature, next to the host's waiting page and rules.
     [$root, $browser] = standSite($temporary, $installer, $servers, '/nested/site');
