@@ -120,7 +120,7 @@ Dans Administration, ouvrir **Organiser les articles**. Cette page-menu donne ac
 
 **Configuration → Régler les services → Gérer les fonctions** liste les fonctions installées, avec pour chacune ce qu’elle apporte et ce que change sa désactivation. Les termes « fonction » et « module » désignent la même chose.
 
-Les thèmes se choisissent en galerie, avec une image de chaque. **Essayer sur mon site** montre votre site avec un autre thème à vous seul ; les visiteurs continuent de voir le thème actuel jusqu’à ce que vous validiez le changement.
+Les thèmes se choisissent en galerie, avec une image de chaque. **Essayer sur mon site** montre votre site avec un autre thème à vous seul ; les visiteurs continuent de voir le thème actuel jusqu’à ce que vous validiez le changement. En dessous, **Autres thèmes disponibles** montre les thèmes officiels que vous n’avez pas, avec un bouton **Installer**. **Supprimer** retire un thème inutilisé (pas celui du site) après votre mot de passe ; une copie est gardée et se récupère dans la partie webmaster de l’écran des thèmes.
 
 La liste donne les modules installés. Chaque module peut être activé ou désactivé ; un module désactivé ne contribue plus à rien : ses pages publiques, son administration, la recherche, le plan du site, `llms.txt` et les flux ne le montrent plus. Ses données et ses réglages restent intacts.
 

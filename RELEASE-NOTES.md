@@ -1,3 +1,12 @@
+# P3 1.6.1 — choisir, supprimer et retrouver les thèmes
+
+**État** : pas encore publiée.
+
+- Les thèmes pas encore installés sont montrés avec une image, à côté du bouton **Installer** (l’image vient de la liste officielle n° 3, à signer à la publication).
+- Un thème inutilisé peut être **supprimé** depuis l’écran du choix ; la demande attend le mot de passe et une copie permet de le récupérer. Le thème utilisé ne peut pas être supprimé.
+- Quand une mise à jour de thème est refusée, le message nomme le fichier en cause.
+- Pas de changement de schéma ni de version des modules.
+
 # P3 1.6.0 — fonctions et thèmes mis à jour séparément
 
 **État au 23 décembre 2026** : **publiée** (release `v1.6.0`, `42ee750`, CI verte ; [PR #108](https://github.com/portix1/P3/pull/108) ; archive signée par Marc, empreinte et signature vérifiées) et installée sur Univers Guitare le même jour. La liste officielle des fonctions et des thèmes n’est pas encore publiée.
