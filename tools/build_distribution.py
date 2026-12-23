@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EXCLUDED = ('.github/', 'patches/', 'distribution/', 'dist/', 'installer/')
 RUNTIME = ('database/', 'sessions/', 'tmp/', 'var/private/', 'var/sys/', 'var/uploads/', 'var/cache/')
 # P3 1.6.0 : ces thèmes se publient au catalogue. Un site qui les a déjà les garde.
-CATALOGUE_THEMES = ('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare', 'carnet')
+CATALOGUE_THEMES = ('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare', 'carnet',
+                    'six-cordes-ux-clair-v019', 'six-cordes-ux-clair-v020', 'six-cordes-ux-clair-v021')
 PLACEHOLDERS = {'.gitkeep', '.htaccess', 'web.config'}
 
 

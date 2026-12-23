@@ -250,7 +250,7 @@ $pictureTheme = (string) ($CONFIG['template'] ?? '');
     $selectedCategory,
     $translator->text('articles_uncategorized'),
     \PortixModule\Articles\ThemePictures::supports(dirname(__DIR__, 3), $pictureTheme, 'category-images')
-        ? static fn (string $image): string => \PortixModule\Articles\ThemePictures::image(dirname(__DIR__, 3), $pictureTheme, $image, '(max-width: 640px) 100vw, 400px')
+        ? static fn (string $image): string => \PortixModule\Articles\ThemePictures::listing(dirname(__DIR__, 3), $pictureTheme, $image)
         : null
 );
 $template->set('articles_toc', \Portix\View\Html::trusted($tocHtml));

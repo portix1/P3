@@ -38,6 +38,12 @@ final class ThemePictures
         return \Portix\Media\ResponsiveImages::enhance($html, $root, $theme);
     }
 
+    /** A picture in a list of articles: loaded only when it gets close to the screen, never while hidden. */
+    public static function listing(string $root, string $theme, string $value): string
+    {
+        return str_replace('<img ', '<img loading="lazy" ', self::image($root, $theme, $value, '(max-width: 640px) 100vw, 400px'));
+    }
+
     /** The cover of an article, unless its text already shows the same picture. */
     public static function cover(string $root, string $theme, string $value, string $body): string
     {

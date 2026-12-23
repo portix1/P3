@@ -1431,12 +1431,20 @@ body.theme-six-cordes.theme-six-cordes-clair .site-shell {
   margin: 0;
 }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation {
-  background: #8A8A88;
+  background: #221611;
+  border-bottom-color: #3d2a20;
 }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a,
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > .submenu-toggle {
-  color: #111111;
+  color: #f6eadb;
 }
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a:is(:hover, .is-current),
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > .submenu-toggle:hover {
+  color: #ffc48a;
+  background: #38251b;
+}
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a.is-current { box-shadow: inset 0 -3px #d9803f; }
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > :is(a, .submenu-toggle):focus-visible { outline-color: #ffc48a; }
 body.theme-six-cordes.theme-six-cordes-clair .page-layout {
   column-gap: 18px;
   padding-top: 16px;
@@ -1527,4 +1535,48 @@ html body.theme-six-cordes.theme-six-cordes-clair .article-reading > .news-rich-
 html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p,div,li).ql-align-justify,
 html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p,div,li)[style*="text-align: justify"],
 html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-text :is(p,div,li)[style*="text-align:justify"]{text-align:start!important;-webkit-hyphens:manual;hyphens:manual}
+}
+
+/* 0.1.18 — nom du compte lisible sur la photo d'en-tête. */
+body.theme-six-cordes.theme-six-cordes-clair .site-user-name { color: #fff3df; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
+body.theme-six-cordes.theme-six-cordes-clair .site-user-name:hover { color: #ffc48a; }
+
+/* 0.1.18 — accueil : le premier article de chaque zone porte une grande photo au-dessus du texte,
+   les suivants une vignette dans sa propre colonne ; le texte ne passe plus sous les images.
+   Sur téléphone, le réglage « masquer les images » du module Accueil reste respecté. */
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-text .home-free-text { max-width: 78ch; }
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-zones { gap: 2.75rem 2.25rem; }
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item h3 a { color: var(--brand-dark); text-decoration: none; }
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item h3 a:hover { color: var(--brand); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-category-link { font-weight: 600; text-decoration: none; }
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-category-link:hover { text-decoration: underline; }
+@media screen and (min-width: 641px) {
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item.home-has-image { display: grid; grid-template-columns: 116px minmax(0,1fr); gap: 0 16px; align-items: start; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item .home-thumbnail { float: none; width: 100%; margin: 0; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item .home-thumbnail img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item.home-has-image:first-child { display: block; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item.home-has-image:first-child .home-thumbnail { margin-bottom: 14px; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item.home-has-image:first-child .home-thumbnail img { aspect-ratio: 16/9; border-radius: 8px; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-item.home-has-image:first-child h3 { font-size: 1.35em; line-height: 1.3; }
+  /* Produits : photo entière, jamais recadrée. */
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-affiliation .home-item.home-has-image { display: grid; }
+  body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-affiliation .home-item .home-thumbnail img { aspect-ratio: auto; object-fit: contain; }
+}
+
+/* 0.1.18 — pages de rubrique illustrées (Articles 1.6.9, « category-images »). */
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; margin: 24px 0 32px; padding: 0; list-style: none; }
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li { margin: 0; }
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li a { display: block; height: 100%; color: var(--brand-dark); font: 600 18px/1.35 'Literata', Georgia, serif; letter-spacing: -.015em; text-decoration: none; }
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li a:hover span { color: var(--brand); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; margin: 0 0 12px; border-radius: 8px; }
+/* Sans photo : une carte dessinée par le thème, jamais un trou. */
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li:not(.has-picture) a::before { content: ''; display: block; aspect-ratio: 3/2; margin: 0 0 12px; border-radius: 8px; background: var(--brand-soft) url('assets/contour.svg') center/cover; }
+/* La liste de tous les articles reste une liste de titres : trop longue pour des cartes. */
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-columns.article-toc-pictures img { display: none; }
+@media screen and (max-width: 640px) {
+  body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) ul { grid-template-columns: minmax(0,1fr); gap: 0; margin-block: 16px 24px; }
+  body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li { border-top: 1px solid var(--line); }
+  body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li a { display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 14px; align-items: center; padding: 12px 0; font-size: 17px; }
+  body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li img,
+  body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li:not(.has-picture) a::before { margin: 0; border-radius: 6px; }
 }
