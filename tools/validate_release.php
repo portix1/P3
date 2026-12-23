@@ -51,6 +51,7 @@ $tests = [
     '../var/modules/articles/tests/smoke_test_category_share_image.php',
     'smoke_test_indexnow.php',
     'smoke_test_image_fields.php',
+    'smoke_test_news_image.php',
     'smoke_test_admin_home.php',
     'smoke_test_first_use_144.php',
     'smoke_test_backoffice_154.php',

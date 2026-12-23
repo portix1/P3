@@ -369,7 +369,7 @@ final class ContentSafetyRepository
         if ($current === null) {
             throw new RuntimeException('safety_content_not_found');
         }
-        $fields = $type === 'article' ? ['title', 'summary', 'body', 'featured_image', 'share_media'] : ['title', 'intro', 'body'];
+        $fields = $type === 'article' ? ['title', 'summary', 'body', 'featured_image', 'share_media'] : ['title', 'intro', 'body', 'featured_image'];
         $this->transaction(function () use ($type, $contentId, $current, $snapshot, $fields, $actor): void {
             $this->captureRevision($type, $contentId, $current, $actor);
             $values = ['id' => $contentId, 'updated_at' => gmdate('Y-m-d H:i:s')];

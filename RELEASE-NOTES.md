@@ -1,6 +1,30 @@
+# P3 1.6.3 — image principale des actualités
+
+**État au 23 décembre 2026** : codée et testée en automatique, **non publiée**.
+
+- Le formulaire d’une actualité propose « Image principale (Google et partages) », comme celui d’un article : import depuis l’ordinateur, médiathèque ou chemin. Sans image choisie, Google et les partages reprennent la première image de l’actualité, comme avant.
+- **Accueil 1.3.1** : cette image s’affiche à côté de l’actualité dans la zone « Actualités » de l’accueil composé, sauf avec la disposition « texte seul ».
+- L’image suit l’aperçu, les versions précédentes et la corbeille. Seules les images du site sont acceptées.
+- Actualités 1.0.3 ; Médiathèque 0.1.4 (la conversion des PNG en WebP met aussi à jour cette image).
+- Schéma en version 24 : colonne ajoutée à la mise à jour, actualités existantes conservées sans image ; guides restés tels que livrés mis à jour.
+
+# Thèmes Six Cordes Orange, Scène et Surf 0.1.0
+
+**État au 23 décembre 2026** : **publiés** (liste officielle n° 6, P3-Extensions `c0d6306`, signée par Marc ; [PR #120](https://github.com/portix1/P3/pull/120)). [Détail](docs/theme-six-cordes-variantes.md). Le moteur reste en 1.6.2.
+
+- Trois nouveaux thèmes de catalogue : **Orange** (chaud), **Scène** (sombre) et **Surf** (bleu), avec un accueil composé et les pages de rubrique illustrées.
+- La grande image et les cartes de rubriques de l’accueil demandent Accueil 1.3.0.
+
 # Thème Carnet 0.1.1 — beau aussi sans photos (liste n° 5)
 
 **État au 23 décembre 2026** : **publié** dans la liste officielle n° 5. Motifs dessinés à la place des images manquantes et bandeau d’accueil par défaut. Aucun changement de module, de schéma ni de contenu.
+
+# Thème Six Cordes UX Clair (évolution) 0.1.18
+
+**État au 23 décembre 2026** : **publié** (liste officielle n° 6, P3-Extensions `c0d6306`, signée par Marc ; [PR #120](https://github.com/portix1/P3/pull/120)). [Détail](docs/theme-six-cordes-0-1-18.md). Le moteur reste en 1.6.2.
+
+- Pages de rubrique illustrées, barre de menu brun sombre, accueil aéré sur ordinateur, nom du compte lisible dans l’en-tête.
+- **Articles 1.6.10** : les images des listes d’articles ne se chargent qu’à l’approche de l’écran.
 
 # Modules et thèmes — thème « Carnet » (liste n° 4)
 

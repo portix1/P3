@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "six-cordes-ux-clair-v018",
   "name": "Six Cordes UX Clair (évolution)",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "kind": "theme",
   "contract": "1",
   "p3_min": "0.8.0",
@@ -12,6 +12,10 @@
     "shared"
   ],
   "variant_of": "six-cordes-ux-clair",
+  "features": [
+    "large-images",
+    "category-images"
+  ],
   "preview": "preview.webp",
   "files": {
     "preview.webp": "736e0a925923692dd704f8419f7094251ceeb0fc0edc8998958eb9d5b05bf377",
@@ -27,7 +31,7 @@
     "index.tpl": "67b74396e8b04c458e68e2dcdcffd6ca84a714007a5f43b5e22f81f0c0de4435",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "style.css": "311c2b445a006c142e93fcdf3c760d64c4e193ed2f62831b70f77679d3272a21",
-    "style.min.css": "bd01de17cca3579dbd1bed80f836171c4cdbf11147561e243e7ec98f18a49fec"
+    "style.css": "1b4f3109d448d08fd7b601f5ba76bc55ef5d66aec42679b509fa4f9747408245",
+    "style.min.css": "264e9822439bbc411f85a133a4c74a0d485d2e11da24ae36a361052201a7d3fe"
   }
 }

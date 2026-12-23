@@ -1,0 +1,37 @@
+{
+    "schema": 1,
+    "id": "six-cordes-ux-clair-v020",
+    "name": "Six Cordes Scène",
+    "version": "0.1.0",
+    "kind": "theme",
+    "contract": "1",
+    "p3_min": "0.8.0",
+    "p3_max": null,
+    "php_min": "8.2",
+    "requires": [
+        "shared"
+    ],
+    "variant_of": "six-cordes-ux-clair",
+    "features": [
+        "large-images",
+        "category-images"
+    ],
+    "preview": "preview.webp",
+    "files": {
+        "preview.webp": "2e136aa1677d5d963a29196032007e503a8242cdc028a20f02c9c500e66e73ec",
+        "assets/clair-ui.js": "23b7f11faa5ad860d69f679879fce08c89defea7fe21d18668ed41d256fc2cac",
+        "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
+        "assets/fonts/licenses.css": "5cb0d477b4b0b53f5e117e48940b3502f24c3ad649952a90d93befa2f0b0f0db",
+        "assets/fonts/literata-latin-ext-wght-normal.woff2": "46792f7cd10b28fb512161caeaaa11b049feb2221ccaa72bb4d4ccc286199155",
+        "assets/fonts/literata-latin-wght-normal.woff2": "9adbeac5b167fe5ad6c49d9e29aa0c76e2f1bb3b46bf4ebf12a9eca7d3525384",
+        "assets/fonts/work-sans-latin-ext-wght-normal.woff2": "2aa17fc7b072e46652e84bbe3dbba9ec57cdea320d89e8c951ed7cf3218c300b",
+        "assets/fonts/work-sans-latin-wght-normal.woff2": "1dd49afc07fb2231b2ff686cbf007725fb2742271bb1f28ebd98f22a0d817343",
+        "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
+        "assets/reading-mobile.js": "5f53feca6ba66efa3c921b8f22b694748062e83574537bc640c00845017e12c4",
+        "index.tpl": "f0b179f235c2742d5521f0e2f768f347f33b7442c6338717dd55f6ba8b109156",
+        "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
+        "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
+        "style.css": "af8b699d5012fb30c61debb95031bacf02764a79987a2572daf87f690b4b150a",
+        "style.min.css": "73ca176efa56597852fa19578cf4ae59ff6935757d2390f798566e576a88cfe1"
+    }
+}

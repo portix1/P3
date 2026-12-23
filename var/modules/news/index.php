@@ -31,7 +31,7 @@ if (isset($argument[1], $argument[2]) && $argument[1] === 'preview') {
         (string) ($preview['published_at'] ?? ''),
         (string) ($preview['updated_at'] ?? ''),
         '',
-        \Portix\Seo\PageMetadata::firstImageFromHtml((string) $preview['intro'] . (string) $preview['body']),
+        (string) (($preview['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $preview['intro'] . (string) $preview['body'])),
         'NewsArticle'
     );
     $pageMetadata->noIndexNoFollow();
@@ -68,7 +68,7 @@ if (isset($argument[1], $argument[2]) && $argument[1] === 'slug') {
         (string) ($newsItem['published_at'] ?? ''),
         (string) ($newsItem['updated_at'] ?? ''),
         '',
-        \Portix\Seo\PageMetadata::firstImageFromHtml((string) $newsItem['intro'] . (string) $newsItem['body']),
+        (string) (($newsItem['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $newsItem['intro'] . (string) $newsItem['body'])),
         'NewsArticle'
     );
     $template->addRow('shownews', array(

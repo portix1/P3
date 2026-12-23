@@ -45,6 +45,6 @@ Dans un article que vous pouvez modifier, **Versions précédentes** permet de r
 
 ## Actualités
 
-Si **Actualités** est disponible, utilisez ce module pour les annonces datées. Avec un compte sans droit de publication directe, choisissez **Demander la publication** : un administrateur la relit, puis la publie ou vous la renvoie avec une explication.
+Si **Actualités** est disponible, utilisez ce module pour les annonces datées. Avec un compte sans droit de publication directe, choisissez **Demander la publication** : un administrateur la relit, puis la publie ou vous la renvoie avec une explication. L’**image principale**, sous le texte, s’affiche dans l’accueil et sert à Google et aux partages ; sans elle, Google et les partages reprennent la première image de l’actualité.
 
 Pour les réglages du site, les menus, les catégories ou les droits de publication, contactez l’administrateur.

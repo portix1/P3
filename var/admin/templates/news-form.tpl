@@ -45,6 +45,13 @@
         <div class="portix-editor-surface"></div>
     </div>
 
+    <div class="article-featured">
+        <label class="form-grid-wide">{{ news_admin_featured_image }}
+            <input type="text" name="featured_image" value="{{ news_featured_image }}" maxlength="500" placeholder="var/uploads/images/image.webp" data-p3-image-field />
+            <small>{{ news_admin_featured_image_help }}</small>
+        </label>
+    </div>
+
     {% if news_can_publish == "1" %}{% if news_mode != "published" %}<div class="schedule-field">
         <label>{{ content_schedule_label }}
             <input type="datetime-local" name="publish_at" value="{{ news_publish_at_value }}" min="{{ news_publish_min }}" />
