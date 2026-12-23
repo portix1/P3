@@ -448,8 +448,9 @@ function p3i_unexpected($state)
         $found[] = $name;
     }
     $htaccess = __DIR__ . '/.htaccess';
+    // "RewriteEngine On" alone is accepted: it stops the rules of a site in a parent folder.
     if (is_file($htaccess) && !in_array('.htaccess', $mine, true)
-        && preg_match('/^\s*Rewrite(Engine|Rule|Cond)\b/mi', (string) file_get_contents($htaccess))) {
+        && preg_match('/^\s*Rewrite(Rule|Cond)\b/mi', (string) file_get_contents($htaccess))) {
         $found[] = '.htaccess';
     }
     return $found;

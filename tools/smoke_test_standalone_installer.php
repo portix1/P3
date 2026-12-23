@@ -131,7 +131,7 @@ final class StandBrowser
 }
 
 /** A private Apache for one web folder, run by the web server's user. */
-function standApache(string $documentRoot, bool $protect): array
+function standApache(string $documentRoot, bool $protect, string $top = ''): array
 {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
     $address = stream_socket_get_name($socket, false);
@@ -154,7 +154,7 @@ function standApache(string $documentRoot, bool $protect): array
     standCheck($php !== '', 'Apache has its PHP module.');
     array_push($lines, 'LoadModule php_module ' . $php, '<FilesMatch "\.php$">', 'SetHandler application/x-httpd-php', '</FilesMatch>',
         'TypesConfig /etc/mime.types', 'DirectoryIndex index.php', 'DocumentRoot ' . $documentRoot,
-        '<Directory ' . $documentRoot . '>', 'AllowOverride ' . ($protect ? 'All' : 'None'), 'Require all granted', '</Directory>');
+        '<Directory ' . ($top !== '' ? $top : $documentRoot) . '>', 'AllowOverride ' . ($protect ? 'All' : 'None'), 'Require all granted', '</Directory>');
     file_put_contents($config, implode("\n", $lines) . "\n");
     $process = proc_open(['setsid', 'apache2', '-f', $config, '-DFOREGROUND'], [['pipe', 'r'], ['file', $documentRoot . '.log', 'a'], ['file', $documentRoot . '.log', 'a']], $pipes);
     for ($attempt = 0; $attempt < 100; $attempt++) {
@@ -475,6 +475,29 @@ try {
             standCheck($browser->request($private)[0] === 403, 'Private under Apache: ' . $private);
         }
         standCheck($browser->request('/login.html')[0] === 200 && $browser->request('/p3-installer.php')[0] !== 200, 'Rewriting works, installer is gone.');
+    }
+
+    if (getenv('P3_APACHE') === '1') {
+        // A folder inside another P3 site inherits its rules: the server answers 500 before PHP
+        // runs, until the folder has its own "RewriteEngine On".
+        $parent = $temporary . '/parent-site';
+        mkdir($parent . '/child', 0777, true);
+        chmod($parent, 0755);
+        chmod($parent . '/child', 0777);
+        copy($source . '/.htaccess', $parent . '/.htaccess');
+        copy($installer, $parent . '/child/p3-installer.php');
+        [$process, $address] = standApache($parent . '/child', true, $parent);
+        $servers[] = $process;
+        $browser = new StandBrowser('http://' . $address);
+        standCheck($browser->request('/p3-installer.php')[0] === 500, 'The inherited rules are reproduced.');
+        file_put_contents($parent . '/child/.htaccess', "RewriteEngine On\n");
+        chmod($parent . '/child/.htaccess', 0666);
+        $browser->send(['a' => 'language', 'language' => 'fr']);
+        $browser->send(['a' => 'prepare']);
+        $browser->send(['a' => 'choose', 'theme' => 'modern']);
+        standCheck($browser->run($siteFields)['ok'], 'Installation inside another P3 site.');
+        standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'The nested site works.');
+        standCheck($browser->request('/var/sys/config.json')[0] === 403, 'The nested site is protected.');
     }
 
     echo "Installeur autonome : parcours, refus, reprise et hors ligne : OK\n";
