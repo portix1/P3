@@ -42,6 +42,15 @@ Sur macOS, utilisez `shasum -a 256 -c P3-X.Y.Z.sha256` pour le dernier contrôle
 3. Après autorisation explicite, créez la release sur le commit contrôlé. Dans **Choose a tag**, saisissez exactement `vX.Y.Z`, avec le `v` minuscule. Le titre est un champ distinct. Joignez le ZIP, le fichier SHA-256 et la signature avec leurs noms d’origine.
 4. Pour la version stable à proposer à tous les sites, publiez la release comme dernière version stable. Vérifiez que [l’API GitHub de la dernière release](https://api.github.com/repos/portix1/P3/releases/latest) renvoie le tag attendu, puis téléchargez les trois fichiers depuis cette release et répétez la vérification.
 
+## Publier l’installeur autonome
+
+`python3 tools/build_installer.py` contrôle `installer/p3-installer.php` (version, clé, adresses) et écrit `dist/p3-installer.php` avec `dist/p3-installer-X.Y.Z.sha256`. Sur le poste de signature, après vérification du commit :
+
+    sha256sum -c p3-installer-X.Y.Z.sha256
+    openssl dgst -sha256 -sign /chemin/prive/p3-release-private.pem -out p3-installer-X.Y.Z.sig p3-installer-X.Y.Z.sha256
+
+La release `vX.Y.Z` du dépôt `portix1/P3-Installer` porte les trois fichiers. Le moteur correspondant se publie avant l’installeur.
+
 ## Signer la liste des fonctions et des thèmes
 
 Même clé et même commande que pour le moteur, sur le petit fichier produit par `tools/build_catalogue.py` :

@@ -85,6 +85,13 @@ Un seul fichier, `p3-installer.php`, sans dépendance. Source dans `installer/` 
 
 **Sans Internet.** `P3-X.Y.Z.zip`, `.sha256` et `.sig` à côté de l'installeur : ils sont utilisés en priorité, avec les mêmes contrôles. Fonctions et thèmes viennent alors de cette archive. Même repli si GitHub répond pour P3 mais pas pour la liste.
 
+### Écarts constatés au codage
+
+- P3 est téléchargé et vérifié entre les contrôles et les choix, pour connaître le protocole avant de poser des questions.
+- L’extraction se fait en une requête, sans lots.
+- La protection est essayée une fois, après la mise en place, avec un dossier d’essai `p3-probe-*` et des témoins dans `database/` et `var/private/`.
+- Le dossier d’arrivée accepte aussi `.user.ini`, `.ftpquota` et `error_log`.
+
 ## 6. Publication
 
 - `tools/build_installer.py` : contrôle la version et la clé embarquées, produit `p3-installer.php` et `p3-installer-1.0.0.sha256`. Marc signe ce fichier avec la même commande que pour P3.
