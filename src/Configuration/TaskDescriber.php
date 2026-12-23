@@ -51,6 +51,7 @@ final class TaskDescriber
                 case 'upload': return $text('tasks_d_module_upload', $fileName('userfile'));
                 case 'uninstall_confirm': return $text($field('data') === 'erase' ? 'tasks_d_module_uninstall_erase' : 'tasks_d_module_uninstall', $module);
                 case 'purge': return $text('tasks_d_module_purge', $module);
+                case 'rollback': return $text('tasks_d_module_rollback', $module);
                 case 'enable': return $text('tasks_d_module_enable', $module);
                 case 'disable': return $text('tasks_d_module_disable', $module);
             }

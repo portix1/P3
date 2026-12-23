@@ -1,9 +1,9 @@
 <?php
 use Portix\Module\ModuleConformity;
 use Portix\Module\ModuleConformityError;
-use Portix\Module\ModuleInstaller;
 use Portix\Module\ModuleLifecycle;
 use Portix\Module\ModuleManifest;
+use Portix\Module\ModulePackageManager;
 
 if (!$isAdmin) {
     return;
@@ -170,82 +170,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException($translator->text('modules_move_failed'));
             }
 
-            $catalogueVerified = false;
-            $conformityWarnings = [];
-            $stagingDirectory = './tmp/module-stage-' . bin2hex(random_bytes(12));
-            $backupDirectory = '';
-            $moduleDirectory = '';
             try {
                 $catalogueVerified = \Portix\Maintenance\ExtensionUpdates::verifyUploadedArchive(
                     'module', (string) $_FILES['userfile']['name'], $temporaryArchive
                 );
-                if (!mkdir($stagingDirectory, 0770, true)) {
-                    throw new RuntimeException('modules_temp_failed');
-                }
-                $rootFolder = PortixZip::extractSingleRoot($temporaryArchive, $stagingDirectory);
-                $stagedModule = $stagingDirectory . '/' . $rootFolder;
-                $descriptionFile = $stagedModule . '/desc.xml';
-                if (!is_file($descriptionFile)) {
-                    throw new RuntimeException('modules_manifest_missing');
-                }
-                $stagedManifest = ModuleManifest::fromXml($descriptionFile, $rootFolder);
-                ModuleManifest::assertCompatible($stagedManifest, trim((string) file_get_contents('./VERSION')));
-                // Same rule for catalogue and manual archives: refused here, before anything is replaced.
-                $conformityWarnings = (new ModuleInstaller($database, $modulesDatabase))->conformity($stagedModule);
-                $moduleDirectory = './var/modules/' . $rootFolder;
-                if (is_link($moduleDirectory)) {
-                    throw new RuntimeException('modules_unsafe_target');
-                }
-                if (is_dir($moduleDirectory)) {
-                    $currentManifestFile = $moduleDirectory . '/desc.xml';
-                    if (!is_file($currentManifestFile)) {
-                        throw new RuntimeException('modules_installed_manifest_missing');
-                    }
-                    $currentManifest = ModuleManifest::fromXml($currentManifestFile, $rootFolder);
-                    ModuleManifest::assertUpgrade($stagedManifest, $currentManifest);
-                    $backupDirectory = './tmp/module-backup-' . bin2hex(random_bytes(12));
-                    if (!rename($moduleDirectory, $backupDirectory)) {
-                        throw new RuntimeException('modules_backup_failed');
-                    }
-                }
-
-                if (!rename($stagedModule, $moduleDirectory)) {
-                    if ($backupDirectory !== '') {
-                        rename($backupDirectory, $moduleDirectory);
-                    }
-                    throw new RuntimeException('modules_activate_failed');
-                }
-                try {
-                    (new ModuleInstaller($database, $modulesDatabase))->installDirectory($moduleDirectory);
-                } catch (Throwable $installationError) {
-                    $removeModuleTree($moduleDirectory);
-                    if ($backupDirectory !== '' && !rename($backupDirectory, $moduleDirectory)) {
-                        throw new RuntimeException('modules_restore_failed', 0, $installationError);
-                    }
-                    throw $installationError;
-                }
-                if ($backupDirectory !== '') {
-                    $removeModuleTree($backupDirectory);
-                    $backupDirectory = '';
-                }
+                $installation = (new ModulePackageManager($database, $modulesDatabase, dirname(__DIR__)))->install($temporaryArchive);
                 $message = $translator->text('modules_installed_success') . ' '
                     . $translator->text($catalogueVerified
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');
-                if ($conformityWarnings !== []) {
+                if ($installation['warnings'] !== []) {
                     $message .= ' ' . $translator->text('conformity_warnings_title') . ' '
                         . implode(' ', array_map(
                             static fn (array $finding): string => ModuleConformity::message($finding, $translator),
-                            $conformityWarnings
+                            $installation['warnings']
                         ));
                 }
             } finally {
                 if (is_file($temporaryArchive)) {
                     unlink($temporaryArchive);
                 }
-                if (is_dir($stagingDirectory)) {
-                    $removeModuleTree($stagingDirectory);
-                }
             }
+        } elseif ($action === 'rollback') {
+            $prefix = trim((string) ($_POST['prefix'] ?? ''));
+            $row = preg_match('/^[A-Za-z0-9_]+$/', $prefix) === 1 ? $modulesDatabase->findByPrefix($prefix) : null;
+            if ($row === null) {
+                throw new RuntimeException($translator->text('modules_invalid_prefix'));
+            }
+            $renderView = 'module';
+            $renderPrefix = $prefix;
+            $restored = (new ModulePackageManager($database, $modulesDatabase, dirname(__DIR__)))->rollback(basename((string) $row['path']));
+            $message = sprintf($translator->text('modules_rolled_back'), $restored);
         }
     } catch (ModuleConformityError $error) {
         $message = $translator->text('conformity_refused_title') . ' '
@@ -349,6 +303,8 @@ if ($renderView === 'overview') {
         $template->set('module_action', !empty($moduleRow['enabled']) ? 'disable' : 'enable');
         $template->set('module_action_label', $translator->text(!empty($moduleRow['enabled']) ? 'modules_disable' : 'modules_enable'));
         $template->set('module_action_class', !empty($moduleRow['enabled']) ? 'button-disable' : 'button-enable');
+        $previousVersion = (new ModulePackageManager($database, $modulesDatabase, dirname(__DIR__)))->previousVersion(basename($moduleDirectory));
+        $template->set('module_previous_version', $previousVersion);
         $template->set('module_uninstallable', $lifecycle->canUninstall($moduleRow) ? '1' : '0');
         if ($uninstallView !== null) {
             $template->set('uninstall_view', '1');

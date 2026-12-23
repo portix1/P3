@@ -15,6 +15,19 @@
 {% if module_off %}<p class="module-off">{{ function_disable_help }}{{ module_off }}</p>{% endif %}
 {% if module_settings_url %}<p><a class="button-link" href="{{ module_settings_url }}">{{ function_settings_link }}</a></p>{% endif %}
 
+{% if module_previous_version %}
+<section class="admin-section">
+<h2>{{ modules_previous_heading }}</h2>
+<p class="section-help">{{ modules_previous_help }}</p>
+<form action="Admin-config-modules.html" method="post" class="inline-action">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<input type="hidden" name="module_action" value="rollback" />
+<input type="hidden" name="prefix" value="{{ module_prefix }}" />
+<button type="submit" class="button">{{ modules_previous_action }} {{ module_previous_version }}</button>
+</form>
+</section>
+{% endif %}
+
 {% if module_bundled == "1" %}
 <section class="admin-section">
 <p class="section-help">{{ modules_detail_bundled_note }}</p>
