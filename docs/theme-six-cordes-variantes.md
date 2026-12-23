@@ -19,3 +19,7 @@ Validation et paquet des trois thèmes, installation des trois ZIP, tests des th
 ## Publication
 
 Liste n° 6 : `theme:six-cordes-ux-clair-v019`, `-v020`, `-v021` ([distribution/README.md](../distribution/README.md)).
+
+## 0.1.1
+
+Images d’actualités entières dans l’accueil (`object-fit: contain`, fond blanc), demandées par Marc le 23 décembre pour des logos larges. Publication par la liste n° 7.

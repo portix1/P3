@@ -1641,3 +1641,6 @@ body.theme-six-cordes.theme-six-cordes-clair.theme-sc-a .six-cordes-content h1{c
 body.theme-six-cordes.theme-six-cordes-clair.theme-sc-a .six-cordes-content .news-detail>header{border-bottom:6px solid #ff5a14}
 body.theme-six-cordes.theme-six-cordes-clair.theme-sc-a .six-cordes-content .article-reading :is(.news-rich-text,.article-body){margin-left:0!important}
 body.theme-six-cordes.theme-six-cordes-clair.theme-sc-a .six-cordes-content .news-detail .news-body{margin-left:0!important}
+
+/* 0.1.1 — accueil : image d’actualité entière, jamais recadrée (logos larges). */
+body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-news .home-item .home-thumbnail img { object-fit: contain !important; background: #fff; }
