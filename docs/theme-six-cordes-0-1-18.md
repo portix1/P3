@@ -1,6 +1,6 @@
 # Six Cordes UX Clair (évolution) 0.1.18 — 23 décembre 2026
 
-Avis demandé par Marc sur son thème, puis accord (« ok ») sur quatre points. **Ni fusionné, ni publié** ; la validation visuelle reste à faire.
+Avis demandé par Marc sur son thème, puis accord (« ok ») sur quatre points. **Fusionné (PR #120) et publié le 23 décembre, liste n° 6.**
 
 ## Ce qui change
 
@@ -17,6 +17,6 @@ Avis demandé par Marc sur son thème, puis accord (« ok ») sur quatre points.
 
 Tests automatiques du thème, de l’accueil, des images, de la distribution et `tools/validate_release.php` (sans la partie HTTP, qui demande un serveur installé). Captures sur un site d’essai au contenu imité (PHP 8.3, Chromium) à 1280 et 375 px. Pas encore essayé sur Univers Guitare ni sur un vrai téléphone.
 
-## Publication (après accord de Marc)
+## Publication
 
-Prochaine liste du catalogue, après celle de Carnet : `module:articles`, `theme:six-cordes-ux-clair-v018` ([distribution/README.md](../distribution/README.md)).
+Liste n° 6 du catalogue : `module:articles` 1.6.10 et `theme:six-cordes-ux-clair-v018` ([distribution/README.md](../distribution/README.md)).

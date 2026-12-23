@@ -10,7 +10,7 @@
 
 # Thèmes Six Cordes Orange, Scène et Surf 0.1.0
 
-**État au 23 décembre 2026** : codés, **non publiés** ([détail](docs/theme-six-cordes-variantes.md)). Le moteur reste en 1.6.2.
+**État au 23 décembre 2026** : **publiés** (liste officielle n° 6, P3-Extensions `c0d6306`, signée par Marc ; [PR #120](https://github.com/portix1/P3/pull/120)). [Détail](docs/theme-six-cordes-variantes.md). Le moteur reste en 1.6.2.
 
 - Trois nouveaux thèmes de catalogue : **Orange** (chaud), **Scène** (sombre) et **Surf** (bleu), avec un accueil composé et les pages de rubrique illustrées.
 - La grande image et les cartes de rubriques de l’accueil demandent Accueil 1.3.0.
@@ -21,7 +21,7 @@
 
 # Thème Six Cordes UX Clair (évolution) 0.1.18
 
-**État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-six-cordes-0-1-18.md)). Le moteur reste en 1.6.2.
+**État au 23 décembre 2026** : **publié** (liste officielle n° 6, P3-Extensions `c0d6306`, signée par Marc ; [PR #120](https://github.com/portix1/P3/pull/120)). [Détail](docs/theme-six-cordes-0-1-18.md). Le moteur reste en 1.6.2.
 
 - Pages de rubrique illustrées, barre de menu brun sombre, accueil aéré sur ordinateur, nom du compte lisible dans l’en-tête.
 - **Articles 1.6.10** : les images des listes d’articles ne se chargent qu’à l’approche de l’écran.

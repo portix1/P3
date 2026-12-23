@@ -1,6 +1,6 @@
 # Six Cordes Orange, Scène et Surf 0.1.0 — 23 décembre 2026
 
-Après la 0.1.18, Marc a jugé le résultat trop sage (« ça manque de peps ») ; trois directions lui ont été montrées, puis il les a essayées en thèmes et les garde toutes les trois (« je garde les 3 »). **Ni fusionnés, ni publiés.**
+Après la 0.1.18, Marc a jugé le résultat trop sage (« ça manque de peps ») ; trois directions lui ont été montrées, puis il les a essayées en thèmes et les garde toutes les trois (« je garde les 3 »). **Fusionnés (PR #120) et publiés le 23 décembre, liste n° 6.**
 
 | Thème | Dossier | Allure |
 | --- | --- | --- |
@@ -16,6 +16,6 @@ La grande image et les cartes de rubriques de l'accueil viennent des zones du m�
 
 Validation et paquet des trois thèmes, installation des trois ZIP, tests des thèmes, de l'accueil, des images et de la distribution. Rendu sur un site d'essai au contenu imité (PHP 8.3, Chromium) à 1280 et 375 px. Pas encore essayés sur un vrai téléphone.
 
-## Publication (après accord de Marc)
+## Publication
 
-Liste du catalogue : `theme:six-cordes-ux-clair-v019`, `-v020`, `-v021` ([distribution/README.md](../distribution/README.md)).
+Liste n° 6 : `theme:six-cordes-ux-clair-v019`, `-v020`, `-v021` ([distribution/README.md](../distribution/README.md)).
