@@ -317,6 +317,24 @@ try {
         && !is_dir("$root/var/templates/modern"), 'Only the chosen feature and theme.');
     standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'Home, sign-in and administration work.');
 
+    // The site created above takes the next version: what was not chosen does not come back.
+    if (getenv('P3_APACHE') !== '1') {
+        require_once $source . '/bootstrap/autoload.php';
+        $next = $version . '1';
+        $work = $root . '/var/private/next-version';
+        mkdir($work, 0700, true);
+        copy($source . '/dist/' . $name . '.zip', $work . '/next.zip');
+        $zip = new ZipArchive();
+        standCheck($zip->open($work . '/next.zip') === true && $zip->addFromString('P3/VERSION', $next . "\n") && $zip->close(), 'Next version builds.');
+        $report = [];
+        \Portix\Maintenance\CoreUpdater::applyVerifiedArchive($root, $work . '/next.zip', $next, $work, $report);
+        clearstatcache();
+        standCheck(trim((string) file_get_contents("$root/VERSION")) === $next, 'Next version is in place.');
+        standCheck(is_dir("$root/var/modules/contact") && !is_dir("$root/var/modules/share") && !is_dir("$root/var/modules/affiliation")
+            && !is_dir("$root/var/templates/modern") && is_dir("$root/var/templates/valve"), 'The update brings nothing back.');
+        standCheck($browser->request('/')[0] === 200 && $browser->request('/Admin.html')[0] === 200, 'The updated site and its administration work.');
+    }
+
     if (getenv('P3_BROWSER') === '1') {
         [, $computer] = standSite($temporary, $installer, $servers);
         [, $phone] = standSite($temporary, $installer, $servers);
@@ -439,6 +457,6 @@ try {
     foreach ($servers as $server) {
         proc_terminate($server);
     }
-    getenv('P3_KEEP') === '1' || standRemove($temporary);
+    standRemove($temporary);
 }
 exit($status);
