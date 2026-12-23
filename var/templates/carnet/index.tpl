@@ -85,6 +85,10 @@
         <main class="content-card" id="main-content" tabindex="-1">
             {% slot breadcrumb %}
     {% slot header %}
+            <div class="carnet-intro">
+                <p class="carnet-intro-title">{{ title }}</p>
+                {% if meta_has_description == "1" %}<p>{{ meta_description }}</p>{% endif %}
+            </div>
             {% slot main %}
             {% slot after_main %}
         </main>

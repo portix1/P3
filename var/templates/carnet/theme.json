@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "carnet",
   "name": "Carnet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "theme",
   "contract": "1",
   "p3_min": "0.8.0",
@@ -23,11 +23,16 @@
     "assets/fonts/literata-latin-wght-normal.woff2": "9adbeac5b167fe5ad6c49d9e29aa0c76e2f1bb3b46bf4ebf12a9eca7d3525384",
     "assets/fonts/work-sans-latin-ext-wght-normal.woff2": "2aa17fc7b072e46652e84bbe3dbba9ec57cdea320d89e8c951ed7cf3218c300b",
     "assets/fonts/work-sans-latin-wght-normal.woff2": "1dd49afc07fb2231b2ff686cbf007725fb2742271bb1f28ebd98f22a0d817343",
-    "index.tpl": "fc7dfbfa8db4f39d7f8bf74aedae93f62df232cbc0621d9e0a5c937ffbfd6906",
+    "assets/motif-1.svg": "002ad0f0e5cb31c30d967117231f627263b197824065837ac52c0695375d7169",
+    "assets/motif-2.svg": "0c43319e149107ebb79c7cd2b2e4bc4fc24a5e71c5c788b3bacbe380e8203833",
+    "assets/motif-3.svg": "3051a76d65004b792a21684dcf68b73a9c62e850cc89cbff006ea1df924973e0",
+    "assets/motif-4.svg": "f43ac02958088d3f5c6eaa800c6d66d8b7dead2eed11ac2a518cb981d5b17cb7",
+    "assets/motif-hero.svg": "bfb55004ce33f3a408bb10bedbbd1891e162679d23224841df4208ab3586980e",
+    "index.tpl": "6523487bb56b9406262a6a3dd68093e5895967f69a84706accc64015ebca2ccc",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
     "preview.webp": "675d5ec2190cc52bf43609d88240d737fe829996bdc5eca02d5f639a0c7148f6",
-    "style.css": "288752594fdd95a70e9ff959c4895e559f630a4e72299daca7966657fa3ad5fc",
-    "style.min.css": "b39ad69b05576a3ed74e7c39fdd92620b60a51cbf98fda67b2051f64fba56f78"
+    "style.css": "260bf35e58938f454eabbaf0bb617143db9e1e02739bd22cd49aa39378c2bc65",
+    "style.min.css": "01092c6fdca358b166a0a7e6e6821775c33f8ff5f0cc26fef1db0d59c898fe83"
   }
 }
