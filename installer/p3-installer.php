@@ -323,7 +323,7 @@ function p3i_request($url, $maximum, $report = null)
     if (!p3i_allowed_url($url)) {
         p3i_fail('e_download');
     }
-    if (function_exists('curl_init')) {
+    if (function_exists('curl_init') && function_exists('curl_setopt_array') && function_exists('curl_exec')) {
         $body = '';
         $location = '';
         $length = 0;
@@ -1145,8 +1145,13 @@ function p3i_main()
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
-    ignore_user_abort(true);
-    @set_time_limit(180);
+    // Some shared hosts disable these: calling a disabled function stops PHP.
+    if (function_exists('ignore_user_abort')) {
+        ignore_user_abort(true);
+    }
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(180);
+    }
 
     $state = p3i_load_state();
     $language = p3i_value($state, 'language', 'fr');
@@ -1317,4 +1322,35 @@ function p3i_main()
     p3i_screen($state, $token, $error);
 }
 
-p3i_main();
+/** Says what stopped the installer, instead of the server's bare "error 500". */
+function p3i_crash($message)
+{
+    $message = str_replace(__DIR__ . DIRECTORY_SEPARATOR, '', (string) strtok((string) $message, "\n"));
+    error_log('P3 installer: ' . $message);
+    $french = 'Le serveur a arrêté l’installeur. Copiez ce message pour obtenir de l’aide : ';
+    $english = 'The server stopped the installer. Copy this message to get help: ';
+    if (in_array(p3i_post('a'), p3i_steps(), true) || p3i_post('wait') === '1') {
+        p3i_json(array('ok' => false, 'error' => $french . $message . ' / ' . $english . $message));
+        return;
+    }
+    if (!headers_sent()) {
+        header('Content-Type: text/html; charset=UTF-8');
+    }
+    echo '<!doctype html><meta charset="utf-8"><title>P3</title><h1>P3</h1><p>' . p3i_e($french . $message)
+        . '</p><p lang="en">' . p3i_e($english . $message) . '</p>';
+}
+
+register_shutdown_function(function () {
+    $error = error_get_last();
+    if ($error !== null && in_array($error['type'], array(E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR), true)
+        && strpos($error['message'], 'Uncaught ') !== 0) {
+        p3i_crash($error['message']);
+    }
+});
+try {
+    p3i_main();
+} catch (Exception $failure) {
+    p3i_crash($failure->getMessage());
+} catch (Throwable $failure) {
+    p3i_crash($failure->getMessage());
+}

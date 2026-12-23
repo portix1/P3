@@ -362,6 +362,16 @@ try {
         unlink($temporary . '/slow');
     }
 
+    // A host which disables these functions must not answer with "error 500"; any other stop says why.
+    foreach (['set_time_limit,ignore_user_abort,disk_free_space' => 'name="k"', 'random_bytes' => 'random_bytes()'] as $disabled => $expected) {
+        $folder = $temporary . '/limited-' . bin2hex(random_bytes(3));
+        mkdir($folder);
+        copy($installer, $folder . '/p3-installer.php');
+        [$process, $address] = standServer(['-d', 'disable_functions=' . $disabled, '-t', $folder], $temporary . '/limited.log');
+        $servers[] = $process;
+        standCheck(str_contains((new StandBrowser('http://' . $address))->request('/p3-installer.php')[1], $expected), 'Readable with ' . $disabled . ' disabled.');
+    }
+
     // English, in a sub-folder, without any feature, next to the host's waiting page and rules.
     [$root, $browser] = standSite($temporary, $installer, $servers, '/nested/site');
     file_put_contents("$root/index.html", 'waiting page');
