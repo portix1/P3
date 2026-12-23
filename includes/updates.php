@@ -20,10 +20,12 @@ if (isset($_POST['install_core_update'])) {
         if (!is_string($requested) || $requested === '' || $requested !== $coreVersion) {
             throw new RuntimeException('La version annoncée a changé : rechargez la page.');
         }
-        $rollback = \Portix\Maintenance\CoreUpdater::installLatest($root, $requested);
+        $report = [];
+        $rollback = \Portix\Maintenance\CoreUpdater::installLatest($root, $requested, $report);
         $_SESSION['p3_core_update_result'] = [
             'version' => $requested,
             'rollback' => $rollback,
+            'report' => $report,
         ];
         unset($_SESSION['p3_core_release']);
         header('Location: Admin-config-updates.html?installed=1', true, 303);
@@ -43,6 +45,13 @@ if (($_GET['installed'] ?? '') === '1' && isset($_SESSION['p3_core_update_result
         $coreMessage = 'P3 ' . (string)($completed['version'] ?? '')
             . ' a été mis à jour. Point de restauration : '
             . (string)($completed['rollback'] ?? 'inconnu') . '.';
+        if (($completed['report']['kept_modules'] ?? []) !== []) {
+            $coreMessage .= ' ' . $translator->text('core_update_kept_modules') . ' '
+                . implode(', ', $completed['report']['kept_modules']) . '.';
+        }
+        if (!empty($completed['report']['shared_kept'])) {
+            $coreMessage .= ' ' . $translator->text('core_update_shared_kept');
+        }
     }
 }
 $template->set('core_update_target', $coreVersion);

@@ -41,7 +41,7 @@ final class ConfigurationContext
         foreach ($modules as $module) {
             $prefix = strtolower((string) ($module['prefix'] ?? ''));
             $path = basename((string) ($module['path'] ?? ''));
-            if ($prefix === '' || preg_match('/\A[a-z][a-z0-9_]{0,55}\z/', $prefix) !== 1 || ModuleManifest::isBundled($prefix)
+            if ($prefix === '' || preg_match('/\A[a-z][a-z0-9_]{0,55}\z/', $prefix) !== 1 || ModuleManifest::isAlwaysEnabled($prefix)
                 || !is_dir($root . '/var/modules/' . $path) || is_file($root . '/var/modules/' . $path . '/AUTH')) {
                 continue;
             }

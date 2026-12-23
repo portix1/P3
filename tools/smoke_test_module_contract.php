@@ -43,12 +43,14 @@ try {
     contractRefuses(static fn () => ModuleManifest::assertCompatible($future, '1.1.0'), 'Contrat plus récent que le moteur');
     ModuleManifest::assertCompatible($full, '1.1.0');
 
-    foreach (['articles', 'home', 'search', 'menu', 'Articles'] as $prefix) {
+    foreach (['articles', 'home', 'search', 'menu', 'Articles', 'news', 'media', 'footer', 'footer-menu', 'safety', 'USR', 'UserZone'] as $prefix) {
         contractCheck(ModuleManifest::isBundled($prefix), $prefix . ' est livré avec le moteur');
     }
-    foreach (['demo', 'contact', 'share', 'download'] as $prefix) {
+    foreach (['demo', 'contact', 'share', 'download', 'dwl', 'insights', 'affiliation'] as $prefix) {
         contractCheck(!ModuleManifest::isBundled($prefix), $prefix . ' n\'est pas protégé');
     }
+    contractCheck(ModuleManifest::isAlwaysEnabled('menu') && !ModuleManifest::isAlwaysEnabled('news'), 'Désactivables ou non');
+    contractCheck(ModuleManifest::isCorePair('footer-menu', 'footer') && !ModuleManifest::isCorePair('footer', 'footer'), 'Dossier et préfixe du socle');
 
     // Tous les manifestes fournis restent lisibles.
     foreach (glob(dirname(__DIR__) . '/var/modules/*/desc.xml') ?: [] as $file) {

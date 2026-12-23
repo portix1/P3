@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $renderView = 'module';
             $renderPrefix = $prefix;
-            if (ModuleManifest::isBundled($prefix) && $action === 'disable') {
+            if (ModuleManifest::isAlwaysEnabled($prefix) && $action === 'disable') {
                 // Les modules du moteur restent actifs : ce contrôle empêche aussi un POST direct
                 // de les désactiver. 1.4.3 : un module du moteur trouvé désactivé (site ancien,
                 // copie de données) peut être réactivé, sinon il restait bloqué sans bouton.
@@ -300,7 +300,7 @@ if ($renderView === 'overview') {
             'version' => $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'),
             'enabled' => !empty($description['enabled']) ? '1' : '0',
         );
-        if (ModuleManifest::isBundled((string) $description['prefix'])) {
+        if (ModuleManifest::isAlwaysEnabled((string) $description['prefix'])) {
             $template->addRow('engine_module', $row);
         } else {
             $template->addRow('other_module', $row);
@@ -333,7 +333,7 @@ if ($renderView === 'overview') {
             }
         }
         $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [$moduleRow], []);
-        $bundled = ModuleManifest::isBundled($renderPrefix);
+        $bundled = ModuleManifest::isAlwaysEnabled($renderPrefix);
         $function = \Portix\Module\FunctionDescription::of(dirname(__DIR__), $moduleRow, (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
         $template->set('module_name', $function['name']);
         $template->set('module_about', $function['about']);
@@ -349,7 +349,7 @@ if ($renderView === 'overview') {
         $template->set('module_action', !empty($moduleRow['enabled']) ? 'disable' : 'enable');
         $template->set('module_action_label', $translator->text(!empty($moduleRow['enabled']) ? 'modules_disable' : 'modules_enable'));
         $template->set('module_action_class', !empty($moduleRow['enabled']) ? 'button-disable' : 'button-enable');
-        $template->set('module_uninstallable', (!$bundled && $lifecycle->canUninstall($moduleRow)) ? '1' : '0');
+        $template->set('module_uninstallable', $lifecycle->canUninstall($moduleRow) ? '1' : '0');
         if ($uninstallView !== null) {
             $template->set('uninstall_view', '1');
             $template->set('uninstall_has_data', ($uninstallView['tables'] !== [] || $uninstallView['settings'] !== []) ? '1' : '0');

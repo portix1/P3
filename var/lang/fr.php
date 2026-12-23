@@ -942,6 +942,8 @@ $_LANG['core_update_current'] = 'Version installée';
 $_LANG['core_update_available'] = 'Version disponible';
 $_LANG['core_update_none'] = 'P3 est à jour.';
 $_LANG['core_update_unavailable'] = 'Impossible de vérifier la dernière version officielle. Réessayez ultérieurement.';
+$_LANG['core_update_kept_modules'] = 'Fonctions plus récentes que cette version de P3, gardées telles quelles :';
+$_LANG['core_update_shared_kept'] = 'Les ressources communes des thèmes ont été modifiées sur ce site : elles ont été laissées telles quelles.';
 
 $_LANG = array_merge($_LANG, [
     'ux_site_configuration' => 'Configuration du site',

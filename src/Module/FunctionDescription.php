@@ -48,7 +48,7 @@ final class FunctionDescription
         return [
             'name' => $name !== '' ? $name : (string) ($module['name'] ?? $prefix),
             'about' => $text('function_about_' . $prefix),
-            'off' => ModuleManifest::isBundled($prefix) ? '' : $text('function_off_' . $prefix),
+            'off' => ModuleManifest::isAlwaysEnabled($prefix) ? '' : $text('function_off_' . $prefix),
             'settings_url' => preg_match('/^Admin-[A-Za-z0-9_-]+\.html$/D', $url) === 1 ? $url : '',
         ];
     }
