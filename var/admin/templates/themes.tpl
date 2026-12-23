@@ -36,6 +36,6 @@
 {% endif %}
 </section>
 <section class="admin-section"><h2>{{ themes_backups_title }}</h2><p>{{ themes_backups_help }}</p>
-{% for themebackup in themebackup %}<article><h3>{{ themebackup.id }} — {{ themes_before_version }} {{ themebackup.version }}</h3><p>{{ themebackup.date }}</p><form method="post" action="Admin-config-themes.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="themes_action" value="restore" /><input type="hidden" name="backup_token" value="{{ themebackup.token }}" /><input type="hidden" name="themes_confirm" value="yes" /><span class="checkbox-label">{{ themes_confirm_restore }}</span><button type="submit" title="{{ themes_restore }}">{{ themes_restore }}</button></form></article>{% endfor %}
+{% for themebackup in themebackup %}<article><h3>{{ themebackup.id }} — {{ themebackup.label }} {{ themebackup.version }}</h3><p>{{ themebackup.date }}</p><form method="post" action="Admin-config-themes.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="themes_action" value="restore" /><input type="hidden" name="backup_token" value="{{ themebackup.token }}" /><input type="hidden" name="themes_confirm" value="yes" /><span class="checkbox-label">{{ themes_confirm_restore }}</span><button type="submit" title="{{ themes_restore }}">{{ themes_restore }}</button></form></article>{% endfor %}
 </section>
 </details>

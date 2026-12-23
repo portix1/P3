@@ -68,6 +68,9 @@ if (isset($_POST['themes_action'])) {
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');
             } else { $themePackages->cancel($token); $configurationMessage = $translator->text('themes_cancel_done'); }
             unset($_SESSION['theme_package_token'], $_SESSION['theme_catalogue_verified']);
+        } elseif ($action === 'delete') {
+            $deleted = $themePackages->delete((string) ($_POST['theme_id'] ?? ''), (string) $CONFIG['template']);
+            $configurationMessage = sprintf($translator->text('themes_delete_done'), $deleted['id']);
         } elseif ($action === 'restore') {
             if (($_POST['themes_confirm'] ?? '') !== 'yes') { throw new RuntimeException($translator->text('themes_confirmation_required')); }
             $themePackages->restore((string) ($_POST['backup_token'] ?? ''));
@@ -89,7 +92,8 @@ if ($read['fresh']) {
     foreach (\Portix\Maintenance\ExtensionUpdates::offers($read['catalogue']['packages'], [],
         array_column($themeInventory, 'id'), trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))) as $offer) {
         if ($offer['kind'] === 'theme') {
-            $template->addRow('themeoffer', $offer + ['notes' => '']);
+            $image = \Portix\Maintenance\ExtensionCatalogue::preview($offer);
+            $template->addRow('themeoffer', ['image' => $image, 'no_image' => $image === '' ? '1' : '0'] + $offer + ['notes' => '']);
         }
     }
 }
@@ -130,6 +134,8 @@ foreach ($themeCards as $entry) {
         'incompatible' => $usable ? '0' : '1',
         'pending' => !$active && ($pendingDraft['templ'] ?? null) === $entry['id'] ? '1' : '0',
         'trying' => $triedTheme === $entry['id'] ? '1' : '0',
+        'can_delete' => !$active && ($pendingDraft['templ'] ?? null) !== $entry['id'] && $triedTheme !== $entry['id']
+            && preg_match('/^[a-z0-9][a-z0-9-]{0,62}$/D', $entry['id']) === 1 ? '1' : '0',
         'can_use' => !$active && $usable ? '1' : '0',
         'can_try' => !$active && $usable && is_file(dirname(__DIR__) . '/var/templates/' . $entry['id'] . '/index.tpl') ? '1' : '0',
         'update_url' => $updates['theme'][$entry['id']]['url'] ?? '',
@@ -178,5 +184,6 @@ if ($themePackages !== null && isset($_SESSION['theme_package_token'])) {
     } catch (Throwable) { unset($_SESSION['theme_package_token']); }
 }
 foreach ($themePackages?->backups() ?? [] as $backup) {
-    $template->addRow('themebackup', ['token' => $backup['token'], 'id' => $backup['id'], 'version' => $backup['version'], 'date' => gmdate('Y-m-d H:i:s', $backup['created']) . ' UTC']);
+    $template->addRow('themebackup', ['token' => $backup['token'], 'id' => $backup['id'], 'version' => $backup['version'],
+        'label' => $translator->text(($backup['operation'] ?? '') === 'delete' ? 'themes_deleted_version' : 'themes_before_version'), 'date' => gmdate('Y-m-d H:i:s', $backup['created']) . ' UTC']);
 }

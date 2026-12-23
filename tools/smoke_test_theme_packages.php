@@ -70,6 +70,19 @@ try {
     $snapshot = $temp . '/var/private/theme-packages/backup-' . $receipt['token'] . '/previous';file_put_contents($snapshot . '/personnel.css', 'sauvegarde altérée');
     packageRefuses(fn () => $manager->restore($receipt['token']), 'sauvegarde altérée');
     packageAssert((new ThemeCatalog($temp, $core))->inspect('six-cordes')['version'] === '0.1.1', 'Thème courant intact après refus de restauration');
+    // P3 1.6.1 : le refus nomme le fichier ; un thème se supprime et se récupère.
+    file_put_contents($target . '/style.min.css', "a{\n}\n");
+    try { $manager->stage($zip); throw new LogicException('refus attendu'); }
+    catch (RuntimeException $refusal) { packageAssert(str_contains($refusal->getMessage(), 'style.min.css'), 'Le refus nomme le fichier en cause'); }
+    copy($source . '/style.min.css', $target . '/style.min.css');
+    packageRefuses(fn () => $manager->delete('six-cordes', 'six-cordes'), 'suppression du thème actif');
+    packageRefuses(fn () => $manager->delete('shared', 'autre'), 'suppression des ressources communes');
+    packageRefuses(fn () => $manager->delete('../x', 'autre'), 'identifiant dangereux');
+    $deleted = $manager->delete('six-cordes', 'autre');
+    packageAssert(!file_exists($target) && is_file($temp . '/var/templates/shared/breadcrumb.tpl'), 'Thème supprimé, ressources communes intactes');
+    $manager->restore($deleted['token']);
+    packageAssert(file_get_contents($target . '/personnel.css') === 'p{color:red}', 'Thème récupéré avec ses fichiers');
+    packageRefuses(fn () => $manager->restore($deleted['token']), 'récupération par-dessus un thème présent');
     packageRefuses(fn () => $manager->install('../../x'), 'jeton dangereux');
     packageAssert(!file_exists($temp . '/escape.tpl') && is_file($temp . '/var/templates/shared/breadcrumb.tpl'), 'Aucun chemin externe écrit');
     echo "Paquets de thèmes : analyse, installation, conflits, sauvegarde, restauration et échec simulé : OK\n";

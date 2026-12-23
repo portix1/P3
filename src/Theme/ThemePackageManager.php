@@ -70,11 +70,10 @@ final class ThemePackageManager
             $current = (new ThemeCatalog($this->root, $this->version))->inspect($id);
             $conflicts = [];
             if (file_exists($target)) {
-                if ($current['errors'] !== []) { throw new RuntimeException('Le thème existant est invalide ou lié : mise à jour refusée.'); }
+                if ($current['errors'] !== [] || $current['missing'] !== []) { throw new RuntimeException($this->refusal($current)); }
                 $old = ThemeManifest::load($target);
                 if ($old === null) { throw new RuntimeException('Le thème existant doit être versionné avant sa mise à jour.'); }
                 if (version_compare($manifest['version'], $old['version'], '<=')) { throw new RuntimeException('La version du ZIP doit être supérieure à la version installée.'); }
-                if ($current['errors'] !== [] || $current['missing'] !== []) { throw new RuntimeException('Le thème actuel est incomplet ou invalide : mise à jour refusée.'); }
                 foreach ($current['changed'] as $path) {
                     if (!isset($manifest['files'][$path]) || hash_file('sha256', $target . '/' . $path) !== $manifest['files'][$path]) { $conflicts[] = $path; }
                 }
@@ -94,6 +93,15 @@ final class ThemePackageManager
             $this->jsonFile($work . '/plan.json', $plan);
             return $plan;
         } catch (Throwable $error) { $this->remove($work); throw $error; }
+    }
+
+    /** Says which file blocks the update, so that it can be put right. */
+    private function refusal(array $current): string
+    {
+        $problems = array_merge($current['errors'], array_map(static fn (string $path): string => 'fichier absent : ' . $path, $current['missing']));
+        $list = implode(' ; ', array_map(static fn (string $text): string => rtrim($text, '.'), array_slice($problems, 0, 5)));
+        return 'Le thème installé sur ce site ne passe pas le contrôle, il n’a pas été mis à jour. À corriger : ' . $list
+            . (count($problems) > 5 ? ' ; et ' . (count($problems) - 5) . ' autre(s).' : '.');
     }
 
     public function cancel(string $token): void { $this->remove($this->stagePath($token)); }
@@ -145,7 +153,8 @@ final class ThemePackageManager
             $backup = $this->backupPath($token); $receipt = $this->readJson($backup . '/receipt.json');
             $id = $this->safeId((string) $receipt['id']); $target = $this->templates . '/' . $id;
             if (empty($receipt['had_previous']) || !is_dir($backup . '/previous')) { throw new RuntimeException('Aucune version précédente à restaurer.'); }
-            if (!is_dir($target) || $this->fingerprint($target) !== $receipt['installed']) { throw new RuntimeException('L’état courant diffère de celui installé (modifications ou autre mise à jour) : restauration automatique refusée pour le préserver.'); }
+            $deleted = ($receipt['operation'] ?? '') === 'delete';
+            if ($deleted ? file_exists($target) : (!is_dir($target) || $this->fingerprint($target) !== $receipt['installed'])) { throw new RuntimeException('L’état courant diffère de celui installé (modifications ou autre mise à jour) : restauration automatique refusée pour le préserver.'); }
             $work = $this->private . '/restore-' . bin2hex(random_bytes(16));
             mkdir($work, 0700); $candidate = $work . '/' . $id;
             try {
@@ -155,6 +164,25 @@ final class ThemePackageManager
                 $this->validatePayload($candidate, $manifest ?? [], null, false);
                 return $this->switch($id, $candidate, 'restore');
             } finally { $this->remove($work); }
+        });
+    }
+
+    /** Removes a theme from the site and keeps a copy, so that it can be brought back. */
+    public function delete(string $id, string $activeId): array
+    {
+        return $this->locked(function () use ($id, $activeId): array {
+            $id = $this->safeId($id); $target = $this->templates . '/' . $id;
+            if ($id === $activeId) { throw new RuntimeException('Le thème utilisé par le site ne peut pas être supprimé.'); }
+            if (!is_dir($target) || is_link($target)) { throw new RuntimeException('Ce thème n’est pas installé.'); }
+            $token = bin2hex(random_bytes(16)); $backup = $this->backupPath($token); mkdir($backup, 0700);
+            $previous = $this->fingerprint($target);
+            $this->copy($target, $backup . '/previous');
+            if ($this->fingerprint($backup . '/previous') !== $previous || $this->fingerprint($target) !== $previous) { throw new RuntimeException('Le thème a changé pendant sa sauvegarde.'); }
+            try { $version = ThemeManifest::load($target)['version'] ?? ''; } catch (Throwable) { $version = ''; }
+            $receipt = ['token' => $token, 'id' => $id, 'created' => time(), 'operation' => 'delete', 'had_previous' => true, 'previous' => $previous, 'installed' => null, 'version' => $version];
+            $this->jsonFile($backup . '/receipt.json', $receipt);
+            $this->remove($target);
+            return $receipt;
         });
     }
 

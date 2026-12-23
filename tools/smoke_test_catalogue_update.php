@@ -55,6 +55,10 @@ try {
         'packages' => [$package('1.1.0', $archives['1.1.0'])]], JSON_THROW_ON_ERROR);
     openssl_sign(hash('sha256', $payload) . "  P3-catalogue-1.json\n", $signature, $private, OPENSSL_ALGO_SHA256);
     $envelope = json_encode(['format' => 1, 'payload' => $payload, 'signature' => base64_encode($signature)], JSON_THROW_ON_ERROR);
+    // Aperçu d'un thème non installé : seulement une image WebP portée par la liste signée.
+    catalogueCheck(ExtensionCatalogue::preview(['preview' => base64_encode("RIFF\0\0\0\0WEBPVP8 ")]) !== '', 'aperçu accepté');
+    catalogueCheck(ExtensionCatalogue::preview(['preview' => base64_encode('<svg onload=x>')]) === ''
+        && ExtensionCatalogue::preview(['preview' => 'https://exemple.test/x.webp']) === '' && ExtensionCatalogue::preview([]) === '', 'autre contenu refusé');
     $online = true;
     ExtensionUpdates::useSource(new ExtensionCatalogue($root, static function () use (&$online, $envelope): string {
         if (!$online) { throw new RuntimeException('extension_updates_failed'); }
