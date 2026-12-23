@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 23;
+    private const VERSION = 24;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -59,6 +59,7 @@ final class Migrator
             $this->createPendingTasksSchema($pdo);
             $this->addNewsScheduling($pdo);
             $this->addUserReviewNotice($pdo);
+            $this->addNewsFeaturedImage($pdo);
             $this->recordVersion($pdo, self::VERSION);
             return;
         }
@@ -96,6 +97,8 @@ final class Migrator
                 case 21: $this->addNewsScheduling($pdo); break; // 21 (P3 1.5.9) : actualités à relire et programmées
                 case 22: $this->addUserReviewNotice($pdo); break; // 22 (P3 1.5.9) : e-mail quand un contenu attend une relecture
                 case 23: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 23 (P3 1.6.0) : guide des mises à jour
+                // 24 (P3 1.6.3) : image principale des actualités, et sa mention dans les guides.
+                case 24: $this->addNewsFeaturedImage($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -106,6 +109,14 @@ final class Migrator
         $columns = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC), 'name');
         if ($columns !== [] && !in_array('notify_review', $columns, true)) {
             $pdo->exec('ALTER TABLE users ADD COLUMN notify_review INTEGER NOT NULL DEFAULT 1');
+        }
+    }
+
+    private function addNewsFeaturedImage(PDO $pdo): void
+    {
+        $columns = array_column($pdo->query('PRAGMA table_info(news)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($columns !== [] && !in_array('featured_image', $columns, true)) {
+            $pdo->exec("ALTER TABLE news ADD COLUMN featured_image TEXT NOT NULL DEFAULT ''");
         }
     }
 

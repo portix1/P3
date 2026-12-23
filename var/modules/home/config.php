@@ -227,7 +227,7 @@ if ($homeView==='settings') {
         // must not block the save form above's native validation (precedent: Sécurité → Rollback).
         $html.='<details class="home-delete"><summary>'.$e($t('home_delete')).'</summary><form method="post" action="Admin-home.html">'.$csrf.'<input type="hidden" name="id" value="'.$id.'"><p><label><input type="checkbox" name="confirm_delete" value="1" required> '.$e($t('home_delete_confirm')).'</label></p><button class="button-danger" name="home_action" value="delete">'.$e($t('home_delete_forever')).'</button></form></details>';
     }
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.0" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.0">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.1" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.1">';
 } else {
     $sections=$homeRepository->sections(true);
     // 1.5.3 : un classement ou des activations en attente de validation s'affichent ici (appliqués le temps de la lecture, puis annulés).
@@ -294,7 +294,7 @@ if ($homeView==='settings') {
         $html.='</ul>';
     }
     $html.='<button type="submit" title="'.$e($t('home_order_save')).'">'.$e($t('home_order_save')).'</button></form>';
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.0" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.0">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.1" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.1">';
 }
 $template->set('home_admin_html',\Portix\View\Html::trusted($html));
 $template->setSlot('main',__DIR__.'/templates/admin.tpl');

@@ -124,7 +124,7 @@ final class NewsAdminController
 
         $draft = $existing ?? [
             'title' => '', 'slug' => '', 'intro' => '', 'body' => '',
-            'status' => 'draft', 'published_at' => null, 'is_pinned' => 0,
+            'status' => 'draft', 'published_at' => null, 'is_pinned' => 0, 'featured_image' => '',
         ];
         $message = '';
 
@@ -166,6 +166,11 @@ final class NewsAdminController
                 $body = \PortixHtmlSanitizer::clean($_POST['content'] ?? '');
                 $intro = \PortixImageStorage::optimiseReferencedFilenames($intro, $this->root . '/var/uploads/images');
                 $body = \PortixImageStorage::optimiseReferencedFilenames($body, $this->root . '/var/uploads/images');
+                $featuredImage = trim((string) ($_POST['featured_image'] ?? ''));
+                if (strlen($featuredImage) > 500
+                    || !\Portix\Media\LocalImage::allowedChange($featuredImage, (string) ($existing['featured_image'] ?? ''))) {
+                    throw new RuntimeException('news_invalid_featured_image');
+                }
                 $pinned = NewsPermissions::allows($user, 'pin') ? isset($_POST['is_pinned']) : !empty($existing['is_pinned']);
                 $now = gmdate('Y-m-d H:i:s');
                 $publishedAt = $status === 'published'
@@ -174,13 +179,13 @@ final class NewsAdminController
 
                 if ($id === null) {
                     $savedId = $this->news->create(
-                        $title, $slug, $user->pseudo(), $intro, $body, $status, $publishedAt, $now
+                        $title, $slug, $user->pseudo(), $intro, $body, $status, $publishedAt, $now, $featuredImage
                     );
                     if (NewsPermissions::allows($user, 'pin')) { $this->news->setPinned($savedId, $pinned); }
                     $this->news->setEditorial($savedId, $publishAt, $requestReview ? $now : null, null);
                 } else {
                     $this->safety->captureRevision('news', $id, $existing, $user->pseudo());
-                    $this->news->update($id, $title, $slug, $intro, $body, $status, $publishedAt, $now);
+                    $this->news->update($id, $title, $slug, $intro, $body, $status, $publishedAt, $now, $featuredImage);
                     if (NewsPermissions::allows($user, 'pin')) { $this->news->setPinned($id, $pinned); }
                     $this->news->setEditorial($id, $publishAt, $requestReview ? $now : null, null);
                 }
@@ -205,6 +210,7 @@ final class NewsAdminController
                     'slug' => (string) ($_POST['slug'] ?? ''),
                     'intro' => \PortixHtmlSanitizer::clean($_POST['intro'] ?? ''),
                     'body' => \PortixHtmlSanitizer::clean($_POST['content'] ?? ''),
+                    'featured_image' => trim((string) ($_POST['featured_image'] ?? '')),
                     'status' => ($existing['status'] ?? '') === 'published' ? 'published' : 'draft',
                     'publish_at' => \Portix\Support\SiteTime::fromLocalInput((string) ($_POST['publish_at'] ?? '')) ?? ($existing['publish_at'] ?? null),
                     'published_at' => $existing['published_at'] ?? null,
@@ -227,6 +233,7 @@ final class NewsAdminController
         $template->set('news_slug', (string) $draft['slug']);
         $template->set('news_intro', (string) $draft['intro']);
         $template->set('news_content', (string) $draft['body']);
+        $template->set('news_featured_image', (string) ($draft['featured_image'] ?? ''));
         $template->set('news_preview_action', $id === null
             ? 'Admin-news-preview.html'
             : 'Admin-news-preview-' . $id . '.html');
@@ -315,16 +322,19 @@ final class NewsAdminController
             $slug = trim((string) ($_POST['slug'] ?? ''));
             $intro = \PortixHtmlSanitizer::clean($_POST['intro'] ?? '');
             $body = \PortixHtmlSanitizer::clean($_POST['content'] ?? '');
+            $featuredImage = trim((string) ($_POST['featured_image'] ?? ''));
         } elseif ($existing !== null) {
             $title = (string) $existing['title'];
             $slug = (string) $existing['slug'];
             $intro = (string) $existing['intro'];
             $body = (string) $existing['body'];
+            $featuredImage = (string) ($existing['featured_image'] ?? '');
         } else {
             $title = '';
             $slug = '';
             $intro = '';
             $body = '';
+            $featuredImage = '';
         }
         if ($title === '') {
             $title = $this->translator->text('content_preview_untitled');
@@ -335,6 +345,7 @@ final class NewsAdminController
             'slug' => $slug,
             'intro' => $intro,
             'body' => $body,
+            'featured_image' => $featuredImage,
             'created_by' => (string) ($existing['created_by'] ?? $user->pseudo()),
             'published_at' => (string) ($existing['published_at'] ?? $now),
             'updated_at' => $now,
@@ -371,6 +382,7 @@ final class NewsAdminController
                         'title' => (string) ($old['title'] ?? ''), 'slug' => (string) $news['slug'],
                         'intro' => \PortixHtmlSanitizer::clean((string) ($old['intro'] ?? '')),
                         'body' => \PortixHtmlSanitizer::clean((string) ($old['body'] ?? '')),
+                        'featured_image' => (string) ($old['featured_image'] ?? ''),
                         'created_by' => (string) $news['created_by'],
                         'published_at' => (string) ($news['published_at'] ?? gmdate('Y-m-d H:i:s')),
                         'updated_at' => (string) $revision['created_at'],

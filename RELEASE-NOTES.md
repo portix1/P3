@@ -1,3 +1,13 @@
+# P3 1.6.3 — image principale des actualités
+
+**État au 23 décembre 2026** : codée et testée en automatique, **non publiée**.
+
+- Le formulaire d’une actualité propose « Image principale (Google et partages) », comme celui d’un article : import depuis l’ordinateur, médiathèque ou chemin. Sans image choisie, Google et les partages reprennent la première image de l’actualité, comme avant.
+- **Accueil 1.3.1** : cette image s’affiche à côté de l’actualité dans la zone « Actualités » de l’accueil composé, sauf avec la disposition « texte seul ».
+- L’image suit l’aperçu, les versions précédentes et la corbeille. Seules les images du site sont acceptées.
+- Actualités 1.0.3 ; Médiathèque 0.1.4 (la conversion des PNG en WebP met aussi à jour cette image).
+- Schéma en version 24 : colonne ajoutée à la mise à jour, actualités existantes conservées sans image ; guides restés tels que livrés mis à jour.
+
 # Thèmes Six Cordes Orange, Scène et Surf 0.1.0
 
 **État au 23 décembre 2026** : codés, **non publiés** ([détail](docs/theme-six-cordes-variantes.md)). Le moteur reste en 1.6.2.

@@ -64,6 +64,7 @@ Administration → Récupérer un contenu supprimé (`Admin-trash.html`, sous R�
 
 - Écran d’article : titre, catégorie, texte et image d’emblée ; le reste sous « Plus d’options », rouvert en cas d’erreur. Les boutons disent le geste (brouillon, demander, publier, programmer) selon l’état et les droits.
 - Une actualité se relit comme un article ; les dates se saisissent à l’heure du site, rappelée sous le champ.
+- Actualité (1.6.3) : l’image principale est visible d’emblée sous le texte, avec le champ image commun ; elle sert à Google, aux partages et à l’accueil composé.
 - E-mails : seulement les trois événements utiles, envoyés après l’action et sans jamais la bloquer ; la case « E-mails » de Mon compte est cochée par défaut. L’essai est immédiat, sans mot de passe, vers l’adresse du compte connecté.
 - Accueil : « En relecture » et « Programmés » (rédacteur), audience de la semaine seulement si elle est mesurée, envoi refusé dans « À faire ».
 - Thèmes en galerie avec essai privé ; chaque fonction est décrite, avec ce que change sa désactivation.
