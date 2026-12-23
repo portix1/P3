@@ -15,7 +15,8 @@ if (!defined(\Portix\Module\ModuleManifest::class.'::EXTENSION_CONTRACT')
 foreach (['Image','Settings','HomeRepository','Metrics','Renderer'] as $homeClass) { require_once __DIR__.'/src/'.$homeClass.'.php'; }
 $homeRoot=dirname(__DIR__,3);
 $homeRepository=new \PortixModule\Home\HomeRepository($database->connection());
-if (!$homeRepository->installed('home_sections') || !$homeRepository->installed('analytics_home_metrics')) { (new \Portix\Module\ModuleSchemaInstaller($database))->install('home',__DIR__.'/database'); }
+// 1.3.0 : les colonnes ajoutées doivent aussi atteindre les sites où le module est déjà installé.
+if (!$homeRepository->installed('home_sections') || !$homeRepository->installed('analytics_home_metrics') || !$homeRepository->hasColumn('home_sections','series_id')) { (new \Portix\Module\ModuleSchemaInstaller($database))->install('home',__DIR__.'/database'); }
 // Move only tables owned by the first development version of this module.
 $homePdo=$database->connection();
 $database->transaction(static function () use ($homePdo): void {

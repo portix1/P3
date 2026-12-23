@@ -19,6 +19,7 @@
         {% slot heading_actions %}
     </header>
     {% if showarticle.byline_visible == "1" %}<p class="article-byline">{% if showarticle.byline_author %}<span class="article-byline-author">{{ articles_byline_by }} {{ showarticle.byline_author }}</span>{% endif %}{% if showarticle.byline_published %}<span class="article-byline-date">{{ articles_byline_published }} <time datetime="{{ showarticle.byline_published_iso }}">{{ showarticle.byline_published }}</time></span>{% endif %}{% if showarticle.byline_updated %}<span class="article-byline-date">{{ articles_byline_updated }} <time datetime="{{ showarticle.byline_updated_iso }}">{{ showarticle.byline_updated }}</time></span>{% endif %}</p>{% endif %}
+    {{ article_cover_html }}
     {% slot content_before %}
     {% if article_series_visible == "1" %}
     <aside class="article-series">

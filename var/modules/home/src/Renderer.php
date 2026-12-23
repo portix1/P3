@@ -14,16 +14,64 @@ final class Renderer
         $cut=mb_substr($value,0,$limit); $last=mb_strrpos($cut,' ');
         return ($last!==false ? mb_substr($cut,0,$last) : $cut).'…';
     }
-    public static function render(array $sections,string $root,array $labels,array $categories): array
+    /** A theme may ask for larger pictures in theme.json ("features"). Other themes keep the small thumbnails. */
+    public static function themeSupports(string $root,string $theme,string $feature): bool
+    {
+        if (preg_match('/^[a-z0-9][a-z0-9-]{0,62}$/D',$theme)!==1) { return false; }
+        $file=$root.'/var/templates/'.$theme.'/theme.json';
+        if (!is_file($file) || filesize($file)>131072) { return false; }
+        $data=json_decode((string)file_get_contents($file),true);
+        return is_array($data) && is_array($data['features']??null) && in_array($feature,$data['features'],true);
+    }
+
+    private static function direct(array $section,string $root,string $title,string $label): string
+    {
+        $e=self::e(...); $kind=$section['kind'];
+        $html='<section class="home-zone home-kind-'.$e($kind).'" aria-label="'.$e($title!==''?$title:$label).'">';
+        if ($kind==='hero') {
+            $picture=Image::thumbnail($root,$section['image_path'],1600);
+            if ($picture!=='') { $html.='<img class="home-hero-image" src="'.$e($picture).'" alt="'.$e($section['image_alt']).'" decoding="async">'; }
+            $html.='<div class="home-hero-copy">';
+            if ($title!=='') { $html.='<h2>'.$e($title).'</h2>'; }
+            if (trim($section['body'])!=='') { $html.='<p>'.nl2br($e($section['body'])).'</p>'; }
+            if ($section['button_url']!=='' && $section['button_label']!=='') { $html.='<a class="home-button" href="'.$e($section['button_url']).'">'.$e($section['button_label']).'</a>'; }
+            return $html.'</div></section>';
+        }
+        if ($title!=='') { $html.='<h2>'.$e($title).'</h2>'; }
+        if ($kind==='rubrics') {
+            $html.='<div class="home-rubrics">';
+            foreach ($section['items'] as $item) {
+                $picture=Image::thumbnail($root,$item['image'],800);
+                $html.='<a class="home-rubric'.($picture!==''?' home-has-image':'').'" href="'.$e($item['url']).'">';
+                if ($picture!=='') { $html.=self::image($picture,''); }
+                $html.='<span class="home-rubric-copy"><strong>'.$e($item['title']).'</strong>';
+                if (trim($item['summary'])!=='') { $html.='<span>'.$e(self::excerpt($item['summary'],110)).'</span>'; }
+                $html.='</span></a>';
+            }
+            return $html.'</div></section>';
+        }
+        $description=trim($section['body']) ?: trim((string)$section['items'][0]['series_description']);
+        if ($description!=='') { $html.='<p class="home-series-intro">'.$e($description).'</p>'; }
+        $html.='<ol class="home-series-parts">';
+        foreach ($section['items'] as $item) { $html.='<li><a href="'.$e($item['url']).'">'.$e($item['title']).'</a></li>'; }
+        return $html.'</ol></section>';
+    }
+
+    public static function render(array $sections,string $root,array $labels,array $categories,int $imageSize=256): array
     {
         $html=''; $slots=[]; $e=self::e(...);
         $categoryMap=array_column($categories,null,'id');
         foreach ($sections as $section) {
             $sid=(int)$section['id']; $layout=$section['layout'];
             $title=$section['title'] ?: ($section['kind']==='latest'?($labels['home_latest']??'Derniers articles'):($categoryMap[$section['category_id']]['name']??''));
+            if (in_array($section['kind'],HomeRepository::DIRECT_KINDS,true)) {
+                if ($section['kind']==='series') { $title=$section['title'] ?: (string)$section['items'][0]['series_title']; }
+                if ($section['kind']==='rubrics' || $section['kind']==='hero') { $title=$section['title']; }
+                $html.=self::direct($section,$root,$title,(string)($labels['home_'.$section['kind']]??'')); continue;
+            }
             $html.='<section class="home-zone home-layout-'.$layout.' home-kind-'.$e($section['kind']).'" aria-label="'.$e($title).'">';
             if ($title!=='') { $html.='<h2>'.$e($title).'</h2>'; }
-            $categoryImage=Image::thumbnail($root,$section['image_path']);
+            $categoryImage=Image::thumbnail($root,$section['image_path'],$imageSize);
             if ($section['kind']==='text') {
                 $html.='<div class="home-free-text">';
                 if ($categoryImage!=='') { $html.='<span class="home-thumbnail">'.self::image($categoryImage,$section['image_alt']).'</span>'; }
@@ -40,7 +88,7 @@ final class Renderer
                 if ($track) { $slots[$slot]=[$sid,(int)$item['id'],$i+1]; }
                 $image='';
                 if ($layout!=='text') {
-                    $image=$layout==='category' && $i===0 && $categoryImage!=='' ? $categoryImage : Image::thumbnail($root,(string)($item['image']??''));
+                    $image=$layout==='category' && $i===0 && $categoryImage!=='' ? $categoryImage : Image::thumbnail($root,(string)($item['image']??''),$imageSize);
                     if ($image==='' && $i===0) { $image=$categoryImage; }
                 }
                 $attr=$track?' data-home-slot="'.$slot.'"':'';

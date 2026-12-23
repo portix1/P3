@@ -427,8 +427,8 @@ if (!base || !/^http:\/\/(127\.0\.0\.1|localhost):\d+\/?$/.test(base)) throw new
         await tab.locator(`[data-home-order-item][data-home-order-id="${firstId}"] a.button-quiet`).click();
         await tab.waitForURL(new RegExp('Admin-home-edit-' + firstId + '\\.html'));
         await tab.locator('[name=title]').fill('Should not persist');
-        await tab.locator('[name=category_id]').selectOption({index: 0});
         await tab.locator('[name=kind]').selectOption('articles');
+        await tab.locator('[name=category_id]').selectOption({index: 0});
         await queued(() => tab.getByRole('button',{name:'Enregistrer',exact:true}).click());
         const failedRun = (await settle()).join(' ');
         assert(/Non effectuée/.test(failedRun), 'An invalid queued save is reported as not done: ' + failedRun);

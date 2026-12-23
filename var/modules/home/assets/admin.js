@@ -58,13 +58,19 @@ if (zoneForm) {
  const helpByKind={};
  Array.from(kind.options).forEach(option=>{helpByKind[option.value]=option.dataset.help||'';});
  function fields(){
-  const category=kind.value==='articles',text=kind.value==='text';
-  ['category_id','descendants','weighted'].forEach(name=>{const field=zoneForm.elements[name];if(field)field.closest('label').hidden=!category;});
-  zoneForm.elements.body.closest('label').hidden=!text;
-  zoneForm.elements.item_count.closest('label').hidden=text;
+  const value=kind.value,category=value==='articles',hero=value==='hero';
+  ['descendants','weighted'].forEach(name=>{const field=zoneForm.elements[name];if(field)field.closest('label').hidden=!category;});
+  const show=(name,visible)=>{const field=zoneForm.elements[name];if(field)field.closest('label').hidden=!visible;};
+  show('category_id',category||value==='rubrics');
+  show('series_id',value==='series');
+  show('body',value==='text'||hero||value==='series');
+  show('item_count',!(value==='text'||hero||value==='series'));
+  show('button_label',hero);show('button_url',hero);
+  show('layout',!(hero||value==='rubrics'||value==='series'));
+  show('image_path',!(value==='rubrics'||value==='series'));show('image_alt',!(value==='rubrics'||value==='series'));
   if(help)help.textContent=helpByKind[kind.value]||'';
  }
  fields();
- kind.addEventListener('change',()=>{if(kind.value==='latest')zoneForm.elements.item_count.value=3;fields();});
+ kind.addEventListener('change',()=>{if(kind.value==='latest'||kind.value==='rubrics')zoneForm.elements.item_count.value=3;fields();});
 }
 })();

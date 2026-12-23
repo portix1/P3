@@ -25,6 +25,29 @@ try {
     homeCheck($upgradeDb->connection()->query("SELECT enabled FROM modules WHERE prefix='home'")->fetchColumn()===false,'Core does not register or install optional home module');
     homeCheck($upgradeConfig->get('defaultpage')==='news','Core preserves the landing page');
     $upgradeApp=null;$upgradeDb->close();
+    // Images d'article : seulement pour un thème qui le demande.
+    require_once $root.'/var/modules/articles/src/ThemePictures.php';
+    $pictures=\PortixModule\Articles\ThemePictures::class;
+    homeCheck($pictures::supports($root,'carnet','article-cover') && Renderer::themeSupports($root,'carnet','large-images'),'Carnet asks for pictures');
+    foreach (['modern','six-cordes-ux-clair-v018','../carnet'] as $other) { homeCheck(!$pictures::supports($root,$other,'article-cover') && !Renderer::themeSupports($root,$other,'large-images'),'Other themes unchanged: '.$other); }
+    homeCheck($pictures::cover($root,'carnet','https://example.org/a.jpg','')==='' && $pictures::image($root,'carnet','var/uploads/images/../x.jpg')==='','Only uploaded pictures');
+    // 1.3.0 : un site qui avait Accueil 1.2.8 reçoit les nouvelles colonnes et garde ses zones.
+    $oldDb=new Database($temp.'/old.sqlite');
+    (new Migrator($oldDb))->migrate();
+    mkdir($temp.'/old-home/database/home_sections',0770,true);
+    $oldSchema=array_filter(file($root.'/var/modules/home/database/home_sections/desc.csv'),static fn($line)=>!preg_match('/^(button_label|button_url|series_id);/',$line));
+    file_put_contents($temp.'/old-home/database/home_sections/desc.csv',implode('',$oldSchema));
+    (new \Portix\Module\ModuleSchemaInstaller($oldDb))->install('home',$temp.'/old-home/database');
+    $oldDb->connection()->exec("INSERT INTO home_sections(kind,title,category_id,layout,image_path,image_alt,body,item_count,descendants,weighted,position,enabled) VALUES('text','Ancienne zone',0,'feature','','','Bonjour',2,1,1,0,1)");
+    $old=new HomeRepository($oldDb->connection());
+    homeCheck(!$old->hasColumn('home_sections','series_id'),'Old schema fixture lacks the new column');
+    (new \Portix\Module\ModuleSchemaInstaller($oldDb))->install('home',$root.'/var/modules/home/database');
+    $old->save(['kind'=>'hero','layout'=>'feature','title'=>'Entrée','button_label'=>'Lire','button_url'=>'articles.html','enabled'=>1],0);
+    $kept=$old->sections(true);
+    homeCheck(count($kept)===2 && $kept[0]['title']==='Ancienne zone' && $kept[1]['button_url']==='articles.html','Upgraded site keeps zones and writes the new columns');
+    foreach (['javascript:alert(1)','//evil.test/x','http://plain.test/','../x.html'] as $bad) { homeCheck(HomeRepository::link($bad)==='','Unsafe button address refused: '.$bad); }
+    homeCheck(HomeRepository::link('https://example.org/a?b=1')!=='','https button address accepted');
+    $old=null;$oldDb->close();
     (new Migrator($db))->migrate();
     $installer=new ModuleInstaller($db,new ModuleRepository($db->connection()));
     foreach (['articles','home','insights','affiliation','news'] as $module) { $installer->installDirectory($root.'/var/modules/'.$module); }
@@ -52,6 +75,22 @@ try {
         $q->execute([$i,$i,'Article '.$i,'article-'.$i,'<p>Résumé '.$i.'</p>','<p>Body</p>','published','tester',$date,$date,$date,'']);
         $repository->save(['kind'=>'articles','layout'=>['feature','category','cards','text'][$i%4],'category_id'=>$i,'title'=>'Zone '.$i,'item_count'=>2,'descendants'=>1,'weighted'=>1,'enabled'=>1,'position'=>$i],0);
     }
+    // Nouvelles zones : grande image, cartes de rubriques, série.
+    $pdo->exec("INSERT INTO article_series(id,title,description) VALUES(1,'Ma série','Dans l’ordre')");
+    $pdo->exec('INSERT INTO article_series_parts(series_id,article_id,position) VALUES(1,2,0),(1,3,1)');
+    $hero=['kind'=>'hero','layout'=>'feature','title'=>'<b>Titre</b>','button_label'=>'Aller','button_url'=>'articles.html','enabled'=>1];
+    $cards=['kind'=>'rubrics','layout'=>'feature','item_count'=>3,'enabled'=>1];
+    $parts=['kind'=>'series','layout'=>'feature','series_id'=>1,'enabled'=>1];
+    $extra=new HomeRepository($pdo); $before=count($extra->sections(true));
+    foreach ([$hero,$cards,$parts] as $zone) { $extra->save($zone,0); }
+    $selected=array_values(array_filter($extra->selection(['days'=>28,'exploration'=>50,'refresh_minutes'=>60],time(),true),static fn($s)=>in_array($s['kind'],HomeRepository::DIRECT_KINDS,true)));
+    homeCheck(count($selected)===3,'Hero, category cards and series selected');
+    homeCheck(count($selected[1]['items'])===3 && array_column($selected[2]['items'],'id')===[2,3],'Cards limited, series in order');
+    [$directHtml]=Renderer::render($selected,$temp,[],$extra->categories());
+    homeCheck(str_contains($directHtml,'&lt;b&gt;Titre') && !str_contains($directHtml,'<b>Titre') && str_contains($directHtml,'href="articles.html"') && str_contains($directHtml,'home-series-parts'),'New zones escaped and linked');
+    try { $extra->save(['series_id'=>99]+$parts,0); homeCheck(false,'Unknown series refused'); } catch (InvalidArgumentException) {}
+    $pdo->exec("DELETE FROM home_sections WHERE kind IN ('hero','rubrics','series')"); $pdo->exec('DELETE FROM article_series_parts'); $pdo->exec('DELETE FROM article_series');
+    homeCheck(count($extra->sections(true))===$before,'Fixture restored');
     $settings=['days'=>28,'exploration'=>50,'refresh_minutes'=>60];
     $draw=$repository->selection($settings,$now);
     homeCheck(count($draw)===7,'Eight categories supported with descendant/global deduplication');
