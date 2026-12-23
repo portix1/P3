@@ -1,6 +1,6 @@
 # P3 1.6.2 — installer un site avec un seul fichier
 
-**État au 23 décembre 2026** : en préparation ([PR #113](https://github.com/portix1/P3/pull/113)), non publiée.
+**État au 23 décembre 2026** : **publiée** (release `v1.6.2`, `ab6c775` ; [PR #113](https://github.com/portix1/P3/pull/113) ; archive signée par Marc, empreinte et signature vérifiées). L’installeur autonome 1.0.0 est publié dans [P3-Installer](https://github.com/portix1/P3-Installer/releases/tag/v1.0.0) : [télécharger p3-installer.php](https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php). Il a été essayé chez LWS sur un sous-domaine, ce qui a demandé les corrections de la [PR #114](https://github.com/portix1/P3/pull/114).
 
 - **Installeur autonome 1.0.0** (`p3-installer.php`, publié à part) : un fichier à déposer dans un dossier vide. Il télécharge la dernière version de P3, vérifie sa signature, installe les fonctions et le thème choisis, crée le site puis s’efface. En français ou en anglais. Des barres montrent l’avancement des téléchargements et de l’installation.
 - `install.php` existe désormais en français et en anglais et propose le thème.
