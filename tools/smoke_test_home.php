@@ -29,7 +29,9 @@ try {
     require_once $root.'/var/modules/articles/src/ThemePictures.php';
     $pictures=\PortixModule\Articles\ThemePictures::class;
     homeCheck($pictures::supports($root,'carnet','article-cover') && Renderer::themeSupports($root,'carnet','large-images'),'Carnet asks for pictures');
-    foreach (['modern','six-cordes-ux-clair-v018','../carnet'] as $other) { homeCheck(!$pictures::supports($root,$other,'article-cover') && !Renderer::themeSupports($root,$other,'large-images'),'Other themes unchanged: '.$other); }
+    homeCheck($pictures::supports($root,'six-cordes-ux-clair-v018','category-images') && Renderer::themeSupports($root,'six-cordes-ux-clair-v018','large-images')
+        && !$pictures::supports($root,'six-cordes-ux-clair-v018','article-cover'),'Six Cordes evolution asks for list and home pictures, not covers');
+    foreach (['modern','six-cordes-ux-clair','../carnet'] as $other) { homeCheck(!$pictures::supports($root,$other,'article-cover') && !Renderer::themeSupports($root,$other,'large-images'),'Other themes unchanged: '.$other); }
     homeCheck($pictures::cover($root,'carnet','https://example.org/a.jpg','')==='' && $pictures::image($root,'carnet','var/uploads/images/../x.jpg')==='','Only uploaded pictures');
     // 1.3.0 : un site qui avait Accueil 1.2.8 reçoit les nouvelles colonnes et garde ses zones.
     $oldDb=new Database($temp.'/old.sqlite');
@@ -138,6 +140,7 @@ try {
     homeCheck(Image::path('https://evil.test/image.webp')==='' && Image::path('var/uploads/images/../../secret.png')==='' && Image::path('var/uploads/images/test.svg')==='','Only safe local raster paths');
     mkdir($temp.'/var/uploads/images',0770,true);
     $img=imagecreatetruecolor(1600,800); imagewebp($img,$temp.'/var/uploads/images/test.webp'); imagedestroy($img);
+    homeCheck(str_contains($pictures::listing($temp,'carnet','var/uploads/images/test.webp'),'<img loading="lazy" '),'Pictures in article lists load lazily');
     $thumb=Image::thumbnail($temp,'var/uploads/images/test.webp');
     homeCheck(str_starts_with($thumb,'var/uploads/images/home-thumbs/'),'Local thumbnail generated');
     $imageRules=(string)file_get_contents($root.'/var/uploads/images/.htaccess');

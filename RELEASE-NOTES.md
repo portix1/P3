@@ -2,6 +2,13 @@
 
 **État au 23 décembre 2026** : proposé, **non publié**. Motifs dessinés à la place des images manquantes et bandeau d’accueil par défaut. Aucun changement de module, de schéma ni de contenu.
 
+# Thème Six Cordes UX Clair (évolution) 0.1.18
+
+**État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-six-cordes-0-1-18.md)). Le moteur reste en 1.6.2.
+
+- Pages de rubrique illustrées, barre de menu brun sombre, accueil aéré sur ordinateur, nom du compte lisible dans l’en-tête.
+- **Articles 1.6.10** : les images des listes d’articles ne se chargent qu’à l’approche de l’écran.
+
 # Modules et thèmes en préparation — thème « Carnet »
 
 **État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.
