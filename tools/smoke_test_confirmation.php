@@ -322,6 +322,16 @@ try {
     $check($code === 403, 'un rédacteur ne peut pas obtenir de jeton');
     $anonymous = $request('/Admin-confirm.html', 'POST', 'confirm_action=user.delete&pass=x', ['Content-Type: application/x-www-form-urlencoded']);
     $check(in_array($anonymous[0], [302, 303, 401, 403], true) && !str_contains($anonymous[1], '"token"'), 'un visiteur ne peut pas obtenir de jeton');
+    // 1.6.0 : mettre à jour ou installer depuis la liste officielle est réservé aux administrateurs.
+    $before = $tasks();
+    foreach (['rédacteur' => $bobAuth] as $who => $actor) {
+        foreach ([['catalogue_install' => '1', 'kind' => 'module', 'id' => 'share', 'version' => '9.0.0', 'sha256' => str_repeat('a', 64)], ['catalogue_update_all' => '1']] as $fields) {
+            $answer = $post('/Admin-config-updates.html', $fields, $actor);
+            $check(in_array($answer[0], [302, 303, 401, 403], true) && $tasks() === $before, $who . ' : mise à jour refusée (code ' . $answer[0] . ')');
+        }
+    }
+    $visit = $request('/Admin-config-updates.html', 'POST', 'catalogue_update_all=1', ['Content-Type: application/x-www-form-urlencoded']);
+    $check(in_array($visit[0], [302, 303, 401, 403], true) && $tasks() === $before, 'visiteur : mise à jour refusée (code ' . $visit[0] . ')');
 
     // 4. Avec le jeton : le geste passe, une seule fois, et seulement pour son action.
     $pdo->exec('DELETE FROM rate_limits');
