@@ -224,7 +224,7 @@ $template->set('extension_updates_download', $translator->text('extension_update
 if ($renderView === 'overview') {
     $installedModules = $modulesDatabase->allOrdered();
     $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
-    $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError();
+    $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError(dirname(__DIR__));
     $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
     foreach ($installedModules as $description) {
         $modulePath = basename((string) $description['path']);

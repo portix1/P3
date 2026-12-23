@@ -191,25 +191,16 @@ try {
     coreTestAssert(file_get_contents($site . '/var/admin/templates/dashboard.tpl') === 'preserve after failed install', 'interface restaurée après échec');
     coreTestAssert(file_get_contents($site . '/var/private/.htaccess') === 'Require all denied', 'protection privée restaurée');
     coreTestAssert(!is_file($site . '/var/sys/maintenance.lock'), 'maintenance coupée après échec');
-    // Cached release states are distinct and do not require network access.
-    $_SESSION['p3_core_release'] = ['version'=>'0.9.4','error'=>'','expires'=>time()+60];
+    // The latest version is cached on disk; a failed or old check never implies "up to date".
+    $now = 1000000; $latest = '0.9.4';
+    \Portix\Maintenance\ExtensionUpdates::useSource(new \Portix\Maintenance\ExtensionCatalogue($site, null,
+        static function () use (&$latest): string { if ($latest === '') { throw new RuntimeException('x'); } return $latest; },
+        static function () use (&$now): int { return $now; }));
     coreTestAssert(\Portix\Maintenance\ExtensionUpdates::core('0.9.3')==='0.9.4','new release available');
     coreTestAssert(\Portix\Maintenance\ExtensionUpdates::core('0.9.4')==='' && !\Portix\Maintenance\ExtensionUpdates::coreCheckFailed(),'installed release current');
-    $_SESSION['p3_core_release'] = ['version'=>'','error'=>'extension_updates_failed','expires'=>time()+60];
+    $latest = ''; $now += \Portix\Maintenance\ExtensionCatalogue::TTL;
     coreTestAssert(\Portix\Maintenance\ExtensionUpdates::core('0.9.3')==='' && \Portix\Maintenance\ExtensionUpdates::coreCheckFailed(),'release check unavailable');
-    foreach ([
-        ['version'=>'0.9.4','expires'=>time()+60],
-        ['version'=>'invalid','error'=>'','expires'=>time()+60],
-        ['version'=>'0.9.4','error'=>'','expires'=>time()-1],
-        ['version'=>'0.9.4','error'=>'extension_updates_failed','expires'=>time()+60],
-        ['version'=>'','error'=>'','expires'=>time()+60],
-        'invalid',
-    ] as $invalid) {
-        $_SESSION['p3_core_release'] = $invalid;
-        coreTestAssert(\Portix\Maintenance\ExtensionUpdates::coreCheckFailed(), 'invalid or expired cache cannot imply current version');
-    }
-    unset($_SESSION['p3_core_release']);
-    coreTestAssert(\Portix\Maintenance\ExtensionUpdates::coreCheckFailed(), 'missing cache cannot imply current version');
+    \Portix\Maintenance\ExtensionUpdates::useSource(null);
     // A rollback to a pre-bundled-key release must keep the currently trusted key.
     $official = file_get_contents($source . '/src/Maintenance/core-release-public.pem');
     unlink($site . '/var/sys/core-release-public.pem');

@@ -1287,3 +1287,5 @@ $_LANG['modules_rolled_back'] = 'Version %s is installed again.';
 $_LANG['modules_rollback_unavailable'] = 'Going back is no longer possible: the files changed after the update.';
 $_LANG['modules_busy'] = 'Another update is running. Try again in a moment.';
 $_LANG['tasks_d_module_rollback'] = 'Go back to the previous version of the “%s” feature';
+$_LANG['extension_updates_openssl_missing'] = 'Cannot check: the PHP OpenSSL extension is not enabled on this hosting.';
+$_LANG['extension_updates_key_unavailable'] = 'Cannot check: the key that verifies updates cannot be read.';

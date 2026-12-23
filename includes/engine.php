@@ -444,11 +444,11 @@ $p3SiteStatus = static function () use ($template, $translator, $modules, $isAdm
         $template->set('admin_' . $kind . '_has_updates', $count > 0 ? '1' : '0');
         $template->set('admin_' . $kind . '_updates', $count > 0
             ? sprintf($translator->text($count === 1 ? 'dashboard_update_one' : 'dashboard_update_many'), $count)
-            : ($isAdmin ? $translator->text(isset($_SESSION['p3_update_catalogue']['json'])
+            : ($isAdmin ? $translator->text(\Portix\Maintenance\ExtensionUpdates::catalogueKnown(dirname(__DIR__))
                 ? 'dashboard_updates_none' : 'dashboard_updates_unavailable') : ''));
     }
     $template->set('admin_core_status', $isAdmin && $coreUpdate === ''
-        ? $translator->text(($_SESSION['p3_core_release']['version'] ?? '') !== ''
+        ? $translator->text(!\Portix\Maintenance\ExtensionUpdates::coreCheckFailed(dirname(__DIR__))
             ? 'dashboard_updates_none' : 'dashboard_updates_unavailable')
         : '');
     $template->set('extension_updates_download', $translator->text('extension_updates_download'));
@@ -460,8 +460,8 @@ $p3SiteStatus = static function () use ($template, $translator, $modules, $isAdm
     $template->set('admin_public_theme', $themeInfo['name']);
     // 1.4.3 (demande de Marc du 11 décembre 2026) : bande « État du site » de l'accueil, pour voir
     // d'un coup d'œil si une mise à jour attend. Trois états : à jour, mise à jour, vérification impossible.
-    $catalogueKnown = isset($_SESSION['p3_update_catalogue']['json']);
-    $coreKnown = ($_SESSION['p3_core_release']['version'] ?? '') !== '';
+    $catalogueKnown = \Portix\Maintenance\ExtensionUpdates::catalogueKnown(dirname(__DIR__));
+    $coreKnown = !\Portix\Maintenance\ExtensionUpdates::coreCheckFailed(dirname(__DIR__));
     $state = static function (int $count, bool $known, string $updateText) use ($translator): array {
         if ($count > 0) {
             return ['update', $updateText];

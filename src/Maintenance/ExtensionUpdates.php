@@ -5,74 +5,57 @@ namespace Portix\Maintenance;
 
 use RuntimeException;
 
+/** What the screens ask: which installed modules and themes have a newer compatible version. */
 final class ExtensionUpdates
 {
-    // Trust anchor: audited Git commit and SHA-256 of its complete catalogue.
-    // Advance both together only when publishing a reviewed distribution.
-    private const TRUSTED_REF = '72d476e259e6809fdd990699aab8e43c54f34259';
-    private const TRUSTED_CATALOGUE_SHA256 = '0cd29394684c09979294f7917d4f45e1b771b7d713e201ae65ce3a388c81a19e';
-    private const BASE_URL = 'https://raw.githubusercontent.com/portix1/P3/' . self::TRUSTED_REF . '/distribution/';
-    private const MAX_BYTES = 131072;
+    private static ?ExtensionCatalogue $source = null;
 
-    public static function fetchCatalogue(): string
+    /** Tests only: replaces the catalogue reader, so that no test depends on the network. */
+    public static function useSource(?ExtensionCatalogue $source): void
     {
-        $context = stream_context_create(['http' => [
-            'timeout' => 3,
-            'follow_location' => 0,
-        ]]);
-        $json = @file_get_contents(self::BASE_URL . 'catalogue.json', false, $context, 0, self::MAX_BYTES + 1);
-        if ($json === false || strlen($json) > self::MAX_BYTES) {
-            throw new RuntimeException('extension_updates_failed');
-        }
-        self::assertTrustedCatalogue($json);
-        return $json;
+        self::$source = $source;
     }
 
-    /** A catalogue fetched or cached from elsewhere cannot control official ZIP URLs. */
-    public static function assertTrustedCatalogue(string $json): void
+    private static function source(?string $root = null): ExtensionCatalogue
     {
-        if (strlen($json) > self::MAX_BYTES
-            || !hash_equals(self::TRUSTED_CATALOGUE_SHA256, hash('sha256', $json))) {
-            throw new RuntimeException('extension_updates_catalogue_untrusted');
-        }
-        self::packages($json);
+        return self::$source ?? new ExtensionCatalogue($root ?? dirname(__DIR__, 2));
+    }
+
+    public static function catalogue(string $root, bool $force = false): array
+    {
+        return self::source($root)->read($force);
+    }
+
+    /** True only for a list verified recently enough to say "up to date". */
+    public static function catalogueKnown(string $root): bool
+    {
+        return self::catalogue($root)['fresh'];
     }
 
     /** Empty means a successfully verified catalogue, not a missing update. */
-    public static function catalogueError(): string
+    public static function catalogueError(string $root): string
     {
-        $error = $_SESSION['p3_update_catalogue']['error'] ?? '';
-        return in_array($error, ['extension_updates_failed', 'extension_updates_catalogue_untrusted'], true)
-            ? $error : '';
+        return self::catalogue($root)['error'];
     }
 
+    /** @return array<string, array<string, array<string, mixed>>> updates[kind][id] */
     public static function dashboard(string $root, array $modules, array $themes): array
     {
-        $cached = $_SESSION['p3_update_catalogue'] ?? [];
-        if (is_string($cached['json'] ?? null)) {
-            try {
-                self::assertTrustedCatalogue($cached['json']);
-            } catch (RuntimeException | \JsonException) {
-                // Discard a catalogue cached by an older build or altered in session.
-                $cached = [];
-            }
-        }
-        if (($cached['expires'] ?? 0) <= time()) {
-            try {
-                $json = self::fetchCatalogue();
-                $cached = ['json' => $json, 'expires' => time() + 300, 'error' => ''];
-            } catch (RuntimeException | \JsonException $error) {
-                $code = $error->getMessage() === 'extension_updates_catalogue_untrusted'
-                    ? 'extension_updates_catalogue_untrusted' : 'extension_updates_failed';
-                $cached = ['json' => null, 'expires' => time() + 60, 'error' => $code];
-            }
-            $_SESSION['p3_update_catalogue'] = $cached;
-        }
-        if (!is_string($cached['json'] ?? null)) {
+        $read = self::catalogue($root);
+        if (!$read['fresh']) {
             return [];
         }
+        $updates = [];
+        foreach (self::available($read['catalogue']['packages'], self::installed($root, $modules, $themes), self::engineVersion($root)) as $update) {
+            $updates[$update['kind']][$update['id']] = $update;
+        }
+        return $updates;
+    }
 
-        $installed = ['theme' => array_column($themes, null, 'id'), 'module' => []];
+    /** @return array{module:array<string, array<string, mixed>>,theme:array<string, array<string, mixed>>} */
+    public static function installed(string $root, array $modules, array $themes): array
+    {
+        $installed = ['module' => [], 'theme' => array_column($themes, null, 'id')];
         foreach ($modules as $module) {
             $path = basename((string) $module['path']);
             if (!preg_match('/\A[A-Za-z0-9][A-Za-z0-9_.-]{0,62}\z/', $path)) {
@@ -89,68 +72,85 @@ final class ExtensionUpdates
                 continue;
             }
         }
+        return $installed;
+    }
+
+    /**
+     * The best version this site can run. A newer one that needs another P3 is named in "needs_p3"
+     * and never offered as a button.
+     *
+     * @param list<array<string, mixed>> $packages
+     * @return list<array<string, mixed>>
+     */
+    public static function available(array $packages, array $installed, string $engine): array
+    {
+        $best = [];
+        $blocked = [];
+        foreach ($packages as $package) {
+            $kind = $package['kind'];
+            $id = $package['id'];
+            $local = $installed[$kind][$id] ?? null;
+            if ($local === null || (string) $local['version'] === ''
+                || !version_compare($package['version'], (string) $local['version'], '>')
+                || version_compare(PHP_VERSION, $package['php_min'], '<')
+                || (isset($package['p3_max']) && version_compare($engine, $package['p3_max'], '>'))) {
+                continue;
+            }
+            if (version_compare($engine, $package['p3_min'], '<')) {
+                if (!isset($blocked[$kind][$id]) || version_compare($package['version'], $blocked[$kind][$id]['version'], '>')) {
+                    $blocked[$kind][$id] = $package;
+                }
+                continue;
+            }
+            if (!isset($best[$kind][$id]) || version_compare($package['version'], $best[$kind][$id]['version'], '>')) {
+                $best[$kind][$id] = $package;
+            }
+        }
         $updates = [];
-        foreach (self::available($cached['json'], $installed) as $update) {
-            $updates[$update['kind']][$update['id']] = $update;
+        foreach (['module', 'theme'] as $kind) {
+            foreach (($best[$kind] ?? []) + ($blocked[$kind] ?? []) as $id => $package) {
+                $offered = isset($best[$kind][$id]);
+                $newer = $blocked[$kind][$id] ?? null;
+                $updates[] = [
+                    'kind' => $kind,
+                    'id' => (string) $id,
+                    'name' => (string) $installed[$kind][$id]['name'],
+                    'installed' => (string) $installed[$kind][$id]['version'],
+                    'version' => $package['version'],
+                    'sha256' => $package['sha256'],
+                    'url' => $offered ? ExtensionCatalogue::url($package) : '',
+                    'needs_p3' => !$offered ? $package['p3_min']
+                        : ($newer !== null && version_compare($newer['version'], $package['version'], '>') ? $newer['p3_min'] : ''),
+                    'blocked' => !$offered,
+                ];
+            }
         }
         return $updates;
     }
 
-    /** Reject legacy, malformed or expired release-check session entries. */
-    private static function validCoreCache(mixed $cached): bool
+    public static function core(string $installed, ?string $root = null): string
     {
-        if (!is_array($cached) || !is_int($cached['expires'] ?? null)
-            || $cached['expires'] <= time() || !is_string($cached['version'] ?? null)) {
-            return false;
-        }
-        return (($cached['error'] ?? null) === ''
-                && preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/D', $cached['version']) === 1)
-            || (($cached['error'] ?? null) === 'extension_updates_failed' && $cached['version'] === '');
+        $latest = self::source($root)->coreVersion();
+        return $latest['fresh'] && version_compare($latest['version'], $installed, '>') ? $latest['version'] : '';
     }
 
-    public static function core(string $installed): string
+    public static function coreCheckFailed(?string $root = null): bool
     {
-        $cached = $_SESSION['p3_core_release'] ?? [];
-        if (!self::validCoreCache($cached)) {
-            try {
-                $version = CoreUpdater::latest();
-                $error = '';
-            } catch (RuntimeException $failure) {
-                $version = '';
-                $error = 'extension_updates_failed';
-            }
-            $cached = ['version' => $version, 'error' => $error, 'expires' => time() + ($version === '' ? 60 : 300)];
-            $_SESSION['p3_core_release'] = $cached;
-        }
-        $version = $cached['version'];
-        return $cached['error'] === '' && version_compare($version, $installed, '>') ? $version : '';
-    }
-
-    public static function coreCheckFailed(): bool
-    {
-        $cached = $_SESSION['p3_core_release'] ?? [];
-        return !self::validCoreCache($cached) || $cached['error'] !== '';
+        return !self::source($root)->coreVersion()['fresh'];
     }
 
     /**
-     * A matching catalogue ZIP is checked before staging. Other archives remain
-     * manual imports and are never represented as verified packages.
-     * This checks integrity against the current catalogue, not authenticity.
+     * An archive carrying a catalogue name must be the catalogue's exact bytes. Any other one remains
+     * a manual import and is never represented as verified.
      */
-    public static function verifyUploadedArchive(
-        string $kind,
-        string $filename,
-        string $archive,
-        ?string $catalogueJson = null
-    ): bool {
+    public static function verifyUploadedArchive(string $kind, string $filename, string $archive, ?string $root = null): bool
+    {
         if (!in_array($kind, ['module', 'theme'], true) || !is_file($archive)) {
             throw new RuntimeException('Invalid extension archive');
         }
-        $catalogueJson ??= self::catalogueForUpload();
-        if ($catalogueJson === null) {
-            return false;
-        }
-        foreach (self::packages($catalogueJson) as $package) {
+        // An older verified copy is still good enough to recognise an archive it names.
+        $catalogue = self::catalogue($root ?? dirname(__DIR__, 2))['catalogue'];
+        foreach ($catalogue['packages'] ?? [] as $package) {
             if ($package['file'] !== $filename) {
                 continue;
             }
@@ -166,95 +166,8 @@ final class ExtensionUpdates
         return false;
     }
 
-    private static function catalogueForUpload(): ?string
+    private static function engineVersion(string $root): string
     {
-        $cached = $_SESSION['p3_update_catalogue'] ?? [];
-        if (($cached['expires'] ?? 0) > time() && is_string($cached['json'] ?? null)) {
-            try {
-                self::assertTrustedCatalogue($cached['json']);
-                return $cached['json'];
-            } catch (RuntimeException | \JsonException) {
-                // Never trust stale or tampered cached data for archive verification.
-            }
-        }
-        try {
-            $json = self::fetchCatalogue();
-            $_SESSION['p3_update_catalogue'] = ['json' => $json, 'expires' => time() + 300, 'error' => ''];
-            return $json;
-        } catch (RuntimeException | \JsonException $error) {
-            $_SESSION['p3_update_catalogue'] = [
-                'json' => null, 'expires' => time() + 60,
-                'error' => $error->getMessage() === 'extension_updates_catalogue_untrusted'
-                    ? 'extension_updates_catalogue_untrusted' : 'extension_updates_failed',
-            ];
-            return null;
-        }
-    }
-
-    /** @return list<array<string, mixed>> */
-    private static function packages(string $json): array
-    {
-        $catalogue = json_decode($json, true, 32, JSON_THROW_ON_ERROR);
-        if (($catalogue['schema'] ?? null) !== 1 || !is_array($catalogue['packages'] ?? null)
-            || !array_is_list($catalogue['packages'])) {
-            throw new RuntimeException('Invalid extension catalogue');
-        }
-        $seen = [];
-        foreach ($catalogue['packages'] as $package) {
-            if (!is_array($package)) {
-                throw new RuntimeException('Invalid extension catalogue entry');
-            }
-            $kind = $package['kind'] ?? null;
-            $id = $package['id'] ?? null;
-            $version = $package['version'] ?? null;
-            $file = $package['file'] ?? null;
-            $sha256 = $package['sha256'] ?? null;
-            if (!in_array($kind, ['module', 'theme'], true)
-                || !is_string($id) || !preg_match('/\A[A-Za-z0-9_-]+\z/', $id)
-                || !is_string($version) || !preg_match('/\A[0-9]+(?:\.[0-9]+){1,3}(?:[-+][A-Za-z0-9.-]+)?\z/', $version)
-                || !is_string($file) || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]*\.zip\z/', $file)
-                || !is_string($sha256) || !preg_match('/\A[a-f0-9]{64}\z/D', $sha256)
-                || isset($seen[$file])) {
-                throw new RuntimeException('Invalid extension catalogue entry');
-            }
-            $seen[$file] = true;
-        }
-        return $catalogue['packages'];
-    }
-
-    public static function available(string $json, array $installed): array
-    {
-        $updates = [];
-        foreach (self::packages($json) as $package) {
-            $kind = $package['kind'] ?? null;
-            $id = $package['id'] ?? null;
-            $version = $package['version'] ?? null;
-            $file = $package['file'] ?? null;
-            if (!in_array($kind, ['module', 'theme'], true) || !is_string($id)
-                || !preg_match('/\A[A-Za-z0-9_-]+\z/', $id)
-                || !is_string($version) || !preg_match('/\A[0-9]+(?:\.[0-9]+){1,3}(?:[-+][A-Za-z0-9.-]+)?\z/', $version)
-                || !is_string($file) || !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]*\.zip\z/', $file)) {
-                throw new RuntimeException('Invalid extension catalogue entry');
-            }
-
-            $local = $installed[$kind][$id] ?? null;
-            if ($local === null || $local['version'] === '' || !version_compare($version, $local['version'], '>')) {
-                continue;
-            }
-            if (isset($updates[$kind][$id]) && !version_compare($version, $updates[$kind][$id]['version'], '>')) {
-                continue;
-            }
-            $updates[$kind][$id] = [
-                'kind' => $kind,
-                'id' => $id,
-                'name' => $local['name'],
-                'installed' => $local['version'],
-                'version' => $version,
-                'sha256' => $package['sha256'],
-                'url' => self::BASE_URL . rawurlencode($file),
-            ];
-        }
-
-        return array_merge(array_values($updates['module'] ?? []), array_values($updates['theme'] ?? []));
+        return trim((string) file_get_contents($root . '/VERSION'));
     }
 }

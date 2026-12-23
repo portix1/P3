@@ -5,8 +5,8 @@ $themeById = array_column($themeInventory, null, 'id');
 $updateStatus = '';
 $root = dirname(__DIR__);
 $installedVersion = trim((string) file_get_contents($root . '/VERSION'));
-$coreVersion = \Portix\Maintenance\ExtensionUpdates::core($installedVersion);
-$coreFailed = \Portix\Maintenance\ExtensionUpdates::coreCheckFailed();
+$coreVersion = \Portix\Maintenance\ExtensionUpdates::core($installedVersion, $root);
+$coreFailed = \Portix\Maintenance\ExtensionUpdates::coreCheckFailed($root);
 $coreMessage = '';
 
 // Core updates are explicitly requested by an administrator: never on page load.
@@ -27,7 +27,7 @@ if (isset($_POST['install_core_update'])) {
             'rollback' => $rollback,
             'report' => $report,
         ];
-        unset($_SESSION['p3_core_release']);
+        (new \Portix\Maintenance\ExtensionCatalogue($root))->forgetCoreVersion();
         header('Location: Admin-config-updates.html?installed=1', true, 303);
         exit;
     } catch (\Throwable $error) {
@@ -64,29 +64,23 @@ foreach (['heading', 'action', 'confirm', 'help', 'current', 'available', 'none'
 if (isset($_POST['check_extension_updates'])) {
     try {
         PortixSecurity::requirePostWithCsrf();
-        $catalogue = \Portix\Maintenance\ExtensionUpdates::fetchCatalogue();
-        $installed = ['module' => [], 'theme' => $themeById];
-        foreach ($repositories->modules()->allOrdered() as $module) {
-            $path = basename((string) $module['path']);
-            $manifestFile = dirname(__DIR__) . '/var/modules/' . $path . '/desc.xml';
-            if (!is_readable($manifestFile)) {
-                continue;
+        $read = \Portix\Maintenance\ExtensionUpdates::catalogue($root, true);
+        if (!$read['fresh']) {
+            $updateStatus = $read['error'] !== '' ? $read['error'] : 'extension_updates_failed';
+        } else {
+            $updates = \Portix\Maintenance\ExtensionUpdates::available(
+                $read['catalogue']['packages'],
+                \Portix\Maintenance\ExtensionUpdates::installed($root, $repositories->modules()->allOrdered(), $themeInventory),
+                $installedVersion
+            );
+            foreach ($updates as $update) {
+                if (!$update['blocked']) {
+                    $template->addRow('extensionupdate', $update);
+                }
             }
-            try {
-                $manifest = \Portix\Module\ModuleManifest::fromXml($manifestFile, $path);
-                $installed['module'][$manifest['prefix']] = $manifest;
-            } catch (RuntimeException) {
-                continue;
-            }
+            $updateStatus = $updates === [] ? 'extension_updates_none' : 'extension_updates_found';
         }
-        $updates = \Portix\Maintenance\ExtensionUpdates::available($catalogue, $installed);
-        $_SESSION['p3_update_catalogue'] = ['json' => $catalogue, 'expires' => time() + 300];
-        unset($_SESSION['p3_core_release']);
-        foreach ($updates as $update) {
-            $template->addRow('extensionupdate', $update);
-        }
-        $updateStatus = $updates === [] ? 'extension_updates_none' : 'extension_updates_found';
-    } catch (RuntimeException | JsonException) {
+    } catch (RuntimeException) {
         $updateStatus = 'extension_updates_failed';
     }
 }

@@ -1,12 +1,16 @@
 <?php
 declare(strict_types=1);
 
+// P3 1.6.0 : catalogue signé (signature, anti-retour, cache, états) et contrôle des archives envoyées.
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
-require dirname(__DIR__) . '/bootstrap/autoload.php';
+$source = dirname(__DIR__);
+require $source . '/bootstrap/autoload.php';
 
+use Portix\Maintenance\ExtensionCatalogue;
 use Portix\Maintenance\ExtensionUpdates;
+use Portix\Maintenance\ReleaseSignature;
 use Portix\Module\ModuleManifest;
 
 function integrityCheck(bool $ok, string $description): void
@@ -16,158 +20,156 @@ function integrityCheck(bool $ok, string $description): void
     }
 }
 
-function integrityRefuses(callable $action, string $description): void
+function integrityRefuses(callable $action, string $description): string
 {
     try {
         $action();
-    } catch (RuntimeException | JsonException) {
-        return;
+    } catch (RuntimeException | JsonException $error) {
+        return $error->getMessage();
     }
     throw new RuntimeException('Refus attendu : ' . $description);
 }
 
-$archive = tempnam(sys_get_temp_dir(), 'p3-extension-integrity-');
-if ($archive === false) {
-    throw new RuntimeException('Impossible de créer le fichier de test.');
-}
+$root = sys_get_temp_dir() . '/p3-catalogue-' . bin2hex(random_bytes(6));
+mkdir($root . '/var/sys', 0770, true);
 try {
+    // A throwaway publisher key: a local key takes precedence over the bundled official one.
+    $private = openssl_pkey_new(['private_key_bits' => 3072, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+    $public = openssl_pkey_get_details($private)['key'];
+    file_put_contents($root . '/var/sys/core-release-public.pem', $public);
+    file_put_contents($root . '/VERSION', "1.6.0\n");
+
+    $archive = $root . '/archive.zip';
     $bytes = 'test de contenu de paquet officiel';
     file_put_contents($archive, $bytes);
-    $sha = hash('sha256', $bytes);
-    $themeSha = hash('sha256', 'another package');
-    $packages = [
-        [
-            'kind' => 'module', 'id' => 'demo', 'version' => '1.1.0',
-            'file' => 'P3-demo-1.1.0.zip', 'sha256' => $sha,
-        ],
-        [
-            'kind' => 'theme', 'id' => 'theme-demo', 'version' => '2.0.0',
-            'file' => 'P3-theme-demo-2.0.0.zip', 'sha256' => $themeSha,
-        ],
+    $package = static fn (string $kind, string $id, string $version, array $more = []): array => $more + [
+        'kind' => $kind, 'id' => $id, 'name' => ucfirst($id), 'version' => $version,
+        'file' => ExtensionCatalogue::fileName($kind, $id, $version), 'size' => strlen($bytes),
+        'sha256' => hash('sha256', $bytes), 'p3_min' => '1.6.0', 'php_min' => '8.2',
     ];
-    $catalogue = static fn (array $entries): string => json_encode(
-        ['schema' => 1, 'packages' => $entries], JSON_THROW_ON_ERROR
-    );
-    $json = $catalogue($packages);
+    $sign = static function (array $payload, ?string $line = null) use ($private): string {
+        $json = json_encode($payload, JSON_THROW_ON_ERROR);
+        openssl_sign($line ?? hash('sha256', $json) . '  P3-catalogue-' . $payload['serial'] . ".json\n", $signature, $private, OPENSSL_ALGO_SHA256);
+        return json_encode(['format' => 1, 'payload' => $json, 'signature' => base64_encode($signature)], JSON_THROW_ON_ERROR);
+    };
+    $list = static fn (int $serial, array $packages): array =>
+        ['schema' => 2, 'serial' => $serial, 'published_at' => '2026-12-24', 'packages' => $packages];
 
-    integrityCheck(
-        ExtensionUpdates::verifyUploadedArchive('module', 'P3-demo-1.1.0.zip', $archive, $json),
-        'Archive officielle conforme acceptée'
-    );
-    integrityCheck(
-        ExtensionUpdates::verifyUploadedArchive('module', 'custom-module.zip', $archive, $json) === false,
-        'Import manuel non déclaré reste explicitement non vérifié'
-    );
-    integrityRefuses(
-        static fn () => ExtensionUpdates::verifyUploadedArchive('theme', 'P3-demo-1.1.0.zip', $archive, $json),
-        'Archive déclarée pour un autre type'
-    );
-    file_put_contents($archive, 'archive modifiée');
-    integrityRefuses(
-        static fn () => ExtensionUpdates::verifyUploadedArchive('module', 'P3-demo-1.1.0.zip', $archive, $json),
-        'Empreinte modifiée'
-    );
-    file_put_contents($archive, $bytes);
-    $wrong = $packages;
-    $wrong[0]['sha256'] = 'malformed';
-    integrityRefuses(
-        static fn () => ExtensionUpdates::available($catalogue($wrong), []),
-        'Catalogue sans SHA-256 valide'
-    );
-    $duplicate = [$packages[0], $packages[0]];
-    integrityRefuses(
-        static fn () => ExtensionUpdates::available($catalogue($duplicate), []),
-        'Noms de fichiers de catalogue dupliqués'
-    );
-    $updates = ExtensionUpdates::available($json, [
-        'module' => ['demo' => ['version' => '1.0.0', 'name' => 'Demo']],
+    $packages = [
+        $package('module', 'demo', '1.1.0'),
+        $package('module', 'demo', '1.2.0'),
+        $package('module', 'demo', '2.0.0', ['p3_min' => '1.7.0']),
+        $package('module', 'ancien', '2.0.0', ['p3_max' => '1.5.9']),
+        $package('theme', 'theme-demo', '2.0.0'),
+        $package('module', 'attente', '3.0.0', ['p3_min' => '1.7.0']),
+    ];
+    $good = $sign($list(5, $packages));
+    integrityCheck(ExtensionCatalogue::open($good, $public)['serial'] === 5, 'Catalogue signé accepté');
+    $outer = json_decode($good, true);
+    foreach ([
+        'contenu modifié' => ['payload' => str_replace('1.2.0', '1.2.1', $outer['payload'])] + $outer,
+        'signature absente' => ['signature' => ''] + $outer,
+        'format inconnu' => ['format' => 2] + $outer,
+    ] as $label => $altered) {
+        integrityRefuses(static fn () => ExtensionCatalogue::open(json_encode($altered), $public), $label);
+    }
+    $payload = json_encode($list(5, $packages));
+    integrityRefuses(static fn () => ExtensionCatalogue::open($sign($list(5, $packages), hash('sha256', $payload) . "  P3-1.6.0.zip\n"), $public),
+        'Signature de moteur présentée pour un catalogue');
+    integrityRefuses(static fn () => ExtensionCatalogue::open($sign($list(5, [$package('module', 'x', '1.0.0', ['file' => '../x.zip'])])), $public),
+        'Nom de fichier libre');
+    integrityRefuses(static fn () => ExtensionCatalogue::open($sign($list(5, [$packages[0], $packages[0]])), $public), 'Doublon');
+    integrityRefuses(static fn () => ReleaseSignature::verifyCatalogue($public, 0, str_repeat('a', 64), str_repeat('x', 384)), 'Numéro nul');
+
+    // Cache, delays, anti-rollback: a fake network and a fake clock.
+    $now = 1000000;
+    $served = $good;
+    $calls = 0;
+    $reader = new ExtensionCatalogue($root, static function () use (&$served, &$calls): string {
+        $calls++;
+        if ($served === null) { throw new RuntimeException('extension_updates_failed'); }
+        return $served;
+    }, static fn (): string => '1.6.1', static function () use (&$now): int { return $now; });
+    ExtensionUpdates::useSource($reader);
+
+    $read = $reader->read();
+    integrityCheck($read['fresh'] && $calls === 1, 'Première lecture');
+    $reader->read();
+    $reader->read(true);
+    integrityCheck($calls === 1, 'Une seule demande dans la minute et copie réutilisée');
+    $now += 61;
+    $reader->read(true);
+    integrityCheck($calls === 2, 'Vérification demandée après une minute');
+    $served = null;
+    $now += ExtensionCatalogue::TTL + 1;
+    $read = $reader->read();
+    integrityCheck(!$read['fresh'] && $read['catalogue'] !== null && $read['error'] === 'extension_updates_failed',
+        'Copie ancienne affichable mais jamais « à jour »');
+    integrityCheck(ExtensionUpdates::dashboard($root, [], [['id' => 'theme-demo', 'name' => 'T', 'version' => '1.0.0']]) === [],
+        'Aucune mise à jour annoncée depuis une copie ancienne');
+    $reader->read();
+    integrityCheck($calls === 3, 'Pas de nouvel essai avant dix minutes');
+    $now += ExtensionCatalogue::RETRY;
+    $served = $sign($list(4, $packages));
+    $read = $reader->read();
+    integrityCheck($read['error'] === 'extension_updates_catalogue_untrusted' && $read['catalogue']['serial'] === 5, 'Numéro inférieur refusé');
+    $now += ExtensionCatalogue::RETRY;
+    $served = $sign($list(5, [$packages[0]]));
+    integrityCheck($reader->read()['error'] === 'extension_updates_catalogue_untrusted', 'Même numéro, autre contenu refusé');
+    $now += ExtensionCatalogue::RETRY;
+    $served = $sign($list(6, $packages));
+    integrityCheck($reader->read()['catalogue']['serial'] === 6, 'Liste suivante acceptée');
+    file_put_contents($root . '/var/private/extension-catalogue/catalogue.json', str_replace('1.2.0', '9.9.9', $served));
+    $served = null;
+    integrityCheck($reader->read()['catalogue'] === null, 'Copie sur disque revérifiée à chaque lecture');
+    $now += ExtensionCatalogue::RETRY;
+    $served = $sign($list(6, $packages));
+    integrityCheck($reader->read()['fresh'], 'Copie altérée remplacée');
+
+    integrityCheck(ExtensionUpdates::core('1.6.0', $root) === '1.6.1' && !ExtensionUpdates::coreCheckFailed($root), 'Version du moteur');
+    integrityCheck(ExtensionUpdates::core('1.6.1', $root) === '', 'Moteur à jour');
+
+    $updates = ExtensionUpdates::available($packages, [
+        'module' => [
+            'demo' => ['version' => '1.0.0', 'name' => 'Demo'],
+            'ancien' => ['version' => '1.0.0', 'name' => 'Ancien'],
+            'attente' => ['version' => '1.0.0', 'name' => 'Attente'],
+        ],
         'theme' => ['theme-demo' => ['version' => '1.0.0', 'name' => 'Theme Demo']],
-    ]);
-    integrityCheck(count($updates) === 2, 'Deux mises à jour proposées');
-    integrityCheck(
-        $updates[0]['sha256'] === $sha && $updates[1]['sha256'] === $themeSha,
-        'Empreintes transmises aux mises à jour'
-    );
+    ], '1.6.0');
+    $byId = array_column($updates, null, 'id');
+    integrityCheck(array_keys($byId) === ['demo', 'attente', 'theme-demo'], 'Mises à jour retenues');
+    integrityCheck($byId['demo']['version'] === '1.2.0' && $byId['demo']['needs_p3'] === '1.7.0' && !$byId['demo']['blocked'],
+        'La plus récente compatible est proposée');
+    integrityCheck($byId['attente']['blocked'] && $byId['attente']['url'] === '' && $byId['attente']['needs_p3'] === '1.7.0',
+        'Version qui demande un P3 plus récent sans bouton');
+    integrityCheck($byId['demo']['url'] === ExtensionCatalogue::BASE_URL . 'archives/P3-module-demo-1.2.0.zip', 'Adresse construite par le moteur');
+
+    integrityCheck(ExtensionUpdates::verifyUploadedArchive('module', 'P3-module-demo-1.1.0.zip', $archive, $root), 'Archive officielle conforme');
+    integrityCheck(!ExtensionUpdates::verifyUploadedArchive('module', 'custom.zip', $archive, $root), 'Import manuel non vérifié');
+    integrityRefuses(static fn () => ExtensionUpdates::verifyUploadedArchive('theme', 'P3-module-demo-1.1.0.zip', $archive, $root), 'Autre type');
+    file_put_contents($archive, 'archive modifiée');
+    integrityRefuses(static fn () => ExtensionUpdates::verifyUploadedArchive('module', 'P3-module-demo-1.1.0.zip', $archive, $root), 'Empreinte modifiée');
 
     $installed = ['prefix' => 'demo', 'path' => 'demo', 'type' => 'module', 'version' => '1.1.0'];
     $candidate = $installed;
     ModuleManifest::assertUpgrade($candidate, $installed); // Réinstallation autorisée.
     $candidate['version'] = '1.2.0';
     ModuleManifest::assertUpgrade($candidate, $installed);
-    $candidate['version'] = '1.0.9';
-    integrityRefuses(
-        static fn () => ModuleManifest::assertUpgrade($candidate, $installed),
-        'Rétrogradation'
-    );
-    $candidate['version'] = '';
-    integrityRefuses(
-        static fn () => ModuleManifest::assertUpgrade($candidate, $installed),
-        'Disparition de version'
-    );
+    foreach (['1.0.9', ''] as $lower) {
+        $candidate['version'] = $lower;
+        integrityRefuses(static fn () => ModuleManifest::assertUpgrade($candidate, $installed), 'Rétrogradation');
+    }
     foreach (['path' => 'other', 'prefix' => 'other', 'type' => 'plugin'] as $key => $value) {
         $different = $installed;
         $different[$key] = $value;
-        integrityRefuses(
-            static fn () => ModuleManifest::assertUpgrade($different, $installed),
-            'Usurpation : ' . $key
-        );
+        integrityRefuses(static fn () => ModuleManifest::assertUpgrade($different, $installed), 'Usurpation : ' . $key);
     }
-    // The trust anchor must match the exact released bytes and ZIPs in the repository.
-    $root = dirname(__DIR__);
-    $published = (string) file_get_contents($root . '/distribution/catalogue.json');
-    ExtensionUpdates::assertTrustedCatalogue($published);
-    integrityRefuses(
-        static fn () => ExtensionUpdates::assertTrustedCatalogue($published . ' '),
-        'Catalogue altered without a signed-off code change'
-    );
-    $manifest = json_decode($published, true, 32, JSON_THROW_ON_ERROR);
-    foreach ($manifest['packages'] as $package) {
-        $zip = $root . '/distribution/' . $package['file'];
-        integrityCheck(is_file($zip), 'ZIP officiel introuvable : ' . $package['file']);
-        integrityCheck(
-            hash_equals($package['sha256'], (string) hash_file('sha256', $zip)),
-            'Empreinte du ZIP officiel différente du catalogue : ' . $package['file']
-        );
-        integrityCheck(
-            ExtensionUpdates::verifyUploadedArchive($package['kind'], $package['file'], $zip, $published),
-            'Contrôle du paquet officiel refusé : ' . $package['file']
-        );
-    }
-    // Articles est livré avec le moteur et ne se met à jour qu'avec lui : il ne figure plus au catalogue autonome.
-    foreach ($manifest['packages'] as $entry) {
-        integrityCheck(!($entry['kind'] === 'module' && $entry['id'] === 'articles'),
-            'Articles ne doit plus être proposé comme extension autonome');
-    }
-    integrityCheck(glob($root . '/distribution/P3-articles-*.zip') === [],
-        'Aucune archive autonome d\'Articles ne doit rester dans distribution/');
-    $articlesRoot = $root . '/var/modules/articles';
-    $articlesManifest = ModuleManifest::fromXml($articlesRoot . '/desc.xml', 'articles');
-    integrityCheck((string) $articlesManifest['version'] === trim((string) file_get_contents($articlesRoot . '/MODULE-VERSION')),
-        'Manifeste et MODULE-VERSION désynchronisés');
-    ModuleManifest::assertCompatible($articlesManifest, trim((string) file_get_contents($root . '/VERSION')));
-    integrityCheck(ModuleManifest::isBundled('articles'), 'Articles doit rester un module livré avec le moteur');
-    $reflection = new ReflectionClass(ExtensionUpdates::class);
-    $anchor = $reflection->getReflectionConstant('TRUSTED_REF');
-    $trustedRef = $anchor !== false ? $anchor->getValue() : '';
-    integrityCheck(is_string($trustedRef) && preg_match('/\\A[a-f0-9]{40}\\z/D', $trustedRef) === 1,
-        'La référence Git figée doit être un SHA-1 Git complet');
-    $official = ExtensionUpdates::available($published, [
-        'module' => ['articles' => ['version' => '1.4.0', 'name' => 'Articles']],
-        'theme' => ['six-cordes-ux-clair' => ['version' => '0.1.0', 'name' => 'Six Cordes']],
-    ]);
-    integrityCheck(count($official) === 1 && $official[0]['id'] === 'six-cordes-ux-clair', 'Seul le thème est proposé comme mise à jour autonome');
-    foreach ($official as $row) {
-        integrityCheck(
-            str_contains($row['url'], '/' . $trustedRef . '/distribution/')
-                && !str_contains($row['url'], '/main/'),
-            'Le lien du ZIP ne pointe pas sur le commit figé.'
-        );
-    }
-    echo "Catalogue figé, empreinte du manifeste et empreintes des ZIP publiés : OK\n";
-    echo "Catalogue SHA-256, intégrité des archives et refus de rétrogradation des modules : OK\n";
-} catch (Throwable $error) {
-    fwrite(STDERR, 'Test intégrité extensions : ÉCHEC - ' . $error->getMessage() . "\n");
-    exit(1);
+    echo "Catalogue signé : signature, anti-retour, cache, compatibilité et archives : OK\n";
 } finally {
-    @unlink($archive);
+    ExtensionUpdates::useSource(null);
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $entry) {
+        $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+    }
+    rmdir($root);
 }

@@ -82,7 +82,7 @@ $template->setSlot('main', './var/admin/templates/themes.tpl');
 $template->set('extension_updates_download', $translator->text('extension_updates_download'));
 $template->set('confmessage', $configurationMessage);
 $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [], $themeInventory);
-$catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError();
+$catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError(dirname(__DIR__));
 $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
 // 1.5.9 : galerie. Le thème actif en tête, puis les thèmes par nom, chaque variante sous son thème d'origine.
 $themeCards = array_values(array_filter($themeInventory, static fn (array $e): bool => $e['kind'] === 'theme'));

@@ -357,9 +357,9 @@ final class UpdateSafety
                 }
             }
             if(!copy($backupDatabase,$root.'/'.SiteConfiguration::load($root)->databasePath())) throw new RuntimeException('Impossible de restaurer la base SQLite.');
-            self::replaceTree($source.'/var/sys',$root.'/var/sys',['maintenance.lock','core-update.lock','core-release-public.pem','.htaccess']);
+            self::replaceTree($source.'/var/sys',$root.'/var/sys',['maintenance.lock','core-update.lock','core-release-public.pem','catalogue-state.json','.htaccess']);
             self::replaceTree($source.'/var/uploads/images',$root.'/var/uploads/images',['.htaccess']);
-            self::replaceTree($source.'/var/private',$root.'/var/private',['update-backups','core-update-staging','module-data','module-packages','.htaccess']);
+            self::replaceTree($source.'/var/private',$root.'/var/private',['update-backups','core-update-staging','module-data','module-packages','extension-catalogue','.htaccess']);
             if(is_dir($source.'/download')) self::replaceTree($source.'/download',$root.'/download');
             if ($version !== '') { self::markRelease($root, $version, 'restore'); }
         } catch (Throwable $error) {

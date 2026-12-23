@@ -101,7 +101,21 @@ final class ReleaseSignature
             || strlen($signature) < 384 || strlen($signature) > 1024) {
             throw new RuntimeException('Signature ou métadonnées de version invalides.');
         }
-        $message = $sha256 . '  P3-' . $version . ".zip\n";
+        self::verifyLine($pem, $sha256 . '  P3-' . $version . ".zip\n", $signature);
+    }
+
+    /** The file name in the signed line keeps a release signature from passing for a catalogue one. */
+    public static function verifyCatalogue(string $pem, int $serial, string $sha256, string $signature): void
+    {
+        if ($serial < 1 || preg_match('/\A[a-f0-9]{64}\z/D', $sha256) !== 1
+            || strlen($signature) < 384 || strlen($signature) > 1024) {
+            throw new RuntimeException('Signature ou métadonnées du catalogue invalides.');
+        }
+        self::verifyLine($pem, $sha256 . '  P3-catalogue-' . $serial . ".json\n", $signature);
+    }
+
+    private static function verifyLine(string $pem, string $message, string $signature): void
+    {
         if (openssl_verify($message, $signature, self::parseKey($pem), OPENSSL_ALGO_SHA256) !== 1) {
             throw new RuntimeException('Mise à jour refusée : signature officielle non valide.');
         }
