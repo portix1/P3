@@ -1,3 +1,7 @@
+# Thème Carnet 0.1.1 — beau aussi sans photos
+
+**État au 23 décembre 2026** : proposé, **non publié**. Motifs dessinés à la place des images manquantes et bandeau d’accueil par défaut. Aucun changement de module, de schéma ni de contenu.
+
 # Modules et thèmes en préparation — thème « Carnet »
 
 **État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.

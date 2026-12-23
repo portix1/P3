@@ -28,3 +28,7 @@ Pas de choix de couleurs, pas de temps de lecture ni de marque « Lu ». Le guid
 ## Publication (après accord de Marc)
 
 Liste n° 4 du catalogue : `module:home`, `module:articles`, `theme:carnet` ([distribution/README.md](../distribution/README.md)). Voir la réserve de ce document sur les sites encore en 1.5.
+
+## 0.1.1 — sans photos ni réglages (proposée, non publiée)
+
+Remarque de Marc : sans son contenu, le thème est laid. Le thème dessine désormais ses propres motifs : bandeau d’accueil (nom du site) quand aucune grande image n’est réglée, et motifs à la place des images manquantes (cartes, listes, pages de rubrique). Aucun contenu du site n’est créé ni modifié ; dès qu’une vraie image existe, elle remplace le motif.
