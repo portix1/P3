@@ -1,3 +1,10 @@
+# Thèmes Six Cordes Orange, Scène et Surf 0.1.0
+
+**État au 23 décembre 2026** : codés, **non publiés** ([détail](docs/theme-six-cordes-variantes.md)). Le moteur reste en 1.6.2.
+
+- Trois nouveaux thèmes de catalogue : **Orange** (chaud), **Scène** (sombre) et **Surf** (bleu), avec un accueil composé et les pages de rubrique illustrées.
+- La grande image et les cartes de rubriques de l’accueil demandent Accueil 1.3.0.
+
 # Thème Carnet 0.1.1 — beau aussi sans photos
 
 **État au 23 décembre 2026** : proposé, **non publié**. Motifs dessinés à la place des images manquantes et bandeau d’accueil par défaut. Aucun changement de module, de schéma ni de contenu.

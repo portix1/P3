@@ -31,6 +31,11 @@ try {
     homeCheck($pictures::supports($root,'carnet','article-cover') && Renderer::themeSupports($root,'carnet','large-images'),'Carnet asks for pictures');
     homeCheck($pictures::supports($root,'six-cordes-ux-clair-v018','category-images') && Renderer::themeSupports($root,'six-cordes-ux-clair-v018','large-images')
         && !$pictures::supports($root,'six-cordes-ux-clair-v018','article-cover'),'Six Cordes evolution asks for list and home pictures, not covers');
+    foreach (['019','020','021'] as $number) {
+        $lively='six-cordes-ux-clair-v'.$number;
+        homeCheck($pictures::supports($root,$lively,'category-images') && Renderer::themeSupports($root,$lively,'large-images')
+            && !$pictures::supports($root,$lively,'article-cover'),'Lively Six Cordes themes ask for list and home pictures: '.$lively);
+    }
     foreach (['modern','six-cordes-ux-clair','../carnet'] as $other) { homeCheck(!$pictures::supports($root,$other,'article-cover') && !Renderer::themeSupports($root,$other,'large-images'),'Other themes unchanged: '.$other); }
     homeCheck($pictures::cover($root,'carnet','https://example.org/a.jpg','')==='' && $pictures::image($root,'carnet','var/uploads/images/../x.jpg')==='','Only uploaded pictures');
     // 1.3.0 : un site qui avait Accueil 1.2.8 reçoit les nouvelles colonnes et garde ses zones.

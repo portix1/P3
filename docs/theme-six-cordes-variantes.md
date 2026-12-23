@@ -1,9 +1,21 @@
-# Six Cordes Orange, Scène et Surf (thèmes à essayer)
+# Six Cordes Orange, Scène et Surf 0.1.0 — 23 décembre 2026
 
-Trois variantes de Six Cordes UX Clair (évolution) 0.1.18 : `six-cordes-ux-clair-v019` (Orange), `-v020` (Scène, sombre) et `-v021` (Surf).
-Elles reprennent les mêmes gabarits ; seul le style change (ajout en fin de `style.css`, sous la classe `theme-sc-a`, `-b` ou `-c`).
+Après la 0.1.18, Marc a jugé le résultat trop sage (« ça manque de peps ») ; trois directions lui ont été montrées, puis il les a essayées en thèmes et les garde toutes les trois (« je garde les 3 »). **Ni fusionnés, ni publiés.**
 
-État : essai. Ne pas fusionner ni publier avant le choix de Marc. La version retenue recevra ses tests, notes de version et ROADMAP.
+| Thème | Dossier | Allure |
+| --- | --- | --- |
+| Orange | `six-cordes-ux-clair-v019` | menu orange, grande image, bande brune |
+| Scène | `six-cordes-ux-clair-v020` | fond noir, titres en capitales, rouge |
+| Surf | `six-cordes-ux-clair-v021` | bleu et jaune, photo en biais, formes rondes |
 
-Paquets : `python3 tools/build_theme.py <id>`, puis « Installer un thème » et « Essayer » dans l'écran Thèmes.
-La grande image et les cartes de rubriques de l'accueil viennent des zones du même nom d'Accueil 1.3.0 ; sans elles, le thème s'affiche avec les zones existantes.
+Mêmes gabarits que Six Cordes UX Clair (évolution) 0.1.18 ; le style propre est ajouté en fin de `style.css`, sous la classe `theme-sc-a`, `-b` ou `-c`. Les identifiants gardent la forme `six-cordes-ux-clair-vNNN` pour profiter des images adaptées et du comportement sur téléphone.
+
+La grande image et les cartes de rubriques de l'accueil viennent des zones du même nom d'Accueil 1.3.0 ; sans elles, le thème s'affiche avec les zones existantes. Comme la 0.1.18, ils déclarent `large-images` et `category-images`, pas `article-cover`.
+
+## Essais
+
+Validation et paquet des trois thèmes, installation des trois ZIP, tests des thèmes, de l'accueil, des images et de la distribution. Rendu sur un site d'essai au contenu imité (PHP 8.3, Chromium) à 1280 et 375 px. Pas encore essayés sur un vrai téléphone.
+
+## Publication (après accord de Marc)
+
+Liste du catalogue : `theme:six-cordes-ux-clair-v019`, `-v020`, `-v021` ([distribution/README.md](../distribution/README.md)).
