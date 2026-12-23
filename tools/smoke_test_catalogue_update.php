@@ -99,6 +99,18 @@ try {
     catalogueCheck(end($asked) === ExtensionCatalogue::BASE_URL . 'archives/P3-module-example-1.1.0.zip', 'adresse construite par le moteur');
     catalogueCheck((glob("$root/tmp/catalogue-*") ?: []) === [], 'aucun fichier temporaire laissé');
     catalogueCheck(catalogueRefuses(static fn () => $installer->install('module', 'example', '9.0.0', $sha), 'version absente') === 'catalogue_package_gone', 'version absente');
+    // Après une mise à jour du moteur, la liste en cache est redemandée sans clic.
+    $asks = 0;
+    $counting = new ExtensionCatalogue($root, static function () use (&$asks, $envelope): string { $asks++; return $envelope; },
+        static function () use (&$asks): string { $asks++; return '1.6.9'; });
+    file_put_contents("$root/VERSION", "1.6.2\n");
+    $counting->read();
+    $counting->read();
+    catalogueCheck($asks === 1, 'liste gardée tant que la version ne change pas');
+    file_put_contents("$root/VERSION", "1.6.3\n");
+    $counting->read();
+    catalogueCheck($asks === 2, 'liste redemandée après une mise à jour de P3');
+    catalogueCheck($counting->coreVersion(true)['version'] === '1.6.9' && $asks === 3, 'version de P3 demandée au clic');
     echo "Mise à jour en un clic : tâches, téléchargement contrôlé et refus : OK\n";
 } finally {
     ExtensionUpdates::useSource(null);

@@ -1,3 +1,13 @@
+# P3 1.6.2 — installer un site avec un seul fichier
+
+**État au 23 décembre 2026** : en préparation ([PR #113](https://github.com/portix1/P3/pull/113)), non publiée.
+
+- **Installeur autonome 1.0.0** (`p3-installer.php`, publié à part) : un fichier à déposer dans un dossier vide. Il télécharge la dernière version de P3, vérifie sa signature, installe les fonctions et le thème choisis, crée le site puis s’efface. En français ou en anglais. Des barres montrent l’avancement des téléchargements et de l’installation.
+- `install.php` existe désormais en français et en anglais et propose le thème.
+- Un site neuf sans le thème Modern n’affiche plus une erreur à l’accueil.
+- « Rechercher les mises à jour » relit aussi la dernière version de P3, et la liste des fonctions et des thèmes est relue après une mise à jour du moteur.
+- Pas de changement de schéma ni de version des modules.
+
 # P3 1.6.1 — choisir, supprimer et retrouver les thèmes
 
 **État au 23 décembre 2026** : **publiée** (release `v1.6.1`, `b7e28b7`, CI verte ; [PR #111](https://github.com/portix1/P3/pull/111) ; archive signée par Marc, empreinte et signature vérifiées) et installée sur Univers Guitare le même jour.

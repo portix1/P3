@@ -126,7 +126,9 @@ final class ExtensionCatalogue
                 $fetchedAt = 0;
             }
         }
-        if ($this->due($meta, $cached !== null ? $fetchedAt : 0, $now, $force)) {
+        // A list fetched by another engine version is asked again: an update must not need a click.
+        $engine = $this->engine();
+        if ((($meta['engine'] ?? '') !== $engine) || $this->due($meta, $cached !== null ? $fetchedAt : 0, $now, $force)) {
             try {
                 $envelope = ($this->fetch)();
                 $downloaded = self::open($envelope, $key);
@@ -141,7 +143,7 @@ final class ExtensionCatalogue
                     ? 'extension_updates_catalogue_untrusted' : 'extension_updates_failed';
             }
             $this->write('catalogue-meta.json', (string) json_encode(
-                ['fetched_at' => $fetchedAt, 'checked_at' => $now, 'error' => $error]
+                ['fetched_at' => $fetchedAt, 'checked_at' => $now, 'error' => $error, 'engine' => $engine]
             ));
         }
         return ['catalogue' => $cached, 'fetched_at' => $cached === null ? 0 : $fetchedAt,
@@ -180,6 +182,12 @@ final class ExtensionCatalogue
         if (is_file($file)) {
             @unlink($file);
         }
+    }
+
+    private function engine(): string
+    {
+        $file = $this->root . '/VERSION';
+        return is_file($file) ? trim((string) file_get_contents($file)) : '';
     }
 
     private function due(array $meta, int $fetchedAt, int $now, bool $force): bool

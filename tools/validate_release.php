@@ -121,6 +121,7 @@ $tests = [
     'smoke_test_release_signature.php',
     'smoke_test_ziparchive.php',
     'smoke_test_installer.php',
+    'smoke_test_site_installer.php',
     'smoke_test_install_routes.php',
 ];
 

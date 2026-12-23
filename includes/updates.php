@@ -4,6 +4,15 @@ $themeInventory = (new \Portix\Theme\ThemeCatalog(dirname(__DIR__), trim((string
 $themeById = array_column($themeInventory, null, 'id');
 $root = dirname(__DIR__);
 $installedVersion = trim((string) file_get_contents($root . '/VERSION'));
+// "Look for updates" asks for the P3 version too, not only the list.
+if (isset($_POST['check_extension_updates'])) {
+    try {
+        PortixSecurity::requirePostWithCsrf();
+        (new \Portix\Maintenance\ExtensionCatalogue($root))->coreVersion(true);
+    } catch (RuntimeException) {
+        // Reported further down, with the list.
+    }
+}
 $coreVersion = \Portix\Maintenance\ExtensionUpdates::core($installedVersion, $root);
 $coreFailed = \Portix\Maintenance\ExtensionUpdates::coreCheckFailed($root);
 $coreMessage = '';

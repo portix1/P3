@@ -31,8 +31,34 @@ final class EnvironmentPreflight
         'var/uploads/images',
     ];
 
-    public function __construct(private readonly string $root)
+    /** French texts are the keys; English is the only translation. */
+    private const ENGLISH = [
+        'PHP 8.2 ou plus récent' => 'PHP 8.2 or newer',
+        'Version détectée : ' => 'Detected version: ',
+        'Extension PHP ' => 'PHP extension ',
+        'Disponible' => 'Available',
+        'Extension manquante' => 'Missing extension',
+        'Support WebP de PHP GD' => 'WebP support in PHP GD',
+        'Fonction imagewebp() absente' => 'Function imagewebp() is missing',
+        'Impossible de créer le dossier.' => 'The folder could not be created.',
+        ' Une correction des permissions a été tentée.' => ' A permission fix was attempted.',
+        'Dossier créé' => 'Folder created',
+        'Dossier présent' => 'Folder present',
+        'permissions préparées' => 'permissions prepared',
+        'écriture et suppression vérifiées' => 'writing and deleting checked',
+        'Échec du contrôle : ' => 'Check failed: ',
+        'PHP ne peut pas écrire dans ce dossier.' => 'PHP cannot write in this folder.',
+        'Le fichier de contrôle a été écrit mais ne peut pas être relu correctement.' => 'The test file was written but cannot be read back.',
+        'PHP peut écrire mais ne peut pas supprimer un fichier dans ce dossier.' => 'PHP can write but cannot delete a file in this folder.',
+    ];
+
+    public function __construct(private readonly string $root, private readonly string $language = 'fr')
     {
+    }
+
+    private function t(string $french): string
+    {
+        return $this->language === 'en' ? (self::ENGLISH[$french] ?? $french) : $french;
     }
 
     /**
@@ -47,25 +73,25 @@ final class EnvironmentPreflight
         $checks = [];
         $phpOk = PHP_VERSION_ID >= 80200;
         $checks[] = [
-            'label' => 'PHP 8.2 ou plus récent',
+            'label' => $this->t('PHP 8.2 ou plus récent'),
             'ok' => $phpOk,
-            'detail' => 'Version détectée : ' . PHP_VERSION,
+            'detail' => $this->t('Version détectée : ') . PHP_VERSION,
         ];
 
         foreach (self::REQUIRED_EXTENSIONS as $extension) {
             $loaded = extension_loaded($extension);
             $checks[] = [
-                'label' => 'Extension PHP ' . $extension,
+                'label' => $this->t('Extension PHP ') . $extension,
                 'ok' => $loaded,
-                'detail' => $loaded ? 'Disponible' : 'Extension manquante',
+                'detail' => $this->t($loaded ? 'Disponible' : 'Extension manquante'),
             ];
         }
 
         $webp = function_exists('imagewebp');
         $checks[] = [
-            'label' => 'Support WebP de PHP GD',
+            'label' => $this->t('Support WebP de PHP GD'),
             'ok' => $webp,
-            'detail' => $webp ? 'Disponible' : 'Fonction imagewebp() absente',
+            'detail' => $this->t($webp ? 'Disponible' : 'Fonction imagewebp() absente'),
         ];
 
         $directories = [];
@@ -108,7 +134,7 @@ final class EnvironmentPreflight
                     return [
                         'label' => $relative . '/',
                         'ok' => false,
-                        'detail' => 'Impossible de créer le dossier.',
+                        'detail' => $this->t('Impossible de créer le dossier.'),
                     ];
                 }
                 $created = true;
@@ -131,16 +157,16 @@ final class EnvironmentPreflight
                     'label' => $relative . '/',
                     'ok' => false,
                     'detail' => $writeTest['detail']
-                        . ($chmodAttempted ? ' Une correction des permissions a été tentée.' : ''),
+                        . ($chmodAttempted ? $this->t(' Une correction des permissions a été tentée.') : ''),
                 ];
             }
 
             $detailParts = [];
-            $detailParts[] = $created ? 'Dossier créé' : 'Dossier présent';
+            $detailParts[] = $this->t($created ? 'Dossier créé' : 'Dossier présent');
             if ($chmodAttempted && DIRECTORY_SEPARATOR !== '\\') {
-                $detailParts[] = 'permissions préparées';
+                $detailParts[] = $this->t('permissions préparées');
             }
-            $detailParts[] = 'écriture et suppression vérifiées';
+            $detailParts[] = $this->t('écriture et suppression vérifiées');
 
             return [
                 'label' => $relative . '/',
@@ -151,7 +177,7 @@ final class EnvironmentPreflight
             return [
                 'label' => $relative . '/',
                 'ok' => false,
-                'detail' => 'Échec du contrôle : ' . $error->getMessage(),
+                'detail' => $this->t('Échec du contrôle : ') . $error->getMessage(),
             ];
         }
     }
@@ -166,7 +192,7 @@ final class EnvironmentPreflight
         if ($written === false) {
             return [
                 'ok' => false,
-                'detail' => 'PHP ne peut pas écrire dans ce dossier.',
+                'detail' => $this->t('PHP ne peut pas écrire dans ce dossier.'),
             ];
         }
 
@@ -175,14 +201,14 @@ final class EnvironmentPreflight
             @unlink($probe);
             return [
                 'ok' => false,
-                'detail' => 'Le fichier de contrôle a été écrit mais ne peut pas être relu correctement.',
+                'detail' => $this->t('Le fichier de contrôle a été écrit mais ne peut pas être relu correctement.'),
             ];
         }
 
         if (!@unlink($probe)) {
             return [
                 'ok' => false,
-                'detail' => 'PHP peut écrire mais ne peut pas supprimer un fichier dans ce dossier.',
+                'detail' => $this->t('PHP peut écrire mais ne peut pas supprimer un fichier dans ce dossier.'),
             ];
         }
 

@@ -1,6 +1,16 @@
 # Installer et maintenir P3
 
-## Installer sur un site neuf
+## Installer avec l’installeur autonome
+
+C’est le chemin le plus simple, pour un dossier vide.
+
+1. Sur l’hébergement, sélectionnez PHP 8.2 ou plus récent et vérifiez que les fichiers `.htaccess` sont pris en compte.
+2. Téléchargez `p3-installer.php` depuis [P3-Installer](https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php) et déposez-le seul dans le dossier du futur site.
+3. Ouvrez-le aussitôt dans le navigateur (`https://votresite/p3-installer.php`). Choisissez la langue (français ou anglais), les fonctions, le thème, puis le nom du site et le compte administrateur.
+
+L’installeur vérifie la signature de tout ce qu’il télécharge, refuse un serveur qui laisserait lire les fichiers privés, puis s’efface. Il est réservé au premier navigateur qui l’ouvre et se ferme une heure après son dépôt : en cas de blocage, déposez à nouveau le fichier. Si le serveur ne peut pas joindre GitHub, déposez à côté de lui `P3-X.Y.Z.zip`, `.sha256` et `.sig` d’une même release : ils sont vérifiés de la même façon.
+
+## Installer à la main sur un site neuf
 
 1. Sur l’hébergement, sélectionnez PHP 8.2 ou plus récent. Le programme d’installation contrôle PDO SQLite, session, DOM, GD avec WebP, iconv, Fileinfo, mbstring et ZIP. OpenSSL sert à vérifier les mises à jour signées.
 2. Téléchargez le ZIP de la [release officielle](https://github.com/portix1/P3/releases), son fichier SHA-256 et sa signature. Vérifiez-les selon la [procédure de signature](../SIGNED-RELEASES.md#vérifier-une-distribution-téléchargée).
