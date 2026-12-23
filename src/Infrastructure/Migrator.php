@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 22;
+    private const VERSION = 23;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -95,6 +95,7 @@ final class Migrator
                 case 20: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 case 21: $this->addNewsScheduling($pdo); break; // 21 (P3 1.5.9) : actualités à relire et programmées
                 case 22: $this->addUserReviewNotice($pdo); break; // 22 (P3 1.5.9) : e-mail quand un contenu attend une relecture
+                case 23: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 23 (P3 1.6.0) : guide des mises à jour
             }
             $this->recordVersion($pdo, $next);
         }

@@ -29,7 +29,7 @@ try {
         ['noaddress', '', '', 1, 0], ['bob', 'bob@example.test', 'Bob', 0, 1]] as [$pseudo, $email, $first, $admin, $redactor]) {
         $add->execute(['pseudo' => $pseudo, 'email' => $email, 'first' => $first, 'admin' => $admin, 'redactor' => $redactor]);
     }
-    $pdo->exec('DELETE FROM schema_migrations WHERE version = 22');
+    $pdo->exec('DELETE FROM schema_migrations WHERE version >= 22');
     if ((int) $pdo->query('SELECT COALESCE(MAX(version), 0) FROM schema_migrations')->fetchColumn() === 0) {
         $pdo->exec("INSERT INTO schema_migrations (version, applied_at) VALUES (21, '2026-01-01')");
     }
