@@ -1,0 +1,12 @@
+{
+  "categories": [],
+  "articles": [],
+  "news": [
+    {
+      "title": "Welcome",
+      "slug": "welcome",
+      "intro": "<p>P3 is installed and ready. Set your site name, theme and home page, then publish your first news item.</p>",
+      "body": "<p>Sign in to the administration to add news, articles and features. You can delete this item whenever you like.</p>"
+    }
+  ]
+}
