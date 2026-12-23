@@ -1,7 +1,7 @@
 # P3 — CMS PHP modulaire
 
 **Installer un site :** [télécharger p3-installer.php](https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php), le déposer seul dans un dossier vide et l’ouvrir.  
-**Dernière version publiée :** `1.6.2` (23 décembre 2026), voir [GitHub Releases](https://github.com/portix1/P3/releases/latest)  
+**Dernière version publiée :** `1.6.3` (23 décembre 2026), voir [GitHub Releases](https://github.com/portix1/P3/releases/latest)  
 **Licence :** `GPL-3.0-or-later`
 
 P3 est un CMS PHP modulaire avec des espaces distincts pour la Rédaction, l'Administration courante et la Configuration du site.

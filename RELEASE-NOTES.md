@@ -1,6 +1,6 @@
 # P3 1.6.3 — image principale des actualités
 
-**État au 23 décembre 2026** : codée et testée en automatique, **non publiée**.
+**État au 23 décembre 2026** : **publiée** (release `v1.6.3`, code `cd8e05d`, CI verte ; [PR #121](https://github.com/portix1/P3/pull/121) ; archive signée par Marc, empreinte et signature vérifiées) et installée sur Univers Guitare le même jour, images visibles dans l’accueil.
 
 - Le formulaire d’une actualité propose « Image principale (Google et partages) », comme celui d’un article : import depuis l’ordinateur, médiathèque ou chemin. Sans image choisie, Google et les partages reprennent la première image de l’actualité, comme avant.
 - **Accueil 1.3.1** : cette image s’affiche à côté de l’actualité dans la zone « Actualités » de l’accueil composé, sauf avec la disposition « texte seul ».
