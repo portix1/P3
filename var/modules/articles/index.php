@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once './includes/class/html_sanitizer.class.php';
 require_once './var/modules/articles/src/ArticleRepository.php';
 require_once './var/modules/articles/src/ReadingView.php';
+require_once './var/modules/articles/src/ThemePictures.php';
 header('Cache-Control: no-cache, max-age=0, must-revalidate');
 header('Vary: Cookie', false);
 if (isset($user) && $user instanceof \Portix\Domain\UserAccount) {
@@ -34,6 +35,7 @@ $template->set('content_preview', '0');
 $template->set('article_series_visible', '0');
 $template->set('article_reading_url', '');
 $template->set('article_heading_toc', '');
+$template->set('article_cover_html', '');
 $template->set('article_has_related', '0');
 $template->set('articles_asset_version', trim((string)file_get_contents(__DIR__ . '/MODULE-VERSION')));
 $articleAction = (string) ($argument[1] ?? 'list');
@@ -58,6 +60,8 @@ if ($articleAction === 'preview') {
     $previewRendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$preview['body']), $translator->text('articles_table_scroll'), !empty($preview['toc_enabled']), $translator->text('articles_heading_toc'), 'articles-preview-' . (string)($argument[2] ?? '') . '.html');
     $previewRendered['body'] = \Portix\Media\ResponsiveImages::enhance($previewRendered['body'], dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''));
     $template->set('article_heading_toc', \Portix\View\Html::trusted($previewRendered['toc']));
+    $template->set('article_cover_html', \Portix\View\Html::trusted(\PortixModule\Articles\ThemePictures::cover(
+        dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''), (string) ($preview['featured_image'] ?? ''), (string) $preview['body'])));
     $template->addRow('showarticle', [
         'title' => (string) $preview['title'],
         'category' => (string) ($category['name'] ?? ''),
@@ -114,6 +118,8 @@ if ($articleAction === 'page') {
     $rendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$article['body']), $translator->text('articles_table_scroll'), $reading['toc_enabled'], $translator->text('articles_heading_toc'), (string)$article['slug'] . '.html');
     $rendered['body'] = \Portix\Media\ResponsiveImages::enhance($rendered['body'], dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''));
     $template->set('article_heading_toc', \Portix\View\Html::trusted($rendered['toc']));
+    $template->set('article_cover_html', \Portix\View\Html::trusted(\PortixModule\Articles\ThemePictures::cover(
+        dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''), (string) ($article['featured_image'] ?? ''), (string) $article['body'])));
     $template->set('article_has_related', $reading['related'] !== [] ? '1' : '0');
     foreach($reading['related'] as $related)$template->addRow('relatedarticle',['title'=>(string)$related['title'],'slug'=>(string)$related['slug']]);
     $template->set('article_reading_url', (string)$article['slug'] . '.html');
@@ -238,10 +244,14 @@ $outline = $articleRepository->publicOutline(
     $selectedCategory === null ? null : (int) $selectedCategory['id'],
     $includeHidden
 );
+$pictureTheme = (string) ($CONFIG['template'] ?? '');
 [$tocHtml, $articleCount] = portixArticlesRenderToc(
     $outline,
     $selectedCategory,
-    $translator->text('articles_uncategorized')
+    $translator->text('articles_uncategorized'),
+    \PortixModule\Articles\ThemePictures::supports(dirname(__DIR__, 3), $pictureTheme, 'category-images')
+        ? static fn (string $image): string => \PortixModule\Articles\ThemePictures::image(dirname(__DIR__, 3), $pictureTheme, $image, '(max-width: 640px) 100vw, 400px')
+        : null
 );
 $template->set('articles_toc', \Portix\View\Html::trusted($tocHtml));
 $template->set('articles_has_items', $articleCount > 0 ? '1' : '0');
@@ -254,13 +264,14 @@ if ($articleCount === 0) {
  * @param array<string,mixed>|null $selectedCategory
  * @return array{0:string,1:int}
  */
-function portixArticlesRenderToc(array $outline, ?array $selectedCategory, string $uncategorizedLabel): array
+function portixArticlesRenderToc(array $outline, ?array $selectedCategory, string $uncategorizedLabel, ?\Closure $picture = null): array
 {
     $escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $html = '<div class="article-toc' . ($selectedCategory === null ? ' article-toc-columns' : '') . '">';
+    $html = '<div class="article-toc' . ($selectedCategory === null ? ' article-toc-columns' : '')
+        . ($picture !== null ? ' article-toc-pictures' : '') . '">';
     $articleCount = 0;
 
-    $render = function (array $items, int $categoryDepth = 0) use (&$render, &$articleCount, $escape): string {
+    $render = function (array $items, int $categoryDepth = 0) use (&$render, &$articleCount, $escape, $picture): string {
         $output = '';
         $articleListOpen = false;
         $closeArticleList = static function () use (&$output, &$articleListOpen): void {
@@ -278,8 +289,11 @@ function portixArticlesRenderToc(array $outline, ?array $selectedCategory, strin
                 }
                 $article = $item['article'];
                 $articleCount++;
-                $output .= '<li><a href="' . $escape((string) $article['slug']) . '.html">'
-                    . $escape((string) $article['title']) . '</a></li>';
+                $image = $picture !== null ? $picture((string) ($article['featured_image'] ?? '')) : '';
+                $output .= '<li' . ($image !== '' ? ' class="has-picture"' : '') . '><a href="' . $escape((string) $article['slug']) . '.html">'
+                    . $image
+                    . ($picture !== null ? '<span>' . $escape((string) $article['title']) . '</span>' : $escape((string) $article['title']))
+                    . '</a></li>';
                 continue;
             }
 

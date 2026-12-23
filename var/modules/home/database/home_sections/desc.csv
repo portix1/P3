@@ -11,3 +11,6 @@ descendants; bool; notnull; 1; ; ; ; ;
 weighted; bool; notnull; 1; ; ; ; ;
 position; numeric; notnull; 0; ; index; ; ;
 enabled; bool; notnull; 1; ; ; ; ;
+button_label; text; null; ; ; ; ; ;
+button_url; text; null; ; ; ; ; ;
+series_id; numeric; notnull; 0; ; ; ; ;

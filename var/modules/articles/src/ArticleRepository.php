@@ -866,7 +866,7 @@ final class ArticleRepository
         if ($includeArticles) {
             $columns = $includeBodies
                 ? 'article.*, category.name AS category_name, category.slug AS category_slug'
-                : 'article.id, article.category_id, article.position, article.title, article.slug';
+                : 'article.id, article.category_id, article.position, article.title, article.slug, article.featured_image';
             $join = $includeBodies ? 'LEFT JOIN article_categories category ON category.id = article.category_id ' : '';
             $statement = $this->pdo->query(
                 'SELECT ' . $columns . ' FROM articles article ' . $join

@@ -1,4 +1,4 @@
-# Accueil 1.2.0
+# Accueil 1.3.0
 
 Module générique de composition de la page d’accueil, sans catégorie ni domaine imposé.
 
@@ -19,6 +19,8 @@ Compositions stables : article mis en avant, catégorie illustrée, cartes illus
 L’image principale explicite de l’article sert aussi dans l’accueil. Son absence ne provoque pas l’extraction automatique d’une image du corps. Une zone peut associer une image commune à sa catégorie ; elle est conservée dans `home_sections.image_path` et réutilisable dans d’autres zones via la médiathèque. Un ajout depuis la zone passe par la médiathèque active. Une miniature WebP de 256 × 256 pixels au maximum préserve les proportions. Elle est affichée à gauche avec une hauteur de trois lignes de texte (`3lh`) et une largeur automatique proportionnelle à l’image, sans boîte carrée ni limite à 35 % de la colonne, avec un habillage flottant : le texte s’écoule à côté puis reprend toute la largeur en dessous. Le même format compact s’applique sur mobile, aux images de catégorie et aux images des zones de texte libre. Les images de catégorie accompagnent la première proposition de leur zone. L’original n’est jamais remplacé. Les originaux référencés dans les zones sont protégés par l’analyse générale des usages. Les miniatures sont dérivées dans `var/uploads/images/home-thumbs/`, indexées par empreinte du contenu, et régénérables ; aucune purge automatique d’images n’est faite. Aucune image distante n’est téléchargée. Seuls les chemins locaux JPEG, PNG et WebP sous `var/uploads/images/` sont acceptés.
 
 Les images de produits existantes peuvent être affichées, mais le nouveau parcours d’ajout d’images dans le module Affiliation reste un chantier séparé. Les offres affichées exigent produit, offre et partenaire actifs ; les liens conservent `sponsored nofollow noopener` et l’ouverture dans un autre onglet, avec la mention d’affiliation configurée.
+
+Depuis la 1.3.0, trois zones occupent toute la largeur : **Grande image d’entrée** (photo, titre, phrase, bouton vers une page du site ou une adresse https), **Cartes de rubriques** (les sous-rubriques de la catégorie choisie, ou les rubriques principales) et **Série d’articles** (dans l’ordre de la série). Elles ne passent ni par le tirage ni par la mesure. Un thème peut demander de plus grandes images avec `"features": ["large-images"]` dans son `theme.json`.
 
 ## Tirage
 

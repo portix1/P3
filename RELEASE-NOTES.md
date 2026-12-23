@@ -1,3 +1,11 @@
+# Modules et thèmes en préparation — thème « Carnet »
+
+**État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.
+
+- Nouveau thème **Carnet** 0.1.0 (catalogue), pour un site d’articles.
+- **Accueil 1.3.0** : grande image d’entrée, cartes de rubriques, série d’articles.
+- **Articles 1.6.9** : image en tête d’article et pages de rubrique illustrées avec les thèmes qui le demandent ; rien ne change avec les autres.
+
 # P3 1.6.2 — installer un site avec un seul fichier
 
 **État au 23 décembre 2026** : **publiée** (release `v1.6.2`, `ab6c775` ; [PR #113](https://github.com/portix1/P3/pull/113) ; archive signée par Marc, empreinte et signature vérifiées). L’installeur autonome 1.0.0 est publié dans [P3-Installer](https://github.com/portix1/P3-Installer/releases/tag/v1.0.0) : [télécharger p3-installer.php](https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php). Il a été essayé chez LWS sur un sous-domaine, ce qui a demandé les corrections de la [PR #114](https://github.com/portix1/P3/pull/114).

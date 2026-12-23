@@ -52,3 +52,17 @@ $_LANG = array_merge($_LANG, [
     'home_settings_short' => 'Settings',
     'home_report_short' => 'Results',
 ]);
+
+$_LANG += [
+'home_hero'=>'Large opening picture',
+'home_rubrics'=>'Category cards',
+'home_series'=>'Article series',
+'home_series_choice'=>'Series to show',
+'home_button_label'=>'Button text',
+'home_button_url'=>'Button address (page of the site or https)',
+'home_series_required'=>'Choose an existing series.',
+'home_invalid_link'=>'For the button, give a page of the site (for example articles.html) or an address starting with https://.',
+'home_kind_help_hero'=>'A large photo at the top of the home page, with a title, a sentence and a button.',
+'home_kind_help_rubrics'=>'One card per category, with its sharing picture or its latest article picture. With no category chosen: the main categories.',
+'home_kind_help_series'=>'The articles of a series, numbered in order.',
+];

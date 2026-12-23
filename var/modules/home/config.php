@@ -102,7 +102,7 @@ if ($request->method()==='POST') {
                 'id'=>$renderId,'title'=>(string)($_POST['title']??''),'kind'=>(string)($_POST['kind']??'articles'),
                 'layout'=>(string)($_POST['layout']??'feature'),'category_id'=>max(0,(int)($_POST['category_id']??0)),
                 'image_path'=>(string)($_POST['image_path']??''),'image_alt'=>(string)($_POST['image_alt']??''),
-                'body'=>(string)($_POST['body']??''),'item_count'=>max(1,min(6,(int)($_POST['item_count']??2))),
+                'body'=>(string)($_POST['body']??''),'button_label'=>(string)($_POST['button_label']??''),'button_url'=>(string)($_POST['button_url']??''),'series_id'=>max(0,(int)($_POST['series_id']??0)),'item_count'=>max(1,min(6,(int)($_POST['item_count']??2))),
                 'descendants'=>isset($_POST['descendants'])?1:0,'weighted'=>isset($_POST['weighted'])?1:0,
                 'position'=>max(0,(int)($_POST['position']??0)),'enabled'=>isset($_POST['enabled'])?1:0,
             ];
@@ -180,11 +180,11 @@ if ($homeView==='settings') {
         if ($section===null) { http_response_code(404); $template->setSlot('main','./var/admin/templates/not-found.tpl'); return; }
     }
     if ($section===null) {
-        $section=['id'=>0,'title'=>'','kind'=>'articles','layout'=>'feature','category_id'=>0,'image_path'=>'','image_alt'=>'','body'=>'','item_count'=>2,'descendants'=>1,'weighted'=>1,'position'=>count($sections)*10,'enabled'=>1];
+        $section=['id'=>0,'title'=>'','kind'=>'articles','layout'=>'feature','category_id'=>0,'image_path'=>'','image_alt'=>'','body'=>'','button_label'=>'','button_url'=>'','series_id'=>0,'item_count'=>2,'descendants'=>1,'weighted'=>1,'position'=>count($sections)*10,'enabled'=>1];
     }
     if ($stickySection!==null) { $section=$stickySection+$section; }
     $id=(int)$section['id'];
-    $kindHelp=['articles'=>$t('home_kind_help_articles'),'latest'=>$t('home_kind_help_latest'),'news'=>$t('home_kind_help_news'),'affiliation'=>$t('home_kind_help_affiliation'),'text'=>$t('home_kind_help_text')];
+    $kindHelp=['articles'=>$t('home_kind_help_articles'),'latest'=>$t('home_kind_help_latest'),'news'=>$t('home_kind_help_news'),'affiliation'=>$t('home_kind_help_affiliation'),'text'=>$t('home_kind_help_text'),'hero'=>$t('home_kind_help_hero'),'rubrics'=>$t('home_kind_help_rubrics'),'series'=>$t('home_kind_help_series')];
 
     $html.='<p><a class="button-quiet" href="Admin-home.html">'.$e($t('home_back')).'</a></p>';
     $html.='<p role="status">'.$e($message).'</p>';
@@ -193,12 +193,14 @@ if ($homeView==='settings') {
     $html.='<fieldset class="form-grid"><legend>'.$e($t('home_title_field')).'</legend>';
     $html.=$input('home_title_field','title',$section['title'],'text','maxlength="160"');
     $html.='<label>'.$e($t('home_kind')).'<select name="kind" data-home-kind>';
-    foreach (['articles','latest','news','affiliation','text'] as $kind) {
-        $labelKey=['articles'=>'home_articles','latest'=>'home_latest','news'=>'home_news','affiliation'=>'home_affiliation','text'=>'home_text'][$kind];
+    foreach (['hero','articles','latest','rubrics','series','news','affiliation','text'] as $kind) {
+        $labelKey=['hero'=>'home_hero','articles'=>'home_articles','latest'=>'home_latest','rubrics'=>'home_rubrics','series'=>'home_series','news'=>'home_news','affiliation'=>'home_affiliation','text'=>'home_text'][$kind];
         $html.='<option value="'.$e($kind).'" data-help="'.$e($kindHelp[$kind]).'"'.($kind===$section['kind']?' selected':'').'>'.$e($t($labelKey)).'</option>';
     }
     $html.='</select></label><p class="home-kind-help" data-home-kind-help>'.$e($kindHelp[$section['kind']]).'</p>';
     $html.=$select('home_category','category_id',$cats,(string)$section['category_id']);
+    $seriesOptions=['0'=>'—']; foreach ($homeRepository->seriesList() as $entry) { $seriesOptions[(string)$entry['id']]=$entry['title']; }
+    $html.=$select('home_series_choice','series_id',$seriesOptions,(string)$section['series_id']);
     $html.=$input('home_count','item_count',(string)$section['item_count'],'number','min="1" max="6" required');
     $html.='</fieldset>';
 
@@ -210,6 +212,8 @@ if ($homeView==='settings') {
     $html.=$input('home_alt','image_alt',$section['image_alt'],'text','maxlength="300"');
     $html.='<p>'.$e($t('home_image_help')).'</p>';
     $html.='<label class="form-grid-wide">'.$e($t('home_body')).'<textarea name="body" maxlength="10000" rows="4">'.$e($section['body']).'</textarea></label>';
+    $html.=$input('home_button_label','button_label',(string)$section['button_label'],'text','maxlength="60"');
+    $html.=$input('home_button_url','button_url',(string)$section['button_url'],'text','maxlength="500" placeholder="articles.html"');
     $html.='</fieldset>';
 
     $html.='<fieldset class="form-grid"><legend>'.$e($t('home_enabled')).'</legend>';
@@ -223,7 +227,7 @@ if ($homeView==='settings') {
         // must not block the save form above's native validation (precedent: Sécurité → Rollback).
         $html.='<details class="home-delete"><summary>'.$e($t('home_delete')).'</summary><form method="post" action="Admin-home.html">'.$csrf.'<input type="hidden" name="id" value="'.$id.'"><p><label><input type="checkbox" name="confirm_delete" value="1" required> '.$e($t('home_delete_confirm')).'</label></p><button class="button-danger" name="home_action" value="delete">'.$e($t('home_delete_forever')).'</button></form></details>';
     }
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.2.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.2">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.0" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.0">';
 } else {
     $sections=$homeRepository->sections(true);
     // 1.5.3 : un classement ou des activations en attente de validation s'affichent ici (appliqués le temps de la lecture, puis annulés).
@@ -248,8 +252,8 @@ if ($homeView==='settings') {
         if ($pendingOrder===null) { $sections=$homeRepository->sections(true); }
     }
     $shown=array_map('intval',array_column($homeRepository->selection($homeSettings,time(),true),'id'));
-    $kindIcon=['articles'=>'file-text','latest'=>'layers','news'=>'megaphone','affiliation'=>'percent','text'=>'align-left'];
-    $kindLabel=['articles'=>$t('home_articles'),'latest'=>$t('home_latest'),'news'=>$t('home_news'),'affiliation'=>$t('home_affiliation'),'text'=>$t('home_text')];
+    $kindIcon=['hero'=>'images','rubrics'=>'layers','series'=>'file-text','articles'=>'file-text','latest'=>'layers','news'=>'megaphone','affiliation'=>'percent','text'=>'align-left'];
+    $kindLabel=['hero'=>$t('home_hero'),'rubrics'=>$t('home_rubrics'),'series'=>$t('home_series'),'articles'=>$t('home_articles'),'latest'=>$t('home_latest'),'news'=>$t('home_news'),'affiliation'=>$t('home_affiliation'),'text'=>$t('home_text')];
     $html.=$homeStatusNotice();
     if ($pendingOrder!==null) { $html.='<p class="flash-notice" role="status">'.$e($translator->text('home_pending_notice','Ce classement attend votre validation : il n\'est pas encore visible sur le site. Un nouvel envoi le remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.')).'</p>'; }
     $html.='<div class="home-order-toolbar"><a class="button" href="Admin-home-new.html" data-admin-icon="plus">'.$e($t('home_add')).'</a></div>';
@@ -262,11 +266,12 @@ if ($homeView==='settings') {
             $id=(int)$section['id'];
             $kind=(string)$section['kind'];
             $thumb=Image::thumbnail($homeRoot,(string)$section['image_path']);
-            $summary=$kind==='text'
+            $summary=in_array($kind,['text','hero'],true)
                 ? mb_strimwidth(trim((string)$section['body']),0,60,'…')
                 : ($kind==='articles'
                     ? (($cats[(string)$section['category_id']]??'—').' · '.(int)$section['item_count'].' '.$t('home_items_short'))
-                    : ((int)$section['item_count'].' '.$t('home_items_short')));
+                    : ($kind==='series' ? (array_column($homeRepository->seriesList(),'title','id')[(int)$section['series_id']]??'—')
+                        : ((int)$section['item_count'].' '.$t('home_items_short'))));
             $status=$t($homeRepository->status($section,time(),$shown));
             $html.='<li class="home-order-item" draggable="true" data-home-order-item data-home-order-id="'.$id.'">';
             $html.='<div class="home-order-row">';
@@ -278,7 +283,7 @@ if ($homeView==='settings') {
             $html.='<div class="home-order-buttons"><button type="button" data-home-move="up" title="'.$e($t('home_up')).'">'.$e($t('home_up')).'</button><button type="button" data-home-move="down" title="'.$e($t('home_down')).'">'.$e($t('home_down')).'</button></div>';
             $html.='<a class="button button-quiet" href="Admin-home-edit-'.$id.'.html">'.$e($t('ui_edit')).'</a>';
             $html.='</div>';
-            foreach (['kind'=>$kind,'layout'=>(string)$section['layout'],'category_id'=>(string)$section['category_id'],'title'=>(string)$section['title'],'image_path'=>(string)$section['image_path'],'image_alt'=>(string)$section['image_alt'],'body'=>(string)$section['body'],'item_count'=>(string)$section['item_count'],'position'=>(string)$section['position']] as $field=>$value) {
+            foreach (['kind'=>$kind,'layout'=>(string)$section['layout'],'category_id'=>(string)$section['category_id'],'title'=>(string)$section['title'],'image_path'=>(string)$section['image_path'],'image_alt'=>(string)$section['image_alt'],'body'=>(string)$section['body'],'button_label'=>(string)$section['button_label'],'button_url'=>(string)$section['button_url'],'series_id'=>(string)$section['series_id'],'item_count'=>(string)$section['item_count'],'position'=>(string)$section['position']] as $field=>$value) {
                 $html.='<input type="hidden" data-home-field="'.$field.'" value="'.$e($value).'">';
             }
             $html.='<input type="hidden" data-home-field="descendants" value="'.($section['descendants']?1:0).'">';
@@ -289,7 +294,7 @@ if ($homeView==='settings') {
         $html.='</ul>';
     }
     $html.='<button type="submit" title="'.$e($t('home_order_save')).'">'.$e($t('home_order_save')).'</button></form>';
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.2.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.2.2">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.0" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.0">';
 }
 $template->set('home_admin_html',\Portix\View\Html::trusted($html));
 $template->setSlot('main',__DIR__.'/templates/admin.tpl');

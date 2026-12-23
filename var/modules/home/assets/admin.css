@@ -18,3 +18,5 @@
 .home-kind-help{color:#666;font-size:.9rem;margin-top:-.5rem}
 .home-delete{margin-top:1rem}
 .home-delete summary{cursor:pointer;color:#a33}
+
+[data-home-zone-form] label[hidden]{display:none}

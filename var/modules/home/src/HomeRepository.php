@@ -16,6 +16,28 @@ final class HomeRepository
         return (bool) $q->fetchColumn();
     }
 
+    public function hasColumn(string $table, string $column): bool
+    {
+        return in_array($column, array_column($this->pdo->query('PRAGMA table_info(' . $table . ')')->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+    }
+
+    /** Zones composed directly from their settings: no draw, no statistics, no article reservation. */
+    public const DIRECT_KINDS = ['hero','rubrics','series'];
+
+    public function seriesList(): array
+    {
+        return $this->installed('article_series') ? $this->pdo->query('SELECT id,title FROM article_series ORDER BY title COLLATE NOCASE,id')->fetchAll(PDO::FETCH_ASSOC) : [];
+    }
+
+    /** Buttons lead to a page of the site or to an https address, nothing else. */
+    public static function link(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '' || strlen($value) > 500 || str_contains($value, '\\')) { return ''; }
+        if (preg_match('~^(?:\./)?[a-z0-9][a-z0-9_-]*\.html(?:#[A-Za-z0-9_-]+)?$~Di', $value) === 1) { return $value; }
+        return preg_match('~^https://[^\s"<>]+$~Di', $value) === 1 && filter_var($value, FILTER_VALIDATE_URL) !== false ? $value : '';
+    }
+
     public function enabled(string $prefix): bool
     {
         $q = $this->pdo->prepare('SELECT enabled FROM modules WHERE prefix=?');
@@ -25,7 +47,9 @@ final class HomeRepository
 
     public function sections(bool $all = false): array
     {
-        return $this->pdo->query('SELECT * FROM home_sections' . ($all ? '' : ' WHERE enabled=1') . ' ORDER BY position,id')->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->pdo->query('SELECT * FROM home_sections' . ($all ? '' : ' WHERE enabled=1') . ' ORDER BY position,id')->fetchAll(PDO::FETCH_ASSOC);
+        // Columns added on an existing site are NULL on its old zones.
+        return array_map(static fn (array $row): array => ['button_label' => (string) ($row['button_label'] ?? ''), 'button_url' => (string) ($row['button_url'] ?? ''), 'series_id' => (int) ($row['series_id'] ?? 0)] + $row, $rows);
     }
 
     public function categories(): array
@@ -37,7 +61,7 @@ final class HomeRepository
     {
         $kind = (string) ($data['kind'] ?? '');
         $layout = (string) ($data['layout'] ?? '');
-        if (!in_array($kind, ['articles','latest','news','affiliation','text'], true)
+        if (!in_array($kind, ['articles','latest','news','affiliation','text','hero','rubrics','series'], true)
             || !in_array($layout, ['feature','category','cards','text'], true)) {
             throw new InvalidArgumentException('home_invalid');
         }
@@ -47,7 +71,14 @@ final class HomeRepository
         }
         $image = Image::path((string) ($data['image_path'] ?? ''));
         if (trim((string) ($data['image_path'] ?? '')) !== '' && $image === '') { throw new InvalidArgumentException('home_invalid_image'); }
+        $seriesId = max(0, (int) ($data['series_id'] ?? 0));
+        if ($kind === 'series' && !in_array($seriesId, array_map('intval', array_column($this->seriesList(), 'id')), true)) {
+            throw new InvalidArgumentException('home_series_required');
+        }
+        $link = self::link((string) ($data['button_url'] ?? ''));
+        if (trim((string) ($data['button_url'] ?? '')) !== '' && $link === '') { throw new InvalidArgumentException('home_invalid_link'); }
         $values = [
+            'button_label'=>mb_substr(trim((string) ($data['button_label'] ?? '')),0,60), 'button_url'=>$link, 'series_id'=>$seriesId,
             'kind'=>$kind, 'title'=>mb_substr(trim((string) ($data['title'] ?? '')),0,160),
             'category_id'=>$category, 'layout'=>$layout, 'image_path'=>$image,
             'image_alt'=>mb_substr(trim((string) ($data['image_alt'] ?? '')),0,300),
@@ -73,6 +104,11 @@ final class HomeRepository
     {
         if (!$section['enabled']) { return 'home_status_disabled'; }
         if ($section['kind']==='text') { return trim($section['body'])===''?'home_status_text':'home_status_ready'; }
+        if ($section['kind']==='hero') { return trim($section['title'].$section['body'])==='' && $section['image_path']==='' ? 'home_status_empty' : 'home_status_ready'; }
+        if (in_array($section['kind'],['rubrics','series'],true)) {
+            if (!$this->enabled('articles')) { return 'home_status_module'; }
+            return $this->directItems($section,$now)===[] ? 'home_status_empty' : 'home_status_ready';
+        }
         $module=$section['kind']==='latest'?'articles':$section['kind'];
         if (!$this->enabled($module)) { return 'home_status_module'; }
         if ($this->candidates($section,$now)===[]) { return 'home_status_empty'; }
@@ -121,6 +157,11 @@ final class HomeRepository
         $used = [];
         $slots = 0;
         foreach ($sections as $section) {
+            if (in_array($section['kind'], self::DIRECT_KINDS, true)) {
+                $section['items'] = $this->directItems($section, $now);
+                if ($section['kind'] === 'hero' ? $this->status($section, $now, []) === 'home_status_ready' : $section['items'] !== []) { $result[] = $section; }
+                continue;
+            }
             $ids = $draw[(string) $section['id']] ?? [];
             $items = $ids === [] || $slots >= 60 ? [] : $this->candidates($section, $now, $ids);
             $byId = array_column($items,null,'id');
@@ -142,6 +183,54 @@ final class HomeRepository
         return $result;
     }
 
+    /** Category cards or series parts, read fresh on every page: publication rules apply at once. */
+    public function directItems(array $section, int $now): array
+    {
+        if ($section['kind'] === 'hero' || !$this->enabled('articles') || !$this->installed('articles')) { return []; }
+        $date = gmdate('Y-m-d H:i:s', $now);
+        $published = "a.status='published' AND (a.published_at IS NULL OR a.published_at='' OR datetime(a.published_at)<=datetime(?))";
+        if ($section['kind'] === 'series') {
+            if (!$this->installed('article_series_parts') || !$this->installed('article_series')) { return []; }
+            $q = $this->pdo->prepare('SELECT a.id,a.title,a.slug,a.category_id,a.featured_image AS image,s.title AS series_title,s.description AS series_description '
+                . 'FROM article_series_parts p JOIN article_series s ON s.id=p.series_id JOIN articles a ON a.id=p.article_id '
+                . "WHERE p.series_id=? AND $published ORDER BY p.position,p.id");
+            $q->execute([(int) $section['series_id'], $date]);
+            $visible = array_column($this->categories(), 'is_visible', 'id');
+            $items = [];
+            foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $item) {
+                if ($item['category_id'] !== null && empty($visible[$item['category_id']])) { continue; }
+                $item['url'] = rawurlencode($item['slug']) . '.html';
+                $items[] = $item;
+            }
+            return array_slice($items, 0, 12);
+        }
+        $categories = $this->categories();
+        $images = $this->hasColumn('article_categories', 'share_image')
+            ? $this->pdo->query('SELECT id,share_image FROM article_categories')->fetchAll(PDO::FETCH_KEY_PAIR) : [];
+        $descriptions = $this->hasColumn('article_categories', 'description')
+            ? $this->pdo->query('SELECT id,description FROM article_categories')->fetchAll(PDO::FETCH_KEY_PAIR) : [];
+        $parent = (int) $section['category_id'];
+        $items = [];
+        foreach ($categories as $category) {
+            if (!$category['is_visible'] || (int) $category['parent_id'] !== $parent) { continue; }
+            $branch = [(int) $category['id']];
+            do { $before = count($branch); foreach ($categories as $child) {
+                if ($child['is_visible'] && in_array((int) $child['parent_id'], $branch, true) && !in_array((int) $child['id'], $branch, true)) { $branch[] = (int) $child['id']; }
+            } } while (count($branch) > $before);
+            $q = $this->pdo->prepare('SELECT COUNT(*) AS total, (SELECT a.featured_image FROM articles a WHERE ' . $published
+                . " AND a.featured_image<>'' AND a.category_id IN (" . implode(',', $branch) . ') ORDER BY datetime(a.published_at) DESC,a.id DESC LIMIT 1) AS image '
+                . 'FROM articles a WHERE ' . $published . ' AND a.category_id IN (' . implode(',', $branch) . ')');
+            $q->execute([$date, $date]);
+            $found = $q->fetch(PDO::FETCH_ASSOC);
+            if (!$found || (int) $found['total'] === 0) { continue; }
+            $items[] = ['id' => (int) $category['id'], 'title' => $category['name'], 'summary' => (string) ($descriptions[$category['id']] ?? ''),
+                'count' => (int) $found['total'], 'image' => (string) (($images[$category['id']] ?? '') ?: $found['image']),
+                'url' => 'articles-categorie-' . rawurlencode($category['slug']) . '.html'];
+            if (count($items) >= (int) $section['item_count']) { break; }
+        }
+        return $items;
+    }
+
     private function draw(array $sections, array $settings, int $now, bool $measure): array
     {
         $scores = [];
@@ -160,6 +249,7 @@ final class HomeRepository
         $draw = []; $used = [];
         usort($sections, static fn ($a,$b) => ($b['kind']==='latest') <=> ($a['kind']==='latest'));
         foreach ($sections as $section) {
+            if (in_array($section['kind'], self::DIRECT_KINDS, true)) { continue; }
             $items = array_values(array_filter($this->candidates($section,$now),static fn ($item) => !isset($used[($section['kind']==='latest'?'articles':$section['kind']).':'.$item['id']])));
             $draw[(string) $section['id']] = [];
             while ($items !== [] && count($draw[(string) $section['id']]) < (int) $section['item_count']) {

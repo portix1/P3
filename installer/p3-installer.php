@@ -29,7 +29,7 @@ const P3I_LIFETIME = 3600;
 const P3I_WORK = 'p3-install-work';
 // Waiting pages put by hosts in a new folder (LWS: default_index.html): set aside, never deleted.
 const P3I_WAITING = array('index.html', 'index.htm', 'default.html', 'default.htm', 'default_index.html', 'default.php', 'iisstart.htm');
-const P3I_SKIPPED_THEMES = array('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare');
+const P3I_SKIPPED_THEMES = array('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare', 'carnet');
 const P3I_KEY = "-----BEGIN PUBLIC KEY-----
 MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAq+NalXsHXZB64rURTWM/
 jZqOW8jHP/rIY/EWv+XRq4a8NMfnsaJ59we+ayOeIFuJJaxrGS1hrTn3p4lsJzW9
