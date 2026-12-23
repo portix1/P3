@@ -30,6 +30,11 @@ function standCheck(bool $condition, string $message): void
     }
 }
 
+// The page asks how far a step is while that step runs: the browser journey needs several workers.
+if (getenv('P3_BROWSER') === '1') {
+    putenv('PHP_CLI_SERVER_WORKERS=4');
+}
+
 function standServer(array $command, string $log): array
 {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -258,10 +263,19 @@ try {
     file_put_contents($hub . '/ext/catalogue.json', json_encode(['format' => 1, 'payload' => $payload,
         'signature' => base64_encode($sign(hash('sha256', $payload) . "  P3-catalogue-7.json\n"))]));
 
+    // "slow" makes the fake publisher trickle its files, so that the progress bars can be seen.
     file_put_contents($temporary . '/hub-router.php', '<?php
         $path = parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH);
+        $send = static function (string $file): void {
+            header("Content-Length: " . filesize($file));
+            if (!is_file(' . var_export($temporary . '/slow', true) . ')) { readfile($file); return; }
+            foreach (str_split(file_get_contents($file), max(4096, intdiv(filesize($file), 30))) as $chunk) {
+                echo $chunk; flush(); usleep(100000);
+            }
+        };
         if ($path === "/releases/latest") { header("Location: http://" . $_SERVER["HTTP_HOST"] . "/releases/tag/v' . $version . '", true, 302); return true; }
-        if (preg_match("~^/releases/download/v[0-9.]+/(.+)$~", $path, $m)) { readfile(' . var_export($hub . '/releases/', true) . ' . basename($m[1])); return true; }
+        if (preg_match("~^/releases/download/v[0-9.]+/(.+)$~", $path, $m)) { $send(' . var_export($hub . '/releases/', true) . ' . basename($m[1])); return true; }
+        if (preg_match("~^/ext/archives/(.+)$~", $path, $m)) { $send(' . var_export($hub . '/ext/archives/', true) . ' . basename($m[1])); return true; }
         return false;');
     [$process, $hubAddress] = standServer(['-t', $hub, $temporary . '/hub-router.php'], $temporary . '/hub.log');
     $servers[] = $process;
@@ -303,6 +317,9 @@ try {
     standCheck(str_contains($page, 'value="prepare"'), 'All checks pass: ' . strip_tags($page));
     $page = $browser->send(['a' => 'prepare']);
     standCheck(str_contains($page, 'value="contact" checked') && !str_contains($page, 'value="share" checked'), 'Contact only is preselected: ' . strip_tags($page));
+    $progress = json_decode($browser->request('/p3-installer.php?progress=1')[1], true);
+    standCheck(($progress['p'] ?? '') === 'download' && $progress['d'] === strlen($archive) && $progress['t'] === strlen($archive), 'The download is measured.');
+    standCheck(json_decode($stranger->request('/p3-installer.php?progress=1')[1], true) === ['p' => ''], 'Progress is for the first browser only.');
     standCheck(str_contains($page, 'data:image/webp;base64,') === (bool) array_filter(array_column($packages, 'preview')), 'Theme pictures are shown.');
     standCheck(str_contains($page, 'value="modern" checked') && !str_contains($page, 'univers-guitare'), 'Modern preselected, site themes hidden.');
     $page = $browser->send(['a' => 'choose', 'modules' => ['contact'], 'theme' => 'valve']);
@@ -339,8 +356,10 @@ try {
         [, $computer] = standSite($temporary, $installer, $servers);
         [, $phone] = standSite($temporary, $installer, $servers);
         $address = static fn (StandBrowser $site): string => (fn () => $this->base)->call($site) . '/p3-installer.php';
+        touch($temporary . '/slow');
         $driver = proc_open(['node', __DIR__ . '/test_installer_browser.cjs', $address($computer), $address($phone)], [], $pipes, $source);
         standCheck(proc_close($driver) === 0, 'Browser journey.');
+        unlink($temporary . '/slow');
     }
 
     // English, in a sub-folder, without any feature, next to the host's waiting page and rules.

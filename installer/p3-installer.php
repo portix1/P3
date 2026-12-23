@@ -56,6 +56,7 @@ function p3i_texts($language)
         'htaccess_help' => 'Un fichier .htaccess déjà présent contient des règles de redirection. Retirez-le, ou choisissez un dossier vide.',
         'php_help' => 'Demandez à votre hébergeur d’activer ce qui est marqué « À corriger », puis vérifiez à nouveau.',
         'preparing' => 'Téléchargement et vérification de P3…',
+            'bar_download' => 'Téléchargement', 'bar_install' => 'Installation', 'bar_of' => 'sur', 'bar_unit' => 'Mo', 'bar_unit_small' => 'Ko',
         'choices' => 'Que voulez-vous sur votre site ?', 'features' => 'Fonctions', 'features_help' => 'Vous pourrez en ajouter ou en retirer plus tard.',
         'theme' => 'Apparence', 'offline' => 'Installation sans Internet : seuls les éléments contenus dans l’archive sont proposés.',
         'site' => 'Votre site', 'site_title' => 'Nom du site', 'pseudo' => 'Pseudonyme (pour vous connecter)', 'email' => 'Adresse e-mail',
@@ -92,6 +93,7 @@ function p3i_texts($language)
         'htaccess_help' => 'An existing .htaccess file contains redirect rules. Remove it, or choose an empty folder.',
         'php_help' => 'Ask your host to enable what is marked “To fix”, then check again.',
         'preparing' => 'Downloading and checking P3…',
+            'bar_download' => 'Download', 'bar_install' => 'Installation', 'bar_of' => 'of', 'bar_unit' => 'MB', 'bar_unit_small' => 'KB',
         'choices' => 'What do you want on your site?', 'features' => 'Features', 'features_help' => 'You can add or remove them later.',
         'theme' => 'Look', 'offline' => 'Installing without Internet: only what the archive contains is offered.',
         'site' => 'Your site', 'site_title' => 'Site name', 'pseudo' => 'User name (to sign in)', 'email' => 'E-mail address',
@@ -178,6 +180,17 @@ function p3i_write($file, $bytes)
     if (@file_put_contents($file, $bytes, LOCK_EX) !== strlen($bytes)) {
         p3i_fail('e_write');
     }
+}
+
+/** What the running step has done so far, read by the page while it waits. Never stops the step. */
+function p3i_progress($phase, $done, $total)
+{
+    static $last = 0;
+    if ($done > 0 && $done < $total && microtime(true) - $last < 0.2) {
+        return;
+    }
+    $last = microtime(true);
+    @file_put_contents(p3i_work('progress'), json_encode(array('p' => $phase, 'd' => $done, 't' => $total)), LOCK_EX);
 }
 
 function p3i_mkdir($directory)
@@ -305,7 +318,7 @@ function p3i_allowed_url($url)
 }
 
 /** One request, redirections not followed. Returns status, location and body (cut at $maximum + 1). */
-function p3i_request($url, $maximum)
+function p3i_request($url, $maximum, $report = null)
 {
     if (!p3i_allowed_url($url)) {
         p3i_fail('e_download');
@@ -313,18 +326,24 @@ function p3i_request($url, $maximum)
     if (function_exists('curl_init')) {
         $body = '';
         $location = '';
+        $length = 0;
         $curl = curl_init($url);
         curl_setopt_array($curl, array(
             CURLOPT_FOLLOWLOCATION => false, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => 60,
             CURLOPT_USERAGENT => 'Portix-P3-Installer', CURLOPT_SSL_VERIFYPEER => true, CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HEADERFUNCTION => function ($curl, $line) use (&$location) {
+            CURLOPT_HEADERFUNCTION => function ($curl, $line) use (&$location, &$length) {
                 if (stripos($line, 'Location:') === 0) {
                     $location = trim(substr($line, 9));
+                } elseif (stripos($line, 'Content-Length:') === 0) {
+                    $length = (int) trim(substr($line, 15));
                 }
                 return strlen($line);
             },
-            CURLOPT_WRITEFUNCTION => function ($curl, $chunk) use (&$body, $maximum) {
+            CURLOPT_WRITEFUNCTION => function ($curl, $chunk) use (&$body, &$length, $maximum, $report) {
                 $body .= $chunk;
+                if ($report !== null) {
+                    $report(strlen($body), $length);
+                }
                 return strlen($body) > $maximum ? 0 : strlen($chunk);
             },
         ));
@@ -343,7 +362,20 @@ function p3i_request($url, $maximum)
         p3i_fail('e_download');
     }
     $meta = stream_get_meta_data($handle);
-    $body = (string) stream_get_contents($handle, $maximum + 1);
+    $length = 0;
+    foreach ((array) p3i_value($meta, 'wrapper_data', array()) as $line) {
+        if (stripos($line, 'Content-Length:') === 0) {
+            $length = (int) trim(substr($line, 15));
+        }
+    }
+    $body = '';
+    while (!feof($handle) && strlen($body) <= $maximum) {
+        $chunk = (string) fread($handle, 65536);
+        $body .= $chunk;
+        if ($report !== null && $chunk !== '') {
+            $report(strlen($body), $length);
+        }
+    }
     fclose($handle);
     $status = 0;
     $location = '';
@@ -357,10 +389,10 @@ function p3i_request($url, $maximum)
     return array('status' => $status, 'location' => $location, 'body' => $body);
 }
 
-function p3i_download($url, $maximum)
+function p3i_download($url, $maximum, $report = null)
 {
     for ($hop = 0; $hop < 5; $hop++) {
-        $answer = p3i_request($url, $maximum);
+        $answer = p3i_request($url, $maximum, $report);
         if ($answer['status'] >= 300 && $answer['status'] < 400 && $answer['location'] !== '') {
             $url = $answer['location'];
             continue;
@@ -538,7 +570,9 @@ function p3i_prepare($state)
         $base = P3I_RELEASES . 'download/v' . $version . '/' . $name;
         $checksum = p3i_download($base . '.sha256', 512);
         $signature = p3i_download($base . '.sig', 1024);
-        $archive = p3i_download($base . '.zip', 62914560);
+        $archive = p3i_download($base . '.zip', 62914560, function ($done, $total) {
+            p3i_progress('download', $done, $total);
+        });
     }
     if (!preg_match('/\A([a-f0-9]{64})  ' . preg_quote($name . '.zip', '/') . '\r?\n?\z/', $checksum, $match)
         || openssl_verify($match[1] . '  ' . $name . ".zip\n", $signature, P3I_KEY, OPENSSL_ALGO_SHA256) !== 1
@@ -675,6 +709,11 @@ function p3i_step_packages($state)
         $wanted[] = p3i_value($offer['modules'], $id, null);
     }
     $wanted[] = p3i_value($offer['themes'], $state['theme'], null);
+    $total = 0;
+    foreach ($wanted as $package) {
+        $total += $package === null ? 0 : $package['size'];
+    }
+    $done = 0;
     $packages = array();
     foreach ($wanted as $package) {
         if ($package === null) {
@@ -682,12 +721,16 @@ function p3i_step_packages($state)
         }
         $file = p3i_work('packages/' . $package['file']);
         if (!is_file($file) || !hash_equals($package['sha256'], hash_file('sha256', $file))) {
-            $bytes = p3i_download(P3I_CATALOGUE . 'archives/' . rawurlencode($package['file']), $package['size']);
+            $bytes = p3i_download(P3I_CATALOGUE . 'archives/' . rawurlencode($package['file']), $package['size'], function ($received) use ($done, $total) {
+                p3i_progress('download', $done + $received, $total);
+            });
             if (strlen($bytes) !== $package['size'] || !hash_equals($package['sha256'], hash('sha256', $bytes))) {
                 p3i_fail('e_signature');
             }
             p3i_write($file, $bytes);
         }
+        $done += $package['size'];
+        p3i_progress('download', $done, $total);
         $packages[] = array('kind' => $package['kind'], 'id' => $package['id'], 'version' => $package['version'], 'path' => $file);
     }
     $state['packages'] = $packages;
@@ -703,7 +746,10 @@ function p3i_step_extract($state)
     p3i_remove($target);
     p3i_mkdir($target);
     $zip = p3i_open_archive();
-    foreach (p3i_entries($zip) as $relative => $index) {
+    $entries = p3i_entries($zip);
+    $count = 0;
+    foreach ($entries as $relative => $index) {
+        p3i_progress('extract', ++$count, count($entries));
         if (preg_match('~^var/modules/([^/]+)/~', $relative, $match) && isset($state['optional'][$match[1]])
             && !($state['offline'] && in_array($state['optional'][$match[1]], $state['modules'], true))) {
             continue;
@@ -859,6 +905,7 @@ function p3i_page($language, $body, $script = '')
         . 'ul.checks{list-style:none;padding:0;display:grid;gap:.4rem}ul.checks li{padding:.5rem .75rem;border-radius:.4rem;border:1px solid #82ad8b;background:#edf8ef}ul.checks li.no{border-color:#c87070;background:#fdecec}'
         . '.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.75rem}.themes label{border:2px solid #aeb8c2;border-radius:.6rem;padding:.5rem;margin:0;cursor:pointer}'
         . '.themes img{display:block;width:100%;height:auto;border-radius:.35rem}.themes label:has(input:checked){border-color:#315f86;background:#e9f3fb}'
+        . '.bar p{margin:.8rem 0 .25rem}.bar progress{display:block;width:100%;height:1rem;accent-color:#315f86}'
         . '#progress li.now{font-weight:700}#progress li.ok::after{content:" ✓"}[hidden]{display:none}'
         . '</style></head><body><h1>' . p3i_e($text['title']) . '</h1>' . $body;
     if ($script !== '') {
@@ -882,6 +929,39 @@ function p3i_form($action, $token, $inner, $extra = '')
 {
     return '<form method="post"' . $extra . '><input type="hidden" name="a" value="' . p3i_e($action) . '">'
         . '<input type="hidden" name="k" value="' . p3i_e($token) . '">' . $inner . '</form>';
+}
+
+/** A named bar with its percentage; without a value it only shows that work goes on. */
+function p3i_bar($id, $label)
+{
+    return '<div id="' . $id . '" class="bar" hidden><p><strong>' . p3i_e($label) . '</strong> <span></span></p><progress max="100" aria-label="' . p3i_e($label) . '"></progress></div>';
+}
+
+function p3i_bar_script($text)
+{
+    $units = array('of' => $text['bar_of'], 'unit' => $text['bar_unit'], 'small' => $text['bar_unit_small']);
+    return 'var U=' . json_encode($units, JSON_HEX_TAG | JSON_HEX_AMP) . ';' . <<<'JS'
+function bar(id,percent,detail){
+  var box=document.getElementById(id),p=box.querySelector('progress');box.hidden=false;
+  if(percent===null){p.removeAttribute('value');box.querySelector('span').textContent=detail||'';return;}
+  p.value=percent;box.querySelector('span').textContent=Math.floor(percent)+' %'+(detail?' ('+detail+')':'');
+}
+function size(bytes,whole){
+  var small=whole<1048576,digits=small?0:1;
+  return (bytes/(small?1024:1048576)).toLocaleString(document.documentElement.lang,{minimumFractionDigits:digits,maximumFractionDigits:digits})+' '+(small?U.small:U.unit);
+}
+function downloaded(id,p){bar(id,p.t>0?Math.min(100,100*p.d/p.t):null,p.t>0?size(p.d,p.t)+' '+U.of+' '+size(p.t,p.t):size(p.d,p.d));}
+function watch(phase,update){
+  var on=true;
+  (async function(){
+    while(on){
+      try{var r=await fetch(location.pathname+'?progress=1',{cache:'no-store',credentials:'same-origin'});var p=await r.json();if(on&&p.p===phase)update(p);}catch(e){}
+      await new Promise(function(next){setTimeout(next,300);});
+    }
+  })();
+  return function(){on=false;};
+}
+JS;
 }
 
 function p3i_screen($state, $token, $error)
@@ -909,11 +989,30 @@ function p3i_screen($state, $token, $error)
         }
         $body .= '</ul>';
         if (p3i_checks_pass($checks)) {
-            $body .= p3i_form('prepare', $token, '<button>' . p3i_e($text['continue']) . '</button><p id="wait" hidden>' . p3i_e($text['preparing']) . '</p>', ' id="prepare"');
+            $body .= p3i_form('prepare', $token, '<button>' . p3i_e($text['continue']) . '</button><p id="wait" hidden>' . p3i_e($text['preparing']) . '</p>', ' id="prepare"')
+                . p3i_bar('download', $text['bar_download']) . '<p id="error" class="error" role="alert" hidden></p>';
         } else {
             $body .= p3i_form('recheck', $token, '<button>' . p3i_e($text['recheck']) . '</button>');
         }
-        p3i_page($language, $alert . $body, 'var f=document.getElementById("prepare");if(f)f.addEventListener("submit",function(){document.getElementById("wait").hidden=false;});');
+        $script = p3i_bar_script($text) . 'var E=' . json_encode($text['e_download'], JSON_HEX_TAG | JSON_HEX_AMP) . ';' . <<<'JS'
+var f=document.getElementById('prepare');
+if(f)f.addEventListener('submit',async function(event){
+  event.preventDefault();
+  var button=f.querySelector('button'),wait=document.getElementById('wait'),error=document.getElementById('error');
+  button.disabled=true;wait.hidden=false;error.hidden=true;bar('download',null);
+  var stop=watch('download',function(p){downloaded('download',p);});
+  try{
+    var data=new FormData(f);data.append('wait','1');
+    var answer=await (await fetch(location.pathname,{method:'POST',body:data,credentials:'same-origin'})).json();
+    if(!answer.ok)throw new Error(answer.error);
+    stop();bar('download',100);location.assign(location.pathname);
+  }catch(e){
+    stop();error.textContent=e instanceof TypeError||e instanceof SyntaxError?E:e.message;error.hidden=false;
+    button.disabled=false;wait.hidden=true;document.getElementById('download').hidden=true;
+  }
+});
+JS;
+        p3i_page($language, $alert . $body, $script);
         return;
     }
     if ($screen === 'choices') {
@@ -950,6 +1049,8 @@ function p3i_screen($state, $token, $error)
         . '</fieldset><button id="go">' . p3i_e($text['install']) . '</button>';
     $body = '<noscript><p class="error">' . p3i_e($text['noscript']) . '</p></noscript>'
         . p3i_form('create', $token, $inner, ' id="site"')
+        . ($state['offline'] ? '' : p3i_bar('download', $text['bar_download']))
+        . p3i_bar('install', $text['bar_install'])
         . '<ol id="progress" hidden>';
     foreach (array('packages', 'extract', 'place', 'probe', 'create') as $step) {
         $body .= '<li id="step-' . $step . '">' . p3i_e($text['step_' . $step]) . '</li>';
@@ -961,7 +1062,7 @@ function p3i_screen($state, $token, $error)
     foreach (array('mismatch', 'retry', 'install', 'done', 'open', 'login', 'remove', 'login_check', 'e_download') as $key) {
         $strings[$key] = $text[$key];
     }
-    $script = 'var T=' . json_encode($strings, JSON_HEX_TAG | JSON_HEX_AMP) . ',K=' . json_encode($token) . ';' . <<<'JS'
+    $script = p3i_bar_script($text) . 'var T=' . json_encode($strings, JSON_HEX_TAG | JSON_HEX_AMP) . ',K=' . json_encode($token) . ';' . <<<'JS'
 var form=document.getElementById('site'),go=document.getElementById('go'),error=document.getElementById('error');
 function show(message){error.textContent=message;error.hidden=false;go.disabled=false;go.textContent=T.retry;document.getElementById('after').hidden=false;}
 async function call(data){
@@ -981,11 +1082,22 @@ form.addEventListener('submit',async function(event){
   if(form.admin_password.value!==form.admin_password2.value){show(T.mismatch);go.textContent=T.install;return;}
   var create=new FormData(form);create.delete('admin_password2');create.delete('k');
   go.disabled=true;document.getElementById('after').hidden=true;document.getElementById('progress').hidden=false;
-  var current='';
-  function mark(name){if(current)document.getElementById('step-'+current).className='ok';current=name;if(name)document.getElementById('step-'+name).className='now';}
+  var current='',steps=['packages','extract','place','probe','create'],downloads=document.getElementById('download'),stop=function(){};
+  function overall(part){bar('install',Math.min(100,100*(steps.indexOf(current)+part)/steps.length));}
+  function mark(name){
+    if(current)document.getElementById('step-'+current).className='ok';
+    current=name;
+    if(name){document.getElementById('step-'+name).className='now';overall(0);}else bar('install',100);
+  }
   try{
-    mark('packages');await call(step('packages'));
-    mark('extract');await call(step('extract'));
+    mark('packages');
+    if(downloads){bar('download',0);stop=watch('download',function(p){downloaded('download',p);if(p.t>0)overall(p.d/p.t);});}
+    await call(step('packages'));
+    stop();if(downloads)bar('download',100);
+    mark('extract');
+    stop=watch('extract',function(p){if(p.t>0)overall(p.d/p.t);});
+    await call(step('extract'));
+    stop();
     mark('place');await call(step('place'));
     mark('probe');var urls=(await call(step('probe'))).urls,probed=step('probed');
     for(var key in urls){probed.append('answers['+key+']',await fetchText(urls[key]));}
@@ -994,7 +1106,7 @@ form.addEventListener('submit',async function(event){
     mark('');
     var login=await fetchText('login.html');
     finish(result.removed,login!=='');
-  }catch(e){if(current)document.getElementById('step-'+current).className='';show(e instanceof TypeError||e instanceof SyntaxError?T.e_download:e.message);}
+  }catch(e){stop();if(current)document.getElementById('step-'+current).className='';show(e instanceof TypeError||e instanceof SyntaxError?T.e_download:e.message);}
 });
 function finish(removed,loginWorks){
   form.hidden=true;document.getElementById('after').hidden=true;
@@ -1039,6 +1151,13 @@ function p3i_main()
     $state = p3i_load_state();
     $language = p3i_value($state, 'language', 'fr');
     $post = p3i_value($_SERVER, 'REQUEST_METHOD', 'GET') === 'POST';
+    // Asked while a step is running: answered without the lock, and nothing is changed.
+    if (!$post && isset($_GET['progress'])) {
+        $known = $state !== null && p3i_cookie() !== '' && hash_equals($state['owner'], hash('sha256', p3i_cookie()));
+        $progress = $known ? json_decode((string) @file_get_contents(p3i_work('progress')), true) : null;
+        p3i_json(is_array($progress) ? $progress : array('p' => ''));
+        return;
+    }
     if (p3i_site_exists()) {
         p3i_message($language, 'exists', 403);
         return;
@@ -1113,6 +1232,7 @@ function p3i_main()
                 p3i_fail('e_token');
             }
             $answer = array('ok' => true);
+            @unlink(p3i_work('progress'));
             if ($action === 'packages') {
                 $state = p3i_step_packages($state);
             } elseif ($action === 'extract') {
@@ -1137,6 +1257,9 @@ function p3i_main()
             p3i_save_state($state);
             p3i_json($answer);
             return;
+        }
+        if ($action === 'prepare') {
+            @unlink(p3i_work('progress'));
         }
         if ($action === 'restart') {
             p3i_reset($state);
@@ -1172,6 +1295,11 @@ function p3i_main()
             $state['screen'] = 'choices';
         }
         p3i_save_state($state);
+        // The page that shows a progress bar sends the form itself and waits for this answer.
+        if (p3i_post('wait') === '1') {
+            p3i_json(array('ok' => true));
+            return;
+        }
         // Redirect, so that reloading the page never sends the form again.
         header('Location: ' . basename(__FILE__), true, 303);
         return;
@@ -1181,7 +1309,7 @@ function p3i_main()
         error_log('P3 installer: ' . $failure);
         $error = 'e_create';
     }
-    if ($json) {
+    if ($json || p3i_post('wait') === '1') {
         $text = p3i_texts(p3i_value($state, 'language', 'fr'));
         p3i_json(array('ok' => false, 'error' => p3i_value($text, $error, $text['e_create'])));
         return;

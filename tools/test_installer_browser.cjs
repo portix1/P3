@@ -45,7 +45,17 @@ async function run(browser, name, url, viewport, language) {
   await press(`button[lang="${language}"]`);
   await page.locator('ul.checks').waitFor();
   await screen('controles');
-  await press('#prepare button');
+  // Caught half-way: the bar moves while the server is still working.
+  async function halfway(id, title) {
+    await page.waitForFunction((box) => {
+      const bar = document.querySelector(`#${box}:not([hidden]) progress`);
+      return !!bar && bar.hasAttribute('value') && bar.value > 15 && bar.value < 90;
+    }, id, { timeout: 30000, polling: 50 });
+    await screen(title);
+  }
+  await focus('#prepare button');
+  await page.keyboard.press('Enter');
+  await halfway('download', 'telechargement-de-p3');
   await page.locator('.themes').waitFor();
   await focus('input[value="contact"]');
   check(await page.locator('input[value="contact"]').isChecked(), `${name}: contact preselected.`);
@@ -67,6 +77,8 @@ async function run(browser, name, url, viewport, language) {
   await screen('site');
   await focus('#go');
   await page.keyboard.press('Enter');
+  await halfway('download', 'telechargement-des-choix');
+  await halfway('install', 'installation');
   await page.locator('#done').waitFor({ state: 'visible', timeout: 60000 });
   check(await page.locator('#done p').count() === 1, `${name}: nothing left to do by hand.`);
   await screen('termine');

@@ -2,7 +2,7 @@
 
 **État au 23 décembre 2026** : en préparation ([PR #113](https://github.com/portix1/P3/pull/113)), non publiée.
 
-- **Installeur autonome 1.0.0** (`p3-installer.php`, publié à part) : un fichier à déposer dans un dossier vide. Il télécharge la dernière version de P3, vérifie sa signature, installe les fonctions et le thème choisis, crée le site puis s’efface. En français ou en anglais.
+- **Installeur autonome 1.0.0** (`p3-installer.php`, publié à part) : un fichier à déposer dans un dossier vide. Il télécharge la dernière version de P3, vérifie sa signature, installe les fonctions et le thème choisis, crée le site puis s’efface. En français ou en anglais. Des barres montrent l’avancement des téléchargements et de l’installation.
 - `install.php` existe désormais en français et en anglais et propose le thème.
 - Un site neuf sans le thème Modern n’affiche plus une erreur à l’accueil.
 - « Rechercher les mises à jour » relit aussi la dernière version de P3, et la liste des fonctions et des thèmes est relue après une mise à jour du moteur.
