@@ -289,7 +289,7 @@ final class AdminNavigation
         'Admin-config-pending' => [['pending_action', 'discard'], ['pending_action', 'remove'], ['pending_action', 'remove_task'], ['pending_action', 'apply']],
         // 1.5.1 (décision de Marc du 15 décembre 2026) : les vérifications sans effet sur le site restent immédiates.
         'Admin-diagnostics' => [['diagnostic_mode', 'quick'], ['diagnostic_mode', 'full']],
-        'Admin-config-updates' => [['check_extension_updates', '1', ['install_core_update', 'confirm_core_update', 'core_target_version']]],
+        'Admin-config-updates' => [['check_extension_updates', '1', ['install_core_update', 'confirm_core_update', 'core_target_version', 'catalogue_install', 'catalogue_update_all']]],
     ];
 
     /** Groupes de tâche par espace (ordre d'affichage) et leur icône. */

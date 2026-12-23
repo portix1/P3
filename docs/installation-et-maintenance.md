@@ -28,6 +28,8 @@ Utilisez **Configuration → Mises à jour**. Avant l’opération, sauvegardez 
 
 Pour une intervention manuelle, conservez les données SQLite, les médias, les thèmes personnalisés, la configuration et les règles HTTP locales. L’installateur est réservé à un site neuf. Évitez toute synchronisation FTP qui supprime les fichiers absents de l’archive.
 
+Depuis la 1.6.0, les fonctions et les thèmes se mettent à jour séparément. Les versions précédentes des fonctions sont gardées dans `var/private/module-packages/` (trois par fonction), et la liste officielle en cache dans `var/private/extension-catalogue/`. Le serveur doit pouvoir lire `raw.githubusercontent.com` ; sinon P3 signale que la vérification est impossible et continue de fonctionner.
+
 ## Restaurer et diagnostiquer
 
 Le [guide administrateur](guide-administrateur.md#restaurer-après-une-mise-à-jour) décrit la restauration depuis le back-office. En cas de blocage en maintenance, suivez la procédure de secours ci-dessous.

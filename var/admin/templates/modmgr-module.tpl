@@ -7,13 +7,27 @@
     <p class="eyebrow">{{ modules_extensions }}</p>
     <h1>{{ module_name }}</h1>
     <p><small class="module-version">{{ modules_version_label }} {{ module_version }}</small>
-    {% if module_update_url %}<a href="{{ module_update_url }}">{{ extension_updates_download }} {{ module_update_version }}</a>{% endif %}</p>
+    </p>
+    {% if module_update_url %}<form action="Admin-config-updates.html" method="post" class="inline-action"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><input type="hidden" name="kind" value="module" /><input type="hidden" name="id" value="{{ module_prefix }}" /><input type="hidden" name="version" value="{{ module_update_version }}" /><input type="hidden" name="sha256" value="{{ module_update_sha256 }}" /><button type="submit" name="catalogue_install" value="1">{{ catalogue_update }} {{ module_update_version }}</button></form>{% endif %}
 </header>
 <p><a href="Admin-config-modules.html">← {{ modules_back_to_overview }}</a></p>
 
 {% if module_about %}<p class="module-about">{{ module_about }}</p>{% endif %}
 {% if module_off %}<p class="module-off">{{ function_disable_help }}{{ module_off }}</p>{% endif %}
 {% if module_settings_url %}<p><a class="button-link" href="{{ module_settings_url }}">{{ function_settings_link }}</a></p>{% endif %}
+
+{% if module_previous_version %}
+<section class="admin-section">
+<h2>{{ modules_previous_heading }}</h2>
+<p class="section-help">{{ modules_previous_help }}</p>
+<form action="Admin-config-modules.html" method="post" class="inline-action">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+<input type="hidden" name="module_action" value="rollback" />
+<input type="hidden" name="prefix" value="{{ module_prefix }}" />
+<button type="submit" class="button">{{ modules_previous_action }} {{ module_previous_version }}</button>
+</form>
+</section>
+{% endif %}
 
 {% if module_bundled == "1" %}
 <section class="admin-section">

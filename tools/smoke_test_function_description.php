@@ -16,7 +16,7 @@ try {
             $description = Portix\Module\FunctionDescription::of($root, $row, $language, $_LANG);
             if (strtoupper($manifest['prefix']) === 'USR') { continue; }
             $check($description['about'] !== '', "phrase « ce qu’elle fait » : {$manifest['prefix']} ($language)");
-            $check(Portix\Module\ModuleManifest::isBundled($manifest['prefix']) ? $description['off'] === '' : $description['off'] !== '',
+            $check(Portix\Module\ModuleManifest::isAlwaysEnabled($manifest['prefix']) ? $description['off'] === '' : $description['off'] !== '',
                 "phrase « désactiver » seulement pour une fonction désactivable : {$manifest['prefix']} ($language)");
             $check($description['settings_url'] === '' || preg_match('/^Admin-[A-Za-z0-9_-]+\.html$/', $description['settings_url']) === 1, 'adresse de réglage');
         }

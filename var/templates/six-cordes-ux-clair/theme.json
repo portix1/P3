@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "six-cordes-ux-clair",
   "name": "Six Cordes UX Clair",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "kind": "theme",
   "contract": "1",
   "p3_min": "0.8.1",
@@ -12,7 +12,9 @@
     "shared"
   ],
   "variant_of": "six-cordes-lecture",
+  "preview": "preview.webp",
   "files": {
+    "preview.webp": "3225900134026513895319dd87893277f09bc98b7ad4ca6b814c03531624a685",
     "assets/clair-ui.js": "23b7f11faa5ad860d69f679879fce08c89defea7fe21d18668ed41d256fc2cac",
     "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
     "assets/fonts/licenses.css": "5cb0d477b4b0b53f5e117e48940b3502f24c3ad649952a90d93befa2f0b0f0db",

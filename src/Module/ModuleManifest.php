@@ -9,8 +9,17 @@ use RuntimeException;
 final class ModuleManifest
 {
     public const EXTENSION_CONTRACT = 1;
-    /** Modules shipped with the engine: they may be disabled but never uninstalled. The engine is the authority, not desc.xml. */
-    public const BUNDLED_PREFIXES = ['articles', 'home', 'search', 'menu'];
+    /**
+     * Core modules, folder => prefix (P3 1.6.0). They ship with the engine, are updated with it and are
+     * never uninstalled. The engine is the authority, never desc.xml.
+     */
+    public const CORE_MODULES = [
+        'UserZone' => 'USR', 'articles' => 'articles', 'news' => 'news', 'media' => 'media', 'menu' => 'menu',
+        'footer-menu' => 'footer', 'home' => 'home', 'search' => 'search', 'safety' => 'safety',
+    ];
+
+    /** Core modules that cannot even be disabled (the others may be switched off by the administrator). */
+    public const ALWAYS_ENABLED_PREFIXES = ['articles', 'home', 'search', 'menu'];
 
     /** Tables created at run time by modules shipped with the engine, whose desc.xml files stay untouched. */
     public const BUNDLED_OWNED_TABLES = [
@@ -43,7 +52,7 @@ final class ModuleManifest
      */
     public const ENGINE_SETTINGS = [
         'config', 'release', 'diagnostics', 'retired_modules', 'install', 'maintenance',
-        'core-update', 'core-release-public', 'mail_status',
+        'core-update', 'core-release-public', 'mail_status', 'catalogue-state',
     ];
 
     /** Owner of a run-time table of a module shipped with the engine, before it is registered. */
@@ -79,9 +88,32 @@ final class ModuleManifest
         return array_values(array_unique($files));
     }
 
-    public static function isBundled(string $prefix): bool
+    /** A core module, named by its prefix or by its folder: it cannot be uninstalled. */
+    public static function isBundled(string $name): bool
     {
-        return in_array(strtolower($prefix), self::BUNDLED_PREFIXES, true);
+        $name = strtolower($name);
+        foreach (self::CORE_MODULES as $folder => $prefix) {
+            if ($name === strtolower($folder) || $name === strtolower($prefix)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when folder and prefix are the pair the engine expects for one core module. */
+    public static function isCorePair(string $folder, string $prefix): bool
+    {
+        foreach (self::CORE_MODULES as $expectedFolder => $expectedPrefix) {
+            if (strcasecmp($folder, $expectedFolder) === 0 && strcasecmp($prefix, $expectedPrefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function isAlwaysEnabled(string $prefix): bool
+    {
+        return in_array(strtolower($prefix), self::ALWAYS_ENABLED_PREFIXES, true);
     }
 
     /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string,minimum_p3:string,admin_navigation:array,sessionless_post_actions:array,extension_contract:int,bundled:bool,owned_tables:list<string>,settings:list<string>,settings_panels:list<array<string,mixed>>} */

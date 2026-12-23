@@ -42,6 +42,15 @@ Sur macOS, utilisez `shasum -a 256 -c P3-X.Y.Z.sha256` pour le dernier contrôle
 3. Après autorisation explicite, créez la release sur le commit contrôlé. Dans **Choose a tag**, saisissez exactement `vX.Y.Z`, avec le `v` minuscule. Le titre est un champ distinct. Joignez le ZIP, le fichier SHA-256 et la signature avec leurs noms d’origine.
 4. Pour la version stable à proposer à tous les sites, publiez la release comme dernière version stable. Vérifiez que [l’API GitHub de la dernière release](https://api.github.com/repos/portix1/P3/releases/latest) renvoie le tag attendu, puis téléchargez les trois fichiers depuis cette release et répétez la vérification.
 
+## Signer la liste des fonctions et des thèmes
+
+Même clé et même commande que pour le moteur, sur le petit fichier produit par `tools/build_catalogue.py` :
+
+    openssl dgst -sha256 -sign /chemin/prive/p3-release-private.pem -out catalogue.sig to-sign.txt
+
+La suite de la procédure est dans [distribution/README.md](distribution/README.md). La release du moteur
+se publie avant la première liste.
+
 ## Rotation et limites
 
 La rotation se fait hors du canal de mise à jour : communiquer la nouvelle empreinte par un canal indépendant et remplacer la clé locale après vérification. En cas de perte ou de compromission, suspendre la publication et les mises à jour jusqu'au remplacement vérifié des clés. Aucune rotation automatique ni infrastructure de révocation n'est actuellement fournie. Les versions antérieures à 0.9.3 ne vérifient pas les signatures ; le premier passage à une version signée doit être effectué manuellement à partir d'une archive vérifiée. La procédure ne protège pas un serveur déjà compromis ni un poste de signature compromis.

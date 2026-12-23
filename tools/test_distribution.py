@@ -40,6 +40,8 @@ class DistributionTests(unittest.TestCase):
                 'sessions/sess_example': 'fake session', 'tmp/example.txt': 'fake runtime data',
                 '.github/workflows/ci.yml': 'workflow', 'patches/installer.php': '<?php',
                 'distribution/old.zip': 'old archive',
+                'var/templates/modern/index.tpl': 'kept', 'var/templates/univers-guitare/index.tpl': 'catalogue only',
+                'var/admin/theme-previews/univers-guitare.webp': 'catalogue only',
             }
             for name, content in files.items():
                 target = root / name
@@ -58,6 +60,9 @@ class DistributionTests(unittest.TestCase):
             with zipfile.ZipFile(archive) as package:
                 expected = {'P3/' + name for name in files if build_distribution.include(name)}
                 self.assertEqual(set(package.namelist()), expected)
+                self.assertIn('P3/var/templates/modern/index.tpl', package.namelist())
+                self.assertNotIn('P3/var/templates/univers-guitare/index.tpl', package.namelist())
+                self.assertNotIn('P3/var/admin/theme-previews/univers-guitare.webp', package.namelist())
                 self.assertIn('P3/var/modules/articles/database/schema.sql', package.namelist())
                 for protected in ('database', 'sessions', 'tmp', 'var/sys', 'var/private', 'var/uploads/images'):
                     self.assertIn('P3/' + protected + '/.htaccess', package.namelist())

@@ -116,7 +116,7 @@ final class ModuleConformity
         }
         $prefix = (string) $manifest['prefix'];
         $reserved = ModuleManifest::isBundled($prefix) || ModuleManifest::isBundled($folder);
-        if ($reserved && strtolower($prefix) !== strtolower($folder)) {
+        if ($reserved && !ModuleManifest::isCorePair($folder, $prefix)) {
             $this->add(self::REFUSE, 'bundled_identity', 'desc.xml', $prefix . ' / ' . $folder);
         }
         if ($manifest['bundled'] && !ModuleManifest::isBundled($prefix)) {

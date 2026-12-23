@@ -34,6 +34,9 @@ def build(module, base='var/modules'):
         raise ValueError('Invalid module version')
     if (folder / 'MODULE-VERSION').read_text().strip() != version:
         raise ValueError('Inconsistent MODULE-VERSION')
+    identifier = (manifest.findtext('Prefix') or '').strip()
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', identifier):
+        raise ValueError('Invalid module prefix')
     prefix = base + '/' + module + '/'
     tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', prefix], cwd=ROOT).decode().split('\0')
     paths = sorted(p for p in tracked if p.startswith(prefix))
@@ -41,7 +44,7 @@ def build(module, base='var/modules'):
         raise ValueError('Module manifest is not tracked')
     output = ROOT / 'dist'
     output.mkdir(exist_ok=True)
-    archive = output / f'P3-{module}-{version}.zip'
+    archive = output / f'P3-module-{identifier}-{version}.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as package:
         for path in paths:
             file = ROOT / path

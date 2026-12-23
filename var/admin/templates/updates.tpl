@@ -5,6 +5,7 @@
     {% if core_update_message %}
     <p class="status-message" role="status">{{ core_update_message }}</p>
     {% endif %}
+    {% if core_update_warning %}<p class="error-box" role="alert">{{ core_update_warning }}</p>{% endif %}
     {% if core_update_target %}
     <p>{{ core_update_available }} : <strong>{{ core_update_target }}</strong></p>
     <form action="Admin-config-updates.html#core-update" method="post">
@@ -28,8 +29,29 @@
     {% if extension_updates_status %}
     <p class="status-message" role="status">{{ extension_updates_status }}</p>
     {% endif %}
+    {% if catalogue_message %}<p class="status-message" role="status">{{ catalogue_message }}</p>{% endif %}
     {% for update in extensionupdate %}
-    <p>{{ update.name }} ({{ update.installed }} → {{ update.version }}) · <a href="{{ update.url }}">{{ extension_updates_download }}</a></p>
+    <div class="catalogue-update">
+        <p><strong>{{ update.name }}</strong> ({{ update.installed }} → {{ update.version }})</p>
+        {% if update.notes %}<p class="section-help">{{ update.notes }}</p>{% endif %}
+        {% if update.needs %}<p class="section-help">{{ update.needs }}</p>{% endif %}
+        {% if update.offered == "1" %}
+        <form action="Admin-config-updates.html#extension-updates" method="post" class="inline-action">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="hidden" name="kind" value="{{ update.kind }}" />
+            <input type="hidden" name="id" value="{{ update.id }}" />
+            <input type="hidden" name="version" value="{{ update.version }}" />
+            <input type="hidden" name="sha256" value="{{ update.sha256 }}" />
+            <button type="submit" name="catalogue_install" value="1">{{ catalogue_update }}</button>
+        </form>
+        {% endif %}
+    </div>
     {% endfor %}
+    {% if catalogue_update_all == "1" %}
+    <form action="Admin-config-updates.html#extension-updates" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <p><button type="submit" name="catalogue_update_all" value="1">{{ catalogue_update_all_action }}</button></p>
+    </form>
+    {% endif %}
 </section>
 

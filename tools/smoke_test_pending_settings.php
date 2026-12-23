@@ -221,10 +221,10 @@ try {
     $oldPdo = $oldDb->connection();
     $oldPdo->exec('DROP TABLE config_pending');
     $oldPdo->exec('DROP TABLE pending_tasks');
-    $oldPdo->exec('DELETE FROM schema_migrations WHERE version IN (18, 19, 20, 21, 22)');
+    $oldPdo->exec('DELETE FROM schema_migrations WHERE version IN (18, 19, 20, 21, 22, 23)');
     $oldPdo->exec("INSERT INTO schema_migrations (version, applied_at) VALUES (17, '2026-12-01 00:00:00')");
     (new Portix\Infrastructure\Migrator($oldDb))->migrate();
-    $check((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 22, 'migrations 18 à 22 enregistrées');
+    $check((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 23, 'migrations 18 à 23 enregistrées');
     $oldTasks = new Portix\Configuration\PendingTasks($oldPdo, $fixture);
     $oldTasks->capture('alice', 'Admin-menu', 'Admin-menu.html', 'config.post', 'Menu du site : enregistrer les modifications', ['menu_action' => 'save'], []);
     $check($oldTasks->count('alice') === 1, 'migration 19 : la file des tâches reçoit une vraie écriture');

@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "univers-guitare",
     "name": "Univers Guitare",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.1",
@@ -12,7 +12,9 @@
         "shared"
     ],
     "variant_of": null,
+    "preview": "preview.webp",
     "files": {
+        "preview.webp": "27ca807206819ce40e3c46ba7ebdca64077ddbbff0103d21b8d1318482623956",
         "assets/guitar-fretboard-header-0703.webp": "431874cb35e4653dab0d44c70d694773456d0e8840bb8ef9ed3b47df4351372e",
         "index.tpl": "2e4f073aaa418a39a6e9e63ca42025c950780611ba843879b2e45a49259bb20b",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",

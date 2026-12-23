@@ -45,7 +45,8 @@ final class CoreUpdater
         return $m[1];
     }
 
-    public static function installLatest(string $root, string $requestedVersion): string
+    /** @param array{kept_modules?:list<string>,shared_kept?:bool} $report filled with what was deliberately left alone */
+    public static function installLatest(string $root, string $requestedVersion, array &$report = []): string
     {
         if (preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+\z/D', $requestedVersion) !== 1) {
             throw new RuntimeException('Numéro de version invalide.');
@@ -88,7 +89,7 @@ final class CoreUpdater
             if (!is_string($actual) || !hash_equals($checksum, $actual)) {
                 throw new RuntimeException('Archive refusée : empreinte SHA-256 incorrecte.');
             }
-            return self::applyVerifiedArchive($root, $archive, $requestedVersion, $work);
+            return self::applyVerifiedArchive($root, $archive, $requestedVersion, $work, $report);
         } finally {
             self::removeTemporary($work);
             flock($lock, LOCK_UN);
@@ -156,7 +157,8 @@ final class CoreUpdater
         string $root,
         string $archive,
         string $version,
-        string $work
+        string $work,
+        array &$report = []
     ): string {
         $root = rtrim($root, '/\\');
         $zip = new ZipArchive();
@@ -164,7 +166,9 @@ final class CoreUpdater
             throw new RuntimeException('Archive P3 illisible.');
         }
         $files = [];
+        $shared = [];
         $seen = [];
+        $report = ['kept_modules' => [], 'shared_kept' => false];
         try {
             if ($zip->numFiles < 3 || $zip->numFiles > self::MAX_FILES) {
                 throw new RuntimeException('Nombre de fichiers inattendu dans l’archive.');
@@ -195,8 +199,12 @@ final class CoreUpdater
                 }
                 if (self::isApplicationFile($relative)) {
                     $files[$relative] = $i;
+                } elseif (str_starts_with($relative, 'var/templates/shared/')
+                    && !in_array(basename($relative), ['.htaccess', 'web.config'], true)) {
+                    $shared[$relative] = $i;
                 }
             }
+            $files = self::protectModules($zip, $root, $files, $report) + self::sharedFiles($zip, $root, $shared, $report);
             foreach (array_merge(['VERSION', 'index.php', 'src/Core/Application.php', 'includes/engine.php'], self::MANAGED_HTTP_FILES) as $required) {
                 if (!isset($files[$required])) {
                     throw new RuntimeException('L’archive ne contient pas tous les fichiers du moteur.');
@@ -302,6 +310,109 @@ final class CoreUpdater
         } finally {
             $zip->close();
         }
+    }
+
+    /**
+     * An engine update only touches core modules (P3 1.6.0), and never replaces one the site holds in a
+     * newer version: optional modules are updated on their own, or removed for good by the administrator.
+     *
+     * @param array<string, int> $files
+     * @return array<string, int>
+     */
+    private static function protectModules(ZipArchive $zip, string $root, array $files, array &$report): array
+    {
+        $keep = [];
+        foreach (\Portix\Module\ModuleManifest::CORE_MODULES as $folder => $_prefix) {
+            $path = $root . '/var/modules/' . $folder . '/desc.xml';
+            if (!isset($files['var/modules/' . $folder . '/desc.xml']) || !is_file($path)) {
+                continue;
+            }
+            try {
+                $installed = \Portix\Module\ModuleManifest::fromXml($path, $folder);
+            } catch (RuntimeException) {
+                continue; // A broken core module must remain repairable.
+            }
+            $offered = self::manifestVersion((string) $zip->getFromIndex($files['var/modules/' . $folder . '/desc.xml']));
+            if ($installed['version'] !== '' && $offered !== '' && version_compare($installed['version'], $offered, '>')) {
+                $keep[$folder] = true;
+                $report['kept_modules'][] = $installed['name'] . ' ' . $installed['version'];
+            }
+        }
+        return array_filter($files, static function (string $relative) use ($keep): bool {
+            if (preg_match('~\Avar/modules/([^/]+)/~', $relative, $match) !== 1) {
+                return true;
+            }
+            return array_key_exists($match[1], \Portix\Module\ModuleManifest::CORE_MODULES) && !isset($keep[$match[1]]);
+        }, ARRAY_FILTER_USE_KEY);
+    }
+
+    private static function manifestVersion(string $xml): string
+    {
+        $previous = libxml_use_internal_errors(true);
+        try {
+            $document = new \DOMDocument();
+            if ($xml === '' || !$document->loadXML($xml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
+                return '';
+            }
+            $node = $document->getElementsByTagName('Version')->item(0);
+            return $node === null ? '' : trim((string) $node->textContent);
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+    }
+
+    /**
+     * The common theme resources are refreshed only while nobody has edited them: the installed inventory
+     * (theme.json) tells which files are still the ones that were delivered. Other themes are never touched.
+     *
+     * @param array<string, int> $files
+     * @return array<string, int>
+     */
+    private static function sharedFiles(ZipArchive $zip, string $root, array $files, array &$report): array
+    {
+        $directory = $root . '/var/templates/shared';
+        if (!is_dir($directory)) {
+            return $files;
+        }
+        $differs = false;
+        foreach ($files as $relative => $index) {
+            $current = $root . '/' . $relative;
+            if (!is_file($current) || file_get_contents($current) !== $zip->getFromIndex($index)) {
+                $differs = true;
+                break;
+            }
+        }
+        if (!$differs) {
+            return [];
+        }
+        $untouched = false;
+        try {
+            $manifest = is_link($directory) ? null : \Portix\Theme\ThemeManifest::load($directory);
+            if ($manifest !== null) {
+                $untouched = true;
+                foreach ($manifest['files'] as $path => $hash) {
+                    $current = $directory . '/' . $path;
+                    if (is_file($current) && (is_link($current) || hash_file('sha256', $current) !== $hash)) {
+                        $untouched = false;
+                    }
+                }
+                foreach (array_keys($files) as $relative) {
+                    $path = substr($relative, strlen('var/templates/shared/'));
+                    if ($path !== 'theme.json' && !isset($manifest['files'][$path]) && is_file($root . '/' . $relative)
+                        && file_get_contents($root . '/' . $relative) !== $zip->getFromIndex($files[$relative])) {
+                        $untouched = false;
+                    }
+                }
+            }
+        } catch (RuntimeException | \JsonException) {
+            $untouched = false;
+        }
+        if (!$untouched) {
+            $report['shared_kept'] = true;
+            return [];
+        }
+        return $files;
     }
 
     private static function safePath(string $path): bool

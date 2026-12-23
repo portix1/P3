@@ -62,4 +62,4 @@ Les modules livrés avec le moteur se désactivent mais ne se désinstallent pas
 
 ## Vérification
 
-Un contrôle de conformité (`tools/check_module.php`) vérifie un module avant installation : les fautes graves le refusent, le reste produit des avertissements. C'est un **garde-fou, pas une garantie** : un module PHP s'exécute avec tous les droits du site. La confiance repose sur le catalogue vérifié, et les ZIP importés à la main restent signalés comme non vérifiés.
+Un contrôle de conformité (`tools/check_module.php`) vérifie un module avant installation : les fautes graves le refusent, le reste produit des avertissements. C'est un **garde-fou, pas une garantie** : un module PHP s'exécute avec tous les droits du site. La confiance repose sur la liste officielle signée ([distribution/TRUST.md](../distribution/TRUST.md)), et les ZIP importés à la main restent signalés comme non vérifiés. Une mise à jour garde les trois versions précédentes des fichiers ; revenir en arrière ne revient pas sur la base : un module doit supporter qu'une version plus ancienne trouve des colonnes ou des tables ajoutées depuis.

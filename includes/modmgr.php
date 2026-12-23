@@ -1,9 +1,9 @@
 <?php
 use Portix\Module\ModuleConformity;
 use Portix\Module\ModuleConformityError;
-use Portix\Module\ModuleInstaller;
 use Portix\Module\ModuleLifecycle;
 use Portix\Module\ModuleManifest;
+use Portix\Module\ModulePackageManager;
 
 if (!$isAdmin) {
     return;
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $renderView = 'module';
             $renderPrefix = $prefix;
-            if (ModuleManifest::isBundled($prefix) && $action === 'disable') {
+            if (ModuleManifest::isAlwaysEnabled($prefix) && $action === 'disable') {
                 // Les modules du moteur restent actifs : ce contrôle empêche aussi un POST direct
                 // de les désactiver. 1.4.3 : un module du moteur trouvé désactivé (site ancien,
                 // copie de données) peut être réactivé, sinon il restait bloqué sans bouton.
@@ -170,82 +170,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException($translator->text('modules_move_failed'));
             }
 
-            $catalogueVerified = false;
-            $conformityWarnings = [];
-            $stagingDirectory = './tmp/module-stage-' . bin2hex(random_bytes(12));
-            $backupDirectory = '';
-            $moduleDirectory = '';
             try {
                 $catalogueVerified = \Portix\Maintenance\ExtensionUpdates::verifyUploadedArchive(
                     'module', (string) $_FILES['userfile']['name'], $temporaryArchive
                 );
-                if (!mkdir($stagingDirectory, 0770, true)) {
-                    throw new RuntimeException('modules_temp_failed');
-                }
-                $rootFolder = PortixZip::extractSingleRoot($temporaryArchive, $stagingDirectory);
-                $stagedModule = $stagingDirectory . '/' . $rootFolder;
-                $descriptionFile = $stagedModule . '/desc.xml';
-                if (!is_file($descriptionFile)) {
-                    throw new RuntimeException('modules_manifest_missing');
-                }
-                $stagedManifest = ModuleManifest::fromXml($descriptionFile, $rootFolder);
-                ModuleManifest::assertCompatible($stagedManifest, trim((string) file_get_contents('./VERSION')));
-                // Same rule for catalogue and manual archives: refused here, before anything is replaced.
-                $conformityWarnings = (new ModuleInstaller($database, $modulesDatabase))->conformity($stagedModule);
-                $moduleDirectory = './var/modules/' . $rootFolder;
-                if (is_link($moduleDirectory)) {
-                    throw new RuntimeException('modules_unsafe_target');
-                }
-                if (is_dir($moduleDirectory)) {
-                    $currentManifestFile = $moduleDirectory . '/desc.xml';
-                    if (!is_file($currentManifestFile)) {
-                        throw new RuntimeException('modules_installed_manifest_missing');
-                    }
-                    $currentManifest = ModuleManifest::fromXml($currentManifestFile, $rootFolder);
-                    ModuleManifest::assertUpgrade($stagedManifest, $currentManifest);
-                    $backupDirectory = './tmp/module-backup-' . bin2hex(random_bytes(12));
-                    if (!rename($moduleDirectory, $backupDirectory)) {
-                        throw new RuntimeException('modules_backup_failed');
-                    }
-                }
-
-                if (!rename($stagedModule, $moduleDirectory)) {
-                    if ($backupDirectory !== '') {
-                        rename($backupDirectory, $moduleDirectory);
-                    }
-                    throw new RuntimeException('modules_activate_failed');
-                }
-                try {
-                    (new ModuleInstaller($database, $modulesDatabase))->installDirectory($moduleDirectory);
-                } catch (Throwable $installationError) {
-                    $removeModuleTree($moduleDirectory);
-                    if ($backupDirectory !== '' && !rename($backupDirectory, $moduleDirectory)) {
-                        throw new RuntimeException('modules_restore_failed', 0, $installationError);
-                    }
-                    throw $installationError;
-                }
-                if ($backupDirectory !== '') {
-                    $removeModuleTree($backupDirectory);
-                    $backupDirectory = '';
-                }
+                $installation = (new ModulePackageManager($database, $modulesDatabase, dirname(__DIR__)))->install($temporaryArchive);
                 $message = $translator->text('modules_installed_success') . ' '
                     . $translator->text($catalogueVerified
                         ? 'extension_updates_verified' : 'extension_updates_manual_unverified');
-                if ($conformityWarnings !== []) {
+                if ($installation['warnings'] !== []) {
                     $message .= ' ' . $translator->text('conformity_warnings_title') . ' '
                         . implode(' ', array_map(
                             static fn (array $finding): string => ModuleConformity::message($finding, $translator),
-                            $conformityWarnings
+                            $installation['warnings']
                         ));
                 }
             } finally {
                 if (is_file($temporaryArchive)) {
                     unlink($temporaryArchive);
                 }
-                if (is_dir($stagingDirectory)) {
-                    $removeModuleTree($stagingDirectory);
-                }
             }
+        } elseif ($action === 'rollback') {
+            $prefix = trim((string) ($_POST['prefix'] ?? ''));
+            $row = preg_match('/^[A-Za-z0-9_]+$/', $prefix) === 1 ? $modulesDatabase->findByPrefix($prefix) : null;
+            if ($row === null) {
+                throw new RuntimeException($translator->text('modules_invalid_prefix'));
+            }
+            $renderView = 'module';
+            $renderPrefix = $prefix;
+            $restored = (new ModulePackageManager($database, $modulesDatabase, dirname(__DIR__)))->rollback(basename((string) $row['path']));
+            $message = sprintf($translator->text('modules_rolled_back'), $restored);
         }
     } catch (ModuleConformityError $error) {
         $message = $translator->text('conformity_refused_title') . ' '
@@ -270,8 +224,20 @@ $template->set('extension_updates_download', $translator->text('extension_update
 if ($renderView === 'overview') {
     $installedModules = $modulesDatabase->allOrdered();
     $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), $installedModules, []);
-    $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError();
+    $catalogueError = \Portix\Maintenance\ExtensionUpdates::catalogueError(dirname(__DIR__));
     $template->set('extension_updates_warning', $catalogueError !== '' ? $translator->text($catalogueError) : '');
+    $read = \Portix\Maintenance\ExtensionUpdates::catalogue(dirname(__DIR__));
+    if ($read['fresh']) {
+        foreach (\Portix\Maintenance\ExtensionUpdates::offers($read['catalogue']['packages'],
+            array_column($installedModules, 'prefix'), [], trim((string) file_get_contents(dirname(__DIR__) . '/VERSION'))) as $offer) {
+            if ($offer['kind'] === 'module') {
+                $template->addRow('offer', $offer + ['notes' => '']);
+            }
+        }
+    }
+    foreach (['catalogue_update', 'catalogue_install_action', 'catalogue_offers_functions'] as $key) {
+        $template->set($key, $translator->text($key));
+    }
     foreach ($installedModules as $description) {
         $modulePath = basename((string) $description['path']);
         $moduleDirectory = './var/modules/' . $modulePath;
@@ -297,10 +263,11 @@ if ($renderView === 'overview') {
             'prefix' => $description['prefix'],
             'update_url' => $updates['module'][$description['prefix']]['url'] ?? '',
             'update_version' => $updates['module'][$description['prefix']]['version'] ?? '',
+            'update_sha256' => $updates['module'][$description['prefix']]['sha256'] ?? '',
             'version' => $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'),
             'enabled' => !empty($description['enabled']) ? '1' : '0',
         );
-        if (ModuleManifest::isBundled((string) $description['prefix'])) {
+        if (ModuleManifest::isAlwaysEnabled((string) $description['prefix'])) {
             $template->addRow('engine_module', $row);
         } else {
             $template->addRow('other_module', $row);
@@ -333,7 +300,7 @@ if ($renderView === 'overview') {
             }
         }
         $updates = \Portix\Maintenance\ExtensionUpdates::dashboard(dirname(__DIR__), [$moduleRow], []);
-        $bundled = ModuleManifest::isBundled($renderPrefix);
+        $bundled = ModuleManifest::isAlwaysEnabled($renderPrefix);
         $function = \Portix\Module\FunctionDescription::of(dirname(__DIR__), $moduleRow, (string) ($CONFIG['lang'] ?? 'fr'), $_LANG ?? []);
         $template->set('module_name', $function['name']);
         $template->set('module_about', $function['about']);
@@ -342,6 +309,8 @@ if ($renderView === 'overview') {
         $template->set('module_prefix', $renderPrefix);
         $template->set('module_version', $moduleVersion !== '' ? $moduleVersion : $translator->text('modules_version_missing'));
         $template->set('module_update_url', $updates['module'][$renderPrefix]['url'] ?? '');
+        $template->set('module_update_sha256', $updates['module'][$renderPrefix]['sha256'] ?? '');
+        $template->set('catalogue_update', $translator->text('catalogue_update'));
         $template->set('module_update_version', $updates['module'][$renderPrefix]['version'] ?? '');
         $template->set('module_enabled', !empty($moduleRow['enabled']) ? '1' : '0');
         $template->set('module_bundled', $bundled ? '1' : '0');
@@ -349,7 +318,9 @@ if ($renderView === 'overview') {
         $template->set('module_action', !empty($moduleRow['enabled']) ? 'disable' : 'enable');
         $template->set('module_action_label', $translator->text(!empty($moduleRow['enabled']) ? 'modules_disable' : 'modules_enable'));
         $template->set('module_action_class', !empty($moduleRow['enabled']) ? 'button-disable' : 'button-enable');
-        $template->set('module_uninstallable', (!$bundled && $lifecycle->canUninstall($moduleRow)) ? '1' : '0');
+        $previousVersion = (new ModulePackageManager($database, $modulesDatabase, dirname(__DIR__)))->previousVersion(basename($moduleDirectory));
+        $template->set('module_previous_version', $previousVersion);
+        $template->set('module_uninstallable', $lifecycle->canUninstall($moduleRow) ? '1' : '0');
         if ($uninstallView !== null) {
             $template->set('uninstall_view', '1');
             $template->set('uninstall_has_data', ($uninstallView['tables'] !== [] || $uninstallView['settings'] !== []) ? '1' : '0');

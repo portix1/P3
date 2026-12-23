@@ -246,6 +246,15 @@ final class ThemePackageManager
     {
         $file = fopen($this->private . '/install.lock', 'c');
         if ($file === false || !flock($file, LOCK_EX | LOCK_NB)) { if (is_resource($file)) { fclose($file); } throw new RuntimeException('Une installation de thème est déjà en cours.'); }
-        try { return $action(); } finally { flock($file, LOCK_UN); fclose($file); }
+        // P3 1.6.0 : le même verrou que la mise à jour du moteur et des modules.
+        $coreFile = $this->root . '/var/sys/core-update.lock';
+        if (!is_dir(dirname($coreFile))) { mkdir(dirname($coreFile), 0770, true); }
+        $core = is_link($coreFile) ? false : @fopen($coreFile, 'c');
+        if ($core === false || !flock($core, LOCK_EX | LOCK_NB)) {
+            if (is_resource($core)) { fclose($core); }
+            flock($file, LOCK_UN); fclose($file);
+            throw new RuntimeException('Une autre mise à jour est en cours. Réessayez dans un instant.');
+        }
+        try { return $action(); } finally { flock($core, LOCK_UN); fclose($core); flock($file, LOCK_UN); fclose($file); }
     }
 }

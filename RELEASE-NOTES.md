@@ -1,3 +1,28 @@
+# P3 1.6.0 — fonctions et thèmes mis à jour séparément
+
+**État** : pas encore publiée. Testée automatiquement, au navigateur, et par un passage réel depuis l’archive publiée 1.5.9.
+
+- **Versions** : P3 1.6.0, modules inchangés par rapport à la 1.5.9. Schéma 23 (guide des mises à jour). Cinq thèmes reçoivent une vignette et un nouveau numéro de version (catalogue).
+
+## Pour les personnes qui s’occupent du site
+
+- **Mettre à jour** ou **Installer** une fonction ou un thème en un clic, puis **Tout mettre à jour** ; la demande attend votre validation par mot de passe.
+- Une fonction mise à jour peut **revenir à la version précédente** (les fichiers, pas la base).
+- Une mise à jour de P3 ne fait plus reculer un module plus récent et ne remet plus les fichiers d’un module supprimé.
+- Les sites neufs ne reçoivent plus les thèmes Six Cordes et Univers Guitare : ils s’installent depuis la liste officielle. Les sites existants les gardent.
+- Tant que la liste officielle n’est pas publiée, P3 affiche « La vérification a échoué » pour les fonctions et les thèmes, et fonctionne normalement.
+
+## À savoir pour ce passage
+
+C’est l’ancien moteur 1.5.9 qui installe la 1.6.0 : il remplace une dernière fois tous les modules et remet les fichiers d’un module supprimé (sans le réactiver).
+
+## Technique
+
+- Liste signée (`catalogue.json`, RSA, même clé que le moteur) lue dans `portix1/P3-Extensions`, avec anti-retour (`var/sys/catalogue-state.json`) et cache `var/private/extension-catalogue/`.
+- Sauvegardes de modules dans `var/private/module-packages/` (trois par module), exclues des points de restauration. Verrou de mise à jour commun au moteur, aux modules et aux thèmes.
+- Outils : `tools/build_catalogue.py`, `tools/build_theme.py`, `tools/check_catalogue.php`.
+- **Limites** : le renommage de dossier sous Windows avec un fichier ouvert n’a pas été vérifié sur un poste. L’installation réelle depuis le dépôt public sera vérifiée après la publication du premier catalogue.
+
 # P3 1.5.9 — fin du back-office
 
 **État au 23 décembre 2026** : **publiée** (release `v1.5.9`, `1b9e658`, CI verte ; [PR #104](https://github.com/portix1/P3/pull/104) et #103 ; archive signée par Marc, empreinte et signature vérifiées) et installée sur Univers Guitare le même jour ; Marc confirme « tout est ok ». Testée automatiquement et au navigateur sur un site neuf.

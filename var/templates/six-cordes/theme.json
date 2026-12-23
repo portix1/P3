@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "six-cordes",
   "name": "Six Cordes",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "kind": "theme",
   "contract": "1",
   "p3_min": "0.8.1",
@@ -12,7 +12,9 @@
     "shared"
   ],
   "variant_of": "univers-guitare",
+  "preview": "preview.webp",
   "files": {
+    "preview.webp": "e60daeba5b72f358f37c2eaed58a8fafcc991d992cd97316054ed2e38f5fc638",
     "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
     "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
     "index.tpl": "34bc279b9dac113c675b302863c26aad83347a023ba34ab8c52f1f852b3c23f6",
