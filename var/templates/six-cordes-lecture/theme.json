@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "six-cordes-lecture",
   "name": "Six Cordes — Lecture UX",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "kind": "theme",
   "contract": "1",
   "p3_min": "0.8.1",
@@ -12,7 +12,9 @@
     "shared"
   ],
   "variant_of": "six-cordes",
+  "preview": "preview.webp",
   "files": {
+    "preview.webp": "e740cb0bdd78c44d4f66d5a4a73aafde89911474c592d40d17eb70deeb82c048",
     "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
     "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
     "assets/reading-mobile.css": "c28d233b0a31675835a6832303389a1fe963c19a9d7a6971e566169e8c6a6c21",

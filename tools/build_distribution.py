@@ -12,11 +12,16 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 EXCLUDED = ('.github/', 'patches/', 'distribution/', 'dist/')
 RUNTIME = ('database/', 'sessions/', 'tmp/', 'var/private/', 'var/sys/', 'var/uploads/', 'var/cache/')
+# P3 1.6.0 : ces thèmes se publient au catalogue. Un site qui les a déjà les garde.
+CATALOGUE_THEMES = ('six-cordes', 'six-cordes-lecture', 'six-cordes-ux-clair', 'six-cordes-ux-clair-v018', 'univers-guitare')
 PLACEHOLDERS = {'.gitkeep', '.htaccess', 'web.config'}
 
 
 def include(name):
     if name in {'.gitignore', '.gitattributes', 'AGENTS.md', 'PREPARATION-P3-0.9.2.md'} or name.startswith(EXCLUDED):
+        return False
+    if any(name.startswith('var/templates/' + theme + '/') or name == 'var/admin/theme-previews/' + theme + '.webp'
+           for theme in CATALOGUE_THEMES):
         return False
     if name.lower().endswith(('.pem', '.key', '.p12', '.pfx')) and name != 'src/Maintenance/core-release-public.pem':
         return False
