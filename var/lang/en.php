@@ -1184,6 +1184,8 @@ $_LANG['theme_preview_choose'] = 'Choose this theme';
 $_LANG['theme_preview_see'] = 'View my site';
 $_LANG['theme_preview_banner'] = 'You are trying the “%s” theme: only you can see it.';
 $_LANG['theme_preview_ongoing'] = 'You are trying the “%s” theme: only you can see it, visitors still see the active theme.';
+$_LANG['theme_editor_try_banner'] = 'You are trying your version of the theme “%s”: only you can see it.';
+$_LANG['theme_editor_try_back'] = 'Back to the editor';
 $_LANG['theme_preview_stopped'] = 'Trial stopped: you see the active theme again.';
 $_LANG['theme_preview_refused'] = 'This theme cannot be tried: it is incomplete or incompatible.';
 
@@ -1321,6 +1323,7 @@ $_LANG['modules_address_taken'] = 'Cannot enable it: “%s” is already publish
 $_LANG['nav_agenda_help'] = 'Your events: dates, places and booking.';
 $_LANG['nav_agenda_settings_help'] = 'Places, categories and practical information.';
 $_LANG['theme_editor_open'] = 'Customise';
+$_LANG['theme_editor_noscript'] = 'The theme editor needs JavaScript.';
 $_LANG['theme_editor_has_version'] = 'Your version is online';
 $_LANG['theme_editor_has_draft'] = 'Unpublished draft';
 $_LANG['theme_editor_has_conflicts'] = 'The theme changed items you had edited';

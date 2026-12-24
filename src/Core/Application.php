@@ -245,7 +245,7 @@ final class Application
                 $this->root,
                 basename((string) $CONFIG['template']),
                 $this->database->connection(),
-                $editorPreview !== null || ($themePreview !== null && !empty($_SESSION[\Portix\Theme\ThemePreview::DRAFT_KEY]))
+                ($editorPreview !== null && ($_GET['p3_before'] ?? '') !== '1') || ($themePreview !== null && !empty($_SESSION[\Portix\Theme\ThemePreview::DRAFT_KEY]))
             );
         }
         \Portix\Support\Translator::override($themeVersion?->p3Texts() ?? []);
@@ -374,7 +374,8 @@ final class Application
             );
             if ($themePreview !== null) {
                 $previewEntry = (new \Portix\Theme\ThemeCatalog($this->root, (string) $template->get('portix_version', '')))->inspect($themePreview, false);
-                $html = \Portix\Theme\ThemePreview::banner($html, (string) $previewEntry['name'], \PortixSecurity::csrfToken(), $translator);
+                $html = \Portix\Theme\ThemePreview::banner($html, (string) $previewEntry['name'], \PortixSecurity::csrfToken(), $translator,
+                    empty($_SESSION[\Portix\Theme\ThemePreview::DRAFT_KEY]) ? null : $themePreview);
             }
         }
         if ($themeVersion !== null) {

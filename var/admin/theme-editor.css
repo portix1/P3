@@ -1,0 +1,53 @@
+/* P3 1.7.0 : éditeur de thème. Écran large, sans menu latéral ; le fil d'Ariane reste le retour. */
+body:has(#theme-editor) .admin-layout { grid-template-columns: minmax(0, 1fr); }
+body:has(#theme-editor) .admin-sidebar, body:has(#theme-editor) .admin-nav-toggle, body:has(#theme-editor) .admin-footer { display: none; }
+body:has(#theme-editor) .admin-content { width: 100%; max-width: none; padding: .6rem 1rem; }
+.theme-editor { width: 100%; max-width: none; display: flex; flex-direction: column; gap: .5rem; height: calc(100vh - 9rem); min-height: 34rem; }
+.te-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.te-name { margin-right: auto; }
+.te-name h1 { margin: 0; font-size: 1.15rem; }
+.te-name p, .te-status, .te-muted { margin: 0; color: var(--muted, #5b6472); font-size: .9rem; }
+.te-status { min-height: 1.2em; }
+.te-status.is-error, .te-error { color: #a01c1c; font-weight: 700; }
+.te-group, .te-seg { display: flex; flex-wrap: wrap; gap: .35rem; }
+.te-seg { gap: 0; }
+.te-seg button { border-radius: 0; margin-left: -1px; }
+#theme-editor#theme-editor button, .te-dialog button { cursor: pointer; min-height: 2.5rem; padding: .35rem .8rem; border: 1px solid #b7c0cf; border-radius: 6px; background: #fff; color: #1f2937; font: inherit; font-weight: 600; }
+#theme-editor#theme-editor button:disabled { opacity: .45; cursor: default; }
+#theme-editor#theme-editor button[aria-pressed="true"], #theme-editor#theme-editor .te-publish, .te-dialog button.button { background: var(--accent); border-color: var(--accent); color: #fff; }
+.te-work { flex: 1; min-height: 0; display: grid; grid-template-columns: 22rem minmax(0, 1fr); border: 1px solid #c9d1de; border-radius: 8px; overflow: hidden; background: #fff; }
+.te-panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #c9d1de; }
+.te-tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+#theme-editor#theme-editor .te-tabs button { border-width: 0 0 3px; border-radius: 0; }
+.te-scroll { flex: 1; overflow: auto; padding: 1rem; }
+.te-body, .te-warnings { display: flex; flex-direction: column; gap: 1rem; }
+.te-warnings:not(:empty) { margin-bottom: 1rem; }
+.te-body h2 { margin: 0; font-size: 1.2rem; }
+.te-body h3 { margin: .4rem 0 0; font-size: 1rem; }
+.te-field { display: flex; flex-direction: column; gap: .35rem; }
+.te-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-weight: 700; }
+#theme-editor#theme-editor button.te-reset { min-height: 1.8rem; border: 0; background: none; color: var(--accent-dark); text-decoration: underline; font-weight: 400; padding: 0; }
+.te-field input[type="text"], .te-field select { width: 100%; min-height: 2.5rem; box-sizing: border-box; }
+.te-field input[type="color"] { width: 4rem; height: 2.5rem; padding: 2px; }
+.te-field input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+.te-range { display: flex; gap: .6rem; align-items: center; }
+.te-range input { flex: 1; min-width: 0; }
+.te-choice, .te-zones, .te-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .4rem; }
+#theme-editor#theme-editor .te-palettes button { display: flex; flex-direction: column; align-items: stretch; }
+.te-swatch { width: 100%; display: grid; grid-template-columns: 2fr 1fr 1fr; height: 1.4rem; margin-bottom: .25rem; border: 1px solid #c9d1de; }
+.te-note { border: 1px solid #c9d1de; border-radius: 8px; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.te-note p { margin: 0; }
+.te-note.is-warning { border-color: #b45309; background: #fff7ed; }
+.te-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.te-view { position: relative; overflow: hidden; min-height: 0; background: #e5e9f0; }
+.te-frame { position: absolute; top: 0; border: 0; background: #fff; transform-origin: 0 0; }
+.te-dialog { max-width: 34rem; border: 1px solid #c9d1de; border-radius: 10px; }
+.te-dialog::backdrop { background: rgb(15 23 42 / 55%); }
+.te-changes { max-height: 16rem; overflow: auto; }
+@media (max-width: 800px) {
+    .theme-editor { height: auto; }
+    .te-work { grid-template-columns: minmax(0, 1fr); }
+    .te-view { height: 70vh; order: -1; }
+    .te-panel { border-right: 0; }
+    .te-scroll { max-height: none; }
+}

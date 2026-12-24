@@ -93,6 +93,21 @@ $editorCurrent = $editorDraft ?? $editorPublished ?? ['settings' => [], 'texts' 
 $editorLanguage = basename((string) $CONFIG['lang']) === 'en' ? 'en' : 'fr';
 $editorActive = (string) $CONFIG['template'] === $editorId;
 PortixSecurity::allowSameOriginFrame(false, true);
+// Valeurs d'origine des textes de P3 : certaines vivent dans la langue d'une fonction.
+$editorModuleTexts = (static function (string $root, string $language): array {
+    $_LANG = [];
+    foreach (['search', 'articles', 'home'] as $module) {
+        $file = $root . '/var/modules/' . $module . '/lang/' . $language . '.php';
+        if (is_file($file)) { require $file; }
+    }
+    return $_LANG;
+})($editorRoot, $editorLanguage);
+$editorP3Texts = [];
+foreach (\Portix\Theme\ThemeEditorSchema::P3_TEXTS as $editorKey => $editorMax) {
+    $editorText = $translator->text($editorKey, $editorKey);
+    if ($editorText === $editorKey) { $editorText = (string) ($editorModuleTexts[$editorKey] ?? $editorKey); }
+    $editorP3Texts[$editorKey] = ['default' => $editorText, 'max' => $editorMax];
+}
 $editorState = [
     'theme' => ['id' => $editorId, 'name' => $editorEntry['name'], 'active' => $editorActive],
     'token' => \Portix\Theme\ThemeEditorPreview::token($editorId),
@@ -100,8 +115,7 @@ $editorState = [
     'lang' => $editorLanguage,
     'schema' => ['zones' => $editorSchema['zones'], 'settings' => (object) $editorSchema['settings'], 'texts' => (object) $editorSchema['texts'],
         'contrast' => $editorSchema['contrast']],
-    'p3Texts' => (object) array_map(static fn (int $max, string $key): array => ['default' => $translator->text($key, $key), 'max' => $max],
-        \Portix\Theme\ThemeEditorSchema::P3_TEXTS, array_keys(\Portix\Theme\ThemeEditorSchema::P3_TEXTS)),
+    'p3Texts' => (object) $editorP3Texts,
     'fonts' => array_map(static fn (array $font): string => $font[0], \Portix\Theme\ThemeEditorSchema::FONTS),
     'values' => ['settings' => (object) \Portix\Theme\ThemeVersion::settings($editorSchema, $editorCurrent['settings']),
         'texts' => (object) \Portix\Theme\ThemeVersion::texts($editorSchema, $editorCurrent['texts'])],
@@ -111,8 +125,6 @@ $editorState = [
     'hasPublished' => $editorPublished !== null,
     'conflicts' => ThemeEditorService::conflicts($editorSchema, $editorCurrent),
 ];
-// Les textes de P3 gardent leur valeur d'origine dans le back-office : array_map a perdu leurs noms.
-$editorState['p3Texts'] = (object) array_combine(array_keys(\Portix\Theme\ThemeEditorSchema::P3_TEXTS), array_values((array) $editorState['p3Texts']));
 $template->setSlot('main', './var/admin/templates/theme-editor.tpl');
 $template->set('editor_state', json_encode($editorState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 $template->set('editor_theme_name', $editorEntry['name']);

@@ -1184,6 +1184,8 @@ $_LANG['theme_preview_choose'] = 'Choisir ce thème';
 $_LANG['theme_preview_see'] = 'Voir mon site';
 $_LANG['theme_preview_banner'] = 'Vous essayez le thème « %s » : vous seul le voyez.';
 $_LANG['theme_preview_ongoing'] = 'Vous essayez le thème « %s » : vous seul le voyez, vos visiteurs voient toujours le thème actif.';
+$_LANG['theme_editor_try_banner'] = 'Vous essayez votre version du thème « %s » : vous seul la voyez.';
+$_LANG['theme_editor_try_back'] = 'Retour à l’éditeur';
 $_LANG['theme_preview_stopped'] = 'Essai arrêté : vous revoyez le thème actif.';
 $_LANG['theme_preview_refused'] = 'Ce thème ne peut pas être essayé : il est incomplet ou incompatible.';
 
@@ -1321,6 +1323,7 @@ $_LANG['modules_address_taken'] = 'Impossible d’activer : « %s » est déjà 
 $_LANG['nav_agenda_help'] = 'Vos événements : dates, lieux et réservation.';
 $_LANG['nav_agenda_settings_help'] = 'Les lieux, les catégories et les informations pratiques.';
 $_LANG['theme_editor_open'] = 'Personnaliser';
+$_LANG['theme_editor_noscript'] = 'L’éditeur de thème a besoin de JavaScript.';
 $_LANG['theme_editor_has_version'] = 'Votre version est en ligne';
 $_LANG['theme_editor_has_draft'] = 'Brouillon non publié';
 $_LANG['theme_editor_has_conflicts'] = 'Le thème a changé des éléments que vous aviez modifiés';
