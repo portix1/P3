@@ -61,33 +61,28 @@
             </div>
         </nav>
         <div class="site-header-actions">
-            {% if can_access_admin == "1" %}<a class="site-role-action" href="Admin.html">{{ ui_dashboard }}</a>{% endif %}
+            {% if can_access_admin == "1" %}<a class="site-role-action action-content" href="Admin.html">{{ ui_dashboard }}</a>{% endif %}
             {% if is_authenticated == "1" %}<form method="post" action="disconnect.html" class="site-logout-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button type="submit" class="site-logout-button">{{ ui_logout }}</button></form>{% endif %}
             {% if is_authenticated == "0" %}<a class="cta cta-small" href="https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php">{{ theme_text_cta_short }}</a>{% endif %}
         </div>
     </div>
 </header>
 
-{% if home_empty %}
-<main id="main-content" tabindex="-1">
-{% include "./landing.tpl" %}
-</main>
-{% else %}
-<div class="page-layout{% if has_auxiliary_sidebar == "0" %} page-layout-wide{% endif %}">
+{% if not home_empty %}<div class="page-layout{% if has_auxiliary_sidebar == "0" %} page-layout-wide{% endif %}">
     {% if has_auxiliary_sidebar == "1" %}
     <aside class="sidebar" aria-label="{{ ui_auxiliary_navigation }}">
         {% for menu1 in menu1 %}<section class="side-panel">{% slot menu1 %}</section>{% endfor %}
         {% for menu2 in menu2 %}<section class="side-panel">{% slot menu2 %}</section>{% endfor %}
     </aside>
-    {% endif %}
-    <main class="content-card" id="main-content" tabindex="-1">
+    {% endif %}{% endif %}
+    <main{% if not home_empty %} class="content-card"{% endif %} id="main-content" tabindex="-1">
+        {% if home_empty %}{% include "./landing.tpl" %}{% else %}
         {% slot breadcrumb %}
         {% slot header %}
         {% slot main %}
-        {% slot after_main %}
+        {% slot after_main %}{% endif %}
     </main>
-</div>
-{% endif %}
+{% if not home_empty %}</div>{% endif %}
 
 <footer class="site-footer">
     <div class="wrap">

@@ -127,7 +127,7 @@ a:hover{text-decoration-thickness:.16em}
 .step-visual img{width:100%}
 .step-file{display:grid;place-content:center;justify-items:center;gap:18px;background:var(--brand-soft)}
 .step-file .file{width:104px;height:132px;background:#fff;border-radius:12px 34px 12px 12px;box-shadow:var(--shadow);display:grid;place-items:end center;padding-bottom:18px}
-.step-file .file b{background:var(--brand);color:#fff;border-radius:6px;padding:.15rem .6rem;line-height:1.4}
+.step-file .file span{font-weight:700;background:var(--brand);color:#fff;border-radius:6px;padding:.15rem .6rem;line-height:1.4}
 .step-file code{font-size:1.1rem;font-weight:700}
 .install-foot{display:flex;align-items:center;flex-wrap:wrap;gap:20px 32px;margin-top:clamp(36px,4vw,56px)}
 .install-foot p{margin:0;max-width:52ch;flex:1 1 320px}
@@ -142,12 +142,18 @@ a:hover{text-decoration-thickness:.16em}
 .swatches,.choices{display:flex;flex-wrap:wrap;gap:12px}
 .tuner input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
 .swatches label{display:grid;justify-items:center;gap:6px;cursor:pointer;font-size:.95rem}
-.swatches b{font-weight:500}
+.swatches em{font-style:normal;font-weight:500}
 .swatches span{width:60px;height:60px;border-radius:var(--radius);border:3px solid rgba(255,255,255,.28)}
 .swatches input:checked+span{border-color:#fff;box-shadow:0 0 0 4px var(--mark)}
 .choices span{display:inline-flex;align-items:center;min-height:48px;padding:0 1.1rem;border:2px solid rgba(255,255,255,.4);border-radius:var(--radius);cursor:pointer;font-weight:700}
 .choices input:checked+span{background:#fff;color:var(--ink);border-color:#fff}
 .tuner input:focus-visible+span{outline:3px solid #fff;outline-offset:4px}
+.swatch-2442ee{background:#2442ee}
+.swatch-0a6b52{background:#0a6b52}
+.swatch-b3261e{background:#b3261e}
+.swatch-6a1b9a{background:#6a1b9a}
+.swatch-17172f{background:#17172f}
+.face-serif{font-family:Georgia,serif}.face-mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 .range input{width:min(100%,320px);height:32px;accent-color:var(--mark)}
 .try .ghost{color:#fff;justify-self:start}.try .ghost:hover{background:#fff;color:var(--ink)}
 
@@ -165,7 +171,7 @@ a:hover{text-decoration-thickness:.16em}
 .parts h3{font-size:1.4rem;padding-bottom:.8rem}
 .part-list{list-style:none;margin:0;padding:0}
 .part-list li{padding:.7rem 0;border-top:1px solid var(--line);color:var(--muted)}
-.part-list b{color:var(--ink)}
+.part-list strong{color:var(--ink)}
 
 /* Mode d'emploi */
 .manual-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.4vw,36px);margin-top:clamp(36px,4vw,60px)}

@@ -62,7 +62,7 @@
         <p class="lead">Pas de base de données à créer, pas de ligne de commande. P3 range tout dans un fichier, sur votre espace, chez votre hébergeur.</p>
         <ol class="steps">
             <li>
-                <div class="step-visual step-file" aria-hidden="true"><span class="file"><b>php</b></span><code>p3-installer.php</code></div>
+                <div class="step-visual step-file" aria-hidden="true"><span class="file"><span>php</span></span><code>p3-installer.php</code></div>
                 <h3>Téléchargez</h3>
                 <p>Un seul fichier, pris directement sur GitHub. Il ira chercher la dernière version de P3 et vérifiera sa signature.</p>
             </li>
@@ -92,18 +92,18 @@
             <form class="tuner" data-tuner>
                 <fieldset><legend>La couleur</legend>
                     <div class="swatches">
-                        <label><input type="radio" name="brand" value="#2442ee" checked /><span style="background:#2442ee"></span><b>Bleu P3</b></label>
-                        <label><input type="radio" name="brand" value="#0a6b52" /><span style="background:#0a6b52"></span><b>Sapin</b></label>
-                        <label><input type="radio" name="brand" value="#b3261e" /><span style="background:#b3261e"></span><b>Guirlande</b></label>
-                        <label><input type="radio" name="brand" value="#6a1b9a" /><span style="background:#6a1b9a"></span><b>Prune</b></label>
-                        <label><input type="radio" name="brand" value="#17172f" /><span style="background:#17172f"></span><b>Encre</b></label>
+                        <label><input type="radio" name="brand" value="#2442ee" checked /><span class="swatch-2442ee"></span><em>Bleu P3</em></label>
+                        <label><input type="radio" name="brand" value="#0a6b52" /><span class="swatch-0a6b52"></span><em>Sapin</em></label>
+                        <label><input type="radio" name="brand" value="#b3261e" /><span class="swatch-b3261e"></span><em>Guirlande</em></label>
+                        <label><input type="radio" name="brand" value="#6a1b9a" /><span class="swatch-6a1b9a"></span><em>Prune</em></label>
+                        <label><input type="radio" name="brand" value="#17172f" /><span class="swatch-17172f"></span><em>Encre</em></label>
                     </div>
                 </fieldset>
                 <fieldset><legend>Les titres</legend>
                     <div class="choices">
                         <label><input type="radio" name="font" value="" checked /><span>Bricolage</span></label>
-                        <label><input type="radio" name="font" value="Georgia, serif" /><span style="font-family:Georgia,serif">Georgia</span></label>
-                        <label><input type="radio" name="font" value="ui-monospace, Menlo, Consolas, monospace" /><span style="font-family:ui-monospace,Menlo,Consolas,monospace">Machine</span></label>
+                        <label><input type="radio" name="font" value="Georgia, serif" /><span class="face-serif">Georgia</span></label>
+                        <label><input type="radio" name="font" value="ui-monospace, Menlo, Consolas, monospace" /><span class="face-mono">Machine</span></label>
                     </div>
                 </fieldset>
                 <label class="range"><span>L’arrondi des coins</span><input type="range" name="radius" min="0" max="32" step="2" value="14" /></label>
@@ -145,24 +145,24 @@
         <div>
             <h3>Toujours là</h3>
             <ul class="part-list">
-                <li><b>Articles</b> en catégories et en séries</li>
-                <li><b>Actualités</b> avec leur flux RSS</li>
-                <li><b>Accueil</b> à composer par zones</li>
-                <li><b>Menu et pied de page</b></li>
-                <li><b>Images et fichiers</b></li>
-                <li><b>Recherche</b> dans tout le site</li>
-                <li><b>Protection des contenus</b></li>
+                <li><strong>Articles</strong> en catégories et en séries</li>
+                <li><strong>Actualités</strong> avec leur flux RSS</li>
+                <li><strong>Accueil</strong> à composer par zones</li>
+                <li><strong>Menu et pied de page</strong></li>
+                <li><strong>Images et fichiers</strong></li>
+                <li><strong>Recherche</strong> dans tout le site</li>
+                <li><strong>Protection des contenus</strong></li>
             </ul>
         </div>
         <div>
             <h3>À ajouter d’un clic</h3>
             <ul class="part-list">
-                <li><b>Contact</b> et réponses depuis le site</li>
-                <li><b>Agenda</b> avec dates, lieux et réservation</li>
-                <li><b>Statistiques</b> de visite</li>
-                <li><b>Partage</b> vers les réseaux</li>
-                <li><b>Téléchargements</b></li>
-                <li><b>Affiliation</b> pour recommander des produits</li>
+                <li><strong>Contact</strong> et réponses depuis le site</li>
+                <li><strong>Agenda</strong> avec dates, lieux et réservation</li>
+                <li><strong>Statistiques</strong> de visite</li>
+                <li><strong>Partage</strong> vers les réseaux</li>
+                <li><strong>Téléchargements</strong></li>
+                <li><strong>Affiliation</strong> pour recommander des produits</li>
             </ul>
         </div>
     </div>
