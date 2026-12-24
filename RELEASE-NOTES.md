@@ -1,6 +1,6 @@
 # P3 1.6.6 — les mises à jour annoncées dès le tableau de bord
 
-**État au 24 décembre 2026** : en proposition, non publié.
+**État au 24 décembre 2026** : **publiée** (release `v1.6.6`, code `b963d56`, CI verte ; [PR #130](https://github.com/portix1/P3/pull/130) ; archive signée par Marc, empreinte et signature vérifiées).
 
 - Le tableau de bord pouvait annoncer « À jour » pendant six heures après la publication d’une version : il réutilisait la dernière réponse. Il redemande maintenant à la première visite après chaque connexion, puis quand la réponse a plus d’un quart d’heure.
 - Une vérification qui échoue s’affiche « Vérification impossible pour le moment », jamais « À jour ». La page s’affiche quand même ; pendant une panne, un nouvel essai a lieu au plus toutes les dix minutes, ainsi qu’à chaque connexion.
