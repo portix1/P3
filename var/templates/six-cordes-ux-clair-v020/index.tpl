@@ -28,10 +28,12 @@
 <body class="theme-six-cordes theme-six-cordes-clair theme-sc-b{% if is_authenticated == "1" %} is-authenticated{% endif %}">
 <a class="skip-link" href="#main-content">{{ ui_skip_content }}</a>
 <div class="site-shell six-cordes-shell" id="page-top">
+    {% if theme_text_announce %}<p class="theme-announce">{{ theme_text_announce }}</p>{% endif %}
     <header class="site-header six-cordes-masthead">
         <a class="brand six-cordes-brand" href="./" aria-label="{{ ui_home }} — {{ title }}">
             <span class="clair-brand-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M4 4v20M8 4v20M12 4v20M16 4v20M20 4v20M24 4v20" stroke-width="1.2"/><path d="M3 9h22M3 19h22" stroke-width="1.5"/></svg></span>
-            <span class="brand-copy"><strong>{{ title }}</strong><small>Atelier &amp; lutherie</small></span>
+            <span class="brand-logo" aria-hidden="true"></span>
+            <span class="brand-copy"><strong>{{ title }}</strong>{% if theme_text_tagline %}<small>{{ theme_text_tagline }}</small>{% endif %}</span>
         </a>
         <div class="site-header-tools">
             <div class="site-header-search">
@@ -99,9 +101,10 @@
 
     <footer class="site-footer six-cordes-footer">
         {% if is_authenticated == "0" %}<a class="footer-login-link" href="login.html" aria-label="{{ ui_login }}" title="{{ ui_login }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></a>{% endif %}
+        {% if theme_text_footnote %}<p class="theme-footnote">{{ theme_text_footnote }}</p>{% endif %}
         {% slot footer %}
     </footer>
 </div>
-<a class="volume-knob" href="{{ meta_canonical }}#page-top" aria-label="Retour en haut de page" title="Retour en haut de page"><span aria-hidden="true">↑</span></a>
+<a class="volume-knob" href="{{ meta_canonical }}#page-top" aria-label="{{ theme_text_top }}" title="{{ theme_text_top }}"><span aria-hidden="true">↑</span></a>
 </body>
 </html>
