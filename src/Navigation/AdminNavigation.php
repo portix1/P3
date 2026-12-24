@@ -319,6 +319,7 @@ final class AdminNavigation
                 'Admin-news.html' => ['', 'nav_manage_news', 20],
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
                 'Admin-trash.html' => ['', 'nav_trash', 40],
+                'Admin-agenda.html' => ['', 'nav_agenda', 25],
             ],
             'management' => [
                 'Admin-users.html' => ['people', 'nav_manage_people', 10],
@@ -348,6 +349,7 @@ final class AdminNavigation
                 'Admin-affiliation-settings.html' => ['services', 'nav_affiliation_settings', 31],
                 'Admin-insights-settings.html' => ['services', 'nav_insights_settings', 32],
                 'Admin-share.html' => ['services', 'nav_share', 33],
+                'Admin-agenda-settings.html' => ['services', 'nav_agenda_settings', 36],
                 'Admin-safety-rollback.html' => ['protection', 'nav_safety', 34],
                 'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
@@ -381,6 +383,7 @@ final class AdminNavigation
             ['task_guide', 'Admin-assistant.html', 'list', 'Admin-assistant.html'],
             ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
+            ['task_events', 'Admin-agenda.html', 'calendar', 'Admin-agenda.html'],
             ['task_compose_home', 'Admin-home.html', 'layout-dashboard', 'Admin-home.html'],
             ['task_edit_menu', 'Admin-menu.html', 'menu', 'Admin-menu.html'],
             ['task_messages', 'Admin-contact.html', 'mail', 'Admin-contact.html'],

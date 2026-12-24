@@ -1,0 +1,26 @@
+id; numeric; notnull; ; ; ; primary; ;
+title; text; notnull; ; ; ; ; ;
+slug; text; notnull; ; unique; index; ; ;
+category_id; numeric; null; ; ; index; ; agenda_categories.id; setnull
+place_id; numeric; null; ; ; index; ; agenda_places.id; restrict
+summary; text; null; ; ; ; ; ;
+body; text; null; ; ; ; ; ;
+image; text; null; ; ; ; ; ;
+image_alt; text; null; ; ; ; ; ;
+mode; text; notnull; dates; ; ; ; ;
+period_start; text; null; ; ; ; ; ;
+period_end; text; null; ; ; index; ; ;
+hours; text; null; ; ; ; ; ;
+price_kind; text; notnull; free; ; ; ; ;
+price_cents; numeric; null; ; ; ; ; ;
+price_door_cents; numeric; null; ; ; ; ; ;
+price_note; text; null; ; ; ; ; ;
+booking; text; notnull; none; ; ; ; ;
+booking_url; text; null; ; ; ; ; ;
+practical; text; null; ; ; ; ; ;
+status; text; notnull; draft; ; index; ; ;
+deleted_at; date; null; ; ; index; ; ;
+created_by; text; notnull; ; ; ; ; ;
+created_at; date; notnull; ; ; ; ; ;
+updated_at; date; notnull; ; ; ; ; ;
+published_at; date; null; ; ; ; ; ;

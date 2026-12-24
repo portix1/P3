@@ -1,0 +1,6 @@
+id; numeric; notnull; ; ; ; primary; ;
+name; text; notnull; ; ; ; ; ;
+address; text; null; ; ; ; ; ;
+map_url; text; null; ; ; ; ; ;
+is_default; numeric; notnull; 0; ; ; ; ;
+position; numeric; notnull; 0; ; index; ; ;

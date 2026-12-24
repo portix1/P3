@@ -1,0 +1,8 @@
+id; numeric; notnull; ; ; ; primary; ;
+event_id; numeric; notnull; ; ; index; ; agenda_events.id; cascade
+day; text; notnull; ; ; index; ; ;
+time; text; null; ; ; ; ; ;
+note; text; null; ; ; ; ; ;
+sold_out; numeric; notnull; 0; ; ; ; ;
+cancelled; numeric; notnull; 0; ; ; ; ;
+postponed_from; text; null; ; ; ; ; ;

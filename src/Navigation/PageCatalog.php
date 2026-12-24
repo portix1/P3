@@ -24,6 +24,7 @@ final class PageCatalog
         'search' => ['search.html', 'pp_fn_search'],
         'dwl' => ['dwl.html', 'pp_fn_dwl'],
         'home' => ['home.html', 'pp_fn_composed'],
+        'agenda' => ['agenda.html', 'pp_fn_agenda'],
     ];
 
     /**

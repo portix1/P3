@@ -15,6 +15,10 @@ if (!defined(\Portix\Module\ModuleManifest::class.'::EXTENSION_CONTRACT')
 foreach (['Image','Settings','HomeRepository','Metrics','Renderer'] as $homeClass) { require_once __DIR__.'/src/'.$homeClass.'.php'; }
 $homeRoot=dirname(__DIR__,3);
 $homeRepository=new \PortixModule\Home\HomeRepository($database->connection());
+// 1.3.2 : zones fournies par des modules (P3 1.6.4). Absentes sur un moteur plus ancien.
+if (class_exists(\Portix\Module\HomeSections::class)) {
+    $homeRepository->moduleSections=\Portix\Module\HomeSections::load($homeRoot,$modules??[],$database->connection(),basename((string)($CONFIG['lang']??'fr')),$_LANG??[]);
+}
 // 1.3.0 : les colonnes ajoutées doivent aussi atteindre les sites où le module est déjà installé.
 if (!$homeRepository->installed('home_sections') || !$homeRepository->installed('analytics_home_metrics') || !$homeRepository->hasColumn('home_sections','series_id')) { (new \Portix\Module\ModuleSchemaInstaller($database))->install('home',__DIR__.'/database'); }
 // Move only tables owned by the first development version of this module.

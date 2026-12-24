@@ -28,8 +28,20 @@ final class ModuleRepository
 
     public function setEnabled(string $prefix, bool $enabled): void
     {
+        $occupant = $enabled ? $this->addressOccupant($prefix) : null;
+        if ($occupant !== null) {
+            throw new \RuntimeException('modules_address_taken:' . $occupant);
+        }
         $statement = $this->pdo->prepare('UPDATE modules SET enabled = :enabled WHERE prefix = :prefix');
         $statement->execute(['prefix' => $prefix, 'enabled' => (int) $enabled]);
+    }
+
+    /** Contenu publié qui occupe déjà la page principale d'un module facultatif. */
+    public function addressOccupant(string $prefix): ?string
+    {
+        return \Portix\Module\ModuleManifest::isBundled($prefix)
+            ? null
+            : \Portix\Module\AddressConflicts::publishedTitle($this->pdo, $prefix);
     }
 
     public function deleteByPrefix(string $prefix): void

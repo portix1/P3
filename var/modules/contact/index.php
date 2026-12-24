@@ -125,8 +125,21 @@ $displayName = trim($user->firstName() . ' ' . $user->lastName());
 if ($displayName === '') {
     $displayName = $user->pseudo();
 }
+// 1.1.6 : sujet et message préparés par un lien (réservation d'un événement), et saisie gardée après une erreur.
+$contactValue = static function (mixed $value, int $maximum): string {
+    return is_string($value) && preg_match('//u', $value) === 1
+        ? mb_substr(trim((string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', str_replace("\r\n", "\n", $value))), 0, $maximum)
+        : '';
+};
+$contactPosted = isset($_POST['contact_action']);
+$template->set('contact_subject_value', $contactPosted
+    ? $contactValue($_POST['subject'] ?? '', 200)
+    : str_replace("\n", ' ', $contactValue($_GET['sujet'] ?? '', 200)));
+$template->set('contact_message_value', $contactPosted
+    ? $contactValue($_POST['message'] ?? '', 20000)
+    : $contactValue($_GET['message'] ?? '', 1000));
 $template->set('contact_error', $errorMessage);
-$template->set('contactname', $displayName);
-$template->set('contactmail', $user->email());
+$template->set('contactname', $contactPosted ? $contactValue($_POST['name'] ?? '', 120) : $displayName);
+$template->set('contactmail', $contactPosted ? $contactValue($_POST['email'] ?? '', 254) : $user->email());
 $template->set('contactto', (string) ($settings['recipient_name'] ?? $translator->text('contact_default_recipient')));
 $template->setSlot('main', 'var/modules/contact/templates/index.tpl');

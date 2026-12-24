@@ -28,6 +28,7 @@ Tout se déclare dans `desc.xml`, à la racine du dossier du module.
 | `AdminNavigation` | non | Entrées du back-office : `area` (`writing`, `management`, `configuration`), `action`, `role`, `icon`, `label`. |
 | `PublicNavigation`, `PublicRouteResolver`, `PublicSitemap`, `PublicPageHook` | non | Fichiers PHP du module qui contribuent aux pages publiques. |
 | `ArticleEditorSection` | non | Fichier PHP qui renvoie une section du formulaire d'article (`Portix\Module\ArticleEditorSection`), depuis P3 1.5.1. |
+| `HomeSection` | non | Fichier PHP qui renvoie une zone d'accueil (`Portix\Module\HomeSection`), depuis P3 1.6.4 ([contrat 1.4](contrat-extension-1-4.md)). |
 | `SessionlessPostActions` | non | Actions publiques en POST qui n'ouvrent pas de session. |
 | `Bundled` | réservé | Réservé aux modules livrés avec le moteur (Articles, Accueil, Recherche, Menu). Le moteur fait foi : il tient sa propre liste (`ModuleManifest::BUNDLED_PREFIXES`). |
 

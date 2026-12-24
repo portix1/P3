@@ -1,3 +1,12 @@
+# P3 1.6.4 — module Agenda
+
+**État au 24 décembre 2026** : codé et testé, **non publié**.
+
+- Nouveau module facultatif **Agenda 1.0.0** : événements avec séances ou période, archives, fichier d’agenda, lien vers une carte, lien de billetterie ou de contact ([détail](var/modules/agenda/README.md)).
+- Un module peut fournir une zone à l’accueil composé ([contrat 1.4](docs/contrat-extension-1-4.md)).
+- Une page publiée garde son adresse face au préfixe d’un module facultatif.
+- **Accueil 1.3.2** (zones de module), **Contact 1.1.6** (sujet et message préparés par un lien, saisie gardée après une erreur), **Médiathèque 0.1.5** (la conversion WebP met aussi à jour les images des événements).
+
 # Thèmes Six Cordes — images d’actualités entières
 
 **23 décembre 2026** : Six Cordes UX Clair (évolution) 0.1.19 ; Orange, Scène et Surf 0.1.1. Publication par la liste officielle n° 7. Le moteur reste en 1.6.3.

@@ -126,7 +126,7 @@ try {
         foreach ($it as $item) { if (!$item->isFile() || $item->isLink()) { continue; }
             $relative=substr($item->getPathname(),strlen($dir)+1);
             $bytes=(string)file_get_contents($item->getPathname());
-            if ($incompatible && $relative==='desc.xml') { $bytes=str_replace('<MinimumP3>0.8.4-rc4</MinimumP3>','<MinimumP3>99.0.0</MinimumP3>',$bytes); }
+            if ($incompatible && $relative==='desc.xml') { $bytes=preg_replace('~<MinimumP3>[^<]*</MinimumP3>~','<MinimumP3>99.0.0</MinimumP3>',$bytes); }
             $zip->addFromString('home/'.$relative,$bytes);
         }
         $zip->close();return (string)file_get_contents($file);

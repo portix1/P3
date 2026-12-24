@@ -13,6 +13,7 @@ final class WebpMigration
     private const FIELDS = [
         'articles' => ['body', 'summary', 'featured_image'],
         'news' => ['body', 'intro', 'featured_image'],
+        'agenda_events' => ['body', 'image'],
         'content_revisions' => ['snapshot_json'],
         'content_trash' => ['snapshot_json'],
     ];

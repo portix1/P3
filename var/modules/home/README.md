@@ -1,4 +1,6 @@
-# Accueil 1.3.1
+# Accueil 1.3.2
+
+1.3.2 : zones fournies par des modules (par exemple « Prochains événements » de l’Agenda). Demande P3 1.6.4.
 
 Module générique de composition de la page d’accueil, sans catégorie ni domaine imposé.
 
