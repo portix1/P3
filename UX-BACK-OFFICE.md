@@ -171,3 +171,8 @@ Un bouton par élément et « Tout mettre à jour », sans téléchargement de Z
 - Publier un événement incomplet est refusé en nommant ce qui manque, sans perdre la saisie.
 - Lieux, catégories et réglages passent par la file des actions à valider, comme les autres pages de Configuration.
 - « Composer l'accueil » propose la zone « Prochains événements » quand la fonction est active.
+
+## Recherche des événements — 1.6.5
+
+- La recherche publique propose « Événements » dans son filtre quand l'agenda est actif ; les événements à venir passent avant les anciens.
+- L'écran d'administration de la recherche compte les événements dans les contenus indexés.

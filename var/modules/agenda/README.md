@@ -7,6 +7,7 @@ Module facultatif de P3 (1.6.4 ou plus récent) pour annoncer des événements :
 - Un événement a un titre, une catégorie, un lieu, un texte, une image, un prix et un moyen de réserver.
 - Il a soit des séances (date, heure, complet, annulé, reporté), soit une période (exposition).
 - Pages publiques : `agenda.html`, la fiche de chaque événement, les archives par mois, un fichier à ajouter à son propre agenda et un lien « Voir sur la carte ».
+- Les événements publiés apparaissent dans la recherche du site, ceux à venir avant les anciens (P3 1.6.5).
 - Zone « Prochains événements » dans « Composer l'accueil » (module Accueil 1.3.2), masquée quand rien n'est prévu.
 - Le module ne vend pas de billets et n'enregistre pas de réservations : il renvoie vers une billetterie extérieure, le formulaire de contact ou une adresse e-mail.
 

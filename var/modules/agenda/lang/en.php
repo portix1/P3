@@ -154,4 +154,6 @@ $_LANG = array_merge($_LANG ?? [], [
     'agenda_add_category' => 'Add this category',
     'agenda_field_category_name' => 'Category name',
     'agenda_settings_saved' => 'Settings saved.',
+    'agenda_search_filter' => 'Events',
+    'agenda_search_kind' => 'Event',
 ]);
