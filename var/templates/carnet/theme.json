@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "carnet",
   "name": "Carnet",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "kind": "theme",
   "contract": "1",
-  "p3_min": "0.8.0",
+  "p3_min": "1.7.0",
   "p3_max": null,
   "php_min": "8.2",
   "requires": [
@@ -17,6 +17,652 @@
     "category-images"
   ],
   "preview": "preview.webp",
+  "editor": {
+    "schema": 1,
+    "settings": {
+      "page-bg": {
+        "type": "color",
+        "group": "colors",
+        "default": "#fcf9f3",
+        "label_fr": "Fond des pages",
+        "label_en": "Page background"
+      },
+      "soft": {
+        "type": "color",
+        "group": "colors",
+        "default": "#f1e8da",
+        "label_fr": "Fond des encadrés",
+        "label_en": "Box background"
+      },
+      "ink": {
+        "type": "color",
+        "group": "colors",
+        "default": "#28251f",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "muted": {
+        "type": "color",
+        "group": "colors",
+        "default": "#665b50",
+        "label_fr": "Texte secondaire",
+        "label_en": "Secondary text"
+      },
+      "brand": {
+        "type": "color",
+        "group": "colors",
+        "default": "#94461b",
+        "label_fr": "Liens et accents",
+        "label_en": "Links and accents"
+      },
+      "btn": {
+        "type": "color",
+        "group": "colors",
+        "default": "#b5531f",
+        "label_fr": "Fond des boutons",
+        "label_en": "Button background"
+      },
+      "btn-ink": {
+        "type": "color",
+        "group": "colors",
+        "default": "#ffffff",
+        "label_fr": "Texte des boutons",
+        "label_en": "Button text"
+      },
+      "title-font": {
+        "type": "font",
+        "group": "type",
+        "default": "literata",
+        "label_fr": "Police des titres",
+        "label_en": "Heading font"
+      },
+      "body-font": {
+        "type": "font",
+        "group": "type",
+        "default": "work-sans",
+        "label_fr": "Police du texte",
+        "label_en": "Body font"
+      },
+      "title-size": {
+        "type": "range",
+        "group": "type",
+        "default": "100",
+        "label_fr": "Taille des titres (%)",
+        "label_en": "Heading size (%)",
+        "min": 80,
+        "max": 125,
+        "step": 5,
+        "unit": ""
+      },
+      "radius": {
+        "type": "range",
+        "group": "shape",
+        "default": "10",
+        "label_fr": "Arrondi des coins",
+        "label_en": "Corner radius",
+        "min": 0,
+        "max": 28,
+        "step": 2,
+        "unit": "px"
+      },
+      "width": {
+        "type": "range",
+        "group": "shape",
+        "default": "1240",
+        "label_fr": "Largeur du site",
+        "label_en": "Site width",
+        "min": 960,
+        "max": 1900,
+        "step": 20,
+        "unit": "px"
+      },
+      "density": {
+        "type": "choice",
+        "group": "shape",
+        "default": "n",
+        "label_fr": "Espacement",
+        "label_en": "Spacing",
+        "options": [
+          "s",
+          "n",
+          "l"
+        ]
+      },
+      "head-bg": {
+        "type": "color",
+        "group": "header",
+        "default": "#1b1410",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "head-ink": {
+        "type": "color",
+        "group": "header",
+        "default": "#ffffff",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "head-img": {
+        "type": "image",
+        "group": "header",
+        "default": "",
+        "label_fr": "Image de fond",
+        "label_en": "Background image"
+      },
+      "head-veil": {
+        "type": "range",
+        "group": "header",
+        "default": "45",
+        "label_fr": "Assombrir l’image (%)",
+        "label_en": "Darken the picture (%)",
+        "min": 0,
+        "max": 95,
+        "step": 5,
+        "unit": ""
+      },
+      "logo": {
+        "type": "image",
+        "group": "header",
+        "default": "",
+        "label_fr": "Logo",
+        "label_en": "Logo"
+      },
+      "site-name": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Afficher le nom du site à côté du logo",
+        "label_en": "Show the site name next to the logo"
+      },
+      "head-layout": {
+        "type": "choice",
+        "group": "header",
+        "default": "left",
+        "label_fr": "Disposition",
+        "label_en": "Layout",
+        "options": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "head-h": {
+        "type": "choice",
+        "group": "header",
+        "default": "n",
+        "label_fr": "Hauteur",
+        "label_en": "Height",
+        "options": [
+          "s",
+          "n",
+          "l"
+        ]
+      },
+      "search": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Champ de recherche",
+        "label_en": "Search field"
+      },
+      "menu-bg": {
+        "type": "color",
+        "group": "menu",
+        "default": "#1b1410",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "menu-ink": {
+        "type": "color",
+        "group": "menu",
+        "default": "#f4ece2",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "menu-on": {
+        "type": "color",
+        "group": "menu",
+        "default": "#f0b98f",
+        "label_fr": "Rubrique ouverte",
+        "label_en": "Current section"
+      },
+      "menu-align": {
+        "type": "choice",
+        "group": "menu",
+        "default": "left",
+        "label_fr": "Alignement",
+        "label_en": "Alignment",
+        "options": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "menu-style": {
+        "type": "choice",
+        "group": "menu",
+        "default": "plain",
+        "label_fr": "Allure",
+        "label_en": "Look",
+        "options": [
+          "plain",
+          "line",
+          "pill",
+          "caps"
+        ]
+      },
+      "menu-pos": {
+        "type": "choice",
+        "group": "menu",
+        "default": "below",
+        "label_fr": "Place",
+        "label_en": "Position",
+        "options": [
+          "below",
+          "above"
+        ]
+      },
+      "menu-sticky": {
+        "type": "toggle",
+        "group": "menu",
+        "default": "0",
+        "label_fr": "Le menu reste visible en descendant",
+        "label_en": "Menu stays visible when scrolling"
+      },
+      "hero-veil": {
+        "type": "range",
+        "group": "hero",
+        "default": "100",
+        "label_fr": "Voile sur la grande image (%)",
+        "label_en": "Shade over the large picture (%)",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": ""
+      },
+      "hero-align": {
+        "type": "choice",
+        "group": "hero",
+        "default": "left",
+        "label_fr": "Place du texte",
+        "label_en": "Text position",
+        "options": [
+          "left",
+          "center"
+        ]
+      },
+      "hero-height": {
+        "type": "choice",
+        "group": "hero",
+        "default": "n",
+        "label_fr": "Hauteur",
+        "label_en": "Height",
+        "options": [
+          "s",
+          "n",
+          "l"
+        ]
+      },
+      "ratio": {
+        "type": "choice",
+        "group": "lists",
+        "default": "auto",
+        "label_fr": "Format des photos",
+        "label_en": "Picture format",
+        "options": [
+          "auto",
+          "16-9",
+          "3-2",
+          "1-1",
+          "4-5"
+        ]
+      },
+      "excerpt": {
+        "type": "toggle",
+        "group": "lists",
+        "default": "1",
+        "label_fr": "Montrer le résumé",
+        "label_en": "Show the summary"
+      },
+      "rub-cols": {
+        "type": "choice",
+        "group": "rubrics",
+        "default": "auto",
+        "label_fr": "Cartes par ligne",
+        "label_en": "Cards per row",
+        "options": [
+          "auto",
+          "2",
+          "3",
+          "6"
+        ]
+      },
+      "band": {
+        "type": "color",
+        "group": "rubrics",
+        "default": "#24564e",
+        "label_fr": "Fond de la bande",
+        "label_en": "Band background"
+      },
+      "band-ink": {
+        "type": "color",
+        "group": "rubrics",
+        "default": "#ffffff",
+        "label_fr": "Texte de la bande",
+        "label_en": "Band text"
+      },
+      "read-w": {
+        "type": "range",
+        "group": "article",
+        "default": "720",
+        "label_fr": "Largeur de lecture",
+        "label_en": "Reading width",
+        "min": 560,
+        "max": 1000,
+        "step": 20,
+        "unit": "px"
+      },
+      "read-size": {
+        "type": "range",
+        "group": "article",
+        "default": "19",
+        "label_fr": "Taille du texte",
+        "label_en": "Text size",
+        "min": 15,
+        "max": 23,
+        "step": 1,
+        "unit": "px"
+      },
+      "lead": {
+        "type": "range",
+        "group": "article",
+        "default": "1.7",
+        "label_fr": "Interligne",
+        "label_en": "Line spacing",
+        "min": 1.35,
+        "max": 2,
+        "step": 0.05,
+        "unit": ""
+      },
+      "cover": {
+        "type": "toggle",
+        "group": "article",
+        "default": "1",
+        "label_fr": "Image principale en tête",
+        "label_en": "Main picture at the top"
+      },
+      "justify": {
+        "type": "toggle",
+        "group": "article",
+        "default": "0",
+        "label_fr": "Texte justifié (jamais sur téléphone)",
+        "label_en": "Justified text (never on phones)"
+      },
+      "foot-bg": {
+        "type": "color",
+        "group": "footer",
+        "default": "#1b1410",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "foot-ink": {
+        "type": "color",
+        "group": "footer",
+        "default": "#d9ccbd",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "foot-layout": {
+        "type": "choice",
+        "group": "footer",
+        "default": "cols",
+        "label_fr": "Disposition",
+        "label_en": "Layout",
+        "options": [
+          "cols",
+          "center"
+        ]
+      },
+      "login": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Icône de connexion",
+        "label_en": "Sign-in icon"
+      }
+    },
+    "texts": {
+      "announce": {
+        "default": "",
+        "max": 160,
+        "optional": true,
+        "label_fr": "Bandeau d’annonce, au-dessus de l’en-tête",
+        "label_en": "Announcement banner above the header"
+      },
+      "tagline": {
+        "default": "",
+        "max": 100,
+        "optional": true,
+        "label_fr": "Phrase sous le nom du site",
+        "label_en": "Line under the site name"
+      },
+      "footnote": {
+        "default": "",
+        "max": 200,
+        "optional": true,
+        "label_fr": "Mention en bas de page",
+        "label_en": "Note at the bottom of the page"
+      }
+    },
+    "zones": [
+      {
+        "id": "announce",
+        "selector": ".theme-announce",
+        "label_fr": "Bandeau d’annonce",
+        "label_en": "Announcement banner",
+        "settings": [],
+        "texts": [
+          "announce"
+        ],
+        "content": "",
+        "page": ""
+      },
+      {
+        "id": "header",
+        "selector": ".site-header",
+        "label_fr": "En-tête",
+        "label_en": "Header",
+        "settings": [
+          "head-layout",
+          "head-h",
+          "head-bg",
+          "head-ink",
+          "head-img",
+          "head-veil",
+          "logo",
+          "site-name",
+          "search"
+        ],
+        "texts": [
+          "tagline",
+          "search_placeholder_short",
+          "ui_skip_content",
+          "ui_home"
+        ],
+        "content": "identity",
+        "page": ""
+      },
+      {
+        "id": "menu",
+        "selector": ".main-navigation",
+        "label_fr": "Menu",
+        "label_en": "Menu",
+        "settings": [
+          "menu-align",
+          "menu-style",
+          "menu-pos",
+          "menu-bg",
+          "menu-ink",
+          "menu-on",
+          "menu-sticky"
+        ],
+        "texts": [
+          "ui_menu"
+        ],
+        "content": "menu",
+        "page": ""
+      },
+      {
+        "id": "hero",
+        "selector": ".home-kind-hero, .carnet-intro",
+        "label_fr": "Grande image",
+        "label_en": "Large picture",
+        "settings": [
+          "hero-veil",
+          "hero-align",
+          "hero-height",
+          "btn",
+          "btn-ink"
+        ],
+        "texts": [],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "lists",
+        "selector": ".home-kind-articles, .home-kind-latest",
+        "label_fr": "Listes d’articles",
+        "label_en": "Article lists",
+        "settings": [
+          "ratio",
+          "excerpt",
+          "radius"
+        ],
+        "texts": [
+          "home_all"
+        ],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "rubrics",
+        "selector": ".home-kind-rubrics",
+        "label_fr": "Cartes de rubriques",
+        "label_en": "Section cards",
+        "settings": [
+          "rub-cols",
+          "band",
+          "radius"
+        ],
+        "texts": [],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "series",
+        "selector": ".home-kind-series",
+        "label_fr": "Série d’articles",
+        "label_en": "Article series",
+        "settings": [
+          "band",
+          "band-ink"
+        ],
+        "texts": [],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "article",
+        "selector": ".article-reading",
+        "label_fr": "Article",
+        "label_en": "Article",
+        "settings": [
+          "read-w",
+          "read-size",
+          "lead",
+          "justify",
+          "cover"
+        ],
+        "texts": [
+          "articles_byline_published"
+        ],
+        "content": "content",
+        "page": "article"
+      },
+      {
+        "id": "category",
+        "selector": ".article-toc-pictures",
+        "label_fr": "Page de rubrique",
+        "label_en": "Section page",
+        "settings": [
+          "ratio",
+          "radius"
+        ],
+        "texts": [],
+        "content": "content",
+        "page": "rubric"
+      },
+      {
+        "id": "footer",
+        "selector": ".site-footer",
+        "label_fr": "Pied de page",
+        "label_en": "Footer",
+        "settings": [
+          "foot-layout",
+          "foot-bg",
+          "foot-ink",
+          "login"
+        ],
+        "texts": [
+          "footnote"
+        ],
+        "content": "footmenu",
+        "page": ""
+      }
+    ],
+    "contrast": [
+      [
+        "ink",
+        "page-bg"
+      ],
+      [
+        "muted",
+        "page-bg"
+      ],
+      [
+        "brand",
+        "page-bg"
+      ],
+      [
+        "ink",
+        "soft"
+      ],
+      [
+        "btn-ink",
+        "btn"
+      ],
+      [
+        "head-ink",
+        "head-bg"
+      ],
+      [
+        "menu-ink",
+        "menu-bg"
+      ],
+      [
+        "menu-on",
+        "menu-bg"
+      ],
+      [
+        "band-ink",
+        "band"
+      ],
+      [
+        "foot-ink",
+        "foot-bg"
+      ]
+    ]
+  },
   "files": {
     "assets/fonts/licenses.css": "5cb0d477b4b0b53f5e117e48940b3502f24c3ad649952a90d93befa2f0b0f0db",
     "assets/fonts/literata-latin-ext-wght-normal.woff2": "46792f7cd10b28fb512161caeaaa11b049feb2221ccaa72bb4d4ccc286199155",
@@ -28,11 +674,11 @@
     "assets/motif-3.svg": "3051a76d65004b792a21684dcf68b73a9c62e850cc89cbff006ea1df924973e0",
     "assets/motif-4.svg": "f43ac02958088d3f5c6eaa800c6d66d8b7dead2eed11ac2a518cb981d5b17cb7",
     "assets/motif-hero.svg": "bfb55004ce33f3a408bb10bedbbd1891e162679d23224841df4208ab3586980e",
-    "index.tpl": "6523487bb56b9406262a6a3dd68093e5895967f69a84706accc64015ebca2ccc",
+    "index.tpl": "39fe3df81c41a33e3dcede8a50da4d7941cc96777091274a7576fe86e8bb26a1",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
     "preview.webp": "675d5ec2190cc52bf43609d88240d737fe829996bdc5eca02d5f639a0c7148f6",
-    "style.css": "260bf35e58938f454eabbaf0bb617143db9e1e02739bd22cd49aa39378c2bc65",
-    "style.min.css": "01092c6fdca358b166a0a7e6e6821775c33f8ff5f0cc26fef1db0d59c898fe83"
+    "style.css": "82c5b262d6236024121a575ce172a3f66312214ef224791ba7d7fe514f800690",
+    "style.min.css": "3e7e2405d54edbdffda75bd169664067dc39c0bc1265ba3ac84e9f190f8c101f"
   }
 }
