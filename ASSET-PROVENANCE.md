@@ -14,6 +14,10 @@ Les quatre fichiers WOFF2 livrés dans `var/templates/six-cordes-ux-clair/assets
 
 [Literata](https://github.com/googlefonts/literata) et [Work Sans](https://github.com/weiweihuanghuang/Work-Sans) sont distribuées sous SIL Open Font License 1.1. Le fichier `licenses.css` placé avec les polices contient les mentions de droit d’auteur et le texte de la licence pour les deux familles. Conserver cette notice lors de la redistribution des polices.
 
+## Polices de l’éditeur de thème
+
+Les fichiers WOFF2 de `var/editor/fonts/` proviennent, sans modification, des paquets `@fontsource-variable` de Literata 5.3.1, Fraunces 5.3.2, Archivo 5.3.1, Oswald 5.3.1, Karla 5.3.1, Work Sans 5.3.1 et Source Sans 3 5.3.2 (variantes Latin et Latin Extended, graisse variable). Toutes sont distribuées sous SIL Open Font License 1.1 ; `licenses.css`, placé avec elles, porte les mentions de droit d’auteur et le texte de la licence.
+
 ## Icônes et médias de site
 
 La notice du sous-ensemble d’icônes Lucide et Feather de l’administration figure dans `var/admin/lucide/LICENSE.txt`. Les médias ajoutés par les utilisateurs à leur site ne font pas partie de l’archive candidate.

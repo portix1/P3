@@ -15,7 +15,7 @@ final class ThemeEditorSchema
     public const SCHEMA = 1;
     public const TYPES = ['color', 'choice', 'range', 'toggle', 'font', 'image'];
     public const UNITS = ['', 'px', '%', 'em'];
-    /** Familles livrées avec le moteur dans var/fonts, plus Georgia, présente partout. */
+    /** Familles livrées avec le moteur dans var/editor/fonts, plus Georgia, présente partout. */
     public const FONTS = [
         'literata' => ['Literata', 'serif'],
         'fraunces' => ['Fraunces', 'serif'],

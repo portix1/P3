@@ -127,8 +127,8 @@ final class ThemeVersion
     {
         $head = '';
         foreach ($this->settings as $key => $value) {
-            if ($this->schema['settings'][$key]['type'] === 'font' && is_file($this->root . '/var/fonts/' . $value . '.css')) {
-                $link = '<link rel="stylesheet" href="var/fonts/' . $value . '.css">';
+            if ($this->schema['settings'][$key]['type'] === 'font' && is_file($this->root . '/var/editor/fonts/' . $value . '.css')) {
+                $link = '<link rel="stylesheet" href="var/editor/fonts/' . $value . '.css">';
                 if (!str_contains($head, $link)) { $head .= $link . "\n"; }
             }
         }
