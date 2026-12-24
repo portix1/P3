@@ -63,9 +63,9 @@ final class MobileThemeAssets
                 $footerGradient = 'linear-gradient(90deg,rgba(8,10,12,.90),rgba(8,10,12,.66) 48%,rgba(8,10,12,.34))';
                 $head .= '<style id="p3-mobile-header-image">@media screen and (max-width: 640px),'
                     . ' screen and (max-width: 900px) and (max-height: 500px) {'
-                    . 'body.theme-six-cordes-clair:not([data-p3-head-img]) .site-header.six-cordes-masthead{'
+                    . 'body.theme-six-cordes-clair:not([data-p3-head-img]):not([data-p3-head-photo="0"]) .site-header.six-cordes-masthead{'
                     . 'background-image:' . $headerGradient . ',' . $imageSet . '!important;}'
-                    . 'body.theme-six-cordes-clair .site-footer.six-cordes-footer{'
+                    . 'body.theme-six-cordes-clair:not([data-p3-foot-photo="0"]) .site-footer.six-cordes-footer{'
                     . 'background-image:' . $footerGradient . ',' . $imageSet . '!important;}'
                     . '}</style>' . "\n";
             }

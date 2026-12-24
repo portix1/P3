@@ -390,6 +390,9 @@
                     renderPanel();
                 } })));
         });
+        if (state.removed.length) {
+            items.push(el('div', { class: 'te-note is-warning' }, el('p', {}, T('Le thème ne propose plus ces réglages, ils sont ignorés : ', 'The theme no longer offers these settings, they are ignored: ') + state.removed.join(', ') + '.')));
+        }
         warnings.replaceChildren(...items);
     }
     function zoneList() {

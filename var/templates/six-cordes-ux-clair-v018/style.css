@@ -731,15 +731,15 @@ th { background: var(--surface-soft); color: #344054; font-size: .87rem; }
 @font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('assets/fonts/work-sans-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('assets/fonts/work-sans-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 :root {
- --ink: #28251f; --muted: #665b50; --line: #ded5c6;
- --surface: #fffdf8; --surface-soft: #f4efe5; --canvas: #fcf9f3;
- --brand: #844219; --brand-dark: #5e2a0c; --brand-soft: #f4e6d8;
+ --ink: var(--p3-ink,#28251f); --muted: var(--p3-muted,#665b50); --line: #ded5c6;
+ --surface: #fffdf8; --surface-soft: var(--p3-soft,#f4efe5); --canvas: var(--p3-page-bg,#fcf9f3);
+ --brand: var(--p3-brand,#844219); --brand-dark: var(--p3-brand,#5e2a0c); --brand-soft: #f4e6d8;
  --success: #28664b; --danger: #a02c19;
  --content-soft: #eaf1ec; --content-line: #bbd1c2; --content-ink: #284f3d;
  --admin-soft: #f6eade; --admin-line: #d9bf9f; --admin-ink: #70401e;
- --radius: 8px; --shadow: 0 5px 20px rgba(68,45,24,.035);
- --article-reading-size: 1rem; --article-reading-leading: 1.5;
- font-family: 'Work Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+ --radius: var(--p3-radius,8px); --shadow: 0 5px 20px rgba(68,45,24,.035);
+ --article-reading-size: var(--p3-read-size,1rem); --article-reading-leading: var(--p3-lead,1.5);
+ font-family: var(--p3-body-font,'Work Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
  color: var(--ink); background: var(--canvas); color-scheme: light;
 }
 html { scroll-padding-top: 1.25rem; }
@@ -754,7 +754,7 @@ body.theme-six-cordes .site-header { display: flex; flex-wrap: wrap; justify-con
 body.theme-six-cordes .six-cordes-brand { display: inline-flex; align-items: center; gap: 12px; width: auto; padding: 0; text-decoration: none; color: var(--brand-dark); }
 .clair-brand-mark { display: grid; flex: 0 0 42px; width: 42px; height: 46px; place-items: center; color: #fffaf2; background: var(--brand); border-radius: 5px; }
 body.theme-six-cordes .six-cordes-brand .brand-copy { display: flex; flex-direction: column; }
-body.theme-six-cordes .six-cordes-brand .brand-copy strong { display: block; color: inherit; font-family: 'Literata', Georgia, serif; font-size: 29px; font-weight: 600; line-height: 1.15; letter-spacing: -.035em; text-transform: none; white-space: normal; }
+body.theme-six-cordes .six-cordes-brand .brand-copy strong { display: block; color: inherit; font-family: var(--p3-title-font,'Literata', Georgia, serif); font-size: 29px; font-weight: 600; line-height: 1.15; letter-spacing: -.035em; text-transform: none; white-space: normal; }
 .brand-copy small { margin-top: 5px; color: var(--muted); font-family: 'Work Sans', sans-serif; font-size: 12px; line-height: 1.3; letter-spacing: .09em; text-transform: uppercase; }
 body.theme-six-cordes .site-header-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; min-width: 0; max-width: 68%; }
 body.theme-six-cordes .site-header-search { max-width: 270px; }
@@ -788,7 +788,7 @@ body.theme-six-cordes .page-layout:not(.has-context) .six-cordes-left { grid-col
  body.theme-six-cordes .page-layout:has(.six-cordes-left .six-cordes-category-panel, .six-cordes-left .side-panel) .six-cordes-left { grid-column: 2; grid-row: 1; }
 }
 .six-cordes-category-panel, .side-panel { padding: 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-soft); box-shadow: none; }
-.six-cordes-category-panel h2, .side-panel > h2 { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--line); color: var(--brand-dark); background: none; font-family: 'Literata', Georgia, serif; font-size: 19px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.six-cordes-category-panel h2, .side-panel > h2 { margin: 0 0 12px; padding: 0 0 10px; border-bottom: 1px solid var(--line); color: var(--brand-dark); background: none; font-family: var(--p3-title-font,'Literata', Georgia, serif); font-size: 19px; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .six-cordes-category-nav ul { list-style: none; padding: 0; margin: 0; }
 .six-cordes-category-nav .navigation-submenu { position: static; display: block; min-width: 0; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .six-cordes-category-nav .navigation-submenu .navigation-submenu { margin: 2px 0 4px 9px; padding-left: 10px; border-left: 1px solid var(--line); }
@@ -803,7 +803,7 @@ body.theme-six-cordes .six-cordes-content h1 { max-width: 28ch; margin: 0; paddi
 .news-detail > header { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 body.theme-six-cordes .six-cordes-content .news-detail > header > h1 { max-width: none; }
 .news-detail .news-body, .article-reading .news-rich-text { max-width: 78ch; font-family: 'Work Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: var(--ink); }
-.article-reading .news-rich-text :is(h2,h3,h4,h5,h6) { margin-block: 1.45em .6em !important; font-family: 'Literata', Georgia, serif; line-height: 1.3; scroll-margin-top: 24px; }
+.article-reading .news-rich-text :is(h2,h3,h4,h5,h6) { margin-block: 1.45em .6em !important; font-family: var(--p3-title-font,'Literata', Georgia, serif); line-height: 1.3; scroll-margin-top: 24px; }
 .article-reading .news-rich-text h2 { font-size: 26px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
 .article-reading .news-rich-text h3 { font-size: 21px; }
 .article-reading .news-rich-text h4 { font-size: 18px; }
@@ -821,7 +821,7 @@ body.theme-six-cordes .six-cordes-content .news-detail > header > h1 { max-width
 .article-breadcrumb li > span { margin-left: 7px; }
 .article-breadcrumb [aria-current=page] { font-weight: 500; color: var(--muted); }
 .article-heading-toc { margin: 0 0 20px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
-.article-heading-toc summary { min-height: 32px; color: var(--brand-dark); font-family: 'Literata', Georgia, serif; font-size: 19px; font-weight: 600; }
+.article-heading-toc summary { min-height: 32px; color: var(--brand-dark); font-family: var(--p3-title-font,'Literata', Georgia, serif); font-size: 19px; font-weight: 600; }
 .article-heading-toc ol { margin: 8px 0 0; }
 .article-heading-toc li { margin: 2px 0; }
 .article-heading-toc a { display: block; padding: 6px 0; font-size: 14px; text-decoration: none; color: var(--muted); line-height: 1.4; }
@@ -843,7 +843,7 @@ body.theme-six-cordes .six-cordes-content .news-detail > header > h1 { max-width
 .article-related a { text-decoration-thickness: 1px; }
 .article-table-scroll { margin: 20px 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .article-table-scroll table { margin: 0; }
-.article-table-scroll caption { padding: 12px; color: var(--brand-dark); font-family: 'Literata', Georgia, serif; font-size: 18px; }
+.article-table-scroll caption { padding: 12px; color: var(--brand-dark); font-family: var(--p3-title-font,'Literata', Georgia, serif); font-size: 18px; }
 .article-table-scroll :is(th,td) { min-width: 7rem; padding: 11px 13px; font-size: 14px; line-height: 1.45; border-bottom-color: var(--line); }
 .article-table-scroll th { background: var(--brand-dark); color: #fffaf3; font-weight: 600; }
 .article-table-scroll tbody tr:nth-child(even) { background: var(--surface-soft); }
@@ -932,21 +932,21 @@ body.theme-six-cordes .site-footer.six-cordes-footer { display: flex; flex-wrap:
 body.theme-six-cordes .site-shell { margin-block: 20px; }
 body.theme-six-cordes .site-header {
  min-height: 150px; padding: 24px 28px; border: 1px solid #424044;
- border-radius: 10px 10px 0 0; color: #f8f1e7; background-color: #171719;
+ border-radius: 10px 10px 0 0; color: var(--p3-head-ink,#f8f1e7); background-color: var(--p3-head-bg,#171719);
  background-image: linear-gradient(90deg,rgba(8,10,12,.88),rgba(8,10,12,.58) 47%,rgba(8,10,12,.22)),url('assets/guitar-header.webp');
  background-position: center 54%; background-size: cover;
 }
 body.theme-six-cordes .six-cordes-brand .brand-copy strong,
-body.theme-six-cordes .six-cordes-brand .brand-copy small { color: #fff3df; }
+body.theme-six-cordes .six-cordes-brand .brand-copy small { color: var(--p3-head-ink,#fff3df); }
 body.theme-six-cordes .six-cordes-top-navigation { background: var(--canvas); padding-inline: 20px; border-radius: 0 0 6px 6px; }
 body.theme-six-cordes .six-cordes-content { background: var(--canvas); padding: 24px; border-radius: 7px; }
 body.theme-six-cordes .site-footer.six-cordes-footer {
  min-height: 104px; padding: 18px 28px; border: 1px solid #424044; border-radius: 0 0 10px 10px;
- color: #f1e8db; background-color: #171719;
+ color: var(--p3-foot-ink,#f1e8db); background-color: var(--p3-foot-bg,#171719);
  background-image: linear-gradient(90deg,rgba(8,10,12,.90),rgba(8,10,12,.66) 48%,rgba(8,10,12,.34)),url('assets/guitar-header.webp');
  background-position: center 78%; background-size: cover;
 }
-body.theme-six-cordes .site-footer.six-cordes-footer a { color: #f0c18d; }
+body.theme-six-cordes .site-footer.six-cordes-footer a { color: var(--p3-foot-ink,#f0c18d); }
 @media screen and (max-width:900px), screen and (hover:none) and (pointer:coarse) {
  body.theme-six-cordes .site-shell { width: calc(100% - 12px); margin-block: 6px; }
  body.theme-six-cordes .site-header { min-height: 0; padding: 14px 10px; background-position: 58% 54%; }
@@ -1423,7 +1423,7 @@ body.theme-six-cordes .portix-callout > :last-child {
 
 /* Six Cordes UX Clair 0.1.8 — largeur, couleurs et espacement. */
 body.theme-six-cordes.theme-six-cordes-clair {
-  background: #FCF9F3;
+  background: var(--p3-page-bg,#FCF9F3);
 }
 body.theme-six-cordes.theme-six-cordes-clair .site-shell {
   width: 100%;
@@ -1431,17 +1431,17 @@ body.theme-six-cordes.theme-six-cordes-clair .site-shell {
   margin: 0;
 }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation {
-  background: #221611;
+  background: var(--p3-menu-bg,#221611);
   border-bottom-color: #3d2a20;
 }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a,
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > .submenu-toggle {
-  color: #f6eadb;
+  color: var(--p3-menu-ink,#f6eadb);
 }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a:is(:hover, .is-current),
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > .submenu-toggle:hover {
-  color: #ffc48a;
-  background: #38251b;
+  color: var(--p3-menu-on,#ffc48a);
+  background: var(--p3-menu-bg,#38251b);
 }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a.is-current { box-shadow: inset 0 -3px #d9803f; }
 body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > :is(a, .submenu-toggle):focus-visible { outline-color: #ffc48a; }
@@ -1470,7 +1470,7 @@ body.theme-six-cordes.theme-six-cordes-clair .six-cordes-content table th *{colo
 
 /* 0.1.10 — même traitement photographique pour en-tête et pied de page. */
 body.theme-six-cordes.theme-six-cordes-clair .site-footer.six-cordes-footer {
-  background-color: #171719;
+  background-color: var(--p3-foot-bg,#171719);
   background-image: linear-gradient(90deg, rgba(8,10,12,.88), rgba(8,10,12,.58) 47%, rgba(8,10,12,.22)), url('assets/guitar-header.webp');
   background-position: center 54%;
   background-size: cover;
@@ -1498,7 +1498,7 @@ body.theme-six-cordes.theme-six-cordes-clair .six-cordes-left .submenu-toggle:ho
 }
 
 /* 0.1.10 — neutralise la règle de fond transparent !important du module Footer Menu. */
-body.theme-six-cordes.theme-six-cordes-clair .site-footer.six-cordes-footer:has(.portix-footer-menu){margin:0!important;background-color:#171719!important;background-image:linear-gradient(90deg,rgba(8,10,12,.88),rgba(8,10,12,.58) 47%,rgba(8,10,12,.22)),url('assets/guitar-header.webp')!important;background-position:center 54%!important;background-size:cover!important;background-repeat:no-repeat!important}
+body.theme-six-cordes.theme-six-cordes-clair .site-footer.six-cordes-footer:has(.portix-footer-menu){margin:0!important;background-color:var(--p3-foot-bg,#171719)!important;background-image:linear-gradient(90deg,rgba(8,10,12,.88),rgba(8,10,12,.58) 47%,rgba(8,10,12,.22)),url('assets/guitar-header.webp')!important;background-position:center 54%!important;background-size:cover!important;background-repeat:no-repeat!important}
 @media screen and (max-width:900px),screen and (hover:none) and (pointer:coarse){body.theme-six-cordes.theme-six-cordes-clair .site-footer.six-cordes-footer:has(.portix-footer-menu){background-position:58% 54%!important}}
 
 /* 0.1.11 — palette des panneaux latéraux et du sommaire d'article. */
@@ -1538,7 +1538,7 @@ html body.theme-six-cordes.theme-six-cordes-clair .article-reading .news-rich-te
 }
 
 /* 0.1.18 — nom du compte lisible sur la photo d'en-tête. */
-body.theme-six-cordes.theme-six-cordes-clair .site-user-name { color: #fff3df; text-shadow: 0 1px 3px rgba(0,0,0,.75); }
+body.theme-six-cordes.theme-six-cordes-clair .site-user-name { color: var(--p3-head-ink,#fff3df); text-shadow: 0 1px 3px rgba(0,0,0,.75); }
 body.theme-six-cordes.theme-six-cordes-clair .site-user-name:hover { color: #ffc48a; }
 
 /* 0.1.18 — accueil : le premier article de chaque zone porte une grande photo au-dessus du texte,
@@ -1566,7 +1566,7 @@ body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-category-link:hover 
 /* 0.1.18 — pages de rubrique illustrées (Articles 1.6.9, « category-images »). */
 body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 28px 24px; margin: 24px 0 32px; padding: 0; list-style: none; }
 body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li { margin: 0; }
-body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li a { display: block; height: 100%; color: var(--brand-dark); font: 600 18px/1.35 'Literata', Georgia, serif; letter-spacing: -.015em; text-decoration: none; }
+body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li a { display: block; height: 100%; color: var(--brand-dark); font: 600 18px/1.35 var(--p3-title-font,'Literata', Georgia, serif); letter-spacing: -.015em; text-decoration: none; }
 body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li a:hover span { color: var(--brand); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 body.theme-six-cordes.theme-six-cordes-clair .article-toc-pictures:not(.article-toc-columns) li img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; margin: 0 0 12px; border-radius: 8px; }
 /* Sans photo : une carte dessinée par le thème, jamais un trou. */
@@ -1586,3 +1586,25 @@ body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-news .home-item
 @media screen and (min-width: 641px) { body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-news .home-item.home-has-image:first-child .home-thumbnail img { aspect-ratio: 3/2; } }
 /* Téléphone : un logo large laisse la place au titre. */
 @media screen and (max-width: 640px) { body.theme-six-cordes.theme-six-cordes-clair .p3-home .home-kind-news .home-item .home-thumbnail img { max-width: 38vw; } }
+
+/* ===== Réglages de l'éditeur de thème : ces règles ne s'appliquent que lorsqu'un réglage est changé ===== */
+body.theme-six-cordes.theme-six-cordes-clair .theme-announce{margin:0;padding:11px 20px;text-align:center;font-weight:600;background:#e6b45c;color:#1b1410}
+body.theme-six-cordes.theme-six-cordes-clair .theme-footnote{flex-basis:100%;margin:0;padding:6px 0;font-size:.9rem;text-align:center}
+body.theme-six-cordes.theme-six-cordes-clair .brand-logo{display:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-logo] .brand-logo{display:block;width:160px;height:46px;background:var(--p3-logo) left center/contain no-repeat}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-logo] .clair-brand-mark{display:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-mark="0"] .clair-brand-mark{display:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-site-name="0"] .six-cordes-brand .brand-copy{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-search="0"] .site-header-search{display:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-head-img] .site-header.six-cordes-masthead{background-image:linear-gradient(90deg,rgba(8,10,12,.8),rgba(8,10,12,.45) 47%,rgba(8,10,12,.2)),var(--p3-head-img)}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-head-photo="0"] .site-header.six-cordes-masthead{background-image:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-foot-photo="0"] .site-footer.six-cordes-footer,body.theme-six-cordes.theme-six-cordes-clair[data-p3-foot-photo="0"] .site-footer.six-cordes-footer:has(.portix-footer-menu){background-image:none!important}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-menu-style="caps"] .six-cordes-top-navigation a{text-transform:uppercase;letter-spacing:.06em;font-size:.88em}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-menu-align="center"] .six-cordes-top-navigation>ul{justify-content:center}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-menu-align="right"] .six-cordes-top-navigation>ul{justify-content:flex-end}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-menu-sticky="1"] .six-cordes-top-navigation{position:sticky;top:0;z-index:30}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-side="0"] .six-cordes-left{display:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-side="0"] .page-layout{grid-template-columns:minmax(0,1fr)}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-top="0"] .volume-knob{display:none}
+body.theme-six-cordes.theme-six-cordes-clair[data-p3-login="0"] .footer-login-link{display:none}
+@media screen and (min-width:641px){body.theme-six-cordes.theme-six-cordes-clair[data-p3-justify="1"] .article-reading .news-rich-text p{text-align:justify;hyphens:auto}}
