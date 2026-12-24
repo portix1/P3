@@ -1,6 +1,6 @@
 # P3 1.6.4 — module Agenda
 
-**État au 24 décembre 2026** : codé et testé, **non publié**.
+**État au 24 décembre 2026** : **publié**. Release `v1.6.4` (code `19a0b68`, CI verte, [PR #126](https://github.com/portix1/P3/pull/126)), archive signée par Marc, empreinte et signature vérifiées. Agenda 1.0.0 et Contact 1.1.6 sont en ligne par la liste officielle n° 8 (P3-Extensions `5fa1070`), installation essayée depuis cette liste sur un site neuf.
 
 - Nouveau module facultatif **Agenda 1.0.0** : événements avec séances ou période, archives, fichier d’agenda, lien vers une carte, lien de billetterie ou de contact ([détail](var/modules/agenda/README.md)).
 - Un module peut fournir une zone à l’accueil composé ([contrat 1.4](docs/contrat-extension-1-4.md)).
