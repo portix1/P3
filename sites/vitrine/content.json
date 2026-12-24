@@ -1,0 +1,174 @@
+{
+ "images": {
+  "r-connexion": "La page de connexion : identifiant ou e-mail, mot de passe, bouton Se connecter, lien en cas d’oubli",
+  "r-accueil": "L’accueil d’un rédacteur : textes en cours en haut, tâches proposées en dessous",
+  "r-nouvel-article": "Le formulaire d’un nouvel article : titre, catégorie, barre de mise en forme et texte",
+  "r-resultat": "L’article publié : titre, auteur et date, image principale",
+  "r-barre-outils": "La barre de mise en forme : titres, gras et italique, listes, lien, image, vidéo",
+  "r-image": "La médiathèque ouverte au-dessus de l’article : recherche par nom et choix d’une image",
+  "r-media": "La médiathèque : bouton pour ajouter un fichier et bouton Accessibilité sous chaque image",
+  "r-publier": "Les boutons d’un rédacteur : enregistrer le brouillon, demander la publication, aperçu",
+  "r-publier-direct": "Les boutons d’un rédacteur autonome : date de parution, publier, programmer",
+  "r-actualite": "Le formulaire d’une actualité : titre et texte court",
+  "r-liste": "La liste des articles avec le filtre par état et l’étiquette Brouillon",
+  "r-versions": "Le lien Versions précédentes dans l’en-tête d’un article",
+  "a-install-1": "L’installeur vérifie l’hébergement : tous les contrôles sont verts",
+  "a-install-2": "Le choix des fonctions et du thème de départ",
+  "a-install-3": "Le nom du site, l’identifiant et le mot de passe de la première personne qui administre",
+  "a-install-4": "L’installation est terminée : bouton Ouvrir mon site",
+  "a-accueil": "L’accueil de l’administration : les trois espaces en haut, l’encart À faire",
+  "a-guider": "L’assistant Me guider et son bouton Régler",
+  "a-identite": "L’identité du site : nom, description, page d’accueil et lien En savoir plus",
+  "a-attente": "Le bandeau violet annonce qu’une tâche attend votre validation",
+  "a-valider": "La fenêtre demande une seule fois le mot de passe pour toutes les tâches",
+  "a-composer": "L’organisation de l’accueil : ajouter une zone, déplacer, activer, enregistrer",
+  "a-menu": "Le menu du site : poignée pour déplacer, texte du lien, choix de la page",
+  "a-themes": "La galerie des thèmes : essayer, utiliser, personnaliser",
+  "a-editeur": "L’éditeur de thème : réglages à gauche, vrai site à droite",
+  "a-inviter": "L’invitation : prénom, e-mail et choix entre trois rôles",
+  "a-relire": "Un article en attente de relecture : accepter et publier, ou renvoyer pour correction",
+  "a-fonctions": "La liste des fonctions : ouvrir une fiche, aller à ses réglages",
+  "a-messages": "Les messages reçus : ouvrir une conversation, retrouver les archives",
+  "a-sante": "Santé du site : version, fonctions actives, mises à jour et points à vérifier",
+  "a-retour": "Le bouton Créer un point de retour",
+  "a-maj": "L’écran des mises à jour et son bouton de recherche"
+ },
+ "articles": [
+  {
+   "slug": "se-connecter",
+   "category": "Rédiger",
+   "title": "Se connecter et se repérer",
+   "summary": "Ouvrir la page de connexion, entrer, et trouver par où commencer.",
+   "cover": "r-accueil",
+   "body": "<p>Tout se passe dans votre navigateur. Rien à installer, ni sur l’ordinateur ni sur le téléphone.</p>\n<h2>Votre première visite</h2>\n<p>Vous avez reçu une invitation par e-mail. Ouvrez son lien, puis choisissez votre identifiant et votre mot de passe. Votre compte est créé et vous êtes déjà à l’intérieur.</p>\n<div class=\"portix-callout portix-callout-warning\"><p>Le lien fonctionne une seule fois, pendant 7 jours. S’il a expiré, demandez-en un nouveau à la personne qui gère le site.</p></div>\n<h2>Les fois suivantes</h2>\n<p>Ajoutez <strong>/login.html</strong> à l’adresse de votre site. Pour un site nommé exemple.be, tapez exemple.be/login.html. Enregistrez cette page dans vos favoris.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@r-connexion@@\" alt=\"La page de connexion : identifiant ou e-mail, mot de passe, bouton Se connecter, lien en cas d’oubli\" /></figure>\n<ol>\n<li>Tapez votre identifiant ou votre adresse e-mail.</li>\n<li>Tapez votre mot de passe.</li>\n<li>Entrez.</li>\n</ol>\n<h2>Votre page d’accueil</h2>\n<p>P3 vous demande ce que vous voulez faire. Cliquez sur la réponse.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@r-accueil@@\" alt=\"L’accueil d’un rédacteur : textes en cours en haut, tâches proposées en dessous\" /></figure>\n<ol>\n<li>En haut, vos textes en cours : ceux qu’on relit, ceux qu’on vous a renvoyés, vos brouillons.</li>\n<li><strong>Écrire un article</strong> ouvre une page blanche.</li>\n<li><strong>Voir mes articles</strong> retrouve tout ce que vous avez écrit.</li>\n</ol>\n<p>Le bouton <strong>Voir le site</strong> montre ce que voient les visiteurs.</p>\n<div class=\"portix-callout portix-callout-advice\"><p>Votre écran montre moins de choses que celui d’un collègue ? C’est normal. P3 n’affiche que ce que votre compte permet.</p></div>"
+  },
+  {
+   "slug": "ecrire-un-article",
+   "category": "Rédiger",
+   "title": "Écrire votre premier article",
+   "summary": "Un titre, une catégorie, un texte : l’essentiel tient sur un écran.",
+   "cover": "r-nouvel-article",
+   "body": "<p>Cliquez sur <strong>Écrire un article</strong>. Quatre choses comptent, dans l’ordre de l’écran.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@r-nouvel-article@@\" alt=\"Le formulaire d’un nouvel article : titre, catégorie, barre de mise en forme et texte\" /></figure>\n<ol>\n<li><strong>Le titre.</strong> Dites ce que le lecteur va trouver. « Fabriquer un pichet en trois séances » vaut mieux que « Mon pichet ».</li>\n<li><strong>La catégorie.</strong> C’est le rayon où l’article sera rangé.</li>\n<li><strong>La mise en forme.</strong> Les boutons pour les titres, les listes, les liens et les images.</li>\n<li><strong>Votre texte.</strong> Écrivez, ou collez un texte déjà prêt.</li>\n</ol>\n<div class=\"portix-callout portix-callout-advice\"><p>Avant de quitter l’écran, cliquez sur <strong>Enregistrer le brouillon</strong>, en bas. Un brouillon est visible de vous et des administrateurs, jamais des visiteurs.</p></div>\n<h2>Ce que voit le lecteur</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@r-resultat@@\" alt=\"L’article publié : titre, auteur et date, image principale\" /></figure>\n<ol>\n<li>Votre titre, en grand.</li>\n<li>Le nom de l’auteur et la date, posés par P3.</li>\n<li>L’image principale, si vous en avez choisi une.</li>\n</ol>\n<h2>Et « Plus d’options » ?</h2>\n<p>Vous pouvez l’ignorer. On y trouve l’adresse de la page, le résumé montré par Google, les articles à lire ensuite et le nom de l’auteur. P3 remplit l’adresse tout seul à partir du titre.</p>"
+  },
+  {
+   "slug": "mettre-en-forme",
+   "category": "Rédiger",
+   "title": "Mettre en forme un texte",
+   "summary": "Titres, listes, liens et encadrés, pour que l’on trouve vite ce que l’on cherche.",
+   "cover": "r-barre-outils",
+   "body": "<p>Sélectionnez des mots, puis cliquez sur un bouton de la barre.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@r-barre-outils@@\" alt=\"La barre de mise en forme : titres, gras et italique, listes, lien, image, vidéo\" /></figure>\n<ol>\n<li><strong>Titres du texte.</strong> Un titre toutes les trois ou quatre idées. Le lecteur parcourt d’abord les titres.</li>\n<li><strong>Gras, italique.</strong> Pour un mot important, pas pour une phrase entière.</li>\n<li><strong>Listes.</strong> Numérotée pour des étapes, à puces pour le reste.</li>\n<li><strong>Lien.</strong> Sélectionnez les mots, cliquez, collez l’adresse.</li>\n<li><strong>Image.</strong> Elle se place là où se trouve votre curseur.</li>\n<li><strong>Vidéo.</strong> Collez l’adresse de la vidéo.</li>\n</ol>\n<h2>Un bon lien se comprend seul</h2>\n<p>« Voir les horaires de l’atelier » est un bon lien. « Cliquez ici » ne dit rien à qui parcourt la page, ni à qui l’écoute avec un lecteur d’écran.</p>\n<h2>Les encadrés</h2>\n<p>Un encadré met de côté un conseil ou une mise en garde, comme ceux de ce guide.</p>\n<div class=\"portix-callout portix-callout-note\"><p>Un ou deux encadrés par article suffisent. Au-delà, plus rien ne ressort.</p></div>\n<div class=\"portix-callout portix-callout-advice\"><p>Vous écrivez au clavier et le curseur reste prisonnier d’un tableau ? Appuyez sur <strong>Échap</strong>, puis sur <strong>Tab</strong>.</p></div>"
+  },
+  {
+   "slug": "ajouter-des-images",
+   "category": "Rédiger",
+   "title": "Ajouter des images",
+   "summary": "Choisir une photo, la décrire et la placer au bon endroit.",
+   "cover": "r-image",
+   "body": "<p>Une image peut servir à deux choses : représenter l’article dans les listes, ou illustrer un passage du texte.</p>\n<h2>L’image principale</h2>\n<p>Sous le texte, choisissez entre deux boutons.</p>\n<ul>\n<li><strong>Importer depuis mon ordinateur</strong> envoie une nouvelle photo.</li>\n<li><strong>Choisir dans la médiathèque</strong> reprend une image déjà sur le site.</li>\n</ul>\n<figure class=\"portix-image-figure\"><img src=\"@@r-image@@\" alt=\"La médiathèque ouverte au-dessus de l’article : recherche par nom et choix d’une image\" /></figure>\n<ol>\n<li>Tapez un mot pour retrouver une image par son nom.</li>\n<li>Cliquez dessus. Elle est choisie.</li>\n</ol>\n<h2>Une image dans le texte</h2>\n<p>Placez le curseur à l’endroit voulu, puis cliquez sur le bouton <strong>Image</strong> de la barre.</p>\n<h2>Ranger les fichiers</h2>\n<p><strong>Ajouter des images ou des fichiers</strong>, sur votre page d’accueil, ouvre la médiathèque.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@r-media@@\" alt=\"La médiathèque : bouton pour ajouter un fichier et bouton Accessibilité sous chaque image\" /></figure>\n<ol>\n<li>Envoyez une photo, un PDF ou un son.</li>\n<li><strong>Accessibilité</strong> vous permet de décrire l’image.</li>\n</ol>\n<div class=\"portix-callout portix-callout-advice\"><p>Décrivez ce que l’image apprend : « Trois bols émaillés en bleu », plutôt que « Photo 12 ». Les personnes aveugles entendent cette phrase, et Google la lit aussi.</p></div>\n<div class=\"portix-callout portix-callout-warning\"><p>Publiez vos photos, ou celles que vous avez le droit d’utiliser. Une image trouvée sur le web appartient à quelqu’un.</p></div>"
+  },
+  {
+   "slug": "publier-un-article",
+   "category": "Rédiger",
+   "title": "Publier, programmer ou faire relire",
+   "summary": "Trois façons de mettre un article en ligne, et comment vérifier avant.",
+   "cover": "r-publier",
+   "body": "<p>Les boutons du bas dépendent de votre rôle. Regardez d’abord ceux que vous avez.</p>\n<h2>Avant tout, l’aperçu</h2>\n<p><strong>Aperçu</strong> ouvre l’article dans un nouvel onglet, habillé comme sur le site. Personne d’autre ne le voit. L’aperçu n’enregistre rien : revenez au formulaire pour garder votre travail.</p>\n<h2>Quelqu’un relit vos articles</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@r-publier@@\" alt=\"Les boutons d’un rédacteur : enregistrer le brouillon, demander la publication, aperçu\" /></figure>\n<ol>\n<li>Choisissez l’image qui représente l’article.</li>\n<li><strong>Enregistrer le brouillon</strong> garde le texte pour plus tard.</li>\n<li><strong>Demander la publication</strong> l’envoie à la relecture.</li>\n<li><strong>Aperçu</strong> montre le résultat.</li>\n</ol>\n<p>Vous recevez un e-mail quand l’article est publié. S’il vous revient, ouvrez-le : l’explication est écrite sous <strong>Corrections demandées</strong>. Corrigez, puis demandez à nouveau la publication.</p>\n<h2>Vous publiez vous-même</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@r-publier-direct@@\" alt=\"Les boutons d’un rédacteur autonome : date de parution, publier, programmer\" /></figure>\n<ol>\n<li>Pour plus tard, indiquez une date et une heure.</li>\n<li><strong>Publier</strong> met l’article en ligne tout de suite.</li>\n<li><strong>Programmer</strong> le met en ligne à la date choisie.</li>\n</ol>\n<div class=\"portix-callout portix-callout-note\"><p>L’heure est celle du site, rappelée sous le champ. L’article paraît à la première visite après cette heure.</p></div>"
+  },
+  {
+   "slug": "ecrire-une-actualite",
+   "category": "Rédiger",
+   "title": "Annoncer une actualité",
+   "summary": "Une nouvelle courte et datée, à côté des articles.",
+   "cover": "r-actualite",
+   "body": "<p>Un article explique et reste. Une actualité annonce et passe. « Portes ouvertes samedi » est une actualité ; « Choisir sa première terre » est un article.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@r-actualite@@\" alt=\"Le formulaire d’une actualité : titre et texte court\" /></figure>\n<ol>\n<li>Un titre court, qui dit l’essentiel.</li>\n<li>Deux phrases, le temps d’un café. Mettez la date, le lieu et ce que l’on doit faire.</li>\n</ol>\n<p>Les boutons du bas sont les mêmes que pour un article : brouillon, publication ou demande de relecture.</p>\n<h2>L’image principale</h2>\n<p>Elle s’affiche à côté de l’annonce sur la page d’accueil, et quand quelqu’un partage le lien.</p>\n<div class=\"portix-callout portix-callout-advice\"><p>Votre site a la fonction <strong>Agenda</strong> ? Utilisez-la pour un événement : la date, le lieu et la réservation ont leur place.</p></div>"
+  },
+  {
+   "slug": "corriger-un-article",
+   "category": "Rédiger",
+   "title": "Corriger, retrouver, récupérer",
+   "summary": "Reprendre un texte en ligne, revenir en arrière et sortir un article de la corbeille.",
+   "cover": "r-versions",
+   "body": "<p>Une coquille, une info qui change, un article effacé trop vite : tout se rattrape.</p>\n<h2>Retrouver un article</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@r-liste@@\" alt=\"La liste des articles avec le filtre par état et l’étiquette Brouillon\" /></figure>\n<ol>\n<li><strong>Nouvel article</strong> en ouvre un autre.</li>\n<li>Le filtre n’affiche que les brouillons, les textes en relecture ou les publiés.</li>\n<li>Une étiquette dit où en est chaque texte.</li>\n</ol>\n<h2>Corriger un article en ligne</h2>\n<p>Ouvrez-le, corrigez, enregistrez. La case <strong>Signaler cette mise à jour aux lecteurs</strong> affiche « Mis à jour le » sous le titre. Laissez-la cochée si le fond change. Décochez-la pour une faute de frappe.</p>\n<h2>Revenir à une version plus ancienne</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@r-versions@@\" alt=\"Le lien Versions précédentes dans l’en-tête d’un article\" /></figure>\n<p><strong>Versions précédentes</strong> garde chaque enregistrement. <strong>Lire</strong> montre l’ancien texte sans rien changer. <strong>Restaurer cette version</strong> le remet en place, et celui d’aujourd’hui reste dans la liste.</p>\n<h2>Récupérer un article supprimé</h2>\n<p>Juste après la suppression, cliquez sur <strong>Annuler</strong>. Plus tard, ouvrez <strong>Récupérer un contenu supprimé</strong> dans Rédaction.</p>\n<div class=\"portix-callout portix-callout-note\"><p>Ces boutons dépendent des droits de votre compte. S’ils manquent, demandez à la personne qui gère le site.</p></div>"
+  },
+  {
+   "slug": "installer-p3",
+   "category": "Administrer",
+   "title": "Installer P3",
+   "summary": "Du fichier téléchargé au site en ligne, écran par écran.",
+   "cover": "a-install-4",
+   "body": "<p>Il vous faut un hébergement web avec <strong>PHP 8.2</strong> ou plus récent, et un moyen d’y déposer un fichier : FTP, ou le gestionnaire de fichiers de l’hébergeur.</p>\n<h2>Déposer l’installeur</h2>\n<ol>\n<li><a href=\"https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php\">Téléchargez l’installeur</a>. C’est un seul fichier, p3-installer.php.</li>\n<li>Déposez-le dans un <strong>dossier vide</strong> de votre hébergement.</li>\n<li>Ouvrez son adresse dans votre navigateur, par exemple exemple.be/p3-installer.php.</li>\n</ol>\n<div class=\"portix-callout portix-callout-warning\"><p>Continuez dans la foulée. L’installeur obéit au premier navigateur qui l’ouvre et se ferme une heure après son dépôt. S’il s’est fermé, déposez-le à nouveau.</p></div>\n<h2>Le contrôle de l’hébergement</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-install-1@@\" alt=\"L’installeur vérifie l’hébergement : tous les contrôles sont verts\" /></figure>\n<ol>\n<li>Tout est vert ? Votre hébergement convient. Sinon, chaque ligne rouge explique quoi demander à l’hébergeur.</li>\n<li>Continuez.</li>\n</ol>\n<h2>Vos choix de départ</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-install-2@@\" alt=\"Le choix des fonctions et du thème de départ\" /></figure>\n<ol>\n<li>Cochez les fonctions utiles. Dans le doute, gardez seulement le formulaire de contact.</li>\n<li>Prenez l’apparence qui vous plaît. Tout se change plus tard, sans perdre un mot.</li>\n</ol>\n<h2>Votre site et votre compte</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-install-3@@\" alt=\"Le nom du site, l’identifiant et le mot de passe de la première personne qui administre\" /></figure>\n<ol>\n<li>Le nom de votre site.</li>\n<li>Votre identifiant.</li>\n<li>Un mot de passe que vous n’utilisez nulle part ailleurs. Notez-le dans un endroit sûr.</li>\n<li>Lancez l’installation. Comptez moins d’une minute.</li>\n</ol>\n<figure class=\"portix-image-figure\"><img src=\"@@a-install-4@@\" alt=\"L’installation est terminée : bouton Ouvrir mon site\" /></figure>\n<p>Votre site existe. L’installeur a effacé son propre fichier.</p>\n<h2>Si une « Erreur 500 » apparaît</h2>\n<p>Le dossier se trouve sans doute à l’intérieur d’un autre site, qui lui impose ses règles. Créez dans ce dossier un fichier nommé <strong>.htaccess</strong> contenant cette seule ligne, puis rechargez la page :</p>\n<pre><code>RewriteEngine On</code></pre>"
+  },
+  {
+   "slug": "premiers-reglages",
+   "category": "Administrer",
+   "title": "Les premiers réglages",
+   "summary": "Se repérer dans les trois espaces, puis se laisser guider.",
+   "cover": "a-guider",
+   "body": "<p>Après la connexion, l’accueil vous demande ce que vous voulez faire. Tout part de là.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-accueil@@\" alt=\"L’accueil de l’administration : les trois espaces en haut, l’encart À faire\" /></figure>\n<p>Les trois boutons du haut mènent aux trois espaces.</p>\n<ul>\n<li><strong>Rédaction</strong> : écrire et illustrer.</li>\n<li><strong>Administration</strong> : les personnes, les messages, l’accueil du site.</li>\n<li><strong>Configuration</strong> : ce que l’on règle une fois.</li>\n</ul>\n<p>L’encart <strong>À faire</strong> rassemble ce qui vous attend : un article à relire, une mise à jour, un réglage oublié.</p>\n<h2>Me guider</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-guider@@\" alt=\"L’assistant Me guider et son bouton Régler\" /></figure>\n<p>Dans Configuration, <strong>Me guider</strong> pose une question simple par écran : le nom du site, les e-mails, l’apparence. Répondez, passez ce que vous ne savez pas, et revenez quand vous voulez.</p>\n<h2>L’identité du site</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-identite@@\" alt=\"L’identité du site : nom, description, page d’accueil et lien En savoir plus\" /></figure>\n<ol>\n<li>Le nom, affiché partout.</li>\n<li>La phrase que Google montre sous votre nom. Dites en une ligne ce que l’on trouve chez vous.</li>\n<li>La page sur laquelle on arrive. Gardez <strong>home</strong> pour un accueil composé.</li>\n<li><strong>En savoir plus</strong> explique chaque réglage, avec un exemple.</li>\n</ol>\n<div class=\"portix-callout portix-callout-advice\"><p>Renseignez aussi l’adresse du site. Les e-mails envoyés par P3 s’en servent pour leurs liens.</p></div>"
+  },
+  {
+   "slug": "valider-les-changements",
+   "category": "Administrer",
+   "title": "Valider vos changements",
+   "summary": "Pourquoi un réglage enregistré ne se voit pas tout de suite.",
+   "cover": "a-attente",
+   "body": "<p>C’est la seule habitude à prendre. Dans Configuration, <strong>Enregistrer</strong> met de côté. <strong>Valider</strong> applique.</p>\n<h2>Vos réglages attendent</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-attente@@\" alt=\"Le bandeau violet annonce qu’une tâche attend votre validation\" /></figure>\n<p>Un bandeau vous le rappelle en haut de chaque page. Continuez tranquillement : un thème, un menu, un titre. Tout s’ajoute à la même liste, et le site public ne bouge pas.</p>\n<h2>Une validation pour tout</h2>\n<p>Ouvrez le récapitulatif. Il montre l’ancienne valeur et la nouvelle. Retirez une ligne si vous changez d’avis, ou abandonnez tout.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-valider@@\" alt=\"La fenêtre demande une seule fois le mot de passe pour toutes les tâches\" /></figure>\n<p>Cliquez sur <strong>Valider les tâches</strong> et tapez votre mot de passe. Tout s’applique, dans l’ordre où vous l’avez demandé.</p>\n<div class=\"portix-callout portix-callout-note\"><p>Écrire et publier un article ne passe pas par cette liste. Elle concerne les réglages, là où une erreur se verrait sur tout le site.</p></div>"
+  },
+  {
+   "slug": "composer-l-accueil",
+   "category": "Administrer",
+   "title": "Composer la page d’accueil",
+   "summary": "Empiler des zones : une grande image, des articles, un texte.",
+   "cover": "a-composer",
+   "body": "<p>La page d’accueil est une pile de blocs. Vous choisissez lesquels, et dans quel ordre.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-composer@@\" alt=\"L’organisation de l’accueil : ajouter une zone, déplacer, activer, enregistrer\" /></figure>\n<ol>\n<li><strong>Ajouter une zone</strong> propose une grande image, des articles, des actualités, les rubriques ou un texte libre.</li>\n<li>Les flèches font monter ou descendre une zone.</li>\n<li>Décochez <strong>Zone active</strong> pour cacher une zone sans la perdre.</li>\n<li>Enregistrez l’organisation.</li>\n</ol>\n<h2>Par où commencer</h2>\n<ol>\n<li>Une <strong>grande image</strong>, avec une phrase et un bouton.</li>\n<li>Les <strong>trois derniers articles</strong>, pour montrer que le site vit.</li>\n<li>Les <strong>rubriques</strong>, pour ceux qui cherchent un sujet.</li>\n</ol>\n<div class=\"portix-callout portix-callout-advice\"><p>Regardez le résultat sur un téléphone. Beaucoup de vos visiteurs liront votre site ainsi.</p></div>"
+  },
+  {
+   "slug": "modifier-le-menu",
+   "category": "Administrer",
+   "title": "Modifier le menu",
+   "summary": "Choisir les liens du haut et du bas de page, et leur ordre.",
+   "cover": "a-menu",
+   "body": "<p>Ouvrez <strong>Configuration</strong>, puis <strong>Modifier le menu</strong>.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-menu@@\" alt=\"Le menu du site : poignée pour déplacer, texte du lien, choix de la page\" /></figure>\n<ol>\n<li>Attrapez la poignée et glissez pour changer l’ordre.</li>\n<li>Tapez le mot que verront les visiteurs. Un ou deux mots suffisent.</li>\n<li><strong>Choisir une page</strong> vous montre les pages du site. Vous n’avez aucune adresse à taper.</li>\n</ol>\n<p>Enregistrez, puis <a href=\"valider-les-changements.html\">validez la tâche en attente</a>.</p>\n<h2>Les catégories s’ajoutent seules</h2>\n<p>Vos catégories d’articles prennent place dans le menu, avec leurs sous-catégories. Pour les classer, ouvrez <strong>Administration</strong>, puis <strong>Organiser les articles</strong>.</p>\n<h2>Le bas de page</h2>\n<p>Il fonctionne de la même façon : mentions légales, contact, liens utiles.</p>\n<div class=\"portix-callout portix-callout-advice\"><p>Cinq ou six liens se lisent d’un regard. Au-delà, rangez dans des sous-catégories.</p></div>"
+  },
+  {
+   "slug": "changer-de-theme",
+   "category": "Administrer",
+   "title": "Changer l’apparence du site",
+   "summary": "Essayer un thème, l’adopter, puis le mettre à vos couleurs.",
+   "cover": "a-themes",
+   "body": "<p>Un thème est un habit. En changer ne touche ni à vos textes ni à vos images.</p>\n<h2>Choisir un thème</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-themes@@\" alt=\"La galerie des thèmes : essayer, utiliser, personnaliser\" /></figure>\n<ol>\n<li><strong>Essayer sur mon site</strong> montre votre vrai site dans ce thème, à vous seul.</li>\n<li><strong>Utiliser ce thème</strong> l’adopte, après votre <a href=\"valider-les-changements.html\">validation</a>.</li>\n<li><strong>Personnaliser</strong> ouvre l’éditeur.</li>\n</ol>\n<p>Plus bas, <strong>Autres thèmes disponibles</strong> en propose d’autres à installer.</p>\n<h2>Le mettre à vos couleurs</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-editeur@@\" alt=\"L’éditeur de thème : réglages à gauche, vrai site à droite\" /></figure>\n<ol>\n<li>Cliquez sur une partie de la page. Ses réglages apparaissent : couleurs, police, textes, image.</li>\n<li><strong>Essayer</strong> le montre sur votre vrai site, toujours à vous seul.</li>\n<li>Vérifiez sur <strong>Téléphone</strong> et <strong>Tablette</strong>.</li>\n</ol>\n<p><strong>Publier</strong> rend le résultat visible à tous. Le thème d’origine reste intact : vous travaillez sur votre version.</p>\n<div class=\"portix-callout portix-callout-advice\"><p>Gardez deux couleurs et deux polices. Si un texte devient difficile à lire, l’éditeur vous prévient.</p></div>"
+  },
+  {
+   "slug": "inviter-quelqu-un",
+   "category": "Administrer",
+   "title": "Inviter quelqu’un et relire ses articles",
+   "summary": "Trois rôles, un e-mail d’invitation, et un œil avant publication.",
+   "cover": "a-inviter",
+   "body": "<p>Ouvrez <strong>Administration</strong>, puis <strong>Inviter quelqu’un</strong>.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-inviter@@\" alt=\"L’invitation : prénom, e-mail et choix entre trois rôles\" /></figure>\n<ol>\n<li><strong>Rédacteur</strong> écrit. Vous relisez avant publication.</li>\n<li><strong>Rédacteur autonome</strong> écrit et publie sans relecture.</li>\n<li><strong>Administrateur</strong> peut tout faire. Réservez ce rôle à une personne de confiance.</li>\n<li>L’invitation part par e-mail, avec un lien valable 7 jours.</li>\n</ol>\n<div class=\"portix-callout portix-callout-note\"><p>Votre site n’envoie pas encore d’e-mails ? P3 affiche le lien. Copiez-le tout de suite et transmettez-le vous-même : il n’apparaît qu’une fois.</p></div>\n<p>Le nouveau venu trouvera tout ce qu’il lui faut dans le <a href=\"articles-categorie-rediger.html\">guide pour rédiger</a>.</p>\n<h2>Relire un article</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-relire@@\" alt=\"Un article en attente de relecture : accepter et publier, ou renvoyer pour correction\" /></figure>\n<ol>\n<li><strong>Accepter et publier</strong> le met en ligne.</li>\n<li><strong>Renvoyer pour correction</strong> le rend à son auteur, avec votre explication.</li>\n</ol>\n<div class=\"portix-callout portix-callout-advice\"><p>Dites ce qui est réussi avant ce qui manque. Une seule remarque précise fait plus avancer que dix annotations.</p></div>\n<h2>Mot de passe oublié, départ</h2>\n<p>Ouvrez la fiche de la personne. Vous pouvez lui envoyer un lien pour changer de mot de passe, modifier son rôle ou retirer son accès. Ses articles restent en ligne.</p>"
+  },
+  {
+   "slug": "ajouter-des-fonctions",
+   "category": "Administrer",
+   "title": "Ajouter ou retirer des fonctions",
+   "summary": "Contact, agenda, statistiques : prendre ce qui sert, laisser le reste.",
+   "cover": "a-fonctions",
+   "body": "<p>P3 démarre léger. Le reste s’ajoute quand vous en avez besoin, dans <strong>Configuration</strong>, puis <strong>Gérer les fonctions</strong>.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-fonctions@@\" alt=\"La liste des fonctions : ouvrir une fiche, aller à ses réglages\" /></figure>\n<ol>\n<li><strong>Ouvrir</strong> déplie la fiche : activer, désactiver ou retirer.</li>\n<li><strong>Régler cette fonction</strong> mène à ses réglages.</li>\n</ol>\n<p>Plus bas, <strong>Fonctions disponibles</strong> montre celles que vous n’avez pas encore. Un bouton les installe.</p>\n<h2>Désactiver ou retirer ?</h2>\n<ul>\n<li><strong>Désactiver</strong> cache la fonction et garde tout. Un clic la fait revenir.</li>\n<li><strong>Désinstaller</strong> l’enlève. P3 vous demande alors s’il doit garder ses données.</li>\n</ul>\n<div class=\"portix-callout portix-callout-advice\"><p>Dans le doute, désactivez.</p></div>"
+  },
+  {
+   "slug": "messages-et-visites",
+   "category": "Administrer",
+   "title": "Lire les messages et suivre les visites",
+   "summary": "Répondre depuis le site et savoir ce que l’on y lit.",
+   "cover": "a-messages",
+   "body": "<h2>Les messages</h2>\n<p>Le formulaire de contact évite de publier votre adresse. Les messages arrivent dans <strong>Administration</strong>, puis <strong>Lire les messages</strong>.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-messages@@\" alt=\"Les messages reçus : ouvrir une conversation, retrouver les archives\" /></figure>\n<ol>\n<li>Cliquez sur un sujet pour lire et répondre.</li>\n<li>Rangez ce qui est réglé dans les <strong>Archives</strong>.</li>\n</ol>\n<div class=\"portix-callout portix-callout-note\"><p>Pour que vos réponses partent, réglez une fois <strong>Configuration</strong>, puis <strong>E-mails</strong>. Le bouton <strong>M’envoyer un e-mail d’essai</strong> vérifie que tout marche.</p></div>\n<h2>Les visites</h2>\n<p>La fonction <strong>Statistiques</strong> compte les visites et montre les pages les plus lues. Elle met les robots à part. Les chiffres restent sur votre hébergement : aucun service extérieur ne suit vos visiteurs.</p>"
+  },
+  {
+   "slug": "entretenir-le-site",
+   "category": "Administrer",
+   "title": "Entretenir le site",
+   "summary": "Mettre à jour, vérifier que tout va bien, et garder une porte de sortie.",
+   "cover": "a-sante",
+   "body": "<p>Dix minutes par mois suffisent.</p>\n<h2>Regarder l’état du site</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-sante@@\" alt=\"Santé du site : version, fonctions actives, mises à jour et points à vérifier\" /></figure>\n<p><strong>Santé du site</strong>, dans Configuration, passe tout en revue. Un point à corriger est expliqué et mène au bon réglage.</p>\n<h2>Créer un point de retour</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-retour@@\" alt=\"Le bouton Créer un point de retour\" /></figure>\n<p>Avant un grand changement, créez un point de retour. P3 garde une copie du site à cet instant. Si le résultat ne vous plaît pas, revenez-y.</p>\n<div class=\"portix-callout portix-callout-warning\"><p>Revenir à une date efface ce qui a été écrit ou reçu depuis. P3 garde d’abord l’état actuel comme nouveau point de retour.</p></div>\n<h2>Mettre à jour</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-maj@@\" alt=\"L’écran des mises à jour et son bouton de recherche\" /></figure>\n<p>P3 vous prévient quand une nouvelle version existe, pour lui, pour une fonction ou pour un thème. Cliquez, puis validez avec votre mot de passe. Chaque fichier est contrôlé avant d’être installé.</p>\n<h2>Garder une copie ailleurs</h2>\n<p>Une fois par mois, téléchargez tous les fichiers du site par FTP, dossier <strong>database</strong> compris. C’est votre assurance si l’hébergeur a un problème.</p>"
+  }
+ ]
+}
