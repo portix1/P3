@@ -81,6 +81,7 @@ $tests = [
     'smoke_test_theme_manifest.php',
     'smoke_test_theme_packages.php',
     'smoke_test_theme_admin.php',
+    'smoke_test_theme_editor.php',
     'smoke_test_article_permissions.php',
     'smoke_test_user_roles.php',
     'smoke_test_invitations.php',
