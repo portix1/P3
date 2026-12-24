@@ -6,7 +6,7 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
-- [ ] **P3 1.6.5 — événements dans la recherche, « Sidebar droite » lisible** (Marc, 24 décembre 2026 : « oui fonce ») : Recherche 1.0.10, Agenda 1.0.1, thème Sidebar droite 0.1.2, guide d’administration. Codé et testé, **non publié**. Restent hors de cette version : corbeille commune et plusieurs liens de billetterie, en attente d’un besoin.
+- [x] **P3 1.6.5 — événements dans la recherche, « Sidebar droite » lisible** (Marc, 24 décembre 2026 : « oui fonce ») : Recherche 1.0.10, Agenda 1.0.1, thème Sidebar droite 0.1.2, guide d’administration. Publié le 24 décembre 2026 (release `v1.6.5`, liste n° 9). Restent hors de cette version : corbeille commune et plusieurs liens de billetterie, en attente d’un besoin.
 - [x] **Six Cordes 0.1.19 ; Orange, Scène et Surf 0.1.1** (Marc, 23 décembre 2026 : « corrige les logos ») : images d’actualités entières dans l’accueil. Publication par la liste n° 7.
 - [x] **P3 1.6.3 — image principale des actualités** (demande de Marc du 23 décembre 2026) : même champ que les articles, affichée dans la zone « Actualités » de l’accueil ; Accueil 1.3.1, Actualités 1.0.3, Médiathèque 0.1.4, schéma 24. Fusionnée dans main ([PR #121](https://github.com/portix1/P3/pull/121), `cd8e05d`), release `v1.6.3` publiée et installée sur Univers Guitare le 23 décembre 2026, images constatées dans l’accueil. Voir RELEASE-NOTES.md.
 - [x] **Thèmes Six Cordes Orange, Scène et Surf** (Marc, 23 décembre 2026 : « je garde les 3 ») : thèmes de catalogue 0.1.0 ([détail](docs/theme-six-cordes-variantes.md)). Publiés le 23 décembre (liste n° 6).
