@@ -15,6 +15,7 @@
                 <option value="all" {{ search_filter_all_selected }}>{{ search_filter_all }}</option>
                 <option value="article" {{ search_filter_article_selected }}>{{ search_filter_articles }}</option>
                 <option value="news" {{ search_filter_news_selected }}>{{ search_filter_news }}</option>
+                {% for sourcekind in searchkind %}<option value="{{ sourcekind.value }}" {{ sourcekind.selected }}>{{ sourcekind.label }}</option>{% endfor %}
             </select>
         </label>
         <button type="submit">{{ search_submit }}</button>

@@ -72,7 +72,8 @@ img { max-width: 100%; height: auto; }
 .site-logout-button:hover { background: rgba(82,59,46,.07); }
 .page-layout { display: grid; grid-template-columns: minmax(190px, 240px) minmax(0,1fr); gap: clamp(1.4rem, 3vw, 3rem); width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: clamp(2.4rem, 6vw, 6rem) 0; align-items: start; }
 .page-layout-wide { grid-template-columns: minmax(0,1fr); }
-.page-layout-wide .content-card { max-width: 900px; margin: 0 auto; }
+/* width: sans elle, la carte prend la largeur de son contenu et un accueil composé se réduit à une colonne d’'une lettre. */
+.page-layout-wide .content-card { width: 100%; max-width: 900px; margin: 0 auto; }
 .content-card { min-width: 0; padding: clamp(1.6rem, 4vw, 4.2rem); border: 1px solid #d4ccc2; background: var(--surface); box-shadow: 0 24px 60px rgba(62,48,39,.08); overflow-wrap: anywhere; }
 .sidebar { display: grid; gap: 1rem; }
 .side-panel { padding: 1.1rem; border-top: 3px solid var(--accent); background: #f3efe8; }

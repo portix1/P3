@@ -7,9 +7,16 @@ use PortixModule\Search\SearchRepository;
 
 PortixSecurity::requireRole($user, 'admin');
 
+$searchSources = [];
+if (class_exists(\Portix\Module\SearchSources::class)) {
+    $searchSources = \Portix\Module\SearchSources::load(dirname(__DIR__, 3), $modules ?? [], $database->connection(),
+        basename((string) ($CONFIG['lang'] ?? 'fr')), $_LANG ?? []);
+}
 $repository = new SearchRepository(
     $database->connection(),
-    __DIR__ . '/data/search.sqlite'
+    __DIR__ . '/data/search.sqlite',
+    null,
+    $searchSources
 );
 $message = '';
 
@@ -20,7 +27,7 @@ try {
         $sync = $repository->sync(true);
         $message = sprintf(
             $translator->text('search_admin_reindexed', 'Index reconstruit : %d contenus.'),
-            (int) $sync['articles'] + (int) $sync['news']
+            (int) $sync['articles'] + (int) $sync['news'] + ($sync['mode'] === 'fts5' ? max(0, (int) $sync['indexed'] - (int) $sync['articles'] - (int) $sync['news']) : 0)
         );
     } else {
         $repository->sync();
@@ -44,7 +51,7 @@ try {
 $defaults = [
     'search_admin_eyebrow' => 'Recherche publique',
     'search_admin_title' => 'Moteur de recherche',
-    'search_admin_help' => 'La recherche indexe les articles et actualités publiés. L’index se resynchronise automatiquement lorsque les contenus changent.',
+    'search_admin_help' => 'La recherche indexe les articles, les actualités et les événements publiés. L’index se resynchronise automatiquement lorsque les contenus changent.',
     'search_admin_mode_label' => 'Moteur',
     'search_admin_mode_fts5' => 'Recherche rapide',
     'search_admin_mode_fallback' => 'Recherche simple (mode compatibilité)',

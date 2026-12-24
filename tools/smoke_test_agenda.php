@@ -144,6 +144,27 @@ try {
     $copy_=$request('/Admin-agenda-new.html?copie='.$event['id'],'GET','',$auth);
     $check($copy_[0]===200 && str_contains($copy_[1],'value="20:30"') && !str_contains($copy_[1],'value="'.$day.'"'), 'Duplication sans date');
 
+    // Recherche : à venir avant les anciens, articles inchangés, module désactivé absent.
+    $insert=static function(string $title,string $day,string $status='published') use($repo): void {
+        $repo->save(null,['title'=>$title,'category_id'=>null,'place_id'=>1,'summary'=>'','body'=>'<p>Zanzibar</p>','image'=>'','image_alt'=>'','mode'=>'dates','period_start'=>null,'period_end'=>null,'hours'=>'','price_kind'=>'free','price_cents'=>null,'price_door_cents'=>null,'price_note'=>'','booking'=>'none','booking_url'=>'','practical'=>'','status'=>$status],
+            [['id'=>null,'day'=>$day,'time'=>'20:00','note'=>'','sold_out'=>0,'cancelled'=>0,'postponed_from'=>null]],null,'','admin');
+    };
+    $insert('Zanzibar ancien','2020-01-05'); $insert('Zanzibar plus récent','2022-01-05'); $insert('Soirée lointaine','2099-01-05'); $insert('Soirée proche','2098-01-05'); $insert('Zanzibar brouillon','2097-01-05','draft');
+    $found=$request('/search.html?q=zanzibar');
+    $positions=array_map(static fn(string $t)=>strpos($found[1],$t.'</a>'),['Soirée proche','Soirée lointaine','Zanzibar plus récent','Zanzibar ancien']);
+    $sorted=$positions; sort($sorted);
+    $check($found[0]===200 && !in_array(false,$positions,true) && $positions===$sorted, 'Recherche : ordre des événements '.json_encode($positions));
+    $check(!str_contains($found[1],'Zanzibar brouillon') && str_contains($found[1],'value="agenda"') && str_contains($found[1],'Événement'), 'Recherche : brouillon absent, filtre et nature');
+    $only=$request('/search.html?q=zanzibar&type=article');
+    $check($only[0]===200 && !str_contains($only[1],'Zanzibar ancien'), 'Recherche : filtre Articles');
+    $check(str_contains($request('/search.html?q=zanzibar&type=agenda')[1],'Zanzibar ancien'), 'Recherche : filtre Événements');
+    $pdo->exec("UPDATE agenda_events SET status='draft' WHERE title='Zanzibar ancien'");
+    $check(!str_contains($request('/search.html?q=zanzibar')[1],'Zanzibar ancien'), 'Recherche : index rafraîchi');
+    $repos->modules()->setEnabled('agenda',false);
+    $off=$request('/search.html?q=zanzibar');
+    $check($off[0]===200 && !str_contains($off[1],'Zanzibar plus') && !str_contains($off[1],'value="agenda"'), 'Recherche : module désactivé');
+    $repos->modules()->setEnabled('agenda',true);
+
     // Accueil.
     $repos->modules()->setEnabled('home',true);
     foreach (['Image','HomeRepository'] as $class) { require_once $source.'/var/modules/home/src/'.$class.'.php'; }

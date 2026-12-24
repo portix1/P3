@@ -37,15 +37,25 @@ foreach ($searchTextDefaults as $key => $fallback) {
     $template->set($key, $translator->text($key, $fallback));
 }
 
+// 1.0.10 : contenus des modules (P3 1.6.5). Absents sur un moteur plus ancien.
+$searchSources = [];
+if (class_exists(\Portix\Module\SearchSources::class)) {
+    $searchSources = \Portix\Module\SearchSources::load(dirname(__DIR__, 3), $modules ?? [], $database->connection(),
+        basename((string) ($CONFIG['lang'] ?? 'fr')), $_LANG ?? []);
+}
+
 $query = trim((string) ($_GET['q'] ?? ''));
 if (mb_strlen($query) > 120) {
     $query = mb_substr($query, 0, 120);
 }
 $filter = (string) ($_GET['type'] ?? 'all');
-if (!in_array($filter, ['all', 'article', 'news'], true)) {
+if (!in_array($filter, ['all', 'article', 'news'], true) && !isset($searchSources[$filter])) {
     $filter = 'all';
 }
 
+foreach ($searchSources as $prefix => $source) {
+    $template->addRow('searchkind', ['value' => $prefix, 'label' => $source->label(), 'selected' => $filter === $prefix ? 'selected' : '']);
+}
 $template->set('search_query', $query);
 $template->set('search_filter_all_selected', $filter === 'all' ? 'selected' : '');
 $template->set('search_filter_article_selected', $filter === 'article' ? 'selected' : '');
@@ -75,7 +85,8 @@ try {
     $repository = new SearchRepository(
         $database->connection(),
         __DIR__ . '/data/search.sqlite',
-        $approximateGate
+        $approximateGate,
+        $searchSources
     );
     $results = $repository->search($query, $filter, 50);
     if ($repository->suggestedQuery() !== '') {
@@ -97,9 +108,11 @@ try {
     foreach ($results as $result) {
         $template->addRow('searchresult', [
             'kind' => $result['kind'],
-            'kind_label' => $result['kind'] === 'news'
-                ? $translator->text('search_kind_news', 'Actualité')
-                : $translator->text('search_kind_article', 'Article'),
+            'kind_label' => isset($searchSources[$result['kind']])
+                ? $searchSources[$result['kind']]->kindLabel()
+                : ($result['kind'] === 'news'
+                    ? $translator->text('search_kind_news', 'Actualité')
+                    : $translator->text('search_kind_article', 'Article')),
             'url' => $result['url'],
             'title' => $result['title'],
             'category' => $result['category'],

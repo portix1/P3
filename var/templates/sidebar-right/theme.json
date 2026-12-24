@@ -2,7 +2,7 @@
     "schema": 1,
     "id": "sidebar-right",
     "name": "Sidebar droite",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "kind": "theme",
     "contract": "1",
     "p3_min": "0.8.1",
@@ -16,7 +16,7 @@
         "index.tpl": "04c25a977ce58eacbecbabc487cdb7fffc46cdf23d69d4cfd7bf51022aecc009",
         "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
         "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-        "style.css": "3fd1d4f2fd7d29ef4f77607a8a0d4fa4edc05c08692defac821137ea3f5c2f85",
-        "style.min.css": "94c6adaf7a403f545e6df6a165390648549768d03d137f5f6fe5a07466b5577c"
+        "style.css": "798f7f992a7b580a8e6744914c0cdc3d1787f506b03cfcbdd87a785239688c9f",
+        "style.min.css": "2896581fbb27c96ef9154e7d94803d906bad4709c13a3f8012f1fc88265172d5"
     }
 }

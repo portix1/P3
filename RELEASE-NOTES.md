@@ -1,3 +1,12 @@
+# P3 1.6.5 — les événements dans la recherche
+
+**État au 24 décembre 2026** : codé et testé, **non publié**.
+
+- Les événements publiés apparaissent dans la recherche du site, ceux à venir avant les anciens, avec un choix « Événements » dans le filtre (**Recherche 1.0.10**, **Agenda 1.0.1**).
+- Un module peut fournir des contenus à la recherche ([contrat 1.4](docs/contrat-extension-1-4.md)).
+- Thème **Sidebar droite 0.1.2** : un accueil composé n’est plus réduit à une colonne d’une lettre sur ordinateur.
+- Schéma en version 25 : guide d’administration complété pour l’agenda, s’il était resté tel que livré.
+
 # P3 1.6.4 — module Agenda
 
 **État au 24 décembre 2026** : **publié**. Release `v1.6.4` (code `19a0b68`, CI verte, [PR #126](https://github.com/portix1/P3/pull/126)), archive signée par Marc, empreinte et signature vérifiées. Agenda 1.0.0 et Contact 1.1.6 sont en ligne par la liste officielle n° 8 (P3-Extensions `5fa1070`), installation essayée depuis cette liste sur un site neuf.

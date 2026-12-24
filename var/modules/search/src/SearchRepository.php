@@ -23,7 +23,9 @@ final class SearchRepository
     public function __construct(
         private readonly PDO $sourcePdo,
         private readonly string $indexFile,
-        private $approximateGate = null
+        private $approximateGate = null,
+        /** @var array<string, \Portix\Module\SearchSource> préfixe => contenus d'un module (P3 1.6.5) */
+        private array $sources = []
     ) {
     }
 
@@ -135,7 +137,7 @@ final class SearchRepository
             if ($temporary === false || dirname($temporary) !== realpath($directory)) {
                 return null;
             }
-            $replacement = new self($this->sourcePdo, $temporary);
+            $replacement = new self($this->sourcePdo, $temporary, null, $this->sources);
             $result = $replacement->syncIndex($state, true);
             unset($replacement);
             if ($result['mode'] !== 'fts5' || !@rename($temporary, $this->indexFile)) {
@@ -181,7 +183,7 @@ final class SearchRepository
         $storedFingerprint = (string) ($this->metaValue('source_fingerprint') ?? '');
         $indexedCount = (int) $pdo->query('SELECT COUNT(*) FROM search_fts')->fetchColumn();
 
-        if (!$force && $storedFingerprint === $fingerprint && $indexedCount === $articleCount + $newsCount) {
+        if (!$force && $storedFingerprint === $fingerprint && $indexedCount === $articleCount + $newsCount + $state['extra']) {
             return [
                 'mode' => 'fts5',
                 'indexed' => $indexedCount,
@@ -229,7 +231,7 @@ final class SearchRepository
     {
         $this->suggestedQuery = '';
         $query = mb_substr(trim($query), 0, 120);
-        $kind = in_array($kind, ['all', 'article', 'news'], true) ? $kind : 'all';
+        $kind = $this->knownKind($kind);
         $results = $this->exactSearch($query, $kind, $limit);
         if ($results !== [] || $query === '') { return $results; }
         if ($this->approximateGate !== null && !($this->approximateGate)()) { return []; }
@@ -238,6 +240,49 @@ final class SearchRepository
         $results = $this->exactSearch($corrected, $kind, $limit);
         if ($results !== []) { $this->suggestedQuery = $corrected; }
         return $results;
+    }
+
+    private function knownKind(string $kind): string
+    {
+        return $kind === 'article' || $kind === 'news' || isset($this->sources[$kind]) ? $kind : 'all';
+    }
+
+    /**
+     * Chaque module ordonne ses propres résultats (l'agenda : à venir avant passés), aux places que la
+     * pertinence leur avait données : les articles et les actualités ne bougent pas.
+     *
+     * @param list<array<string, mixed>> $rows
+     * @return list<array<string, mixed>>
+     */
+    private function arrange(array $rows): array
+    {
+        foreach ($this->sources as $prefix => $source) {
+            $places = [];
+            $byId = [];
+            foreach ($rows as $place => $row) {
+                if ($row['kind'] === $prefix) {
+                    $places[] = $place;
+                    $byId[(string) $row['source_id']] = $row;
+                }
+            }
+            if (count($places) < 2) {
+                continue;
+            }
+            try {
+                $ordered = [];
+                foreach ($source->arrange(array_map('strval', array_keys($byId))) as $id) {
+                    if (isset($byId[$id])) {
+                        $ordered[$id] = $byId[$id];
+                    }
+                }
+                foreach (array_values($ordered + $byId) as $index => $row) {
+                    $rows[$places[$index]] = $row;
+                }
+            } catch (\Throwable $error) {
+                error_log('Search source ' . $prefix . ': ' . $error->getMessage());
+            }
+        }
+        return $rows;
     }
 
     public function suggestedQuery(): string
@@ -331,7 +376,7 @@ final class SearchRepository
             return [];
         }
 
-        $kind = in_array($kind, ['all', 'article', 'news'], true) ? $kind : 'all';
+        $kind = $this->knownKind($kind);
         $limit = max(1, min(100, $limit));
 
         if ($this->sync()['mode'] === 'fallback') {
@@ -358,7 +403,9 @@ final class SearchRepository
             if ($kind !== 'all') {
                 $statement->bindValue(':kind', $kind, PDO::PARAM_STR);
             }
-            $statement->bindValue(':limit', $limit, PDO::PARAM_INT);
+            // Avec un module, on lit plus large avant de couper : un événement à venir peu pertinent
+            // ne doit pas être écarté au profit d'événements passés.
+            $statement->bindValue(':limit', $this->sources === [] ? $limit : 500, PDO::PARAM_INT);
             $statement->execute();
 
             $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
@@ -368,7 +415,7 @@ final class SearchRepository
         }
 
         $results = [];
-        foreach ($rows as $row) {
+        foreach (array_slice($this->arrange($rows), 0, $limit) as $row) {
             $markedExcerpt = (string) ($row['excerpt'] ?? '');
             $markedFragment = $markedExcerpt;
             // L'introduction d'une actualité est affichée sur sa page ; le
@@ -480,6 +527,25 @@ final class SearchRepository
             ];
         }
 
+        foreach ($this->sources as $prefix => $source) {
+            try {
+                foreach ($source->documents() as $row) {
+                    $documents[] = [
+                        'title' => $this->normaliseText(htmlspecialchars((string) $row['title'])),
+                        'summary' => $this->normaliseText(htmlspecialchars((string) $row['summary'])),
+                        'category' => $this->normaliseText(htmlspecialchars((string) $row['category'])),
+                        'body' => $this->normaliseText((string) $row['body'], true),
+                        'kind' => $prefix,
+                        'source_id' => (string) $row['id'],
+                        'slug' => (string) preg_replace('/\.html$/', '', (string) $row['url']),
+                        'url' => (string) $row['url'],
+                    ];
+                }
+            } catch (\Throwable $error) {
+                error_log('Search source ' . $prefix . ': ' . $error->getMessage());
+            }
+        }
+
         return $documents;
     }
 
@@ -495,7 +561,7 @@ final class SearchRepository
         }
     }
 
-    /** @return array{fingerprint:string,articles:int,news:int} */
+    /** @return array{fingerprint:string,articles:int,news:int,extra:int} */
     private function sourceState(): array
     {
         // Reconstruire aussi les index 1.0.1 pour conserver les frontières
@@ -521,6 +587,18 @@ final class SearchRepository
                 'max_id' => (int) ($row['max_id'] ?? 0),
                 'updated' => (string) ($row['max_updated'] ?? ''),
             ];
+        }
+
+        $counts['extra'] = 0;
+        foreach ($this->sources as $prefix => $source) {
+            try {
+                $state = $source->state();
+                $parts['source_' . $prefix] = $state;
+                $counts['extra'] += (int) $state['count'];
+            } catch (\Throwable $error) {
+                error_log('Search source ' . $prefix . ': ' . $error->getMessage());
+                unset($this->sources[$prefix]);
+            }
         }
 
         return $counts + [
@@ -658,10 +736,7 @@ final class SearchRepository
                 : strcasecmp((string) $left['document']['title'], (string) $right['document']['title']);
         });
 
-        return array_map(
-            static fn (array $entry): array => $entry['document'],
-            array_slice($ranked, 0, $limit)
-        );
+        return array_slice($this->arrange(array_column($ranked, 'document')), 0, $limit);
     }
 
     /** @param list<string> $tokens */
