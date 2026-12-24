@@ -128,7 +128,7 @@ if ($displayName === '') {
 // 1.1.6 : sujet et message préparés par un lien (réservation d'un événement), et saisie gardée après une erreur.
 $contactValue = static function (mixed $value, int $maximum): string {
     return is_string($value) && preg_match('//u', $value) === 1
-        ? mb_substr(trim((string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', strip_tags(str_replace("\r\n", "\n", $value)))), 0, $maximum)
+        ? mb_substr(trim((string) preg_replace('/[\x00-\x08\x0B-\x1F\x7F]/', '', str_replace("\r\n", "\n", $value))), 0, $maximum)
         : '';
 };
 $contactPosted = isset($_POST['contact_action']);

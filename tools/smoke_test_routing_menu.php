@@ -175,7 +175,8 @@ try {
     $articlesTemplate = (string) file_get_contents($root . '/var/modules/articles/templates/admin-list.tpl');
     assertSameValue(true, str_contains($articlesTemplate, 'article-row-actions'), 'colonnes des actions Articles');
     assertSameValue(true, str_contains($articlesTemplate, 'status_action_class'), 'couleur de l’action de publication');
-    foreach (['NewsScroll', 'meta', 'count', 'logmgr', 'agenda', 'group'] as $retiredModule) {
+    // 1.6.4 : « agenda » est de nouveau un module (événements), sans lien avec l’ancien module retiré au schéma 5.
+    foreach (['NewsScroll', 'meta', 'count', 'logmgr', 'group'] as $retiredModule) {
         assertSameValue(
             false,
             is_file($root . '/var/modules/' . $retiredModule . '/desc.xml'),

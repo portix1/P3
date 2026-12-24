@@ -1318,3 +1318,5 @@ $_LANG['nav_agenda_settings'] = 'Set up events';
 $_LANG['task_events'] = 'Announce an event';
 $_LANG['task_events_help'] = 'Add a date, a place and a booking link.';
 $_LANG['modules_address_taken'] = 'Cannot enable it: “%s” is already published at this feature’s address. Change its title or address, then try again.';
+$_LANG['nav_agenda_help'] = 'Your events: dates, places and booking.';
+$_LANG['nav_agenda_settings_help'] = 'Places, categories and practical information.';
