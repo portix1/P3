@@ -17,11 +17,11 @@
     "preview.webp": "e60daeba5b72f358f37c2eaed58a8fafcc991d992cd97316054ed2e38f5fc638",
     "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
     "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
-    "index.tpl": "dcadc04c1ac2bfcf1680a99768d7107efd2ea5d8cef030a48924c4ebfdcfc9fa",
+    "index.tpl": "8ef96ac401b2caf1946a3adf4bc0a26cc1e2ce31c0e81ff9bac9159347fb296b",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "style.css": "c0e8e0c370c26959041877c637cf4cf06b4ce4eb0540f4d2dab4c7bd01b9712d",
-    "style.min.css": "0e69ff9f28842f4dcc388f5b5db6e8f2b66e75360c11d3c897c890d7b76b2842"
+    "style.css": "552366c464640fae3fea0987cee3d96500543503d2a41bee227527e6e51f9dba",
+    "style.min.css": "714af5bd24cddc81feca1f02f9bf9f6cd6d6d13f9cc41c6fa0972e71ce42c02c"
   },
   "editor": {
     "schema": 1,
@@ -174,14 +174,14 @@
       "foot-bg": {
         "type": "color",
         "group": "footer",
-        "default": "#171719",
+        "default": "#191a1c",
         "label_fr": "Fond",
         "label_en": "Background"
       },
       "foot-ink": {
         "type": "color",
         "group": "footer",
-        "default": "#d0cbc3",
+        "default": "#d8d2c8",
         "label_fr": "Texte",
         "label_en": "Text"
       },

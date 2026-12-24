@@ -19,11 +19,11 @@
     "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
     "assets/reading-mobile.css": "c28d233b0a31675835a6832303389a1fe963c19a9d7a6971e566169e8c6a6c21",
     "assets/reading-mobile.js": "5f53feca6ba66efa3c921b8f22b694748062e83574537bc640c00845017e12c4",
-    "index.tpl": "2568b2c46a1dfeafd59b8fb5c1960f6a86b1c41d299827f1cb74959b8ecf081b",
+    "index.tpl": "07eba87da449abc61738170c71e63d57db9c037dd0a25814f44895f1fb7ceedf",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "style.css": "d5088654a012a8f03d0fe73690ee1a64cbc50cb4d8436092a3990838d5ab06bc",
-    "style.min.css": "26ed979d4d4d7cab362b8dc914bda32f9feb0ebe6b1b8b64cdd604314f4b7a3c"
+    "style.css": "1de807e3f9876855196fa7e5a65783824c379918c7580f919873209b4c67755f",
+    "style.min.css": "dbfe57dcd5c994f7b86528db1093f2ee292aa1a0c362249f5d5fc05b34070740"
   },
   "editor": {
     "schema": 1,
@@ -198,14 +198,14 @@
       "foot-bg": {
         "type": "color",
         "group": "footer",
-        "default": "#171719",
+        "default": "#191a1c",
         "label_fr": "Fond",
         "label_en": "Background"
       },
       "foot-ink": {
         "type": "color",
         "group": "footer",
-        "default": "#d0cbc3",
+        "default": "#d8d2c8",
         "label_fr": "Texte",
         "label_en": "Text"
       },

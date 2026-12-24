@@ -1442,3 +1442,8 @@ body.theme-six-cordes.theme-six-cordes-clair[data-p3-side="0"] .page-layout{grid
 body.theme-six-cordes.theme-six-cordes-clair[data-p3-top="0"] .volume-knob{display:none}
 body.theme-six-cordes.theme-six-cordes-clair[data-p3-login="0"] .footer-login-link{display:none}
 @media screen and (min-width:641px){body.theme-six-cordes.theme-six-cordes-clair[data-p3-justify="1"] .article-reading .news-rich-text p{text-align:justify;hyphens:auto}}
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation{background:var(--p3-menu-bg,var(--canvas))}
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > a{color:var(--p3-menu-ink,var(--muted))}
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > :is(a.is-current,a:hover){color:var(--p3-menu-on,var(--brand-dark));background:var(--p3-menu-bg,var(--surface-soft))}
+body.theme-six-cordes.theme-six-cordes-clair .six-cordes-top-navigation > ul > .navigation-item > .navigation-link-row > .submenu-toggle{color:var(--p3-menu-ink,var(--brand-dark))}
+body.theme-six-cordes.theme-six-cordes-clair .site-footer.six-cordes-footer:has(.portix-footer-menu){background-color:var(--p3-foot-bg,transparent)!important}

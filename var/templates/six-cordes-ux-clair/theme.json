@@ -27,8 +27,8 @@
     "index.tpl": "cd0dce7e0edc319b410675c31d8979a8e85462bd7734400194d15bdc590f8527",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "style.css": "d6c1a750837b7d868adaafa886d424537eb7a76e9ca063276300d17b0579dc92",
-    "style.min.css": "318b341f7d92763fb1ed23e6233146cfc7ec9b7a517da17cfc60b65360db0fc0"
+    "style.css": "e679bd0c73d9a3eeca0ab732b95822a48b89ae4f866051e5d5f6cbb19ed51683",
+    "style.min.css": "c41e584c3b044f7a04853aebf18b9c6ce0bbf2a38282ae6104958422e0b20595"
   },
   "editor": {
     "schema": 1,
@@ -152,21 +152,21 @@
       "menu-bg": {
         "type": "color",
         "group": "menu",
-        "default": "#221611",
+        "default": "#fcf9f3",
         "label_fr": "Fond",
         "label_en": "Background"
       },
       "menu-ink": {
         "type": "color",
         "group": "menu",
-        "default": "#f6eadb",
+        "default": "#665b50",
         "label_fr": "Texte",
         "label_en": "Text"
       },
       "menu-on": {
         "type": "color",
         "group": "menu",
-        "default": "#ffc48a",
+        "default": "#5e2a0c",
         "label_fr": "Rubrique ouverte",
         "label_en": "Current section"
       },
@@ -246,23 +246,16 @@
       "foot-bg": {
         "type": "color",
         "group": "footer",
-        "default": "#171719",
+        "default": "#191a1c",
         "label_fr": "Fond",
         "label_en": "Background"
       },
       "foot-ink": {
         "type": "color",
         "group": "footer",
-        "default": "#f1e8db",
+        "default": "#f0c18d",
         "label_fr": "Texte",
         "label_en": "Text"
-      },
-      "foot-photo": {
-        "type": "toggle",
-        "group": "footer",
-        "default": "1",
-        "label_fr": "Photo derrière le pied de page",
-        "label_en": "Picture behind the footer"
       },
       "login": {
         "type": "toggle",
@@ -422,7 +415,6 @@
         "label_fr": "Pied de page",
         "label_en": "Footer",
         "settings": [
-          "foot-photo",
           "foot-bg",
           "foot-ink",
           "login"
