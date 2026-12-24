@@ -58,9 +58,11 @@ body.theme-six-cordes .site-footer.six-cordes-footer a:focus-visible { color: #f
 <body class="theme-six-cordes">
 <a class="skip-link" href="#main-content">{{ ui_skip_content }}</a>
 <div class="site-shell six-cordes-shell" id="page-top">
+    {% if theme_text_announce %}<p class="theme-announce">{{ theme_text_announce }}</p>{% endif %}
     <header class="site-header six-cordes-masthead">
         <a class="brand six-cordes-brand" href="./" aria-label="{{ ui_home }} — {{ title }}">
-            <span class="brand-copy"><strong>{{ title }}</strong></span>
+            <span class="brand-logo" aria-hidden="true"></span>
+            <span class="brand-copy"><strong>{{ title }}</strong>{% if theme_text_tagline %}<small>{{ theme_text_tagline }}</small>{% endif %}</span>
         </a>
         <div class="site-header-tools">
             <div class="site-header-search">
@@ -129,9 +131,10 @@ body.theme-six-cordes .site-footer.six-cordes-footer a:focus-visible { color: #f
 
     <footer class="site-footer six-cordes-footer">
         {% if is_authenticated == "0" %}<a class="footer-login-link" href="login.html" aria-label="{{ ui_login }}" title="{{ ui_login }}">☠</a>{% endif %}
+        {% if theme_text_footnote %}<p class="theme-footnote">{{ theme_text_footnote }}</p>{% endif %}
         {% slot footer %}
     </footer>
 </div>
-<a class="volume-knob" href="{{ meta_canonical }}#page-top" aria-label="Retour en haut de page" title="Retour en haut de page"><span aria-hidden="true">↑</span></a>
+<a class="volume-knob" href="{{ meta_canonical }}#page-top" aria-label="{{ theme_text_top }}" title="{{ theme_text_top }}"><span aria-hidden="true">↑</span></a>
 </body>
 </html>

@@ -2,10 +2,10 @@
   "schema": 1,
   "id": "six-cordes-lecture",
   "name": "Six Cordes — Lecture UX",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "kind": "theme",
   "contract": "1",
-  "p3_min": "0.8.1",
+  "p3_min": "1.7.0",
   "p3_max": null,
   "php_min": "8.2",
   "requires": [
@@ -19,10 +19,415 @@
     "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
     "assets/reading-mobile.css": "c28d233b0a31675835a6832303389a1fe963c19a9d7a6971e566169e8c6a6c21",
     "assets/reading-mobile.js": "5f53feca6ba66efa3c921b8f22b694748062e83574537bc640c00845017e12c4",
-    "index.tpl": "53de25f245edb1d905ff58e501c6c7f384c84a445202ab8a12dee4a14f240a17",
+    "index.tpl": "2568b2c46a1dfeafd59b8fb5c1960f6a86b1c41d299827f1cb74959b8ecf081b",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "style.css": "dc91c677a03b7bd71c2dde0132198d5a4cc64cb4cbed0fe368b75c050d875705",
-    "style.min.css": "afa1b56a731a631b234063b96264a85ab8ee7c6d93189ccbabecda90b9040fc1"
+    "style.css": "d5088654a012a8f03d0fe73690ee1a64cbc50cb4d8436092a3990838d5ab06bc",
+    "style.min.css": "26ed979d4d4d7cab362b8dc914bda32f9feb0ebe6b1b8b64cdd604314f4b7a3c"
+  },
+  "editor": {
+    "schema": 1,
+    "settings": {
+      "page-bg": {
+        "type": "color",
+        "group": "colors",
+        "default": "#121314",
+        "label_fr": "Fond des pages",
+        "label_en": "Page background"
+      },
+      "soft": {
+        "type": "color",
+        "group": "colors",
+        "default": "#242529",
+        "label_fr": "Fond des encadrés",
+        "label_en": "Box background"
+      },
+      "ink": {
+        "type": "color",
+        "group": "colors",
+        "default": "#e8e5df",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "muted": {
+        "type": "color",
+        "group": "colors",
+        "default": "#a7a39b",
+        "label_fr": "Texte secondaire",
+        "label_en": "Secondary text"
+      },
+      "brand": {
+        "type": "color",
+        "group": "colors",
+        "default": "#f3b466",
+        "label_fr": "Liens et accents",
+        "label_en": "Links and accents"
+      },
+      "head-bg": {
+        "type": "color",
+        "group": "header",
+        "default": "#171719",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "head-ink": {
+        "type": "color",
+        "group": "header",
+        "default": "#ffffff",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "head-img": {
+        "type": "image",
+        "group": "header",
+        "default": "",
+        "label_fr": "Image de fond",
+        "label_en": "Background image"
+      },
+      "head-photo": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Photo derrière l’en-tête",
+        "label_en": "Picture behind the header"
+      },
+      "logo": {
+        "type": "image",
+        "group": "header",
+        "default": "",
+        "label_fr": "Logo",
+        "label_en": "Logo"
+      },
+      "site-name": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Afficher le nom du site à côté du logo",
+        "label_en": "Show the site name next to the logo"
+      },
+      "search": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Champ de recherche",
+        "label_en": "Search field"
+      },
+      "menu-bg": {
+        "type": "color",
+        "group": "menu",
+        "default": "#1b1c1e",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "menu-ink": {
+        "type": "color",
+        "group": "menu",
+        "default": "#ded8ce",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "menu-on": {
+        "type": "color",
+        "group": "menu",
+        "default": "#ffc477",
+        "label_fr": "Rubrique ouverte",
+        "label_en": "Current section"
+      },
+      "menu-align": {
+        "type": "choice",
+        "group": "menu",
+        "default": "left",
+        "label_fr": "Alignement",
+        "label_en": "Alignment",
+        "options": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "menu-sticky": {
+        "type": "toggle",
+        "group": "menu",
+        "default": "0",
+        "label_fr": "Le menu reste visible en descendant",
+        "label_en": "Menu stays visible when scrolling"
+      },
+      "read-size": {
+        "type": "range",
+        "group": "article",
+        "default": "16",
+        "label_fr": "Taille du texte",
+        "label_en": "Text size",
+        "min": 15,
+        "max": 23,
+        "step": 1,
+        "unit": "px"
+      },
+      "lead": {
+        "type": "range",
+        "group": "article",
+        "default": "1.5",
+        "label_fr": "Interligne",
+        "label_en": "Line spacing",
+        "min": 1.35,
+        "max": 2,
+        "step": 0.05,
+        "unit": ""
+      },
+      "justify": {
+        "type": "toggle",
+        "group": "article",
+        "default": "0",
+        "label_fr": "Texte justifié (jamais sur téléphone)",
+        "label_en": "Justified text (never on phones)"
+      },
+      "side": {
+        "type": "toggle",
+        "group": "side",
+        "default": "1",
+        "label_fr": "Colonne de côté",
+        "label_en": "Side column"
+      },
+      "top": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Bouton « haut de page »",
+        "label_en": "Back to top button"
+      },
+      "foot-bg": {
+        "type": "color",
+        "group": "footer",
+        "default": "#171719",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "foot-ink": {
+        "type": "color",
+        "group": "footer",
+        "default": "#d0cbc3",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "foot-photo": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Photo derrière le pied de page",
+        "label_en": "Picture behind the footer"
+      },
+      "login": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Icône de connexion",
+        "label_en": "Sign-in icon"
+      }
+    },
+    "texts": {
+      "announce": {
+        "default": "",
+        "max": 160,
+        "optional": true,
+        "label_fr": "Bandeau d’annonce, au-dessus de l’en-tête",
+        "label_en": "Announcement banner above the header"
+      },
+      "tagline": {
+        "default": "",
+        "max": 100,
+        "optional": true,
+        "label_fr": "Phrase sous le nom du site",
+        "label_en": "Line under the site name"
+      },
+      "footnote": {
+        "default": "",
+        "max": 200,
+        "optional": true,
+        "label_fr": "Mention en bas de page",
+        "label_en": "Note at the bottom of the page"
+      },
+      "top": {
+        "default": "Retour en haut de page",
+        "max": 60,
+        "optional": false,
+        "label_fr": "Bulle du bouton « haut de page »",
+        "label_en": "Back to top tooltip"
+      }
+    },
+    "zones": [
+      {
+        "id": "announce",
+        "selector": ".theme-announce",
+        "label_fr": "Bandeau d’annonce",
+        "label_en": "Announcement banner",
+        "settings": [],
+        "texts": [
+          "announce"
+        ],
+        "content": "",
+        "page": ""
+      },
+      {
+        "id": "header",
+        "selector": ".site-header",
+        "label_fr": "En-tête",
+        "label_en": "Header",
+        "settings": [
+          "head-photo",
+          "head-img",
+          "head-bg",
+          "head-ink",
+          "logo",
+          "site-name",
+          "search"
+        ],
+        "texts": [
+          "tagline",
+          "search_placeholder_short",
+          "ui_skip_content",
+          "ui_home"
+        ],
+        "content": "identity",
+        "page": ""
+      },
+      {
+        "id": "menu",
+        "selector": ".main-navigation",
+        "label_fr": "Menu",
+        "label_en": "Menu",
+        "settings": [
+          "menu-align",
+          "menu-bg",
+          "menu-ink",
+          "menu-on",
+          "menu-sticky"
+        ],
+        "texts": [
+          "ui_menu"
+        ],
+        "content": "menu",
+        "page": ""
+      },
+      {
+        "id": "side",
+        "selector": ".six-cordes-left",
+        "label_fr": "Colonne de côté",
+        "label_en": "Side column",
+        "settings": [
+          "side",
+          "soft"
+        ],
+        "texts": [],
+        "content": "menu",
+        "page": ""
+      },
+      {
+        "id": "lists",
+        "selector": ".home-kind-articles, .home-kind-latest",
+        "label_fr": "Listes d’articles",
+        "label_en": "Article lists",
+        "settings": [
+          "brand"
+        ],
+        "texts": [
+          "home_all"
+        ],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "rubrics",
+        "selector": ".home-kind-rubrics",
+        "label_fr": "Cartes de rubriques",
+        "label_en": "Section cards",
+        "settings": [
+          "soft"
+        ],
+        "texts": [],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "article",
+        "selector": ".article-reading",
+        "label_fr": "Article",
+        "label_en": "Article",
+        "settings": [
+          "read-size",
+          "lead",
+          "justify"
+        ],
+        "texts": [
+          "articles_byline_published"
+        ],
+        "content": "content",
+        "page": "article"
+      },
+      {
+        "id": "footer",
+        "selector": ".site-footer",
+        "label_fr": "Pied de page",
+        "label_en": "Footer",
+        "settings": [
+          "foot-photo",
+          "foot-bg",
+          "foot-ink",
+          "login"
+        ],
+        "texts": [
+          "footnote"
+        ],
+        "content": "footmenu",
+        "page": ""
+      },
+      {
+        "id": "top",
+        "selector": ".volume-knob",
+        "label_fr": "Bouton « haut de page »",
+        "label_en": "Back to top button",
+        "settings": [
+          "top"
+        ],
+        "texts": [
+          "top"
+        ],
+        "content": "",
+        "page": ""
+      }
+    ],
+    "contrast": [
+      [
+        "ink",
+        "page-bg"
+      ],
+      [
+        "muted",
+        "page-bg"
+      ],
+      [
+        "brand",
+        "page-bg"
+      ],
+      [
+        "ink",
+        "soft"
+      ],
+      [
+        "head-ink",
+        "head-bg"
+      ],
+      [
+        "menu-ink",
+        "menu-bg"
+      ],
+      [
+        "menu-on",
+        "menu-bg"
+      ],
+      [
+        "foot-ink",
+        "foot-bg"
+      ]
+    ]
   }
 }
