@@ -219,6 +219,36 @@ final class Application
                 if (!headers_sent()) { header('Cache-Control: private, no-store, max-age=0'); }
             }
         }
+        // 1.7.0 : aperçu de l'éditeur de thème, seul affichage autorisé dans un cadre.
+        $editorPreview = null;
+        if (!$isAdministrationRequest && session_status() === PHP_SESSION_ACTIVE && isset($_GET['p3_editor'])) {
+            $editorPreview = \Portix\Theme\ThemeEditorPreview::current(
+                $_GET['p3_editor'],
+                $this->request->method(),
+                $repositories->users()->find(trim((string) ($_SESSION['user_nick'] ?? '')))
+            );
+            if ($editorPreview !== null && is_file($this->root . '/var/templates/' . basename($editorPreview) . '/index.tpl')) {
+                $CONFIG['template'] = $editorPreview;
+                $_LANG['TEMPLATE_PATH'] = $editorPreview;
+                $themePreview = null;
+                $privateResponse = true;
+                \PortixSecurity::allowSameOriginFrame(true);
+                if (!headers_sent()) { header('Cache-Control: private, no-store, max-age=0'); }
+            } else {
+                $editorPreview = null;
+            }
+        }
+        // 1.7.0 : version personnelle du thème affiché (réglages et textes).
+        $themeVersion = null;
+        if (!$isAdministrationRequest) {
+            $themeVersion = \Portix\Theme\ThemeVersion::load(
+                $this->root,
+                basename((string) $CONFIG['template']),
+                $this->database->connection(),
+                $editorPreview !== null || ($themePreview !== null && !empty($_SESSION[\Portix\Theme\ThemePreview::DRAFT_KEY]))
+            );
+        }
+        \Portix\Support\Translator::override($themeVersion?->p3Texts() ?? []);
         $templateFile = $isAdministrationRequest
             ? './var/admin/index.tpl'
             : './var/templates/' . basename((string) $CONFIG['template']) . '/index.tpl';
@@ -264,6 +294,11 @@ final class Application
         $configuration = $this->configuration;
         $database = $this->database;
         require $this->root . '/includes/engine.php';
+        if ($themeVersion !== null) {
+            foreach ($themeVersion->templateValues() + $themeVersion->p3Texts() as $name => $value) {
+                $template->set($name, $value);
+            }
+        }
         if (!$isAdministrationRequest && $this->request->isFrontPage() && (int) http_response_code() < 400) {
             $pageMetadata->configureHomePage(
                 (string) ($CONFIG['seo_home_title'] ?? ''),
@@ -341,6 +376,14 @@ final class Application
                 $previewEntry = (new \Portix\Theme\ThemeCatalog($this->root, (string) $template->get('portix_version', '')))->inspect($themePreview, false);
                 $html = \Portix\Theme\ThemePreview::banner($html, (string) $previewEntry['name'], \PortixSecurity::csrfToken(), $translator);
             }
+        }
+        if ($themeVersion !== null) {
+            $html = $themeVersion->apply($html, $this->request->basePath());
+        }
+        if ($editorPreview !== null) {
+            $html = (string) preg_replace('~<head\b[^>]*>~i', '$0<meta name="robots" content="noindex, nofollow">', $html, 1);
+            $agent = '<script src="var/admin/theme-editor-agent.js?v=' . rawurlencode((string) $template->get('portix_version', '')) . '"></script>';
+            $html = str_ireplace('</body>', $agent . '</body>', $html);
         }
         if ($isAdministrationRequest) {
             $html = \Portix\Navigation\AdminNavigation::withPageHeading($html, (string) $template->get('ux_page_heading', ''));

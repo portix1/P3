@@ -7,6 +7,12 @@ use Throwable;
 
 final class Translator
 {
+    /** 1.7.0 : textes de P3 remplacés par la version du thème affiché (pages publiques seulement). */
+    private static array $overrides = [];
+
+    /** @param array<string, string> $texts */
+    public static function override(array $texts): void { self::$overrides = $texts; }
+
     /** @param array<string, mixed> $messages */
     public function __construct(private readonly array $messages)
     {
@@ -14,7 +20,7 @@ final class Translator
 
     public function text(string $key, ?string $fallback = null): string
     {
-        $message = $this->messages[$key] ?? null;
+        $message = self::$overrides[$key] ?? $this->messages[$key] ?? null;
         return is_scalar($message) ? (string) $message : ($fallback ?? $key);
     }
 

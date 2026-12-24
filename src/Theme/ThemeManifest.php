@@ -48,6 +48,8 @@ final class ThemeManifest
             || !in_array(strtolower(pathinfo($data['preview'], PATHINFO_EXTENSION)), ['webp', 'png', 'jpg', 'jpeg'], true))) {
             throw new RuntimeException('Image d’aperçu du thème invalide.');
         }
+        // 1.7.0 : réglages de l'éditeur de thème ; un bloc invalide refuse le thème.
+        if (array_key_exists('editor', $data)) { ThemeEditorSchema::normalize($data['editor']); }
         if ($data['kind'] === 'theme') {
             foreach (['index.tpl', 'menu.tpl', 'not-found.tpl', 'style.css', 'style.min.css'] as $required) {
                 if (!isset($data['files'][$required])) { throw new RuntimeException('Fichier contractuel non suivi : ' . $required); }

@@ -204,7 +204,8 @@ final class Template
                     break;
                 case 'variable':
                     [$found, $value] = $this->lookup($context, (string) $node['path']);
-                    if (!$found) {
+                    // 1.7.0 : un texte de thème non fourni (theme.json illisible) reste vide, la page s'affiche.
+                    if (!$found && !str_starts_with((string) $node['path'], 'theme_text_')) {
                         throw new RuntimeException('Undefined template variable: ' . $node['path']);
                     }
                     $output .= $this->escape($value);

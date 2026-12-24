@@ -12,6 +12,8 @@ use Portix\Support\Translator;
 final class ThemePreview
 {
     public const KEY = 'p3_theme_preview';
+    /** 1.7.0 : l'essai montre le brouillon de l'éditeur, et non la version en ligne. */
+    public const DRAFT_KEY = 'p3_theme_preview_draft';
 
     /** Thème installé, complet et compatible : le seul qu'on accepte d'essayer. */
     public static function accepts(string $root, string $p3Version, string $id): bool

@@ -1,5 +1,10 @@
 <?php
 PortixSecurity::requireRole($user, 'admin');
+// 1.7.0 : éditeur de thème (Admin-config-themes-editeur-<id>.html) et ses envois.
+if (($argument[3] ?? '') === 'editeur' || in_array($_POST['themes_action'] ?? '', ['draft', 'discard_draft', 'try_draft', 'publish_version', 'revert_previous', 'revert_origin'], true)) {
+    require __DIR__ . '/theme-editor.php';
+    if (($argument[3] ?? '') === 'editeur' || $themeEditorDone) { return; }
+}
 $originalThemeArguments = $argument ?? [];
 $argument[2] = 'appearance';
 require __DIR__ . '/config.php';
@@ -20,7 +25,7 @@ if (isset($_POST['themes_action'])) {
         // 1.5.9 : essai d'un thème, sans effet sur le site (hors file des tâches).
         if ($action === 'try' || $action === 'stop_try') {
             if ($action === 'stop_try') {
-                unset($_SESSION[\Portix\Theme\ThemePreview::KEY]);
+                unset($_SESSION[\Portix\Theme\ThemePreview::KEY], $_SESSION[\Portix\Theme\ThemePreview::DRAFT_KEY]);
                 $configurationMessage = $translator->text('theme_preview_stopped');
                 if (PHP_SAPI !== 'cli') { $_SESSION['themes_flash'] = $configurationMessage; header('Location: Admin-config-themes.html', true, 303); exit; }
             } else {
@@ -29,6 +34,7 @@ if (isset($_POST['themes_action'])) {
                     throw new RuntimeException($translator->text('theme_preview_refused'));
                 }
                 $_SESSION[\Portix\Theme\ThemePreview::KEY] = $tried;
+                unset($_SESSION[\Portix\Theme\ThemePreview::DRAFT_KEY]);
                 $configurationMessage = '';
                 if (PHP_SAPI !== 'cli') { header('Location: ./', true, 303); exit; }
             }
@@ -122,6 +128,17 @@ usort($themeCards, static function (array $a, array $b) use ($themeFamily, $them
     return ($rank($a) <=> $rank($b)) ?: strnatcasecmp($a['name'], $b['name']);
 });
 $triedTheme = (string) ($_SESSION[\Portix\Theme\ThemePreview::KEY] ?? '');
+$themeEditorService = new \Portix\Theme\ThemeEditorService(dirname(__DIR__), $database->connection());
+$themeVersionState = static function (string $id) use ($themeEditorService, $translator): string {
+    $schema = \Portix\Theme\ThemeEditorSchema::forTheme(dirname(__DIR__), $id);
+    if ($schema === null) { return ''; }
+    $published = $themeEditorService->versions()->published($id);
+    $parts = [];
+    if ($published !== null) { $parts[] = $translator->text('theme_editor_has_version'); }
+    if ($themeEditorService->versions()->draft($id) !== null) { $parts[] = $translator->text('theme_editor_has_draft'); }
+    if ($published !== null && \Portix\Theme\ThemeEditorService::conflicts($schema, $published) !== []) { $parts[] = $translator->text('theme_editor_has_conflicts'); }
+    return implode(' · ', $parts);
+};
 foreach ($themeCards as $entry) {
     $active = $entry['id'] === (string) $CONFIG['template'];
     $usable = $entry['compatible'] !== false;
@@ -134,6 +151,8 @@ foreach ($themeCards as $entry) {
         'incompatible' => $usable ? '0' : '1',
         'pending' => !$active && ($pendingDraft['templ'] ?? null) === $entry['id'] ? '1' : '0',
         'trying' => $triedTheme === $entry['id'] ? '1' : '0',
+        'can_edit' => $usable && \Portix\Theme\ThemeEditorSchema::forTheme(dirname(__DIR__), $entry['id']) !== null ? '1' : '0',
+        'version_state' => $themeVersionState($entry['id']),
         'can_delete' => !$active && ($pendingDraft['templ'] ?? null) !== $entry['id'] && $triedTheme !== $entry['id']
             && preg_match('/^[a-z0-9][a-z0-9-]{0,62}$/D', $entry['id']) === 1 ? '1' : '0',
         'can_use' => !$active && $usable ? '1' : '0',

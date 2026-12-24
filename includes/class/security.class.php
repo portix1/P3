@@ -389,14 +389,33 @@ final class PortixSecurity
         header('Referrer-Policy: strict-origin-when-cross-origin');
         header('X-Frame-Options: DENY');
         header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
-        header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; "
-            . "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/katex@0.18.9/dist/katex.min.css https://fonts.googleapis.com; "
-            . "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/katex@0.18.9/dist/fonts/; "
-            . "script-src 'self' https://cdn.jsdelivr.net/npm/katex@0.18.9/dist/katex.min.js; "
-            . "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com; "
-            . "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+        header(self::contentSecurityPolicy());
         if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
             header('Strict-Transport-Security: max-age=31536000');
         }
+    }
+
+    /**
+     * 1.7.0 : l'éditeur de thème affiche le site dans un cadre du même site. $framed : la page d'aperçu
+     * accepte d'être encadrée ; $frames : la page de l'éditeur accepte d'encadrer. Partout ailleurs,
+     * le cadre reste interdit.
+     */
+    public static function allowSameOriginFrame(bool $framed, bool $frames = false): void
+    {
+        if (headers_sent()) {
+            return;
+        }
+        header('X-Frame-Options: ' . ($framed ? 'SAMEORIGIN' : 'DENY'));
+        header(self::contentSecurityPolicy($framed, $frames));
+    }
+
+    public static function contentSecurityPolicy(bool $framed = false, bool $frames = false): string
+    {
+        return "Content-Security-Policy: default-src 'self'; img-src 'self' data:; "
+            . "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/katex@0.18.9/dist/katex.min.css https://fonts.googleapis.com; "
+            . "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net/npm/katex@0.18.9/dist/fonts/; "
+            . "script-src 'self' https://cdn.jsdelivr.net/npm/katex@0.18.9/dist/katex.min.js; "
+            . "frame-src " . ($frames ? "'self' " : '') . "https://www.youtube-nocookie.com https://player.vimeo.com https://www.dailymotion.com; "
+            . "object-src 'none'; base-uri 'self'; frame-ancestors " . ($framed ? "'self'" : "'none'") . "; form-action 'self'";
     }
 }
