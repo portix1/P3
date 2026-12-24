@@ -46,7 +46,7 @@ require dirname(__DIR__) . '/var/modules/articles/src/ArticleListPagination.php'
 $pager = \PortixModule\Articles\ArticleListPagination::class;
 $many = array_map(static fn (int $i): array => ['id' => $i], range(1, 53));
 $firstPage = $pager::paginate($many, 1);
-reviewAssert(count($firstPage['rows']) === 26 && $firstPage['from'] === 1 && $firstPage['to'] === 26,
+reviewAssert(count($firstPage['rows']) === 25 && $firstPage['from'] === 1 && $firstPage['to'] === 25,
     'Première page de 25 articles');
 $lastPage = $pager::paginate($many, 1000);
 reviewAssert(count($lastPage['rows']) === 3 && $lastPage['page'] === 3

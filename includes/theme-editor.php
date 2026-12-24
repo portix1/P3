@@ -129,7 +129,7 @@ $editorState = [
         array_diff(array_keys($editorCurrent['texts']), array_keys($editorSchema['texts']), array_keys(\Portix\Theme\ThemeEditorSchema::P3_TEXTS)))),
 ];
 $template->setSlot('main', './var/admin/templates/theme-editor.tpl');
-$template->set('editor_state', json_encode($editorState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
-$template->set('editor_theme_name', $editorEntry['name']);
-$template->set('editor_theme_id', $editorId);
+$template->set('theme_editor_state', json_encode($editorState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+$template->set('theme_editor_name', $editorEntry['name']);
+$template->set('theme_editor_id', $editorId);
 $template->set('ux_page_heading', '');
