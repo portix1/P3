@@ -1,6 +1,6 @@
 # P3 1.7.0 — personnaliser son thème
 
-**État** : codée et testée en automatique ; validation de Marc, fusion, signature et publication à faire.
+**État** : publiée le 24 décembre 2026 (release `v1.7.0`, `7701a01`). Liste officielle n° 10 en ligne avec Carnet 0.1.2 et Six Cordes UX Clair (évolution) 0.1.20.
 
 - Dans la galerie des thèmes, « Personnaliser » ouvre un éditeur sur le vrai site : clic sur une partie ou liste des parties, couleurs, polices, dispositions, images, textes du thème et quelques mots de P3, tailles ordinateur, tablette et téléphone, annuler et rétablir, « Avant ».
 - Brouillon enregistré tout seul et visible du seul administrateur, « Essayer » sur tout le site, publication avec le mot de passe par la file des tâches, retour à la version précédente ou au thème d’origine.
