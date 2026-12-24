@@ -27,9 +27,11 @@
 <a class="skip-link" href="#main-content">{{ ui_skip_content }}</a>
 
 <div class="site-shell">
+    {% if theme_text_announce %}<p class="theme-announce">{{ theme_text_announce }}</p>{% endif %}
     <header class="site-header">
         <a class="brand" href="./" aria-label="{{ ui_home }} — {{ title }}">
-            <span class="brand-copy"><strong>{{ title }}</strong></span>
+            <span class="brand-logo" aria-hidden="true"></span>
+            <span class="brand-copy"><strong>{{ title }}</strong>{% if theme_text_tagline %}<small class="brand-tagline">{{ theme_text_tagline }}</small>{% endif %}</span>
         </a>
         <div class="site-header-search">
             {% for navigation in navigation %}
@@ -97,6 +99,7 @@
     <footer class="site-footer">
         <span class="footer-brand">{{ title }}</span>
         {% if is_authenticated == "0" %}<a class="footer-login-link" href="login.html" aria-label="{{ ui_login }}" title="{{ ui_login }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></a>{% endif %}
+        {% if theme_text_footnote %}<p class="theme-footnote">{{ theme_text_footnote }}</p>{% endif %}
         {% slot footer %}
     </footer>
 </div>

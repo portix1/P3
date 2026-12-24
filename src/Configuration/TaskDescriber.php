@@ -62,6 +62,9 @@ final class TaskDescriber
                 case 'install': return $text('tasks_d_theme_install');
                 case 'restore': return $text('tasks_d_theme_restore');
                 case 'delete': return $text('tasks_d_theme_delete', $field('theme_id'));
+                case 'publish_version': return $text($field('activate') === '1' ? 'tasks_d_theme_publish_use' : 'tasks_d_theme_publish', $field('theme_name'), $field('summary'));
+                case 'revert_previous': return $text('tasks_d_theme_previous', $field('theme_name'));
+                case 'revert_origin': return $text('tasks_d_theme_origin', $field('theme_name'));
             }
         }
         if ($route === 'Admin-config-updates' && $field('install_core_update') !== '') {

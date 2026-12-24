@@ -14,6 +14,7 @@ final class WebpMigration
         'articles' => ['body', 'summary', 'featured_image'],
         'news' => ['body', 'intro', 'featured_image'],
         'agenda_events' => ['body', 'image'],
+        'theme_versions' => ['settings'],
         'content_revisions' => ['snapshot_json'],
         'content_trash' => ['snapshot_json'],
     ];

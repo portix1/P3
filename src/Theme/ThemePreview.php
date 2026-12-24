@@ -12,6 +12,8 @@ use Portix\Support\Translator;
 final class ThemePreview
 {
     public const KEY = 'p3_theme_preview';
+    /** 1.7.0 : l'essai montre le brouillon de l'éditeur, et non la version en ligne. */
+    public const DRAFT_KEY = 'p3_theme_preview_draft';
 
     /** Thème installé, complet et compatible : le seul qu'on accepte d'essayer. */
     public static function accepts(string $root, string $p3Version, string $id): bool
@@ -65,15 +67,16 @@ final class ThemePreview
     /**
      * Bandeau ajouté à l'affichage, sans toucher aux gabarits des thèmes installés.
      */
-    public static function banner(string $html, string $themeName, string $csrfToken, Translator $translator): string
+    public static function banner(string $html, string $themeName, string $csrfToken, Translator $translator, ?string $editorId = null): string
     {
         if (preg_match('~<body\b[^>]*>~i', $html, $match, PREG_OFFSET_CAPTURE) !== 1) {
             return $html;
         }
         $e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $banner = "\n" . '<aside class="p3-theme-preview" role="status" style="position:relative;z-index:2147483000;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:center;padding:.75rem 1rem;background:#fff3c4;color:#1f1a00;border-bottom:2px solid #a67c00;font:600 1rem/1.4 system-ui,sans-serif">'
-            . '<span>' . $e(sprintf($translator->text('theme_preview_banner'), $themeName)) . '</span>'
-            . '<a href="Admin-config-themes.html" style="color:#1f1a00;text-decoration:underline">' . $e($translator->text('theme_preview_choose')) . '</a>'
+            . '<span>' . $e(sprintf($translator->text($editorId === null ? 'theme_preview_banner' : 'theme_editor_try_banner'), $themeName)) . '</span>'
+            . '<a href="' . ($editorId === null ? 'Admin-config-themes.html' : 'Admin-config-themes-editeur-' . $e($editorId) . '.html') . '" style="color:#1f1a00;text-decoration:underline">'
+            . $e($translator->text($editorId === null ? 'theme_preview_choose' : 'theme_editor_try_back')) . '</a>'
             . '<form method="post" action="Admin-config-themes.html" style="margin:0">'
             . '<input type="hidden" name="csrf_token" value="' . $e($csrfToken) . '">'
             . '<input type="hidden" name="themes_action" value="stop_try">'

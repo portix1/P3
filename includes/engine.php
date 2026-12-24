@@ -276,6 +276,12 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             $description = $isCatalogueRequest ? implode(' ; ', $catalogueDescriptions)
                 : \Portix\Configuration\TaskDescriber::describe($translator, $routeId, $action, $_POST, $_FILES, $pageLabel);
             // 1.5.3 : un écran de structure (menu, pied de page, accueil) n'a qu'une version en attente : le nouvel envoi remplace le précédent.
+            // 1.7.0 : une seule publication en attente par thème.
+            if ($routeId === 'Admin-config-themes' && in_array((string) ($_POST['themes_action'] ?? ''), ['publish_version', 'revert_previous', 'revert_origin'], true)) {
+                $p3ThemeId = (string) ($_POST['theme_id'] ?? '');
+                $p3TaskStore->removeForRouteWhere($user->pseudo(), $routeId, static fn (array $fields): bool => ($fields['theme_id'] ?? '') === $p3ThemeId
+                    && in_array((string) ($fields['themes_action'] ?? ''), ['publish_version', 'revert_previous', 'revert_origin'], true));
+            }
             if (\Portix\Configuration\PendingTasks::isSingleVersionRoute($routeId)) {
                 $p3TaskStore->removeForRoute($user->pseudo(), $routeId);
             }
@@ -1046,7 +1052,8 @@ if ($isAdmin && $route === 'Admin') {
 
 include './includes/lang.php';
 
-if (isset($insightsTracker) && is_callable($insightsTracker)) {
+// 1.7.0 : l'aperçu de l'éditeur de thème n'entre pas dans la mesure d'audience.
+if (isset($insightsTracker) && is_callable($insightsTracker) && empty($editorPreview)) {
     $insightsTracker();
 }
 

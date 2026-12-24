@@ -6,6 +6,7 @@ P3 1.0.0 est publiée depuis le 20 novembre 2026 (tag `v1.0.0`, archive signée)
 
 ### Travaux immédiats
 
+- [ ] **Éditeur de thème** (demande de Marc du 24 décembre 2026) : personnaliser un thème en cliquant sur son vrai site, l'essayer, puis le publier. Maquette appréciée par Marc (« superbe »), [plan technique](docs/plan-technique-editeur-theme.md). Codé et testé en automatique sur la branche `feature/editeur-theme` (1.7.0, Carnet 0.1.2, Six Cordes UX Clair (évolution) 0.1.20) ; validation de Marc, fusion et publication à faire.
 - [x] **P3 1.6.6 — mises à jour annoncées dès le tableau de bord** (Marc, 24 décembre 2026) : la bande « État du site » redemande à chaque connexion puis au quart d’heure, au lieu de garder sa réponse six heures. Publié le 24 décembre 2026 ([PR #130](https://github.com/portix1/P3/pull/130), `b963d56`, release `v1.6.6`).
 - [x] **P3 1.6.5 — événements dans la recherche, « Sidebar droite » lisible** (Marc, 24 décembre 2026 : « oui fonce ») : Recherche 1.0.10, Agenda 1.0.1, thème Sidebar droite 0.1.2, guide d’administration. Publié le 24 décembre 2026 (release `v1.6.5`, liste n° 9). Restent hors de cette version : corbeille commune et plusieurs liens de billetterie, en attente d’un besoin.
 - [x] **Six Cordes 0.1.19 ; Orange, Scène et Surf 0.1.1** (Marc, 23 décembre 2026 : « corrige les logos ») : images d’actualités entières dans l’accueil. Publication par la liste n° 7.

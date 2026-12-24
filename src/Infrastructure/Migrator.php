@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 25;
+    private const VERSION = 26;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -60,6 +60,7 @@ final class Migrator
             $this->addNewsScheduling($pdo);
             $this->addUserReviewNotice($pdo);
             $this->addNewsFeaturedImage($pdo);
+            $this->createThemeVersionsSchema($pdo);
             $this->recordVersion($pdo, self::VERSION);
             return;
         }
@@ -101,6 +102,7 @@ final class Migrator
                 case 24: $this->addNewsFeaturedImage($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 // 25 (P3 1.6.5) : l'agenda dans le guide d'administration.
                 case 25: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
+                case 26: $this->createThemeVersionsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 26 (P3 1.7.0) : versions personnelles des thèmes et leur mode d’emploi
             }
             $this->recordVersion($pdo, $next);
         }
@@ -168,6 +170,25 @@ final class Migrator
             created_at TEXT NOT NULL
         )');
         $pdo->exec('CREATE INDEX IF NOT EXISTS pending_tasks_account ON pending_tasks (account, id)');
+    }
+
+    private function createThemeVersionsSchema(PDO $pdo): void
+    {
+        $pdo->exec('CREATE TABLE IF NOT EXISTS theme_versions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            theme_id TEXT NOT NULL,
+            state TEXT NOT NULL CHECK (state IN (\'draft\', \'published\', \'archived\')),
+            settings TEXT NOT NULL DEFAULT \'{}\',
+            texts TEXT NOT NULL DEFAULT \'{}\',
+            originals TEXT NOT NULL DEFAULT \'{}\',
+            theme_version TEXT NOT NULL DEFAULT \'\',
+            created_by TEXT NOT NULL DEFAULT \'\',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            published_at TEXT
+        )');
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS theme_versions_draft ON theme_versions (theme_id) WHERE state = \'draft\'');
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS theme_versions_published ON theme_versions (theme_id) WHERE state = \'published\'');
     }
 
     private function addArticleReviewNote(PDO $pdo): void
