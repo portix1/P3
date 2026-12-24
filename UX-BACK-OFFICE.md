@@ -163,3 +163,11 @@ Après connexion, les personnes qui gèrent le site arrivent sur le tableau de b
 ## Mises à jour des fonctions et des thèmes — 1.6.0
 
 Un bouton par élément et « Tout mettre à jour », sans téléchargement de ZIP ni mot technique (ni « catalogue signé » ni « empreinte »). Chaque élément devient une tâche à valider. Trois situations distinctes à l'écran : à jour, mise à jour disponible, vérification impossible ; une version qui demande un P3 plus récent s'affiche sans bouton avec la raison. Les fonctions et thèmes non installés sont listés à part (« Fonctions disponibles », « Autres thèmes disponibles »). L'envoi d'un ZIP reste replié et signalé comme non vérifié.
+
+## Agenda des événements — 1.6.4
+
+- « Annoncer des événements » se trouve dans Rédaction, « Régler l'agenda » dans Configuration. Les deux sont réservés à l'administrateur et disparaissent quand la fonction est désactivée.
+- La liste a quatre onglets : à venir, passés, brouillons, supprimés. Supprimer est réversible ; effacer pour de bon demande le mot de passe.
+- Publier un événement incomplet est refusé en nommant ce qui manque, sans perdre la saisie.
+- Lieux, catégories et réglages passent par la file des actions à valider, comme les autres pages de Configuration.
+- « Composer l'accueil » propose la zone « Prochains événements » quand la fonction est active.

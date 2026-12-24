@@ -71,6 +71,8 @@ jobs:
         env:
           HOME_SCREENSHOT_DIR: home-browser-previews
         run: php tools/smoke_test_home_http.php --browser
+      - name: Walk through the events module in an isolated installation
+        run: php tools/smoke_test_agenda.php
       - name: Drive the stand-alone installer with the keyboard, computer and phone
         env:
           P3_BROWSER: '1'
