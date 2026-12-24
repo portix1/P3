@@ -19,6 +19,8 @@ final class ExtensionCatalogue
     public const TTL = 21600;
     public const RETRY = 600;
     public const FORCED_DELAY = 60;
+    /** How old an answer may be on the dashboard: an administrator expects today's news there. */
+    public const DASHBOARD = 900;
     private const CACHE = 'var/private/extension-catalogue';
     private const STATE = 'var/sys/catalogue-state.json';
 
@@ -40,7 +42,7 @@ final class ExtensionCatalogue
             }
             return $bytes;
         };
-        $this->latestCore = $latestCore ?? static fn (): string => CoreUpdater::latest();
+        $this->latestCore = $latestCore ?? static fn (): string => CoreUpdater::latest(4);
         $this->clock = $clock ?? static fn (): int => time();
     }
 
@@ -103,7 +105,7 @@ final class ExtensionCatalogue
      * @return array{catalogue:?array<string, mixed>,fetched_at:int,fresh:bool,error:string}
      *         "fresh" alone allows saying that something is up to date; an older copy is only for display.
      */
-    public function read(bool $force = false): array
+    public function read(bool $force = false, int $maxAge = self::TTL): array
     {
         $now = ($this->clock)();
         $meta = $this->meta('catalogue');
@@ -128,7 +130,7 @@ final class ExtensionCatalogue
         }
         // A list fetched by another engine version is asked again: an update must not need a click.
         $engine = $this->engine();
-        if ((($meta['engine'] ?? '') !== $engine) || $this->due($meta, $cached !== null ? $fetchedAt : 0, $now, $force)) {
+        if ((($meta['engine'] ?? '') !== $engine) || $this->due($meta, $cached !== null ? $fetchedAt : 0, $now, $force, $maxAge)) {
             try {
                 $envelope = ($this->fetch)();
                 $downloaded = self::open($envelope, $key);
@@ -151,7 +153,7 @@ final class ExtensionCatalogue
     }
 
     /** @return array{version:string,fresh:bool,error:string} Latest engine version, same delays as the list. */
-    public function coreVersion(bool $force = false): array
+    public function coreVersion(bool $force = false, int $maxAge = self::TTL): array
     {
         $now = ($this->clock)();
         $meta = $this->meta('core');
@@ -159,7 +161,7 @@ final class ExtensionCatalogue
             ? $meta['version'] : '';
         $fetchedAt = $version === '' ? 0 : (int) ($meta['fetched_at'] ?? 0);
         $error = (string) ($meta['error'] ?? '');
-        if ($this->due($meta, $fetchedAt, $now, $force)) {
+        if ($this->due($meta, $fetchedAt, $now, $force, $maxAge)) {
             try {
                 $version = ($this->latestCore)();
                 $fetchedAt = $now;
@@ -190,7 +192,7 @@ final class ExtensionCatalogue
         return is_file($file) ? trim((string) file_get_contents($file)) : '';
     }
 
-    private function due(array $meta, int $fetchedAt, int $now, bool $force): bool
+    private function due(array $meta, int $fetchedAt, int $now, bool $force, int $maxAge): bool
     {
         $checkedAt = (int) ($meta['checked_at'] ?? 0);
         // A clock set back must not freeze the cache.
@@ -201,7 +203,7 @@ final class ExtensionCatalogue
         if (($meta['error'] ?? '') !== '') {
             return $since >= self::RETRY;
         }
-        return $fetchedAt === 0 || $now < $fetchedAt || $now - $fetchedAt >= self::TTL;
+        return $fetchedAt === 0 || $now < $fetchedAt || $now - $fetchedAt >= $maxAge;
     }
 
     private function meta(string $name): array

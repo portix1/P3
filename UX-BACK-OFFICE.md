@@ -176,3 +176,7 @@ Un bouton par élément et « Tout mettre à jour », sans téléchargement de Z
 
 - La recherche publique propose « Événements » dans son filtre quand l'agenda est actif ; les événements à venir passent avant les anciens.
 - L'écran d'administration de la recherche compte les événements dans les contenus indexés.
+
+## P3 1.6.6 — état du site à la connexion
+
+La bande « État du site » redemande la liste officielle et la version de P3 à la première visite après une connexion, puis quand la réponse a plus d’un quart d’heure. « À jour » n’est affiché que sur une réponse réussie.

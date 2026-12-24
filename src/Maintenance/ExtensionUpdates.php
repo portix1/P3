@@ -26,6 +26,17 @@ final class ExtensionUpdates
         return self::source($root)->read($force);
     }
 
+    /**
+     * Asked by the dashboard before it says anything: the list and the P3 version are asked again when
+     * the answer kept is older than a quarter of an hour, or at once ($signedIn) after a sign-in.
+     * A failure is kept with the answer and retried later: it never stops the page.
+     */
+    public static function refresh(string $root, bool $signedIn): void
+    {
+        self::source($root)->read($signedIn, ExtensionCatalogue::DASHBOARD);
+        self::source($root)->coreVersion($signedIn, ExtensionCatalogue::DASHBOARD);
+    }
+
     /** True only for a list verified recently enough to say "up to date". */
     public static function catalogueKnown(string $root): bool
     {
