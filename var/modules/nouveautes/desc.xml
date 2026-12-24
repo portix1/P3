@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modules>
+    <Name>Nouvelles de GitHub</Name>
+    <Prefix>nouveautes</Prefix>
+    <Version>1.0.0</Version>
+    <Type>module</Type>
+    <Priority>9</Priority>
+    <DefLang>fr</DefLang>
+    <Path>nouveautes</Path>
+    <Enabled>1</Enabled>
+    <AdminAccess>none</AdminAccess>
+    <MinimumP3>1.6.4</MinimumP3>
+    <PublicSitemap>sitemap.php</PublicSitemap>
+    <PublicPageHook>hook.php</PublicPageHook>
+    <HomeSection>home-section.php</HomeSection>
+</modules>
