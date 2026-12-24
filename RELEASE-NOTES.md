@@ -1,3 +1,12 @@
+# Thèmes Six Cordes réglables (liste officielle n° 11, à publier)
+
+Demande de Marc du 24 décembre 2026. Toute la famille Six Cordes peut maintenant être personnalisée avec l’éditeur de thème de P3 1.7.0 ; le moteur ne change pas.
+
+- **Six Cordes Orange, Scène et Surf 0.1.2**, **UX Clair 0.1.11**, **Six Cordes 0.1.4** et **Lecture 0.1.14** deviennent réglables. Ils demandent P3 1.7.0.
+- **UX Clair (évolution) 0.1.21** : la police des titres choisie s’applique aussi aux titres dans les articles.
+- Sans réglage, leur affichage ne change pas (7 pages comparées à 375, 768 et 1440 px).
+- Six Cordes et Lecture gardent leurs polices : elles ne sont pas encore réglables.
+
 # P3 1.7.0 — personnaliser son thème
 
 **État** : publiée le 24 décembre 2026 (release `v1.7.0`, `7701a01`). Liste officielle n° 10 en ligne avec Carnet 0.1.2 et Six Cordes UX Clair (évolution) 0.1.20.

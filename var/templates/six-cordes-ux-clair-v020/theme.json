@@ -1,37 +1,510 @@
 {
+  "schema": 1,
+  "id": "six-cordes-ux-clair-v020",
+  "name": "Six Cordes Scène",
+  "version": "0.1.2",
+  "kind": "theme",
+  "contract": "1",
+  "p3_min": "1.7.0",
+  "p3_max": null,
+  "php_min": "8.2",
+  "requires": [
+    "shared"
+  ],
+  "variant_of": "six-cordes-ux-clair",
+  "features": [
+    "large-images",
+    "category-images"
+  ],
+  "preview": "preview.webp",
+  "files": {
+    "preview.webp": "2e136aa1677d5d963a29196032007e503a8242cdc028a20f02c9c500e66e73ec",
+    "assets/clair-ui.js": "23b7f11faa5ad860d69f679879fce08c89defea7fe21d18668ed41d256fc2cac",
+    "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
+    "assets/fonts/licenses.css": "5cb0d477b4b0b53f5e117e48940b3502f24c3ad649952a90d93befa2f0b0f0db",
+    "assets/fonts/literata-latin-ext-wght-normal.woff2": "46792f7cd10b28fb512161caeaaa11b049feb2221ccaa72bb4d4ccc286199155",
+    "assets/fonts/literata-latin-wght-normal.woff2": "9adbeac5b167fe5ad6c49d9e29aa0c76e2f1bb3b46bf4ebf12a9eca7d3525384",
+    "assets/fonts/work-sans-latin-ext-wght-normal.woff2": "2aa17fc7b072e46652e84bbe3dbba9ec57cdea320d89e8c951ed7cf3218c300b",
+    "assets/fonts/work-sans-latin-wght-normal.woff2": "1dd49afc07fb2231b2ff686cbf007725fb2742271bb1f28ebd98f22a0d817343",
+    "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
+    "assets/reading-mobile.js": "5f53feca6ba66efa3c921b8f22b694748062e83574537bc640c00845017e12c4",
+    "index.tpl": "9c8bf987a57a152cfb41efee19c62f5ab14ac5e76e7227cb9b53123ae7399fbe",
+    "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
+    "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
+    "style.css": "02c9c179f3f64ed832eddf29f260b66f5a56a6e3d9dacd2521d303f1ddfa2973",
+    "style.min.css": "45c9b87f2da486a8ae8ebaaa71732173b2b9ac733f3f0660829086eed950aff0"
+  },
+  "editor": {
     "schema": 1,
-    "id": "six-cordes-ux-clair-v020",
-    "name": "Six Cordes Scène",
-    "version": "0.1.1",
-    "kind": "theme",
-    "contract": "1",
-    "p3_min": "0.8.0",
-    "p3_max": null,
-    "php_min": "8.2",
-    "requires": [
-        "shared"
+    "settings": {
+      "page-bg": {
+        "type": "color",
+        "group": "colors",
+        "default": "#0f0f12",
+        "label_fr": "Fond des pages",
+        "label_en": "Page background"
+      },
+      "soft": {
+        "type": "color",
+        "group": "colors",
+        "default": "#19191f",
+        "label_fr": "Fond des encadrés",
+        "label_en": "Box background"
+      },
+      "ink": {
+        "type": "color",
+        "group": "colors",
+        "default": "#f3efe8",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "muted": {
+        "type": "color",
+        "group": "colors",
+        "default": "#c4beb5",
+        "label_fr": "Texte secondaire",
+        "label_en": "Secondary text"
+      },
+      "brand": {
+        "type": "color",
+        "group": "colors",
+        "default": "#ff6b75",
+        "label_fr": "Liens et accents",
+        "label_en": "Links and accents"
+      },
+      "accent": {
+        "type": "color",
+        "group": "colors",
+        "default": "#ff2e3d",
+        "label_fr": "Couleur vive (boutons, traits)",
+        "label_en": "Bright colour (buttons, rules)"
+      },
+      "accent-ink": {
+        "type": "color",
+        "group": "colors",
+        "default": "#ffffff",
+        "label_fr": "Texte des boutons",
+        "label_en": "Button text"
+      },
+      "title-font": {
+        "type": "font",
+        "group": "type",
+        "default": "work-sans",
+        "label_fr": "Police des titres",
+        "label_en": "Heading font"
+      },
+      "body-font": {
+        "type": "font",
+        "group": "type",
+        "default": "work-sans",
+        "label_fr": "Police du texte",
+        "label_en": "Body font"
+      },
+      "radius": {
+        "type": "range",
+        "group": "shape",
+        "default": "8",
+        "label_fr": "Arrondi des coins",
+        "label_en": "Corner radius",
+        "min": 0,
+        "max": 28,
+        "step": 2,
+        "unit": "px"
+      },
+      "head-bg": {
+        "type": "color",
+        "group": "header",
+        "default": "#171719",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "head-ink": {
+        "type": "color",
+        "group": "header",
+        "default": "#fff3df",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "head-img": {
+        "type": "image",
+        "group": "header",
+        "default": "",
+        "label_fr": "Image de fond",
+        "label_en": "Background image"
+      },
+      "head-photo": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Photo derrière l’en-tête",
+        "label_en": "Picture behind the header"
+      },
+      "logo": {
+        "type": "image",
+        "group": "header",
+        "default": "",
+        "label_fr": "Logo",
+        "label_en": "Logo"
+      },
+      "mark": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Petit symbole à côté du nom",
+        "label_en": "Small symbol next to the name"
+      },
+      "site-name": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Afficher le nom du site à côté du logo",
+        "label_en": "Show the site name next to the logo"
+      },
+      "search": {
+        "type": "toggle",
+        "group": "header",
+        "default": "1",
+        "label_fr": "Champ de recherche",
+        "label_en": "Search field"
+      },
+      "menu-bg": {
+        "type": "color",
+        "group": "menu",
+        "default": "#0f0f12",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "menu-ink": {
+        "type": "color",
+        "group": "menu",
+        "default": "#ffffff",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "menu-on": {
+        "type": "color",
+        "group": "menu",
+        "default": "#ffffff",
+        "label_fr": "Rubrique ouverte",
+        "label_en": "Current section"
+      },
+      "menu-align": {
+        "type": "choice",
+        "group": "menu",
+        "default": "left",
+        "label_fr": "Alignement",
+        "label_en": "Alignment",
+        "options": [
+          "left",
+          "center",
+          "right"
+        ]
+      },
+      "menu-style": {
+        "type": "choice",
+        "group": "menu",
+        "default": "caps",
+        "label_fr": "Allure",
+        "label_en": "Look",
+        "options": [
+          "plain",
+          "caps"
+        ]
+      },
+      "menu-sticky": {
+        "type": "toggle",
+        "group": "menu",
+        "default": "0",
+        "label_fr": "Le menu reste visible en descendant",
+        "label_en": "Menu stays visible when scrolling"
+      },
+      "read-size": {
+        "type": "range",
+        "group": "article",
+        "default": "16",
+        "label_fr": "Taille du texte",
+        "label_en": "Text size",
+        "min": 15,
+        "max": 23,
+        "step": 1,
+        "unit": "px"
+      },
+      "lead": {
+        "type": "range",
+        "group": "article",
+        "default": "1.5",
+        "label_fr": "Interligne",
+        "label_en": "Line spacing",
+        "min": 1.35,
+        "max": 2,
+        "step": 0.05,
+        "unit": ""
+      },
+      "justify": {
+        "type": "toggle",
+        "group": "article",
+        "default": "0",
+        "label_fr": "Texte justifié (jamais sur téléphone)",
+        "label_en": "Justified text (never on phones)"
+      },
+      "side": {
+        "type": "toggle",
+        "group": "side",
+        "default": "1",
+        "label_fr": "Colonne de côté",
+        "label_en": "Side column"
+      },
+      "top": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Bouton « haut de page »",
+        "label_en": "Back to top button"
+      },
+      "foot-bg": {
+        "type": "color",
+        "group": "footer",
+        "default": "#171719",
+        "label_fr": "Fond",
+        "label_en": "Background"
+      },
+      "foot-ink": {
+        "type": "color",
+        "group": "footer",
+        "default": "#f1e8db",
+        "label_fr": "Texte",
+        "label_en": "Text"
+      },
+      "foot-photo": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Photo derrière le pied de page",
+        "label_en": "Picture behind the footer"
+      },
+      "login": {
+        "type": "toggle",
+        "group": "footer",
+        "default": "1",
+        "label_fr": "Icône de connexion",
+        "label_en": "Sign-in icon"
+      }
+    },
+    "texts": {
+      "announce": {
+        "default": "",
+        "max": 160,
+        "optional": true,
+        "label_fr": "Bandeau d’annonce, au-dessus de l’en-tête",
+        "label_en": "Announcement banner above the header"
+      },
+      "tagline": {
+        "default": "Atelier & lutherie",
+        "max": 100,
+        "optional": true,
+        "label_fr": "Phrase sous le nom du site",
+        "label_en": "Line under the site name"
+      },
+      "footnote": {
+        "default": "",
+        "max": 200,
+        "optional": true,
+        "label_fr": "Mention en bas de page",
+        "label_en": "Note at the bottom of the page"
+      },
+      "top": {
+        "default": "Retour en haut de page",
+        "max": 60,
+        "optional": false,
+        "label_fr": "Bulle du bouton « haut de page »",
+        "label_en": "Back to top tooltip"
+      }
+    },
+    "zones": [
+      {
+        "id": "announce",
+        "selector": ".theme-announce",
+        "label_fr": "Bandeau d’annonce",
+        "label_en": "Announcement banner",
+        "settings": [],
+        "texts": [
+          "announce"
+        ],
+        "content": "",
+        "page": ""
+      },
+      {
+        "id": "header",
+        "selector": ".site-header",
+        "label_fr": "En-tête",
+        "label_en": "Header",
+        "settings": [
+          "head-photo",
+          "head-img",
+          "head-bg",
+          "head-ink",
+          "logo",
+          "mark",
+          "site-name",
+          "search"
+        ],
+        "texts": [
+          "tagline",
+          "search_placeholder_short",
+          "ui_skip_content",
+          "ui_home"
+        ],
+        "content": "identity",
+        "page": ""
+      },
+      {
+        "id": "menu",
+        "selector": ".main-navigation",
+        "label_fr": "Menu",
+        "label_en": "Menu",
+        "settings": [
+          "menu-align",
+          "menu-style",
+          "menu-bg",
+          "menu-ink",
+          "menu-on",
+          "menu-sticky"
+        ],
+        "texts": [
+          "ui_menu"
+        ],
+        "content": "menu",
+        "page": ""
+      },
+      {
+        "id": "side",
+        "selector": ".six-cordes-left",
+        "label_fr": "Colonne de côté",
+        "label_en": "Side column",
+        "settings": [
+          "side",
+          "soft",
+          "radius"
+        ],
+        "texts": [],
+        "content": "menu",
+        "page": ""
+      },
+      {
+        "id": "lists",
+        "selector": ".home-kind-articles, .home-kind-latest",
+        "label_fr": "Listes d’articles",
+        "label_en": "Article lists",
+        "settings": [
+          "accent",
+          "accent-ink",
+          "brand",
+          "radius"
+        ],
+        "texts": [
+          "home_all"
+        ],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "rubrics",
+        "selector": ".home-kind-rubrics",
+        "label_fr": "Cartes de rubriques",
+        "label_en": "Section cards",
+        "settings": [
+          "soft",
+          "radius"
+        ],
+        "texts": [],
+        "content": "home",
+        "page": "home"
+      },
+      {
+        "id": "article",
+        "selector": ".article-reading",
+        "label_fr": "Article",
+        "label_en": "Article",
+        "settings": [
+          "read-size",
+          "lead",
+          "justify"
+        ],
+        "texts": [
+          "articles_byline_published"
+        ],
+        "content": "content",
+        "page": "article"
+      },
+      {
+        "id": "footer",
+        "selector": ".site-footer",
+        "label_fr": "Pied de page",
+        "label_en": "Footer",
+        "settings": [
+          "foot-photo",
+          "foot-bg",
+          "foot-ink",
+          "login"
+        ],
+        "texts": [
+          "footnote"
+        ],
+        "content": "footmenu",
+        "page": ""
+      },
+      {
+        "id": "top",
+        "selector": ".volume-knob",
+        "label_fr": "Bouton « haut de page »",
+        "label_en": "Back to top button",
+        "settings": [
+          "top"
+        ],
+        "texts": [
+          "top"
+        ],
+        "content": "",
+        "page": ""
+      }
     ],
-    "variant_of": "six-cordes-ux-clair",
-    "features": [
-        "large-images",
-        "category-images"
-    ],
-    "preview": "preview.webp",
-    "files": {
-        "preview.webp": "2e136aa1677d5d963a29196032007e503a8242cdc028a20f02c9c500e66e73ec",
-        "assets/clair-ui.js": "23b7f11faa5ad860d69f679879fce08c89defea7fe21d18668ed41d256fc2cac",
-        "assets/contour.svg": "be6c13f989769bb35bf7a4127aa595131155b14e24a5044fcdfed3d518a070d2",
-        "assets/fonts/licenses.css": "5cb0d477b4b0b53f5e117e48940b3502f24c3ad649952a90d93befa2f0b0f0db",
-        "assets/fonts/literata-latin-ext-wght-normal.woff2": "46792f7cd10b28fb512161caeaaa11b049feb2221ccaa72bb4d4ccc286199155",
-        "assets/fonts/literata-latin-wght-normal.woff2": "9adbeac5b167fe5ad6c49d9e29aa0c76e2f1bb3b46bf4ebf12a9eca7d3525384",
-        "assets/fonts/work-sans-latin-ext-wght-normal.woff2": "2aa17fc7b072e46652e84bbe3dbba9ec57cdea320d89e8c951ed7cf3218c300b",
-        "assets/fonts/work-sans-latin-wght-normal.woff2": "1dd49afc07fb2231b2ff686cbf007725fb2742271bb1f28ebd98f22a0d817343",
-        "assets/guitar-header.webp": "3919f356c3fe352bf36bc3439003c3f3cf1a913bc0cd46eceaf87e498ab43b4b",
-        "assets/reading-mobile.js": "5f53feca6ba66efa3c921b8f22b694748062e83574537bc640c00845017e12c4",
-        "index.tpl": "f0b179f235c2742d5521f0e2f768f347f33b7442c6338717dd55f6ba8b109156",
-        "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
-        "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-        "style.css": "9ec8ca87f0e407ee08debee2cb70ba79837ccf1d88c475db25aedd32c49cddd5",
-        "style.min.css": "429237fe69ca3971c5d1a1c67f2778be33df489a320797bb01297bac5799d2f0"
-    }
+    "contrast": [
+      [
+        "ink",
+        "page-bg"
+      ],
+      [
+        "muted",
+        "page-bg"
+      ],
+      [
+        "brand",
+        "page-bg"
+      ],
+      [
+        "ink",
+        "soft"
+      ],
+      [
+        "head-ink",
+        "head-bg"
+      ],
+      [
+        "menu-ink",
+        "menu-bg"
+      ],
+      [
+        "menu-on",
+        "menu-bg"
+      ],
+      [
+        "foot-ink",
+        "foot-bg"
+      ],
+      [
+        "accent-ink",
+        "accent"
+      ]
+    ]
+  }
 }

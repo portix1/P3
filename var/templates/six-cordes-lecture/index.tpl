@@ -31,8 +31,8 @@ body.theme-six-cordes .site-footer.six-cordes-footer {
     overflow: hidden !important;
     border: 1px solid #343538 !important;
     border-radius: 0 0 18px 18px !important;
-    color: #d8d2c8 !important;
-    background-color: #191a1c !important;
+    color: var(--p3-foot-ink,#d8d2c8) !important;
+    background-color: var(--p3-foot-bg,#191a1c) !important;
     background-image:
         linear-gradient(90deg, rgba(9,10,12,.90) 0%, rgba(9,10,12,.64) 52%, rgba(9,10,12,.30) 100%),
         url("var/templates/six-cordes-lecture/assets/guitar-header.webp") !important;
@@ -41,7 +41,7 @@ body.theme-six-cordes .site-footer.six-cordes-footer {
     background-size: cover !important;
     box-shadow: 0 16px 42px rgba(0,0,0,.22) !important;
 }
-body.theme-six-cordes .site-footer.six-cordes-footer a { color: #e4b67e !important; }
+body.theme-six-cordes .site-footer.six-cordes-footer a { color: var(--p3-foot-ink,#e4b67e) !important; }
 body.theme-six-cordes .site-footer.six-cordes-footer a:hover,
 body.theme-six-cordes .site-footer.six-cordes-footer a:focus-visible { color: #ffd49f !important; }
 @media (max-width: 820px) {
@@ -58,9 +58,11 @@ body.theme-six-cordes .site-footer.six-cordes-footer a:focus-visible { color: #f
 <body class="theme-six-cordes">
 <a class="skip-link" href="#main-content">{{ ui_skip_content }}</a>
 <div class="site-shell six-cordes-shell" id="page-top">
+    {% if theme_text_announce %}<p class="theme-announce">{{ theme_text_announce }}</p>{% endif %}
     <header class="site-header six-cordes-masthead">
         <a class="brand six-cordes-brand" href="./" aria-label="{{ ui_home }} — {{ title }}">
-            <span class="brand-copy"><strong>{{ title }}</strong></span>
+            <span class="brand-logo" aria-hidden="true"></span>
+            <span class="brand-copy"><strong>{{ title }}</strong>{% if theme_text_tagline %}<small>{{ theme_text_tagline }}</small>{% endif %}</span>
         </a>
         <div class="site-header-tools">
             <div class="site-header-search">
@@ -129,9 +131,10 @@ body.theme-six-cordes .site-footer.six-cordes-footer a:focus-visible { color: #f
 
     <footer class="site-footer six-cordes-footer">
         {% if is_authenticated == "0" %}<a class="footer-login-link" href="login.html" aria-label="{{ ui_login }}" title="{{ ui_login }}">☠</a>{% endif %}
+        {% if theme_text_footnote %}<p class="theme-footnote">{{ theme_text_footnote }}</p>{% endif %}
         {% slot footer %}
     </footer>
 </div>
-<a class="volume-knob" href="{{ meta_canonical }}#page-top" aria-label="Retour en haut de page" title="Retour en haut de page"><span aria-hidden="true">↑</span></a>
+<a class="volume-knob" href="{{ meta_canonical }}#page-top" aria-label="{{ theme_text_top }}" title="{{ theme_text_top }}"><span aria-hidden="true">↑</span></a>
 </body>
 </html>
