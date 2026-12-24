@@ -1,6 +1,6 @@
 # P3 1.6.5 — les événements dans la recherche
 
-**État au 24 décembre 2026** : codé et testé, **non publié**.
+**État au 24 décembre 2026** : **publié** (release `v1.6.5`, liste officielle n° 9).
 
 - Les événements publiés apparaissent dans la recherche du site, ceux à venir avant les anciens, avec un choix « Événements » dans le filtre (**Recherche 1.0.10**, **Agenda 1.0.1**).
 - Un module peut fournir des contenus à la recherche ([contrat 1.4](docs/contrat-extension-1-4.md)).
