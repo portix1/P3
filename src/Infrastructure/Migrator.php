@@ -102,7 +102,7 @@ final class Migrator
                 case 24: $this->addNewsFeaturedImage($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 // 25 (P3 1.6.5) : l'agenda dans le guide d'administration.
                 case 25: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
-                case 26: $this->createThemeVersionsSchema($pdo); break; // 26 (P3 1.7.0) : versions personnelles des thèmes
+                case 26: $this->createThemeVersionsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 26 (P3 1.7.0) : versions personnelles des thèmes et leur mode d’emploi
             }
             $this->recordVersion($pdo, $next);
         }

@@ -180,3 +180,8 @@ Un bouton par élément et « Tout mettre à jour », sans téléchargement de Z
 ## P3 1.6.6 — état du site à la connexion
 
 La bande « État du site » redemande la liste officielle et la version de P3 à la première visite après une connexion, puis quand la réponse a plus d’un quart d’heure. « À jour » n’est affiché que sur une réponse réussie.
+
+## Éditeur de thème — 1.7.0
+
+Configuration › Présenter le site › Thèmes, bouton « Personnaliser » sur les thèmes réglables. Écran large sans menu latéral ; le fil d’Ariane reste le retour. Aperçu du vrai site à gauche des réglages : « Cette page », « Style général », « Textes ». Le brouillon s’enregistre seul et sans mot de passe, car il n’a aucun effet sur le site ; publier et revenir en arrière passent par la file des tâches. Administrateur seulement, contrôlé côté serveur.
+

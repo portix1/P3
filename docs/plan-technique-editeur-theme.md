@@ -178,3 +178,11 @@ Après l'accord de Marc : fusion, version signée du moteur, puis liste du catal
 - Les thèmes modifiés à la main sur un site gardent la règle actuelle : la mise à jour est refusée et le fichier nommé. Ils n'ont pas l'éditeur tant que la version préparée n'est pas installée.
 - L'essai sur un vrai téléphone et l'envoi d'une image n'ont pas été faits avec la maquette. Ils font partie de la validation.
 - L'éditeur augmente la portée de l'administrateur sur l'allure du site, pas sur son code. Toute demande de champ libre (CSS, HTML, police externe) rouvre le cadrage.
+
+## Écarts constatés pendant le code
+
+- Accueil et Articles ne changent pas : Carnet et Six Cordes demandaient déjà la fonction dont ils avaient besoin.
+- Les polices sont dans `var/editor/fonts/`, et non `var/fonts/` : le programme de mise à jour du moteur n’installe que des dossiers connus, et un site en 1.6 n’aurait pas reçu les polices.
+- « Garder la mienne » ne crée pas d’envoi à part : le choix part avec l’enregistrement du brouillon.
+- Une modification de texte recharge l’aperçu après l’enregistrement ; les autres réglages s’affichent sans rechargement.
+

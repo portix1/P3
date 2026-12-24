@@ -1,3 +1,15 @@
+# P3 1.7.0 — personnaliser son thème
+
+**État** : codée et testée en automatique ; validation de Marc, fusion, signature et publication à faire.
+
+- Dans la galerie des thèmes, « Personnaliser » ouvre un éditeur sur le vrai site : clic sur une partie ou liste des parties, couleurs, polices, dispositions, images, textes du thème et quelques mots de P3, tailles ordinateur, tablette et téléphone, annuler et rétablir, « Avant ».
+- Brouillon enregistré tout seul et visible du seul administrateur, « Essayer » sur tout le site, publication avec le mot de passe par la file des tâches, retour à la version précédente ou au thème d’origine.
+- Seules les différences sont enregistrées : les thèmes restent mis à jour, et un réglage changé des deux côtés est signalé. Un texte illisible (contraste sous 3) n’est pas publié.
+- Thèmes réglables : **Carnet 0.1.2** et **Six Cordes UX Clair (évolution) 0.1.20**. Sans réglage, leur affichage est identique, à une exception voulue : avec « Carnet », le menu de pied de page était illisible (liens blancs sur fond clair), c’est corrigé.
+- **Médiathèque 0.1.6** (la conversion WebP met aussi à jour les images des thèmes personnalisés).
+- Schéma en version 26 (table des versions de thème, guide d’administration complété s’il était resté tel que livré). Polices SIL OFL livrées dans `var/editor/fonts/`.
+- [Rendre un thème réglable](docs/theme-editeur.md), [plan technique](docs/plan-technique-editeur-theme.md).
+
 # P3 1.6.6 — les mises à jour annoncées dès le tableau de bord
 
 **État au 24 décembre 2026** : **publiée** (release `v1.6.6`, code `b963d56`, CI verte ; [PR #130](https://github.com/portix1/P3/pull/130) ; archive signée par Marc, empreinte et signature vérifiées).
