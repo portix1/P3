@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modules>
+    <Name>Agenda</Name>
+    <Prefix>agenda</Prefix>
+    <Version>1.0.0</Version>
+    <Type>module</Type>
+    <Priority>8</Priority>
+    <DefLang>fr</DefLang>
+    <Path>agenda</Path>
+    <Enabled>1</Enabled>
+    <AdminAccess>admin</AdminAccess>
+    <SchemaFormat>desc-csv</SchemaFormat>
+    <MinimumP3>1.6.4</MinimumP3>
+    <PublicSitemap>sitemap.php</PublicSitemap>
+    <HomeSection>home-section.php</HomeSection>
+    <AdminNavigation>
+        <Item area="writing" action="" role="admin" icon="calendar" label="agenda_admin" />
+        <Item area="configuration" action="settings" role="admin" icon="calendar" label="agenda_settings" />
+    </AdminNavigation>
+    <SettingsPanels>
+        <Panel id="events" order="160" kind="settings" file="agenda" page="Admin-agenda-settings.html" icon="calendar" draft="agenda_action=settings">
+            <Setting name="practical" type="textarea" maxlength="2000" />
+            <Setting name="booking_email" type="email" maxlength="254" />
+        </Panel>
+    </SettingsPanels>
+</modules>
