@@ -7,7 +7,7 @@
 <base href="{{ base_url }}/" />
 <title>{% if can_access_admin != "1" %}{{ admin_login_required }}{% else %}{% if ux_breadcrumb_leaf %}{{ ux_breadcrumb_leaf }}{% else %}{% if ux_active_label %}{{ ux_active_label }}{% else %}{{ ui_admin_home }}{% endif %}{% endif %}{% endif %} — {{ title }}</title>
 <link rel="stylesheet" href="var/admin/style.css?v={{ asset_version }}" media="screen" />
-<link rel="stylesheet" href="var/admin/icons.css?v={{ asset_version }}&amp;icons=3" media="screen" />
+<link rel="stylesheet" href="var/admin/icons.css?v={{ asset_version }}&amp;icons=4" media="screen" />
 <script src="var/modules/articles/article-autosave.js?v={{ asset_version }}" defer></script>
 <script src="var/editor/portix-editor.js?v={{ asset_version }}&amp;media=5" defer></script>
 <script src="var/editor/portix-ui.js?v={{ asset_version }}" defer></script>
@@ -15,7 +15,7 @@
 <script src="var/admin/page-picker.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/confirm.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/pending-tasks.js?v={{ asset_version }}" defer></script>
-<script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=3" defer></script>
+<script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=4" defer></script>
 </head>
 <body class="{{ admin_area_class }}" data-p3-protected="{{ p3_protected }}" data-portix-media="{{ media_enabled }}" data-media-csrf="{{ csrf_token }}"
     data-image-field-upload="{{ image_field_upload }}"

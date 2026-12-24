@@ -116,7 +116,7 @@ final class ModuleManifest
         return in_array(strtolower($prefix), self::ALWAYS_ENABLED_PREFIXES, true);
     }
 
-    /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string,minimum_p3:string,admin_navigation:array,sessionless_post_actions:array,extension_contract:int,bundled:bool,owned_tables:list<string>,settings:list<string>,settings_panels:list<array<string,mixed>>} */
+    /** @return array{name:string,prefix:string,type:string,priority:int,default_language:string,enabled:bool,path:string,admin_access:string,schema_format:string,version:string,public_navigation:string,public_route_resolver:string,public_sitemap:string,public_page_hook:string,home_section:string,minimum_p3:string,admin_navigation:array,sessionless_post_actions:array,extension_contract:int,bundled:bool,owned_tables:list<string>,settings:list<string>,settings_panels:list<array<string,mixed>>} */
     public static function fromXml(string $file, string $expectedPath): array
     {
         $contents = file_get_contents($file);
@@ -156,6 +156,7 @@ final class ModuleManifest
             'public_sitemap' => $value('PublicSitemap'),
             'public_page_hook' => $value('PublicPageHook'),
             'article_editor_section' => $value('ArticleEditorSection'),
+            'home_section' => $value('HomeSection'),
             'minimum_p3' => $value('MinimumP3'),
             'admin_navigation' => self::navigation($document),
             'sessionless_post_actions' => self::sessionlessActions($value('SessionlessPostActions')),
@@ -184,6 +185,8 @@ final class ModuleManifest
                 && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['public_page_hook']) !== 1)
             || ($manifest['article_editor_section'] !== ''
                 && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['article_editor_section']) !== 1)
+            || ($manifest['home_section'] !== ''
+                && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['home_section']) !== 1)
             || preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/', $manifest['path']) !== 1
             || $manifest['path'] !== $expectedPath) {
             throw new RuntimeException('modules_manifest_invalid');

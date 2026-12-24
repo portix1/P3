@@ -48,6 +48,8 @@ final class ModuleInstaller
             );
             $existing = $this->modules->findByPrefix((string) $manifest['prefix']);
             if ($existing !== null) { $manifest['enabled'] = (bool) $existing['enabled']; }
+            // 1.6.4 : un module neuf dont l'adresse est déjà prise reste désactivé.
+            elseif ($manifest['enabled'] && $this->modules->addressOccupant((string) $manifest['prefix']) !== null) { $manifest['enabled'] = false; }
             $this->modules->upsert($manifest);
             // The module is back: its data is no longer "retained", it is simply in use again.
             (new RetiredModules($this->root ?? dirname(__DIR__, 2)))->forget((string) $manifest['prefix']);

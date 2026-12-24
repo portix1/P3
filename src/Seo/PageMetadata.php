@@ -25,6 +25,8 @@ final class PageMetadata
     private string $shareMedia = '';
     /** @var list<array{name:string,url:string}> */
     private array $breadcrumbs = [];
+    /** @var list<array<string, mixed>> */
+    private array $structuredData = [];
 
     public function __construct(
         private readonly string $siteName,
@@ -83,6 +85,18 @@ final class PageMetadata
             if ($name !== '' && $url !== '') {
                 $this->breadcrumbs[] = ['name' => $name, 'url' => $url];
             }
+        }
+    }
+
+    /**
+     * Bloc schema.org fourni par la page (1.6.4), encodé avec les autres.
+     *
+     * @param array<string, mixed> $node
+     */
+    public function addStructuredData(array $node): void
+    {
+        if (isset($node['@type'])) {
+            $this->structuredData[] = $node;
         }
     }
 
@@ -346,6 +360,9 @@ final class PageMetadata
                 ];
             }
             $nodes[] = ['@type' => 'BreadcrumbList', 'itemListElement' => $items];
+        }
+        foreach ($this->structuredData as $node) {
+            $nodes[] = $node;
         }
         if ($nodes === []) {
             return '';

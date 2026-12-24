@@ -164,6 +164,18 @@ final class Application
         $routeName = $this->request->routeName();
         $firstArgument = (string) ($requestedArguments[0] ?? '');
         $knownStandaloneRoutes = ['disconnect', 'login', 'personnal', 'forgot-password', 'reset-password', 'invitation'];
+        // 1.6.4 : un contenu déjà publié à cette adresse passe avant un module facultatif dont le préfixe la commence.
+        if (count($requestedArguments) > 1 && strcasecmp($firstArgument, 'Admin') !== 0
+            && !\Portix\Module\ModuleManifest::isBundled($firstArgument)
+            && \Portix\Module\AddressConflicts::publishedTitle(
+                $this->database->connection(),
+                $routeName,
+                in_array('articles', array_map('strtolower', $modulePrefixes), true),
+                in_array('news', array_map('strtolower', $modulePrefixes), true)
+            ) !== null) {
+            $requestedArguments = [$routeName];
+            $firstArgument = $routeName;
+        }
         if (count($requestedArguments) === 1
             && !in_array(strtolower($firstArgument), array_map('strtolower', $modulePrefixes), true)
             && !in_array(strtolower($firstArgument), $knownStandaloneRoutes, true)

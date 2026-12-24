@@ -24,6 +24,9 @@ final class Translator
         if (str_starts_with($message, 'confirmation_wait:')) {
             return $this->text('login_wait_prefix') . (int) substr($message, 18) . $this->text('login_wait_suffix');
         }
+        if (str_starts_with($message, 'modules_address_taken:')) {
+            return sprintf($this->text('modules_address_taken'), substr($message, 22));
+        }
         if (isset($this->messages[$message]) && is_scalar($this->messages[$message])) {
             return (string) $this->messages[$message];
         }
