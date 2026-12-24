@@ -1,4 +1,6 @@
-# Thèmes Six Cordes réglables (liste officielle n° 11, à publier)
+# Thèmes Six Cordes réglables (liste officielle n° 11)
+
+**État** : publiée le 24 décembre 2026 (thèmes fusionnés par la PR #135, `aaf77b9`). Les sept thèmes ont été installés depuis la liste en ligne sur un site d’essai.
 
 Demande de Marc du 24 décembre 2026. Toute la famille Six Cordes peut maintenant être personnalisée avec l’éditeur de thème de P3 1.7.0 ; le moteur ne change pas.
 
