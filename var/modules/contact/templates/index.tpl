@@ -12,8 +12,8 @@
         <label><span>{{ yourname }}</span><input type="text" name="name" value="{{ contactname }}" required maxlength="120" autocomplete="name" /></label>
         <label><span>{{ youremail }}</span><input type="email" name="email" value="{{ contactmail }}" required maxlength="254" autocomplete="email" /></label>
     </div>
-    <label><span>{{ contact_subject }}</span><input type="text" name="subject" required maxlength="200" /></label>
-    <label><span>{{ yourmessage }}</span><textarea name="message" rows="12" maxlength="20000" required></textarea></label>
+    <label><span>{{ contact_subject }}</span><input type="text" name="subject" value="{{ contact_subject_value }}" required maxlength="200" /></label>
+    <label><span>{{ yourmessage }}</span><textarea name="message" rows="12" maxlength="20000" required>{{ contact_message_value }}</textarea></label>
     <p class="field-help">{{ contact_privacy_notice }}</p>
     <button type="submit">{{ contact_send }}</button>
 </form>

@@ -9,6 +9,31 @@ final class HomeRepository
 {
     public function __construct(public readonly PDO $pdo) {}
 
+    /** @var array<string, \Portix\Module\HomeSection> zones des modules actifs, par préfixe */
+    public array $moduleSections = [];
+
+    /** Préfixe du module d'une zone « module:xxx », ou null. */
+    public static function modulePrefix(string $kind): ?string
+    {
+        return preg_match('/^module:([a-z][a-z0-9_]{0,31})$/D', $kind, $match) === 1 ? $match[1] : null;
+    }
+
+    /** Éléments d'une zone de module ; un module en défaut masque sa zone, sans casser la page. */
+    private function moduleZone(array $section): ?array
+    {
+        $provider = $this->moduleSections[self::modulePrefix((string) $section['kind'])] ?? null;
+        if ($provider === null) {
+            return null;
+        }
+        try {
+            $items = $provider->items(max(1, min(6, (int) $section['item_count'])));
+            return $items === [] ? null : ['items' => $items, 'label' => $provider->label(), 'more' => $provider->more()] + $section;
+        } catch (\Throwable $error) {
+            error_log('HomeSection ' . $section['kind'] . ' : ' . $error->getMessage());
+            return null;
+        }
+    }
+
     public function installed(string $table): bool
     {
         $q = $this->pdo->prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?");
@@ -61,7 +86,10 @@ final class HomeRepository
     {
         $kind = (string) ($data['kind'] ?? '');
         $layout = (string) ($data['layout'] ?? '');
-        if (!in_array($kind, ['articles','latest','news','affiliation','text','hero','rubrics','series'], true)
+        $module = self::modulePrefix($kind);
+        // Une zone existante reste enregistrable quand son module est désactivé ; une nouvelle zone non.
+        if (!(in_array($kind, ['articles','latest','news','affiliation','text','hero','rubrics','series'], true)
+                || ($module !== null && ($id > 0 || isset($this->moduleSections[$module]))))
             || !in_array($layout, ['feature','category','cards','text'], true)) {
             throw new InvalidArgumentException('home_invalid');
         }
@@ -108,6 +136,10 @@ final class HomeRepository
         if (in_array($section['kind'],['rubrics','series'],true)) {
             if (!$this->enabled('articles')) { return 'home_status_module'; }
             return $this->directItems($section,$now)===[] ? 'home_status_empty' : 'home_status_ready';
+        }
+        if (self::modulePrefix((string) $section['kind']) !== null) {
+            if (!isset($this->moduleSections[self::modulePrefix((string) $section['kind'])])) { return 'home_status_module'; }
+            return $this->moduleZone($section) === null ? 'home_status_empty' : 'home_status_ready';
         }
         $module=$section['kind']==='latest'?'articles':$section['kind'];
         if (!$this->enabled($module)) { return 'home_status_module'; }
@@ -160,6 +192,12 @@ final class HomeRepository
             if (in_array($section['kind'], self::DIRECT_KINDS, true)) {
                 $section['items'] = $this->directItems($section, $now);
                 if ($section['kind'] === 'hero' ? $this->status($section, $now, []) === 'home_status_ready' : $section['items'] !== []) { $result[] = $section; }
+                continue;
+            }
+            if (self::modulePrefix((string) $section['kind']) !== null) {
+                // Lue à chaque affichage, hors du tirage et des statistiques.
+                $zone = $this->moduleZone($section);
+                if ($zone !== null) { $result[] = $zone; }
                 continue;
             }
             $ids = $draw[(string) $section['id']] ?? [];
@@ -249,7 +287,7 @@ final class HomeRepository
         $draw = []; $used = [];
         usort($sections, static fn ($a,$b) => ($b['kind']==='latest') <=> ($a['kind']==='latest'));
         foreach ($sections as $section) {
-            if (in_array($section['kind'], self::DIRECT_KINDS, true)) { continue; }
+            if (in_array($section['kind'], self::DIRECT_KINDS, true) || self::modulePrefix((string) $section['kind']) !== null) { continue; }
             $items = array_values(array_filter($this->candidates($section,$now),static fn ($item) => !isset($used[($section['kind']==='latest'?'articles':$section['kind']).':'.$item['id']])));
             $draw[(string) $section['id']] = [];
             while ($items !== [] && count($draw[(string) $section['id']]) < (int) $section['item_count']) {

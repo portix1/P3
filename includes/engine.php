@@ -344,6 +344,15 @@ if ($route === 'Admin' && $adminRoute !== '') {
                 && ($adminAreaAccess === 'editor' || $adminRoute === 'dwl')
                 ? 'admin-area-content'
                 : 'admin-area-config';
+            // 1.6.4 : un module qui déclare sa navigation prend la couleur de l'espace déclaré pour la page
+            // ouverte (à défaut, celui de sa page principale).
+            try {
+                $adminAreaPath = basename((string) $adminAreaModule['path']);
+                $adminAreaItems = array_column(\Portix\Module\ModuleManifest::fromXml('./var/modules/' . $adminAreaPath . '/desc.xml', $adminAreaPath)['admin_navigation'], 'area', 'action');
+                $adminAreaDeclared = $adminAreaItems[$adminSubRoute] ?? $adminAreaItems[''] ?? '';
+                if ($adminAreaDeclared === 'writing') { $adminAreaClass = 'admin-area-content'; }
+            } catch (Throwable) {
+            }
         }
     }
 }

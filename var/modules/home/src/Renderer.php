@@ -57,6 +57,31 @@ final class Renderer
         return $html.'</ol></section>';
     }
 
+    /** Zone fournie par un module : des données en texte brut, échappées ici. */
+    private static function module(array $section,string $root,int $imageSize): string
+    {
+        $e=self::e(...);
+        $title=$section['title'] ?: (string)$section['label'];
+        $layout=(string)$section['layout'];
+        $html='<section class="home-zone home-layout-'.$e($layout).' home-kind-module" aria-label="'.$e($title).'"><h2>'.$e($title).'</h2><div class="home-items">';
+        foreach ($section['items'] as $item) {
+            $image=$layout==='text' ? '' : Image::thumbnail($root,(string)($item['image']??''),$imageSize);
+            $url=(string)($item['url']??'');
+            $html.='<article class="home-item'.($image!==''?' home-has-image':'').'">';
+            if ($image!=='') { $html.='<a class="home-thumbnail" href="'.$e($url).'" aria-label="'.$e((string)$item['title']).'">'.self::image($image,'').'</a>'; }
+            $html.='<div class="home-item-copy"><h3><a href="'.$e($url).'">'.$e((string)$item['title']).'</a></h3>';
+            if (($item['meta']??'')!=='') { $html.='<p class="home-meta">'.$e((string)$item['meta']).'</p>'; }
+            if (($item['badge']??'')!=='') { $html.='<p class="home-badge"><strong>'.$e((string)$item['badge']).'</strong></p>'; }
+            $text=self::excerpt(htmlspecialchars((string)($item['summary']??''),ENT_NOQUOTES|ENT_SUBSTITUTE,'UTF-8'));
+            if ($text!=='') { $html.='<p>'.$e($text).'</p>'; }
+            $html.='</div></article>';
+        }
+        $html.='</div>';
+        $more=$section['more']??null;
+        if (is_array($more)) { $html.='<a class="home-category-link" href="'.$e((string)$more['url']).'">'.$e((string)$more['label']).' →</a>'; }
+        return $html.'</section>';
+    }
+
     public static function render(array $sections,string $root,array $labels,array $categories,int $imageSize=256): array
     {
         $html=''; $slots=[]; $e=self::e(...);
@@ -68,6 +93,9 @@ final class Renderer
                 if ($section['kind']==='series') { $title=$section['title'] ?: (string)$section['items'][0]['series_title']; }
                 if ($section['kind']==='rubrics' || $section['kind']==='hero') { $title=$section['title']; }
                 $html.=self::direct($section,$root,$title,(string)($labels['home_'.$section['kind']]??'')); continue;
+            }
+            if (HomeRepository::modulePrefix((string)$section['kind'])!==null) {
+                $html.=self::module($section,$root,$imageSize); continue;
             }
             $html.='<section class="home-zone home-layout-'.$layout.' home-kind-'.$e($section['kind']).'" aria-label="'.$e($title).'">';
             if ($title!=='') { $html.='<h2>'.$e($title).'</h2>'; }

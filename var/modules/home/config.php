@@ -3,6 +3,7 @@ declare(strict_types=1);
 if ((require __DIR__.'/boot.php') === false) { return; }
 use PortixModule\Home\Renderer;
 use PortixModule\Home\Image;
+use PortixModule\Home\HomeRepository;
 
 if (!$user->isAdmin()) { http_response_code(403); $template->setSlot('main','./var/admin/templates/access-denied.tpl'); return; }
 $homeView=(string)($argument[2]??'');
@@ -185,6 +186,8 @@ if ($homeView==='settings') {
     if ($stickySection!==null) { $section=$stickySection+$section; }
     $id=(int)$section['id'];
     $kindHelp=['articles'=>$t('home_kind_help_articles'),'latest'=>$t('home_kind_help_latest'),'news'=>$t('home_kind_help_news'),'affiliation'=>$t('home_kind_help_affiliation'),'text'=>$t('home_kind_help_text'),'hero'=>$t('home_kind_help_hero'),'rubrics'=>$t('home_kind_help_rubrics'),'series'=>$t('home_kind_help_series')];
+    foreach ($homeRepository->moduleSections as $prefix=>$provider) { $kindHelp['module:'.$prefix]=$provider->help(); }
+    if (!isset($kindHelp[$section['kind']])) { $kindHelp[$section['kind']]=$t('home_status_module'); }
 
     $html.='<p><a class="button-quiet" href="Admin-home.html">'.$e($t('home_back')).'</a></p>';
     $html.='<p role="status">'.$e($message).'</p>';
@@ -193,9 +196,12 @@ if ($homeView==='settings') {
     $html.='<fieldset class="form-grid"><legend>'.$e($t('home_title_field')).'</legend>';
     $html.=$input('home_title_field','title',$section['title'],'text','maxlength="160"');
     $html.='<label>'.$e($t('home_kind')).'<select name="kind" data-home-kind>';
-    foreach (['hero','articles','latest','rubrics','series','news','affiliation','text'] as $kind) {
-        $labelKey=['hero'=>'home_hero','articles'=>'home_articles','latest'=>'home_latest','rubrics'=>'home_rubrics','series'=>'home_series','news'=>'home_news','affiliation'=>'home_affiliation','text'=>'home_text'][$kind];
-        $html.='<option value="'.$e($kind).'" data-help="'.$e($kindHelp[$kind]).'"'.($kind===$section['kind']?' selected':'').'>'.$e($t($labelKey)).'</option>';
+    $kindNames=['hero'=>$t('home_hero'),'articles'=>$t('home_articles'),'latest'=>$t('home_latest'),'rubrics'=>$t('home_rubrics'),'series'=>$t('home_series'),'news'=>$t('home_news'),'affiliation'=>$t('home_affiliation'),'text'=>$t('home_text')];
+    foreach ($homeRepository->moduleSections as $prefix=>$provider) { $kindNames['module:'.$prefix]=$provider->label(); }
+    // Zone d'un module désactivé : son type reste dans la liste pour être conservé.
+    if (!isset($kindNames[$section['kind']])) { $kindNames[$section['kind']]=(string)HomeRepository::modulePrefix((string)$section['kind']); }
+    foreach ($kindNames as $kind=>$name) {
+        $html.='<option value="'.$e($kind).'" data-help="'.$e($kindHelp[$kind]).'"'.($kind===$section['kind']?' selected':'').'>'.$e($name).'</option>';
     }
     $html.='</select></label><p class="home-kind-help" data-home-kind-help>'.$e($kindHelp[$section['kind']]).'</p>';
     $html.=$select('home_category','category_id',$cats,(string)$section['category_id']);
@@ -227,7 +233,7 @@ if ($homeView==='settings') {
         // must not block the save form above's native validation (precedent: Sécurité → Rollback).
         $html.='<details class="home-delete"><summary>'.$e($t('home_delete')).'</summary><form method="post" action="Admin-home.html">'.$csrf.'<input type="hidden" name="id" value="'.$id.'"><p><label><input type="checkbox" name="confirm_delete" value="1" required> '.$e($t('home_delete_confirm')).'</label></p><button class="button-danger" name="home_action" value="delete">'.$e($t('home_delete_forever')).'</button></form></details>';
     }
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.1" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.1">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.2">';
 } else {
     $sections=$homeRepository->sections(true);
     // 1.5.3 : un classement ou des activations en attente de validation s'affichent ici (appliqués le temps de la lecture, puis annulés).
@@ -254,6 +260,12 @@ if ($homeView==='settings') {
     $shown=array_map('intval',array_column($homeRepository->selection($homeSettings,time(),true),'id'));
     $kindIcon=['hero'=>'images','rubrics'=>'layers','series'=>'file-text','articles'=>'file-text','latest'=>'layers','news'=>'megaphone','affiliation'=>'percent','text'=>'align-left'];
     $kindLabel=['hero'=>$t('home_hero'),'rubrics'=>$t('home_rubrics'),'series'=>$t('home_series'),'articles'=>$t('home_articles'),'latest'=>$t('home_latest'),'news'=>$t('home_news'),'affiliation'=>$t('home_affiliation'),'text'=>$t('home_text')];
+    foreach ($sections as $section) {
+        $prefix=HomeRepository::modulePrefix((string)$section['kind']);
+        if ($prefix===null) { continue; }
+        $kindIcon[$section['kind']]='calendar';
+        $kindLabel[$section['kind']]=isset($homeRepository->moduleSections[$prefix]) ? $homeRepository->moduleSections[$prefix]->label() : $prefix;
+    }
     $html.=$homeStatusNotice();
     if ($pendingOrder!==null) { $html.='<p class="flash-notice" role="status">'.$e($translator->text('home_pending_notice','Ce classement attend votre validation : il n\'est pas encore visible sur le site. Un nouvel envoi le remplace ; pour l\'abandonner, ouvrez le récapitulatif des tâches.')).'</p>'; }
     $html.='<div class="home-order-toolbar"><a class="button" href="Admin-home-new.html" data-admin-icon="plus">'.$e($t('home_add')).'</a></div>';
@@ -294,7 +306,7 @@ if ($homeView==='settings') {
         $html.='</ul>';
     }
     $html.='<button type="submit" title="'.$e($t('home_order_save')).'">'.$e($t('home_order_save')).'</button></form>';
-    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.1" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.1">';
+    $html.='<script src="var/modules/home/assets/admin.js?v=1.3.2" defer></script><link rel="stylesheet" href="var/modules/home/assets/admin.css?v=1.3.2">';
 }
 $template->set('home_admin_html',\Portix\View\Html::trusted($html));
 $template->setSlot('main',__DIR__.'/templates/admin.tpl');
