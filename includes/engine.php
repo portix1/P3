@@ -538,6 +538,9 @@ if ($confirmationDenied !== '') {
             // La bande « État du site » montre les mises à jour ; l'encart « À faire » ne les répète pas.
             $template->set('home_status_visible', $isAdmin ? '1' : '0');
             if ($isAdmin) {
+                // La première visite après une connexion redemande tout de suite ; ensuite, au quart d'heure.
+                \Portix\Maintenance\ExtensionUpdates::refresh(dirname(__DIR__), empty($_SESSION['p3_updates_asked']));
+                $_SESSION['p3_updates_asked'] = true;
                 $p3SiteStatus();
             }
             // The alert is only prepared for administrators and for an enabled Articles module.

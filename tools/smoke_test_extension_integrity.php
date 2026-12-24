@@ -126,6 +126,44 @@ try {
     $served = $sign($list(6, $packages));
     integrityCheck($reader->read()['fresh'], 'Copie altérée remplacée');
 
+    // Tableau de bord : une réponse de six heures ne suffit pas pour annoncer « à jour ».
+    $now += ExtensionCatalogue::DASHBOARD - 1;
+    $before = $calls;
+    ExtensionUpdates::refresh($root, false);
+    integrityCheck($calls === $before, 'Réponse de moins d’un quart d’heure réutilisée');
+    $now += 1;
+    ExtensionUpdates::refresh($root, false);
+    integrityCheck($calls === $before + 1, 'Liste redemandée après un quart d’heure');
+    $now += 61;
+    ExtensionUpdates::refresh($root, true);
+    integrityCheck($calls === $before + 2, 'Liste redemandée à la connexion');
+    $served = null;
+    $now += 61;
+    ExtensionUpdates::refresh($root, true);
+    integrityCheck(!ExtensionUpdates::catalogueKnown($root), 'Échec à la connexion : jamais « à jour »');
+    $now += 61;
+    ExtensionUpdates::refresh($root, false);
+    integrityCheck($calls === $before + 3, 'Pendant une panne, pas de nouvel essai à chaque visite');
+    $served = $sign($list(6, $packages));
+    $now += ExtensionCatalogue::RETRY;
+    ExtensionUpdates::refresh($root, false);
+    integrityCheck(ExtensionUpdates::catalogueKnown($root), 'Vérification reprise après la panne');
+
+    // Une version de P3 publiée après la dernière demande est annoncée, sans attendre six heures.
+    $published = '1.6.1';
+    ExtensionUpdates::useSource(new ExtensionCatalogue($root, static function () use (&$served): string { return $served; },
+        static function () use (&$published): string { return $published; }, static function () use (&$now): int { return $now; }));
+    $now += ExtensionCatalogue::DASHBOARD;
+    ExtensionUpdates::refresh($root, false);
+    integrityCheck(ExtensionUpdates::core('1.6.1', $root) === '', 'Moteur à jour');
+    $published = '1.6.2';
+    $now += 3600;
+    integrityCheck(ExtensionUpdates::core('1.6.1', $root) === '', 'Hors tableau de bord, la réponse reste gardée six heures');
+    ExtensionUpdates::refresh($root, false);
+    integrityCheck(ExtensionUpdates::core('1.6.1', $root) === '1.6.2', 'Le tableau de bord annonce la nouvelle version');
+    (new ExtensionCatalogue($root))->forgetCoreVersion();
+    ExtensionUpdates::useSource($reader);
+
     integrityCheck(ExtensionUpdates::core('1.6.0', $root) === '1.6.1' && !ExtensionUpdates::coreCheckFailed($root), 'Version du moteur');
     integrityCheck(ExtensionUpdates::core('1.6.1', $root) === '', 'Moteur à jour');
 

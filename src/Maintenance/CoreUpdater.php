@@ -24,10 +24,10 @@ final class CoreUpdater
         'var/sys/.htaccess', 'var/private/.htaccess', 'var/uploads/images/.htaccess',
     ];
 
-    public static function latest(): string
+    public static function latest(int $timeout = 8): string
     {
         $context = stream_context_create(['http' => [
-            'timeout' => 8, 'follow_location' => 0,
+            'timeout' => $timeout, 'follow_location' => 0,
             'header' => "User-Agent: Portix-P3\r\nAccept: application/vnd.github+json\r\n",
         ]]);
         $bytes = @file_get_contents(self::RELEASE_API, false, $context, 0, 131073);
