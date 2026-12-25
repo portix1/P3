@@ -329,7 +329,6 @@ final class AdminNavigation
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
                 'Admin-trash.html' => ['', 'nav_trash', 40],
                 'Admin-agenda.html' => ['', 'nav_agenda', 25],
-                'Admin-flux.html' => ['', 'nav_flux', 26],
                 'Admin-help.html' => ['', 'nav_help', 90],
             ],
             'management' => [
@@ -343,6 +342,7 @@ final class AdminNavigation
                 'Admin-home-report.html' => ['follow', 'nav_home_report', 43],
                 'Admin-affiliation.html' => ['offer', 'nav_affiliation', 50],
                 'Admin-dwl.html' => ['offer', 'nav_downloads', 51],
+                'Admin-flux.html' => ['', 'nav_flux', 55],
                 'Admin-trash.html' => ['trash', 'nav_trash', 60],
             ],
             'configuration' => [

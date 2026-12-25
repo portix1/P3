@@ -310,7 +310,7 @@ Un club de pétanque peut montrer les nouvelles de sa fédération, un atelier c
 Il faut la fonction **Actualités d’autres sites** : [ajoutez-la](ajouter-des-fonctions.html) si vous ne la voyez pas.
 ## Ajouter un site
 !img a-flux | L’écran des sites suivis : ajouter une adresse, relire, retirer
-1. Dans **Rédaction**, ouvrez **Afficher les actualités d’autres sites**.
+1. Dans **Administration**, ouvrez **Afficher les actualités d’autres sites**.
 2. Tapez l’adresse du site, puis **Chercher ses actualités**.
 3. P3 montre les derniers titres. Vérifiez le nom, puis **Afficher ces actualités**.
 !note Certains sites n’offrent pas leurs actualités sous une forme que P3 peut lire. Facebook et Instagram non plus. P3 vous le dit.

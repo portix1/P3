@@ -193,7 +193,7 @@ Configuration › Présenter le site › Thèmes, bouton « Personnaliser » sur
 
 ## Actualités d'autres sites — fonction 1.0.0
 
-- « Afficher les actualités d'autres sites » se trouve dans Rédaction, réservé à l'administrateur, et disparaît quand la fonction est désactivée.
+- « Afficher les actualités d'autres sites » se trouve dans Administration depuis la 1.0.1 (remarque de Marc du 25 décembre 2026 : ce n'est pas de la rédaction), réservé à l'administrateur, et disparaît quand la fonction est désactivée. Il n'est pas dans Configuration : tout envoi y attend le mot de passe, donc l'aperçu avant l'ajout aussi.
 - Deux étapes : donner l'adresse d'un site, puis vérifier l'aperçu et le nom avant d'afficher. Aucun réglage. Chaque refus dit quoi faire ; « RSS » n'est cité que pour aider à chercher le bon lien.
 - Retirer un site est immédiat et peut être annulé. Une lecture en panne est signalée à côté du site, sans rien effacer.
 - « Composer l'accueil » propose la zone ; elle porte le nom du site suivi quand il est seul.
