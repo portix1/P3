@@ -108,7 +108,7 @@ try {
     siteCheck(siteInstall($root, siteRequest()) === '', 'Installation succeeds.');
     $pdo = sitePdo($root);
     siteCheck(siteColumn($pdo, 'SELECT url FROM menu_items ORDER BY position') === ['accueil.html', 'contact.html', 'dwl.html'], 'Full menu.');
-    siteCheck((int) $pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn() === 8, 'French guides are seeded.');
+    siteCheck((int) $pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn() === 10, 'French guides are seeded.');
     siteCheck(siteInstall($root, siteRequest()) === 'install_already_configured', 'A configured site is refused.');
     unlink($root . '/var/sys/config.json');
     siteCheck(siteInstall($root, siteRequest()) === 'install_existing_site', 'A lost configuration never reopens installation.');
