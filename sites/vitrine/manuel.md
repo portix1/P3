@@ -109,6 +109,20 @@ Les boutons du bas sont les mêmes que pour un article : brouillon, publication 
 Elle s’affiche à côté de l’annonce sur la page d’accueil, et quand quelqu’un partage le lien.
 !advice Votre site a la fonction **Agenda** ? Utilisez-la pour un événement : la date, le lieu et la réservation ont leur place.
 
+@@ ecrire-une-page | Rédiger | r-page
+# Présenter avec une page
+= Équipe, horaires, tarifs : ce qui reste, sans date ni auteur.
+Un article raconte. Une **page** présente quelque chose de durable : qui vous êtes, quand venir, combien cela coûte, vos mentions légales. Elle n’a ni auteur, ni date, ni catégorie.
+Dans Rédaction, ouvrez **Écrire des pages**, puis **Nouvelle page**.
+!img r-page | Le choix d’un modèle de page : équipe, horaires et accès, tarifs, questions fréquentes, mentions légales, vie privée, page vide
+1. Choisissez le modèle le plus proche. Il propose un plan.
+2. Ou partez d’une page vide.
+## Remplacez les passages à compléter
+Un modèle contient des passages comme « [À compléter : …] ». Remplacez chacun par vos informations. S’il en reste au moment de publier, P3 vous le signale et vous demande de confirmer.
+## Mettre la page dans le menu
+Une page publiée s’ajoute au menu avec **Ajouter au menu**, depuis la liste des pages. Tant qu’elle est en brouillon, son lien reste caché aux visiteurs.
+!advice Un ancien article ressemble plutôt à une page ? Vous pouvez le transformer en page depuis son formulaire.
+
 @@ corriger-un-article | Rédiger | r-versions
 # Corriger, retrouver, récupérer
 = Reprendre un texte en ligne, revenir en arrière et sortir un article de la corbeille.
@@ -151,12 +165,27 @@ Il vous faut un hébergement web avec **PHP 8.2** ou plus récent, et un moyen d
 3. Un mot de passe que vous n’utilisez nulle part ailleurs. Notez-le dans un endroit sûr.
 4. Lancez l’installation. Comptez moins d’une minute.
 !img a-install-4 | L’installation est terminée : bouton Ouvrir mon site
-Votre site existe. L’installeur a effacé son propre fichier.
+Votre site existe. L’installeur a effacé son propre fichier. Connectez-vous : P3 vous propose alors de [préparer votre site de départ](site-de-depart.html).
 ## Si une « Erreur 500 » apparaît
 Le dossier se trouve sans doute à l’intérieur d’un autre site, qui lui impose ses règles. Créez dans ce dossier un fichier nommé **.htaccess** contenant cette seule ligne, puis rechargez la page :
 ```
 RewriteEngine On
 ```
+
+@@ site-de-depart | Administrer | a-depart
+# Préparer son site de départ
+= À la première connexion, P3 prépare vos pages, votre menu et votre accueil.
+Un site neuf est vide. À votre première connexion, P3 vous demande **Que voulez-vous présenter ?** En attendant votre réponse, les visiteurs lisent que le site est en préparation.
+!img a-depart | Le choix du site de départ : club sportif, association, cabinet, commerce ou artisan, blog, autre
+1. Choisissez ce qui vous ressemble le plus.
+2. P3 montre d’abord ce qui sera créé, et les fonctions conseillées.
+3. Vous préférez tout faire vous-même ? Rien n’est créé.
+## Ce que vous obtenez
+- des pages en brouillon, avec des passages à compléter ;
+- le menu et les liens du pied de page ;
+- une page d’accueil déjà composée.
+La création demande votre mot de passe. Rien n’est publié sans vous : complétez chaque page, puis publiez-la. L’encart **À faire** compte les pages qui restent.
+!note Cette question n’est posée que sur un site neuf. Un site existant garde son contenu.
 
 @@ premiers-reglages | Administrer | a-guider
 # Les premiers réglages
@@ -683,7 +712,7 @@ Si l’outil lit un dépôt, donnez-lui `https://github.com/portix1/P3`. Sinon, 
 ## 1. Cadrer, sans code
 Copiez ce texte et remplacez les lignes entre crochets :
 ```
-Nous développons un module pour P3, version [1.7.1].
+Nous développons un module pour P3, version [1.7.2].
 Lis d’abord docs/contrat-modules.md, puis sites/vitrine/exemples/faq/.
 
 Le module : [une liste de recettes, avec une photo et un temps de cuisson].

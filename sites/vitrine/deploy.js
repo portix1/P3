@@ -63,8 +63,8 @@ window.vitrine = (source, base = '/') => {
   };
   const categories = async () => {
     await category('Mode d’emploi', 'mode-d-emploi', '', 'Apprendre P3 image par image : écrire, publier, gérer le site.');
-    await category('Rédiger', 'rediger', 'Mode d’emploi', 'De la première connexion à l’article publié, en sept étapes.');
-    await category('Administrer', 'administrer', 'Mode d’emploi', 'Installer P3, le régler, l’habiller et l’entretenir, en dix étapes.');
+    await category('Rédiger', 'rediger', 'Mode d’emploi', 'De la première connexion à l’article publié et à la page, en huit étapes.');
+    await category('Administrer', 'administrer', 'Mode d’emploi', 'Installer P3, le régler, l’habiller et l’entretenir, en onze étapes.');
     await category('Guide du développeur', 'guide-du-developpeur', 'Mode d’emploi', 'Comprendre P3, écrire un module, créer un thème.');
     return categoryIds();
   };
