@@ -1,177 +1,177 @@
 {
-  "schema": 1,
-  "id": "p3-vitrine",
-  "name": "Vitrine P3",
-  "version": "1.0.0",
-  "kind": "theme",
-  "contract": "1",
-  "p3_min": "1.7.0",
-  "p3_max": null,
-  "php_min": "8.2",
-  "requires": [
-    "shared"
-  ],
-  "features": [],
-  "preview": "preview.webp",
-  "editor": {
     "schema": 1,
-    "settings": {
-      "brand": {
-        "type": "color",
-        "group": "colors",
-        "default": "#2442ee",
-        "label_fr": "Couleur principale",
-        "label_en": "Main colour"
-      },
-      "ink": {
-        "type": "color",
-        "group": "colors",
-        "default": "#12122b",
-        "label_fr": "Texte et fonds sombres",
-        "label_en": "Text and dark areas"
-      },
-      "page-bg": {
-        "type": "color",
-        "group": "colors",
-        "default": "#f3f4fb",
-        "label_fr": "Fond des pages",
-        "label_en": "Page background"
-      },
-      "mark": {
-        "type": "color",
-        "group": "colors",
-        "default": "#e6005c",
-        "label_fr": "Annotations",
-        "label_en": "Annotations"
-      },
-      "radius": {
-        "type": "range",
-        "group": "shape",
-        "default": "14",
-        "label_fr": "Arrondi des coins",
-        "label_en": "Corner radius",
-        "min": 0,
-        "max": 32,
-        "step": 2,
-        "unit": "px"
-      }
-    },
-    "texts": {
-      "hero-title": {
-        "default": "Votre site, entre vos mains.",
-        "max": 60,
-        "label_fr": "Grand titre",
-        "label_en": "Main title"
-      },
-      "hero-lead": {
-        "default": "P3 vous demande ce que vous voulez faire, en français, et vous montre où cliquer. Vous écrivez, vous réglez, vous publiez. Personne d’autre à appeler.",
-        "max": 260,
-        "label_fr": "Phrase sous le titre",
-        "label_en": "Sentence under the title"
-      },
-      "cta": {
-        "default": "Télécharger l’installeur",
-        "max": 40,
-        "label_fr": "Bouton de téléchargement",
-        "label_en": "Download button"
-      },
-      "cta-short": {
-        "default": "Installer P3",
-        "max": 24,
-        "label_fr": "Bouton de l’en-tête",
-        "label_en": "Header button"
-      },
-      "footer-line": {
-        "default": "Et si votre site commençait ce soir ?",
-        "max": 80,
-        "label_fr": "Phrase du pied de page",
-        "label_en": "Footer sentence"
-      }
-    },
-    "zones": [
-      {
-        "id": "hero",
-        "selector": ".hero",
-        "label_fr": "Grand titre",
-        "label_en": "Hero",
-        "settings": [
-          "brand",
-          "radius"
-        ],
-        "texts": [
-          "hero-title",
-          "hero-lead",
-          "cta"
-        ],
-        "content": "",
-        "page": "home"
-      },
-      {
-        "id": "header",
-        "selector": ".site-header",
-        "label_fr": "En-tête",
-        "label_en": "Header",
-        "settings": [
-          "brand"
-        ],
-        "texts": [
-          "cta-short"
-        ],
-        "content": "menu",
-        "page": ""
-      },
-      {
-        "id": "footer",
-        "selector": ".site-footer",
-        "label_fr": "Pied de page",
-        "label_en": "Footer",
-        "settings": [
-          "ink"
-        ],
-        "texts": [
-          "footer-line"
-        ],
-        "content": "footmenu",
-        "page": ""
-      }
+    "id": "p3-vitrine",
+    "name": "Vitrine P3",
+    "version": "1.0.1",
+    "kind": "theme",
+    "contract": "1",
+    "p3_min": "1.7.0",
+    "p3_max": null,
+    "php_min": "8.2",
+    "requires": [
+        "shared"
     ],
-    "contrast": [
-      [
-        "ink",
-        "page-bg"
-      ]
-    ]
-  },
-  "files": {
-    "assets/attente.webp": "463cf69bb08b765230f93558ec9a2b030080730700e478ef568d5b747cbca11a",
-    "assets/editeur.webp": "487ccd6631fcf8b37d9c7c12c1605c2e854f76e225a5e6775a589e4e44fb902b",
-    "assets/fonts/bricolage-latin-ext.woff2": "8b970924aeda67988e89e51a92808ef664745c5f3c91107eb49e4dcfd37b0e5f",
-    "assets/fonts/bricolage-latin.woff2": "90b507e8039b2b6cd39c14042eb06fb0b51c257d638bcb9a8134c0fbb922ade9",
-    "assets/fonts/hanken-latin-ext.woff2": "768af2923e0ab1549f1dfba0a5c8ea749c4c01f01d8e77ffaf7fcd12f57a0a24",
-    "assets/fonts/hanken-latin.woff2": "e9201eddf1d41d0b62253295d869ce3cf65768f7102b797f02c7f8c876b4a9d5",
-    "assets/fonts/licenses.css": "a02a8c43efc773e431028ae6289d9f6ace94a9f48331893c714bbfccdf838e08",
-    "assets/guide-administrer.webp": "9ccd909d47efc6698a7246e7c469b0960da1656dbbe723a27470b71a250ee6e8",
-    "assets/guide-rediger.webp": "8f8cb8d63a73e69b667b318421452ad4e8637bab36639e8f86292c61844e7626",
-    "assets/habit-brutal.webp": "e58289cc8e53efc2d6857b1bf474e9d00aed343898ab92e96045589757b1f5f1",
-    "assets/habit-carnet.webp": "6c26d716e366e5285699b658b522a85a94e3aa6d3259025308c1693304715729",
-    "assets/habit-cupertino.webp": "385c4b2bfa6a23c114a96b36c12b317d600aff211388e6a957063cc107274734",
-    "assets/habit-laterale.webp": "0401f7691ea1d208dca42c953fc0ab1bc1a32dc33ccba75d793f67307389d37f",
-    "assets/habit-orange.webp": "6099f479122db7a9e6f1751e26f748f7a29252b71e503a96ccfcafcfe7e03d86",
-    "assets/habit-scene.webp": "e573fc8cbe91ef80e723cf65d8a738bd22947a1a24aa0f38243c48bb87707dd5",
-    "assets/habit-surf.webp": "f445a836f8b2cc9b7f8b2ee32939a0e4fd9b6b492dceba5b008d6555c232eae9",
-    "assets/habit-terminal.webp": "acc13b87e60d432978da34dbefd29b87fb9b6e3b8d0160de547c47341f367215",
-    "assets/install-choix.webp": "5f2f91938a0c5312f26a91623f917aa065cd74e61e3903450313d32ca04a663b",
-    "assets/install-fini.webp": "14a2080f2b4509ee6d362000edb5b3d44ab0fa037fec062ba260853ff631fdc6",
-    "assets/logo.svg": "32dcf5716aa18047c8303753933d5a651c41271fb92651ebc9dd38dde69e9c76",
-    "assets/telephone.webp": "1a7d621267d89f0014a73b38b57b687a409143c5ca884fa81d6a2471b0d73fe4",
-    "assets/valider.webp": "c1a4d0ae261e2ca048bcba3d0f934cc55c1929cb83d23bb0d44afc036cf9a131",
-    "assets/vitrine.js": "d950bdca92bea6ac8a8612ed805e943f12e18568de11945121780c0d654c5151",
-    "index.tpl": "962c03ea97be6d3e2c7656a744be774033ed371b0f47542ab5b2fba1fd3bd9e3",
-    "landing.tpl": "c10bee17697315e4ec86d0132b2d1b92758317424b761cb961896dcdf70afdc6",
-    "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
-    "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
-    "preview.webp": "6c26d716e366e5285699b658b522a85a94e3aa6d3259025308c1693304715729",
-    "style.css": "3828f7b94a6996fd08e89e79ea52d135f817b93e7fc230eebc654c4fc3bdf914",
-    "style.min.css": "522c2a6215c6c99c354d970b375984788952604b9eb1f307f53f12b075689752"
-  }
+    "features": [],
+    "preview": "preview.webp",
+    "editor": {
+        "schema": 1,
+        "settings": {
+            "brand": {
+                "type": "color",
+                "group": "colors",
+                "default": "#2442ee",
+                "label_fr": "Couleur principale",
+                "label_en": "Main colour"
+            },
+            "ink": {
+                "type": "color",
+                "group": "colors",
+                "default": "#12122b",
+                "label_fr": "Texte et fonds sombres",
+                "label_en": "Text and dark areas"
+            },
+            "page-bg": {
+                "type": "color",
+                "group": "colors",
+                "default": "#f3f4fb",
+                "label_fr": "Fond des pages",
+                "label_en": "Page background"
+            },
+            "mark": {
+                "type": "color",
+                "group": "colors",
+                "default": "#e6005c",
+                "label_fr": "Annotations",
+                "label_en": "Annotations"
+            },
+            "radius": {
+                "type": "range",
+                "group": "shape",
+                "default": "14",
+                "label_fr": "Arrondi des coins",
+                "label_en": "Corner radius",
+                "min": 0,
+                "max": 32,
+                "step": 2,
+                "unit": "px"
+            }
+        },
+        "texts": {
+            "hero-title": {
+                "default": "Votre site, entre vos mains.",
+                "max": 60,
+                "label_fr": "Grand titre",
+                "label_en": "Main title"
+            },
+            "hero-lead": {
+                "default": "P3 vous demande ce que vous voulez faire, en français, et vous montre où cliquer. Vous écrivez, vous réglez, vous publiez. Personne d’autre à appeler.",
+                "max": 260,
+                "label_fr": "Phrase sous le titre",
+                "label_en": "Sentence under the title"
+            },
+            "cta": {
+                "default": "Télécharger l’installeur",
+                "max": 40,
+                "label_fr": "Bouton de téléchargement",
+                "label_en": "Download button"
+            },
+            "cta-short": {
+                "default": "Installer P3",
+                "max": 24,
+                "label_fr": "Bouton de l’en-tête",
+                "label_en": "Header button"
+            },
+            "footer-line": {
+                "default": "Et si votre site commençait ce soir ?",
+                "max": 80,
+                "label_fr": "Phrase du pied de page",
+                "label_en": "Footer sentence"
+            }
+        },
+        "zones": [
+            {
+                "id": "hero",
+                "selector": ".hero",
+                "label_fr": "Grand titre",
+                "label_en": "Hero",
+                "settings": [
+                    "brand",
+                    "radius"
+                ],
+                "texts": [
+                    "hero-title",
+                    "hero-lead",
+                    "cta"
+                ],
+                "content": "",
+                "page": "home"
+            },
+            {
+                "id": "header",
+                "selector": ".site-header",
+                "label_fr": "En-tête",
+                "label_en": "Header",
+                "settings": [
+                    "brand"
+                ],
+                "texts": [
+                    "cta-short"
+                ],
+                "content": "menu",
+                "page": ""
+            },
+            {
+                "id": "footer",
+                "selector": ".site-footer",
+                "label_fr": "Pied de page",
+                "label_en": "Footer",
+                "settings": [
+                    "ink"
+                ],
+                "texts": [
+                    "footer-line"
+                ],
+                "content": "footmenu",
+                "page": ""
+            }
+        ],
+        "contrast": [
+            [
+                "ink",
+                "page-bg"
+            ]
+        ]
+    },
+    "files": {
+        "assets/attente.webp": "463cf69bb08b765230f93558ec9a2b030080730700e478ef568d5b747cbca11a",
+        "assets/editeur.webp": "487ccd6631fcf8b37d9c7c12c1605c2e854f76e225a5e6775a589e4e44fb902b",
+        "assets/fonts/bricolage-latin-ext.woff2": "8b970924aeda67988e89e51a92808ef664745c5f3c91107eb49e4dcfd37b0e5f",
+        "assets/fonts/bricolage-latin.woff2": "90b507e8039b2b6cd39c14042eb06fb0b51c257d638bcb9a8134c0fbb922ade9",
+        "assets/fonts/hanken-latin-ext.woff2": "768af2923e0ab1549f1dfba0a5c8ea749c4c01f01d8e77ffaf7fcd12f57a0a24",
+        "assets/fonts/hanken-latin.woff2": "e9201eddf1d41d0b62253295d869ce3cf65768f7102b797f02c7f8c876b4a9d5",
+        "assets/fonts/licenses.css": "a02a8c43efc773e431028ae6289d9f6ace94a9f48331893c714bbfccdf838e08",
+        "assets/guide-administrer.webp": "9ccd909d47efc6698a7246e7c469b0960da1656dbbe723a27470b71a250ee6e8",
+        "assets/guide-rediger.webp": "8f8cb8d63a73e69b667b318421452ad4e8637bab36639e8f86292c61844e7626",
+        "assets/habit-brutal.webp": "e58289cc8e53efc2d6857b1bf474e9d00aed343898ab92e96045589757b1f5f1",
+        "assets/habit-carnet.webp": "6c26d716e366e5285699b658b522a85a94e3aa6d3259025308c1693304715729",
+        "assets/habit-cupertino.webp": "385c4b2bfa6a23c114a96b36c12b317d600aff211388e6a957063cc107274734",
+        "assets/habit-laterale.webp": "0401f7691ea1d208dca42c953fc0ab1bc1a32dc33ccba75d793f67307389d37f",
+        "assets/habit-orange.webp": "6099f479122db7a9e6f1751e26f748f7a29252b71e503a96ccfcafcfe7e03d86",
+        "assets/habit-scene.webp": "e573fc8cbe91ef80e723cf65d8a738bd22947a1a24aa0f38243c48bb87707dd5",
+        "assets/habit-surf.webp": "f445a836f8b2cc9b7f8b2ee32939a0e4fd9b6b492dceba5b008d6555c232eae9",
+        "assets/habit-terminal.webp": "acc13b87e60d432978da34dbefd29b87fb9b6e3b8d0160de547c47341f367215",
+        "assets/install-choix.webp": "5f2f91938a0c5312f26a91623f917aa065cd74e61e3903450313d32ca04a663b",
+        "assets/install-fini.webp": "14a2080f2b4509ee6d362000edb5b3d44ab0fa037fec062ba260853ff631fdc6",
+        "assets/logo.svg": "32dcf5716aa18047c8303753933d5a651c41271fb92651ebc9dd38dde69e9c76",
+        "assets/telephone.webp": "1a7d621267d89f0014a73b38b57b687a409143c5ca884fa81d6a2471b0d73fe4",
+        "assets/valider.webp": "c1a4d0ae261e2ca048bcba3d0f934cc55c1929cb83d23bb0d44afc036cf9a131",
+        "assets/vitrine.js": "d950bdca92bea6ac8a8612ed805e943f12e18568de11945121780c0d654c5151",
+        "index.tpl": "962c03ea97be6d3e2c7656a744be774033ed371b0f47542ab5b2fba1fd3bd9e3",
+        "landing.tpl": "c10bee17697315e4ec86d0132b2d1b92758317424b761cb961896dcdf70afdc6",
+        "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
+        "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
+        "preview.webp": "6c26d716e366e5285699b658b522a85a94e3aa6d3259025308c1693304715729",
+        "style.css": "84cfe0b0c9cd30ed6bbe4ec656b0d81918b8d863b981bc33f1c62c4d55e5d211",
+        "style.min.css": "834cc591ff098a156baace5a9a03e475afd6e1baf2e5bc167634a6049278bdde"
+    }
 }

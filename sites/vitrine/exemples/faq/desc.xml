@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modules>
+    <Name>Questions fréquentes</Name>
+    <Prefix>faq</Prefix>
+    <Version>1.0.0</Version>
+    <Type>module</Type>
+    <Priority>20</Priority>
+    <DefLang>fr</DefLang>
+    <Path>faq</Path>
+    <Enabled>1</Enabled>
+    <AdminAccess>editor</AdminAccess>
+    <SchemaFormat>desc-csv</SchemaFormat>
+    <MinimumP3>1.7.0</MinimumP3>
+    <ExtensionContract>1</ExtensionContract>
+    <PublicSitemap>sitemap.php</PublicSitemap>
+    <AdminNavigation>
+        <Item area="writing" action="" role="editor" icon="list" label="faq_admin" />
+    </AdminNavigation>
+</modules>

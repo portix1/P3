@@ -30,12 +30,13 @@ window.vitrine = (source, base = '/') => {
   const blob = async (path, type) => new File([await (await fetch(source + path, {cache: 'no-store'})).arrayBuffer()], path.split('/').pop(), {type});
   const options = (doc, name) => Object.fromEntries([...doc.querySelectorAll(`select[name="${name}"] option`)].map((item) => [item.textContent.replace(/^[—\s]+/, '').trim(), item.value]));
 
-  const images = async () => {
+  /** Envoie les images absentes de cette session ; `only` limite l'envoi à certains noms. */
+  const images = async (only = null) => {
     const saved = JSON.parse(sessionStorage.getItem('vitrineImages') || '{}');
     const {images: list} = await content();
     const token = (await page('Admin-media.html')).querySelector('[name=csrf_token]').value;
     for (const [name, alt] of Object.entries(list)) {
-      if (saved[name]) continue;
+      if (saved[name] || (only && !only.includes(name))) continue;
       const call = async (fields) => {
         const data = new FormData();
         data.set('csrf_token', token);
@@ -64,7 +65,7 @@ window.vitrine = (source, base = '/') => {
     await category('Mode d’emploi', 'mode-d-emploi', '', 'Apprendre P3 image par image : écrire, publier, gérer le site.');
     await category('Rédiger', 'rediger', 'Mode d’emploi', 'De la première connexion à l’article publié, en sept étapes.');
     await category('Administrer', 'administrer', 'Mode d’emploi', 'Installer P3, le régler, l’habiller et l’entretenir, en dix étapes.');
-    await category('Guide du développeur', 'guide-du-developpeur', 'Mode d’emploi', 'La structure de P3 et l’écriture d’un module.');
+    await category('Guide du développeur', 'guide-du-developpeur', 'Mode d’emploi', 'Comprendre P3, écrire un module, créer un thème.');
     return categoryIds();
   };
 
@@ -76,11 +77,12 @@ window.vitrine = (source, base = '/') => {
       return [text, box.value];
     }));
   };
-  const idOf = (ids, title) => (Object.entries(ids).find(([text]) => text === title || text.startsWith(title)) || [])[1];
+  const idOf = (ids, title) => (Object.entries(ids).filter(([text]) => text.startsWith(title)).sort(([a], [b]) => a.length - b.length)[0] || [])[1];
 
   const articles = async (from = 0, to = 99) => {
-    const paths = await images();
     const {articles: list} = await content();
+    const used = list.slice(from, to).flatMap((item) => [item.cover, ...[...item.body.matchAll(/@@([a-z0-9-]+)@@/g)].map((found) => found[1])]);
+    const paths = await images(used);
     const ids = await categoryIds();
     const known = await articleIds();
     for (const item of list.slice(from, to)) {
@@ -98,7 +100,7 @@ window.vitrine = (source, base = '/') => {
     const {articles: list} = await content();
     const ids = await articleIds();
     const existing = await page('Admin-articles-series.html');
-    for (const [title, name] of [['Rédiger avec P3', 'Rédiger'], ['Administrer P3', 'Administrer']]) {
+    for (const [title, name] of [['Rédiger avec P3', 'Rédiger'], ['Administrer P3', 'Administrer'], ['Développer pour P3', 'Guide du développeur']]) {
       const parts = list.filter((item) => item.category === name).map((item) => idOf(ids, item.title));
       const link = [...existing.querySelectorAll('a[href*="series-edit"]')].find((node) => (node.closest('tr,li,article') || node).textContent.includes(title));
       const values = {title, 'parts[]': parts};
@@ -149,5 +151,12 @@ window.vitrine = (source, base = '/') => {
     }, await menuValues(['Téléchargements'], {newname: 'Nouveautés', newurl: 'nouveautes.html', newdescription: 'Les dernières versions de P3, de ses fonctions et de ses thèmes'}));
     return log;
   };
-  return {everything, hideCategory, retireNews, menuValues, log, page, submit, has, message, images, categories, articles, series, retire, settings, articleIds, categoryIds};
+  /** Les pages pour développeurs seules, sans toucher aux réglages ni au reste du site. */
+  const developers = async () => {
+    const {articles: list} = await content();
+    const first = list.findIndex((item) => item.category === 'Guide du développeur');
+    await categories(); await articles(first); await series();
+    return log;
+  };
+  return {everything, developers, hideCategory, retireNews, menuValues, log, page, submit, has, message, images, categories, articles, series, retire, settings, articleIds, categoryIds};
 };

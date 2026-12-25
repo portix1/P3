@@ -7,17 +7,33 @@ HERE = Path(__file__).parent
 
 def inline(text):
     text = html.escape(text, quote=False)
+    codes = []
+    text = re.sub(r'`([^`]+)`', lambda found: codes.append(found[1]) or f'\0{len(codes) - 1}\0', text)
     text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
-    return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', text)
+    text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', text)
+    return re.sub(r'\0(\d+)\0', lambda found: f'<code>{codes[int(found[1])]}</code>', text)
+
+def table(rows):
+    cells = [[inline(cell.strip()) for cell in row.strip('| ').split(' | ')] for row in rows]
+    head = ''.join(f'<th scope="col">{cell}</th>' for cell in cells[0])
+    body = ''.join('<tr>' + ''.join(f'<td>{cell}</td>' for cell in row) + '</tr>' for row in cells[1:])
+    return f'<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
 def render(lines, images):
-    out, mode, code = [], None, None
+    out, mode, code, rows = [], None, None, []
     def close():
         nonlocal mode
         if mode:
             out.append(f'</{mode}>')
         mode = None
-    for line in lines:
+    for line in lines + ['']:
+        if code is None and line.startswith('| '):
+            close()
+            rows.append(line)
+            continue
+        if rows:
+            out.append(table(rows))
+            rows = []
         if line == '```':
             close()
             if code is None:
@@ -43,6 +59,11 @@ def render(lines, images):
             continue
         if line.startswith('## '):
             out.append(f'<h2>{inline(line[3:])}</h2>')
+        elif line.startswith('### '):
+            out.append(f'<h3>{inline(line[4:])}</h3>')
+        elif line.startswith('!code '):
+            source = (HERE / 'exemples' / line[6:]).read_text('utf-8').rstrip()
+            out.append('<pre><code>' + html.escape(source) + '</code></pre>')
         elif line.startswith('!img '):
             name, alt = (part.strip() for part in line[5:].split('|', 1))
             images[name] = alt
