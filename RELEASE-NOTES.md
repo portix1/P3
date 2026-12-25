@@ -1,3 +1,12 @@
+# Actualités d’autres sites 1.0.0 — les nouvelles des sites que vous suivez
+
+**État** : codée le 25 décembre 2026, attend la validation de Marc. Rien n’est publié.
+
+- Donnez l’adresse d’un site : P3 trouve ses actualités, vous les montre, puis les affiche dans une page et, si vous voulez, sur l’accueil. Titre, date, début du texte et lien vers l’original.
+- La liste se met à jour seule, au plus une fois par heure, quand quelqu’un visite la page ou l’accueil. Si l’autre site est en panne, les dernières nouvelles lues restent.
+- Fonction facultative, dix sites au plus. Demande P3 1.6.4 et l’extension PHP cURL.
+- Avec le prochain P3, la page est proposée dans le choix des pages du menu ; d’ici là, son adresse `flux.html` se tape.
+
 # P3 1.7.2 — des pages et un site de départ
 
 **État** : publiée le 25 décembre 2026 (release `v1.7.2`, `118e04b`).

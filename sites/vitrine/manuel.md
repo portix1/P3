@@ -303,6 +303,24 @@ Plus bas, **Fonctions disponibles** montre celles que vous n’avez pas encore. 
 - **Désinstaller** l’enlève. P3 vous demande alors s’il doit garder ses données.
 !advice Dans le doute, désactivez.
 
+@@ suivre-un-autre-site | Administrer | a-flux
+# Afficher les actualités d’un autre site
+= Votre fédération, un fournisseur, un journal : leurs derniers titres chez vous.
+Un club de pétanque peut montrer les nouvelles de sa fédération, un atelier celles d’un salon. P3 va les lire et les tient à jour.
+Il faut la fonction **Actualités d’autres sites** : [ajoutez-la](ajouter-des-fonctions.html) si vous ne la voyez pas.
+## Ajouter un site
+!img a-flux | L’écran des sites suivis : ajouter une adresse, relire, retirer
+1. Dans **Rédaction**, ouvrez **Afficher les actualités d’autres sites**.
+2. Tapez l’adresse du site, puis **Chercher ses actualités**.
+3. P3 montre les derniers titres. Vérifiez le nom, puis **Afficher ces actualités**.
+!note Certains sites n’offrent pas leurs actualités sous une forme que P3 peut lire. Facebook et Instagram non plus. P3 vous le dit.
+## Choisir où les montrer
+- **Sur l’accueil** : ajoutez une zone dans [Composer l’accueil](composer-l-accueil.html).
+- **Dans le menu** : ajoutez un lien vers la page `flux.html`.
+## Ce que voit le visiteur
+Le titre, la date et le début du texte. Un clic ouvre l’article sur son site d’origine. Les images ne sont jamais reprises.
+La liste se renouvelle au plus une fois par heure, quand quelqu’un visite votre site. Si l’autre site est en panne, les dernières nouvelles restent.
+
 @@ messages-et-visites | Administrer | a-messages
 # Lire les messages et suivre les visites
 = Répondre depuis le site et savoir ce que l’on y lit.

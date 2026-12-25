@@ -73,6 +73,8 @@ jobs:
         run: php tools/smoke_test_home_http.php --browser
       - name: Walk through the events module in an isolated installation
         run: php tools/smoke_test_agenda.php
+      - name: Follow news feeds in an isolated installation
+        run: php tools/smoke_test_flux.php
       - name: Drive the stand-alone installer with the keyboard, computer and phone
         env:
           P3_BROWSER: '1'

@@ -191,3 +191,9 @@ La bande « État du site » redemande la liste officielle et la version de P3 �
 
 Configuration › Présenter le site › Thèmes, bouton « Personnaliser » sur les thèmes réglables. Écran large sans menu latéral ; le fil d’Ariane reste le retour. Aperçu du vrai site à gauche des réglages : « Cette page », « Style général », « Textes ». Le brouillon s’enregistre seul et sans mot de passe, car il n’a aucun effet sur le site ; publier et revenir en arrière passent par la file des tâches. Administrateur seulement, contrôlé côté serveur.
 
+## Actualités d'autres sites — fonction 1.0.0
+
+- « Afficher les actualités d'autres sites » se trouve dans Rédaction, réservé à l'administrateur, et disparaît quand la fonction est désactivée.
+- Deux étapes : donner l'adresse d'un site, puis vérifier l'aperçu et le nom avant d'afficher. Aucun réglage. Chaque refus dit quoi faire ; « RSS » n'est cité que pour aider à chercher le bon lien.
+- Retirer un site est immédiat et peut être annulé. Une lecture en panne est signalée à côté du site, sans rien effacer.
+- « Composer l'accueil » propose la zone ; elle porte le nom du site suivi quand il est seul.

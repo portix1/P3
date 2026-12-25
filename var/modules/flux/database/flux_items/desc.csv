@@ -1,0 +1,8 @@
+id; numeric; notnull; ; ; ; primary; ;
+source_id; numeric; notnull; ; ; index; ; flux_sources.id; cascade
+item_key; text; notnull; ; ; ; ; ;
+title; text; notnull; ; ; ; ; ;
+url; text; notnull; ; ; ; ; ;
+summary; text; null; ; ; ; ; ;
+published_at; date; null; ; ; ; ; ;
+sort_at; date; notnull; ; ; index; ; ;

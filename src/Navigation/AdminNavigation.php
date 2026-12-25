@@ -329,6 +329,7 @@ final class AdminNavigation
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
                 'Admin-trash.html' => ['', 'nav_trash', 40],
                 'Admin-agenda.html' => ['', 'nav_agenda', 25],
+                'Admin-flux.html' => ['', 'nav_flux', 26],
                 'Admin-help.html' => ['', 'nav_help', 90],
             ],
             'management' => [
