@@ -315,6 +315,58 @@ Le formulaire de contact évite de publier votre adresse. Les messages arrivent 
 ## Les visites
 La fonction **Statistiques** compte les visites et montre les pages les plus lues. Elle met les robots à part. Les chiffres restent sur votre hébergement : aucun service extérieur ne suit vos visiteurs.
 
+@@ faire-connaitre-son-site | Administrer | a-iceberg
+# Faire connaître son site : SEO et GEO
+= Aider Google et les assistants d’IA à trouver et à comprendre votre site. Facultatif, mais utile si vous voulez être lu.
+Rien de tout cela n’est obligatoire. Un site destiné à quelques proches ou aux membres d’un club, à qui vous donnez l’adresse, fonctionne très bien sans. Si votre site veut toucher des inconnus, défendre une cause ou attirer un public, c’est un vrai plus.
+## La partie cachée de l’iceberg
+!img a-iceberg | Un iceberg : au-dessus de l’eau, ce que voit le visiteur ; en dessous, ce que lisent les moteurs et les IA
+Le visiteur voit vos textes et vos images. Sous la surface, chaque page porte aussi des informations destinées aux machines. Vous aurez beau regarder votre site, rien n’aura changé. C’est pourtant là que se prépare sa publicité : le titre dans une liste de résultats, la vignette d’un lien partagé, la réponse d’une IA qui vous cite.
+- **SEO** : aider les moteurs de recherche, comme Google ou Bing, à trouver vos pages et à les présenter.
+- **GEO** : aider les assistants d’IA, comme ChatGPT, Claude ou Gemini, à les comprendre et à les citer.
+Les deux demandent presque le même travail. Google le dit lui-même : [être bien préparé pour la recherche, c’est l’être aussi pour ses réponses par IA](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+## Comment ça marche
+1. **Un robot passe.** Il suit les liens et lit vos pages publiques.
+2. **Il range.** Il note de quoi parle chaque page, qui l’a écrite et quand.
+3. **Il répond.** Quelqu’un pose une question : le moteur propose des pages, l’assistant rédige une réponse et peut citer ses sources.
+Vous ne commandez pas la troisième étape. Vous pouvez rendre les deux premières faciles.
+## Ce que P3 fait déjà pour vous
+Sans aucun réglage, P3 prépare :
+- un titre, une description et une adresse de référence pour chaque page ;
+- le plan du site, `sitemap.xml`, tenu à jour à chaque publication ;
+- le fichier `robots.txt`, qui indique aux robots où est ce plan et leur demande de laisser l’administration de côté ;
+- une fiche invisible pour chaque article : titre, auteur, dates, éditeur ;
+- la vignette et le texte d’un lien partagé sur un réseau social ou dans un message ;
+- `llms.txt`, la liste de vos pages publiques avec leur résumé, dans un format simple pour les IA.
+Un brouillon n’apparaît dans aucun de ces fichiers.
+!note `llms.txt` est une proposition récente. Certains outils le lisent, Google dit ne pas s’en servir. Il ne coûte rien et ne remplace pas de bons textes.
+Curieux ? Tapez `/llms.txt` ou `/sitemap.xml` après l’adresse de votre site : voilà le dessous de l’iceberg.
+## Ce que vous pouvez ajouter
+### Pour tout le site, une seule fois
+Ouvrez **Configuration**, **Régler le site**, puis **Régler le référencement et les partages**.
+!img a-referencement | L’écran du référencement : titre et description de l’accueil dans les moteurs de recherche
+1. **Le titre de l’accueil** dit ce que l’on trouve chez vous, et où. P3 ajoute le nom du site à la suite : inutile de le répéter.
+2. **La description** donne envie de cliquer. Une phrase concrète suffit.
+Plus bas, une **image de partage** sert aux pages qui n’en ont pas. Cochez **Prévenir les moteurs de recherche à chaque changement** pour signaler vos articles et vos actualités à Bing et à d’autres moteurs dès leur publication. Google n’utilise pas ce service.
+Vérifiez aussi l’**adresse publique du site** dans **Changer l’identité du site**. Ces réglages attendent ensuite votre [validation](valider-les-changements.html).
+### Pour chaque article, en une minute
+!img a-description | Le formulaire d’un article : image principale et description pour Google
+1. **L’image principale** illustre le lien partagé.
+2. **La description**, sous **Plus d’options**, résume l’article en une ou deux phrases. Si vous la laissez vide, P3 reprend le début du texte.
+## Le plus important reste le texte
+- **Répondez à une vraie question.** « Quelle terre choisir pour débuter ? » sera plus souvent cherché que « Quelques réflexions ».
+- **Donnez la réponse tôt**, puis les détails.
+- **Un sujet par page**, avec des [titres clairs](mettre-en-forme.html).
+- **Dites ce que vous seul savez** : vos essais, vos chiffres, vos photos.
+- **Signez, et corrigez ce qui a vieilli.**
+- **Faites parler de vous.** Un lien depuis le site de la commune, d’un partenaire ou d’un club ami aide les gens et les moteurs à vous trouver.
+!warning Personne ne peut garantir la première place, ni P3 ni un prestataire. Méfiez-vous de qui la promet. Et n’écrivez pas pour les robots : répéter dix fois le même mot fait fuir les lecteurs.
+## Prévenir Google et voir le résultat
+Google finit souvent par trouver un site seul. Pour l’aider, inscrivez le vôtre dans [Google Search Console](https://search.google.com/search-console), un service gratuit, et donnez-lui l’adresse de votre `sitemap.xml`. Vous y verrez aussi les recherches qui mènent chez vous. Comptez des semaines, pas des heures.
+La fonction **Statistiques** montre à part les passages des moteurs et des IA. Voir [Lire les messages et suivre les visites](messages-et-visites.html).
+## Et si je préfère rester discret ?
+Ne remplissez rien, et ne donnez l’adresse qu’aux personnes choisies. Mais un site public reste public : un moteur ou une IA peut le trouver un jour, et P3 n’a pas de réglage pour l’interdire. N’y publiez rien de confidentiel.
+
 @@ entretenir-le-site | Administrer | a-sante
 # Entretenir le site
 = Mettre à jour, vérifier que tout va bien, et garder une porte de sortie.
