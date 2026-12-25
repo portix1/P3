@@ -1,3 +1,12 @@
+# Vitrine P3 1.0.2 — en-tête réglable
+
+Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : la couleur choisie pour l’en-tête ne s’appliquait qu’à l’accueil.
+
+- Nouveaux réglages « Fond de l’en-tête » et « Texte de l’en-tête » pour les autres pages, et « Fond des encadrés ».
+- L’onglet « Style général » de l’éditeur s’ouvre de nouveau avec ce thème.
+- Le pied de page reste lisible quand ses colonnes de liens sont remplies.
+- Sans réglage, l’affichage ne change pas (hors pied de page à colonnes, qui était illisible).
+
 # Thèmes Six Cordes réglables (liste officielle n° 11)
 
 **État** : publiée le 24 décembre 2026 (thèmes fusionnés par la PR #135, `aaf77b9`). Les sept thèmes ont été installés depuis la liste en ligne sur un site d’essai.
