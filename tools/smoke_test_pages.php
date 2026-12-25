@@ -162,6 +162,35 @@ try {
     $publisher = $site->login('publisher');
     $check($get('/Admin-articles-pages.html', $publisher)[0] === 200 && str_contains($get('/Admin.html', $publisher)[1], 'Admin-articles-pages-new.html'), 'rédacteur autorisé');
 
+
+    // Menu et pied de page : le lien vers une page attend sa publication.
+    $menu = $site->repositories->menu();
+    $menu->create('Nos horaires', '', 'horaires.html');
+    $menu->create('Nos articles', '', 'articles.html');
+    require_once $source . '/var/modules/footer-menu/src/FooterMenuRepository.php';
+    $footer = new PortixModule\FooterMenu\FooterMenuRepository($pdo);
+    $footer->ensureDefaults();
+    $footerColumn = (int) $footer->publicColumns()[0]['id'];
+    $pdo->prepare("INSERT INTO footer_menu_links (column_id, label, url, position, target_blank, enabled) VALUES (?, 'Pied horaires', 'horaires.html', 99, 0, 1)")->execute([$footerColumn]);
+    $home = $site->request('/article-courant.html')[1];
+    $check(!str_contains($home, 'Nos horaires') && !str_contains($home, 'Pied horaires') && str_contains($home, 'Nos articles'), 'liens vers un brouillon cachés');
+    $check(str_contains($get('/Admin-menu.html')[1], 'jusqu’à sa publication'), 'le menu l’explique');
+    $check(str_contains($get('/Admin-footer.html')[1], 'jusqu’à sa publication'), 'le pied de page l’explique');
+    $articles->updateArticleStatus($pageId, 'published', gmdate('Y-m-d H:i:s'));
+    $html = $site->request('/horaires.html')[1];
+    $check(str_contains($html, 'Nos horaires') && str_contains($html, 'Pied horaires'), 'liens montrés après publication');
+    preg_match_all('~<a[^>]*class="[^"]*is-current[^"]*"[^>]*>.*?</a>|<li[^>]*is-current[^>]*>.*?</li>~s', $html, $current);
+    $current = implode(' ', $current[0]);
+    $check(str_contains($current, 'horaires.html') && !str_contains($current, 'articles.html'), 'entrée courante : la page, pas « Articles »');
+    $pageList = $get('/Admin-articles-pages.html')[1];
+    $check(!str_contains($pageList, 'add=horaires.html'), 'déjà au menu : pas de bouton');
+    $menu->delete('Nos horaires');
+    $check(str_contains($get('/Admin-articles-pages.html')[1], 'Admin-menu.html?add=horaires.html'), '« Ajouter au menu »');
+    $check(preg_match('/name="newurl"[^>]*value="horaires.html"/', $get('/Admin-menu.html?add=horaires.html&label=Horaires')[1]) === 1, 'menu prérempli');
+    $catalog = Portix\Navigation\PageCatalog::build($pdo, static fn (string $prefix): bool => true, static fn (string $key): string => $key);
+    $labels = array_column($catalog['groups'], 'label');
+    $check(array_search('pp_group_pages', $labels, true) < array_search('pp_group_articles', $labels, true), 'sélecteur : les pages avant les articles');
+
     echo "Pages : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n" . ($site === null ? '' : $site->log()));

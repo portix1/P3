@@ -306,3 +306,4 @@ $_LANG['articles_to_article'] = 'En faire un article';
 $_LANG['articles_to_article_help'] = 'Le contenu rejoint la liste des articles, sans catégorie. Son adresse ne change pas. Enregistrez d’abord vos modifications en cours.';
 $_LANG['articles_flash_to_page'] = 'Ce contenu est maintenant une page. La version précédente reste dans les versions.';
 $_LANG['articles_flash_to_article'] = 'Ce contenu est maintenant un article.';
+$_LANG['articles_page_add_menu'] = 'Ajouter au menu';

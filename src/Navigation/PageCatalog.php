@@ -56,9 +56,18 @@ final class PageCatalog
                 if ($categories !== []) {
                     $groups[] = ['label' => $text('pp_group_categories'), 'items' => $categories];
                 }
+                // 1.5.3 puis 1.7.2 : les pages d'abord, brouillons compris (le lien reste caché jusqu'à la publication).
+                $pages = [];
+                foreach ($pdo->query("SELECT title, slug, status FROM articles WHERE kind = 'page' ORDER BY title COLLATE NOCASE, id") ?: [] as $row) {
+                    $pages[] = ['label' => (string) $row['title'] . ($row['status'] === 'published' ? '' : ' (' . $text('pp_unpublished') . ')'),
+                        'url' => (string) $row['slug'] . '.html'];
+                }
+                if ($pages !== []) {
+                    $groups[] = ['label' => $text('pp_group_pages'), 'items' => $pages];
+                }
                 $articles = [];
                 $statement = $pdo->query(
-                    "SELECT title, slug FROM articles WHERE status = 'published' ORDER BY COALESCE(published_at, created_at) DESC LIMIT " . self::MAX_ARTICLES
+                    "SELECT title, slug FROM articles WHERE status = 'published' AND COALESCE(kind, 'article') <> 'page' ORDER BY COALESCE(published_at, created_at) DESC LIMIT " . self::MAX_ARTICLES
                 );
                 foreach ($statement ?: [] as $row) {
                     $articles[] = ['label' => (string) $row['title'], 'url' => (string) $row['slug'] . '.html'];
@@ -80,6 +89,25 @@ final class PageCatalog
             ],
             'groups' => $groups,
         ];
+    }
+
+    /**
+     * Adresses des pages (1.7.2) pas encore publiées : le menu et le pied de page taisent leurs liens.
+     *
+     * @return array<string,true>
+     */
+    public static function unpublishedPages(PDO $pdo): array
+    {
+        try {
+            $statement = $pdo->query("SELECT slug FROM articles WHERE kind = 'page' AND status <> 'published'");
+            $slugs = [];
+            foreach ($statement ?: [] as $row) {
+                $slugs[strtolower((string) $row['slug']) . '.html'] = true;
+            }
+            return $slugs;
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /**

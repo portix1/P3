@@ -139,6 +139,11 @@ $template->set('menu_pending', $pendingMenu !== null ? '1' : '');
 $template->set('newname_value', '');
 $template->set('newurl_value', '');
 $template->set('newdescription_value', '');
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $pendingMenu === null && is_string($_GET['add'] ?? null)
+    && preg_match('/^[A-Za-z0-9._~%\-]+\.html$/', $_GET['add']) === 1) {
+    $template->set('newurl_value', $_GET['add']);
+    $template->set('newname_value', is_string($_GET['label'] ?? null) ? mb_substr(trim(strip_tags($_GET['label'])), 0, 100) : '');
+}
 
 $menuRows = array();
 if ($pendingMenu !== null) {
@@ -188,10 +193,14 @@ foreach ((array) $modules as $menuModule) {
 $menuModuleEnabled = static function (string $prefix) use ($menuPrefixes): bool {
     return isset($menuPrefixes[$prefix]);
 };
+$menuHiddenPages = \Portix\Navigation\PageCatalog::unpublishedPages($database->connection());
 $position = 0;
 foreach ($menuRows as $record) {
     $position++;
-    $record['missing'] = $record['deleted'] === '' && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $menuModuleEnabled, (string) $record['url']) ? $translator->text('pp_missing') : '';
+    // 1.7.2 : une page en brouillon n'est pas « disparue », son lien attend seulement la publication.
+    $waiting = isset($menuHiddenPages[strtolower((string) $record['url'])]);
+    $record['missing'] = $record['deleted'] === '' && !$waiting && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $menuModuleEnabled, (string) $record['url']) ? $translator->text('pp_missing') : '';
+    $record['waiting'] = $waiting && $record['deleted'] === '' ? $translator->text('pp_waiting') : '';
     $template->addRow('simplemenu', array(
         'name' => $record['name'],
         'label' => $record['label'],
@@ -199,6 +208,7 @@ foreach ($menuRows as $record) {
         'description' => $record['description'],
         'deleted' => $record['deleted'],
         'missing' => $record['missing'],
+        'waiting' => $record['waiting'],
         'position' => (string) $position,
     ));
 }

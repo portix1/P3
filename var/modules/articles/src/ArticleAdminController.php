@@ -263,6 +263,8 @@ final class ArticleAdminController
         $template->set('articles_new_url', ArticleListPagination::editorUrl(null, $pagination['page'], $state, $query, $this->pageMode));
 
 
+        // « Ajouter au menu » : pour l'administrateur, sur une page publiée que le menu n'a pas encore.
+        $inMenu = $this->pageMode && $user->isAdmin() ? $this->articles->menuUrls() : [];
         foreach ($visibleRows as $row) {
             // Fetch only this page's articles so content and action version agree.
             $current = $this->articles->find((int) $row['id']);
@@ -304,6 +306,8 @@ final class ArticleAdminController
                 'row_class' => $pending ? 'article-row-pending' : '',
                 'date' => \Portix\Support\HumanDate::format((string) $row['updated_at'], $this->translator),
                 'public_url' => $published ? (string) $row['slug'] . '.html' : '',
+                'menu_add_url' => $this->pageMode && $user->isAdmin() && $published && !isset($inMenu[strtolower((string) $row['slug']) . '.html'])
+                    ? 'Admin-menu.html?' . http_build_query(['add' => $row['slug'] . '.html', 'label' => mb_substr((string) $row['title'], 0, 100)], '', '&', PHP_QUERY_RFC3986) : '',
                 'can_delete' => $this->allowed($user, 'delete', $row, $categoryId) ? '1' : '0',
                 'can_publish' => $canAct ? '1' : '0',
                 'next_status' => $next,

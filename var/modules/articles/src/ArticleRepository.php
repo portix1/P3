@@ -31,6 +31,17 @@ final class ArticleRepository
         return new ArticleAutosaveStore($this->pdo);
     }
 
+    /** @return array<string,true> adresses que le menu principal propose déjà */
+    public function menuUrls(): array
+    {
+        $available = $this->pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'menu_items'")->fetchColumn();
+        $urls = [];
+        foreach ($available === false ? [] : $this->pdo->query('SELECT url FROM menu_items')->fetchAll(\PDO::FETCH_COLUMN) as $url) {
+            $urls[strtolower((string) $url)] = true;
+        }
+        return $urls;
+    }
+
     public function countAll(): int
     {
         return (int) $this->pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn();

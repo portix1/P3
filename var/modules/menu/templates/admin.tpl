@@ -42,6 +42,7 @@
                 <label><span>{{ menu_name }}</span><input type="text" name="label[]" maxlength="100" value="{{ simplemenu.label }}" required /></label>
                 <label><span>{{ menu_url }}</span><input type="text" name="url[]" data-p3-page-picker value="{{ simplemenu.url }}" placeholder="{{ menu_url_auto_placeholder }}" /></label>
                 {% if simplemenu.missing %}<p class="field-error" role="alert">{{ simplemenu.missing }}</p>{% endif %}
+                {% if simplemenu.waiting %}<p class="field-help">{{ simplemenu.waiting }}</p>{% endif %}
                 <details class="menu-more-options"{% if simplemenu.description %} open{% endif %}><summary>{{ menu_more_options }}</summary><label><span>{{ menu_description }}</span><input type="text" name="description[]" value="{{ simplemenu.description }}" /></label></details>
             </div>
             <label class="delete-menu-item"><input type="checkbox" name="delete[]" value="{{ simplemenu.name }}"{% if simplemenu.deleted %} checked{% endif %} /> {{ ui_delete }}</label>

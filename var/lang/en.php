@@ -1345,3 +1345,6 @@ $_LANG['nav_manage_pages'] = 'Write pages';
 $_LANG['nav_manage_pages_help'] = 'Presentation, opening hours, prices, legal notice.';
 $_LANG['task_write_page'] = 'Write a page';
 $_LANG['task_write_page_help'] = 'Who you are, hours, prices…';
+$_LANG['pp_group_pages'] = 'Pages';
+$_LANG['pp_unpublished'] = 'not published yet';
+$_LANG['pp_waiting'] = 'Page not published yet: this link stays hidden on the site until it is published.';

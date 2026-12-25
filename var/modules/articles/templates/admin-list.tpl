@@ -65,6 +65,7 @@
                 </form>
             </details>{% endif %}
             <span class="article-action-slot"><a class="button button-quiet" href="{{ articlerow.edit_url }}">{{ ui_edit }}</a></span>
+            {% if articlerow.menu_add_url %}<span class="article-action-slot"><a class="button button-quiet" href="{{ articlerow.menu_add_url }}">{{ articles_page_add_menu }}</a></span>{% endif %}
             <span class="article-action-slot">{% if articlerow.public_url %}<a class="button button-quiet" href="{{ articlerow.public_url }}">{{ ui_view }}</a>{% endif %}{% if articlerow.public_url == "" %}<form method="post" action="Admin-articles-preview-{{ articlerow.id }}.html" class="inline-action" target="_blank"><input type="hidden" name="csrf_token" value="{{ csrf_token }}" /><button class="button button-quiet" type="submit">{{ ui_preview }}</button></form>{% endif %}</span>
             <span class="article-action-slot">{% if articlerow.can_delete == "1" %}
             <form method="post" action="Admin-articles-delete-{{ articlerow.id }}.html" class="inline-action" data-confirm-delete data-confirm-title="{{ articlerow.title }}">

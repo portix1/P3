@@ -254,9 +254,12 @@ foreach ((array) $modules as $footerModule) {
     }
 }
 $footerModuleEnabled = static fn (string $prefix): bool => isset($footerPrefixes[$prefix]);
+$footerHiddenPages = \Portix\Navigation\PageCatalog::unpublishedPages($database->connection());
 foreach ($linksByColumn as $footerColumnId => $footerColumnLinks) {
     foreach ($footerColumnLinks as $footerLinkIndex => $footerLink) {
-        $linksByColumn[$footerColumnId][$footerLinkIndex]['missing'] = ($footerLink['delete_value'] ?? '0') !== '1'
+        $waiting = isset($footerHiddenPages[strtolower((string) $footerLink['url'])]);
+        $linksByColumn[$footerColumnId][$footerLinkIndex]['waiting'] = $waiting ? $translator->text('pp_waiting') : '';
+        $linksByColumn[$footerColumnId][$footerLinkIndex]['missing'] = ($footerLink['delete_value'] ?? '0') !== '1' && !$waiting
             && \Portix\Navigation\PageCatalog::isMissing($database->connection(), $footerModuleEnabled, (string) $footerLink['url'])
             ? $translator->text('pp_missing') : '';
     }
