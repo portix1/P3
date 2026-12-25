@@ -97,3 +97,19 @@ $_LANG = array_merge($_LANG, [
 $_LANG['contact_status_progress'] = 'En cours';
 
 $_LANG = array_merge($_LANG, ['contact_continue' => 'Poursuivre cette discussion', 'contact_thread_unavailable' => 'Ce lien de discussion est indisponible.', 'contact_thread_private' => 'Ce lien est privé : ne le partagez pas.', 'contact_your_message' => 'Votre message']);
+
+// 1.2.0 : effacement des conversations sans activité.
+$_LANG = array_merge($_LANG, [
+    'contact_expired_one' => '%d conversation sans activité a été placée dans la corbeille. Elle sera effacée dans %d jours.',
+    'contact_expired_many' => '%d conversations sans activité ont été placées dans la corbeille. Elles seront effacées dans %d jours.',
+    'contact_expiry_notice' => 'Une conversation sans activité depuis %d jours est placée dans la corbeille, puis effacée %d jours plus tard. Les conversations non lues restent.',
+    'contact_expiry_off' => 'Les conversations sont conservées sans limite de durée.',
+    'contact_expiry_change' => 'Changer la durée',
+    'contact_expiry_label' => 'Effacer les conversations sans activité depuis (jours)',
+    'contact_expiry_help' => '365 jours par défaut, 0 pour tout garder. La conversation passe d’abord par la corbeille. Les conversations non lues restent.',
+]);
+
+$_LANG = array_merge($_LANG, [
+    'contact_retention_help' => '30 jours par défaut. Les éléments expirés sont effacés lors du prochain accès à la gestion Contact.',
+    'contact_purge_help' => 'Les éléments de la corbeille sont effacés automatiquement. Le vidage manuel est accessible dans la corbeille.',
+]);

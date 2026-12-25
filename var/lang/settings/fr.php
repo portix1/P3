@@ -74,6 +74,10 @@ return [
     'setting_seo_publisher_name_help' => 'Facultatif. Laissez vide pour reprendre le nom du site.',
     'setting_seo_publisher_name_teaching' => "C’est le nom de celui qui publie le site, tel qu’il est communiqué aux moteurs de recherche. Il peut différer du nom du site : le site « Le blog de Léa » est publié par « Léa Dupont », le site « Les Écuries du Parc » par « SRL Écuries du Parc ».\n\nSi vous hésitez, laissez vide : le nom du site sera repris.",
 
+    'setting_site_icon_label' => "Icône du site dans l’administration",
+    'setting_site_icon_question' => "Quelle image permet de reconnaître ce site ?",
+    'setting_site_icon_help' => "Facultatif. Une petite image carrée, affichée en haut de l’administration et sur l’onglet du navigateur.",
+    'setting_site_icon_teaching' => "Si vous administrez plusieurs sites, cette image évite de les confondre : elle s’affiche en haut de l’administration et sur l’onglet du navigateur.\n\nSans image, P3 reprend le fichier favicon.ico du site s’il existe, sinon l’initiale du site sur une couleur.\n\nElle ne change rien au site public.",
     'setting_seo_publisher_logo_label' => 'Logo de l’éditeur',
     'setting_seo_publisher_logo_question' => 'Quel est votre logo ?',
     'setting_seo_publisher_logo_help' => 'Facultatif. Une image du site : importez-la ou choisissez-la dans la médiathèque.',

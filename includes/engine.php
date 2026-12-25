@@ -421,6 +421,13 @@ if ($isAdmin && $route === 'Admin' && in_array((string) ($argument[1] ?? ''), ['
         $template->set('p3_page_catalog', '');
     }
 }
+// 1.7.3 : repère du site (en-tête et onglet), pour ne pas confondre deux sites administrés.
+if ($route === 'Admin') {
+    $p3Mark = \Portix\Support\SiteMark::describe(dirname(__DIR__), (string) ($CONFIG['site_icon'] ?? ''), (string) $CONFIG['title'], (string) ($CONFIG['site_url'] ?? ''));
+    foreach ($p3Mark as $p3MarkKey => $p3MarkValue) {
+        $template->set('site_mark_' . $p3MarkKey, $p3MarkValue);
+    }
+}
 foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
     $template->set('confirm_' . $confirmLabel, $translator->text('confirm_' . $confirmLabel));
 }

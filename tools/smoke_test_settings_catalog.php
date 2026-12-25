@@ -35,7 +35,7 @@ try {
         'seo_home_title' => 'seo_home_title', 'seo_home_description' => 'seo_home_description',
         'seo_default_author' => 'seo_default_author', 'seo_publisher_name' => 'seo_publisher_name',
         'seo_publisher_logo' => 'seo_publisher_logo', 'seo_default_image' => 'seo_default_image',
-        'seo_x_account' => 'seo_x_account', 'seo_indexnow' => 'seo_indexnow', 'image_zoom' => 'image_zoom', 'mail_sender_name' => 'mail_sender_name', 'mail_sender_email' => 'mail_sender_email',
+        'seo_x_account' => 'seo_x_account', 'seo_indexnow' => 'seo_indexnow', 'image_zoom' => 'image_zoom', 'site_icon' => 'site_icon', 'mail_sender_name' => 'mail_sender_name', 'mail_sender_email' => 'mail_sender_email',
         'timezone' => 'timezone',
     ];
     $actualKeys = [];

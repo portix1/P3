@@ -108,6 +108,8 @@ Les boutons du bas sont les mêmes que pour un article : brouillon, publication 
 ## L’image principale
 Elle s’affiche à côté de l’annonce sur la page d’accueil, et quand quelqu’un partage le lien.
 !advice Votre site a la fonction **Agenda** ? Utilisez-la pour un événement : la date, le lieu et la réservation ont leur place.
+## Un rendez-vous qui revient
+Pour un entraînement ou une permanence, saisissez la première date de l’événement, puis ouvrez **Cette séance revient régulièrement ?**. Choisissez le rythme et la date de fin : P3 ajoute les séances. Retirez celles qui n’ont pas lieu, puis publiez.
 
 @@ ecrire-une-page | Rédiger | r-page
 # Présenter avec une page
@@ -207,6 +209,8 @@ Dans Configuration, **Me guider** pose une question simple par écran : le nom d
 3. La page sur laquelle on arrive. Gardez **home** pour un accueil composé.
 4. **En savoir plus** explique chaque réglage, avec un exemple.
 !advice Renseignez aussi l’adresse du site. Les e-mails envoyés par P3 s’en servent pour leurs liens.
+## Reconnaître votre site
+Votre administration affiche le nom du site, avec son icône, en haut et sur l’onglet du navigateur. Choisissez l’image dans **Icône du site dans l’administration**. Sans image, P3 reprend le fichier `favicon.ico` du site, sinon l’initiale du site sur une couleur.
 
 @@ valider-les-changements | Administrer | a-attente
 # Valider vos changements
@@ -326,6 +330,7 @@ La liste se renouvelle au plus une fois par heure, quand quelqu’un visite votr
 = Répondre depuis le site et savoir ce que l’on y lit.
 ## Les messages
 Le formulaire de contact évite de publier votre adresse. Les messages arrivent dans **Administration**, puis **Lire les messages**.
+!note Une conversation lue et sans activité depuis 365 jours va dans la corbeille, puis elle est effacée 30 jours plus tard. Vous pouvez changer ces durées, ou mettre 0 pour tout garder.
 !img a-messages | Les messages reçus : ouvrir une conversation, retrouver les archives
 1. Cliquez sur un sujet pour lire et répondre.
 2. Rangez ce qui est réglé dans les **Archives**.

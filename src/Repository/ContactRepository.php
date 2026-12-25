@@ -165,11 +165,12 @@ final class ContactRepository
     {
         $set = match ($action) {
             'archive' => 'archived = 1',
-            'unarchive' => 'archived = 0',
+            // Remettre une conversation en service relance son délai, sinon elle repartirait aussitôt.
+            'unarchive' => 'archived = 0, updated_at = :now',
             'close' => "status = 'closed'",
-            'reopen' => "status = 'open', archived = 0",
+            'reopen' => "status = 'open', archived = 0, updated_at = :now",
             'trash' => 'deleted_at = :now',
-            'restore' => 'deleted_at = NULL',
+            'restore' => 'deleted_at = NULL, updated_at = :now',
             'read' => 'unread = 0',
             'unread' => 'unread = 1',
             default => throw new \InvalidArgumentException('Invalid contact action'),
@@ -181,7 +182,7 @@ final class ContactRepository
             foreach (array_unique($ids) as $id) {
                 if ($id < 1) { throw new \InvalidArgumentException('Invalid conversation'); }
                 $params = ['id' => $id];
-                if ($action === 'trash') { $params['now'] = gmdate('Y-m-d H:i:s'); }
+                if (str_contains($set, ':now')) { $params['now'] = gmdate('Y-m-d H:i:s'); }
                 $statement->execute($params);
                 $count += $statement->rowCount();
             }
@@ -199,7 +200,21 @@ final class ContactRepository
         $statement->execute(['deleted' => $restore ? null : gmdate('Y-m-d H:i:s'), 'id' => $messageId, 'conversation' => $conversationId]);
     }
 
-    /** Only trash is eligible. Archived and closed conversations never expire. */
+    /**
+     * 1.7.3 : une conversation sans activité depuis le délai choisi passe à la corbeille, d'où elle
+     * reste récupérable jusqu'à l'effacement. Les conversations non lues ne bougent pas ; 0 désactive.
+     */
+    public function expireInactive(int $retentionDays): int
+    {
+        if ($retentionDays < 1) {
+            return 0;
+        }
+        $statement = $this->pdo->prepare('UPDATE contact_conversations SET deleted_at = :now WHERE deleted_at IS NULL AND unread = 0 AND updated_at <= :cutoff');
+        $statement->execute(['now' => gmdate('Y-m-d H:i:s'), 'cutoff' => gmdate('Y-m-d H:i:s', time() - $retentionDays * 86400)]);
+        return $statement->rowCount();
+    }
+
+    /** Erases what has stayed in the trash long enough. */
     public function purgeTrash(int $retentionDays, bool $empty = false): int
     {
         $cutoff = gmdate('Y-m-d H:i:s', time() - max(1, $retentionDays) * 86400);

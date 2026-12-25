@@ -23,6 +23,8 @@ final class SettingsCatalog
                     'maxlength' => 200, 'panel' => 'identity']),
                 $s(['name' => 'site_url', 'type' => 'url', 'default' => '', 'filters' => ['rtrim_slash'],
                     'placeholder' => 'https://www.example.com', 'panel' => 'identity']),
+                $s(['name' => 'site_icon', 'type' => 'image', 'default' => '', 'maxlength' => 500,
+                    'placeholder' => 'var/uploads/images/icone.webp', 'panel' => 'identity']),
                 $s(['name' => 'site_description', 'type' => 'textarea', 'default' => '', 'maxlength' => 320,
                     'rows' => 4, 'panel' => 'identity']),
                 $s(['name' => 'langage', 'key' => 'lang', 'type' => 'choice', 'default' => 'fr',

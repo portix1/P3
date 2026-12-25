@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light" />
 <base href="{{ base_url }}/" />
+<link rel="icon" href="{{ site_mark_favicon }}" />
 <title>{% if can_access_admin != "1" %}{{ admin_login_required }}{% else %}{% if ux_breadcrumb_leaf %}{{ ux_breadcrumb_leaf }}{% else %}{% if ux_active_label %}{{ ux_active_label }}{% else %}{{ ui_admin_home }}{% endif %}{% endif %}{% endif %} — {{ title }}</title>
 <link rel="stylesheet" href="var/admin/style.css?v={{ asset_version }}" media="screen" />
 <link rel="stylesheet" href="var/admin/icons.css?v={{ asset_version }}&amp;icons=4" media="screen" />
@@ -156,10 +157,10 @@
 >
 <a class="skip-link" href="#admin-content">{{ ui_skip_content }}</a>
 
-<header class="admin-topbar">
+<header class="admin-topbar {{ site_mark_class }}">
     <a class="admin-brand" href="Admin.html" aria-label="{{ ui_admin_dashboard_aria }}">
-        <span class="admin-brand-mark" aria-hidden="true">P<sup>3</sup></span>
-        <span><strong>P3</strong><small>{{ ui_admin_site }} {{ title }}</small></span>
+        {% if site_mark_image %}<img class="admin-brand-mark is-image" src="{{ site_mark_image }}" alt="" width="46" height="46" />{% else %}<span class="admin-brand-mark" aria-hidden="true">{{ site_mark_initial }}</span>{% endif %}
+        <span class="admin-brand-text"><strong>{{ title }}</strong><small>{{ ui_admin_site }}</small></span>
     </a>
     {% if can_access_admin == "1" %}
     <nav class="ux-area-shortcuts" aria-label="{{ ux_navigation }}">

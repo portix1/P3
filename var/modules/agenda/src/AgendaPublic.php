@@ -97,12 +97,16 @@ final class AgendaPublic
             }
             $html .= '</ul></section>';
         }
-        foreach ($this->agenda->group($rows) as $group) {
+        foreach ($this->agenda->group($this->collapse($rows)) as $group) {
             $html .= '<section><h2>' . self::e($group['title']) . '</h2><ul class="agenda-list">';
             foreach ($group['rows'] as $row) {
                 $when = !empty($row['period_row'])
                     ? $this->agenda->range($row['period_start'], $row['period_end'])
                     : $this->agenda->dayTime($row['day'], $row['time']);
+                $more = (int) ($row['more'] ?? 0);
+                if ($more > 0) {
+                    $when .= ' ' . ($more === 1 ? $this->t->text('agenda_and_more_one') : sprintf($this->t->text('agenda_and_more'), $more));
+                }
                 $html .= $this->row($row, $when, empty($row['period_row']) ? $this->flags($row) : '');
             }
             $html .= '</ul></section>';
@@ -111,6 +115,38 @@ final class AgendaPublic
             $html .= '<p role="status">' . $this->x('agenda_none') . '</p>';
         }
         return $html . '</div>';
+    }
+
+    /**
+     * 1.1.0 : un rendez-vous qui a quatre séances à venir ou plus n'occupe qu'une ligne par mois.
+     * Une séance annulée, reportée ou complète garde la sienne.
+     *
+     * @param list<array> $rows triées par date
+     * @return list<array>
+     */
+    private function collapse(array $rows): array
+    {
+        $plain = static fn (array $row): bool => empty($row['period_row']) && empty($row['cancelled']) && empty($row['sold_out']) && empty($row['postponed_from']);
+        $key = static fn (array $row): string => $row['id'] . '|' . substr((string) $row['day'], 0, 7);
+        $counts = [];
+        $totals = [];
+        foreach (array_filter($rows, $plain) as $row) {
+            $counts[$key($row)] = ($counts[$key($row)] ?? 0) + 1;
+            $totals[$row['id']] = ($totals[$row['id']] ?? 0) + 1;
+        }
+        $shown = [];
+        $kept = [];
+        foreach ($rows as $row) {
+            if ($plain($row) && $totals[$row['id']] >= 4 && $counts[$key($row)] > 1) {
+                if (isset($shown[$key($row)])) {
+                    continue;
+                }
+                $shown[$key($row)] = true;
+                $row['more'] = $counts[$key($row)] - 1;
+            }
+            $kept[] = $row;
+        }
+        return $kept;
     }
 
     /** @param array<string,int> $months */
@@ -199,9 +235,12 @@ final class AgendaPublic
         }
         if ($dates !== []) {
             $html .= '<section><h2>' . $this->x($period ? 'agenda_meetings' : (count($dates) > 1 ? 'agenda_dates_title' : 'agenda_date_title')) . '</h2><ul class="agenda-dates">';
+            $done = $past ? 0 : count(array_filter($dates, static fn (array $d): bool => $d['day'] < $today));
+            $folded = '';
             foreach ($dates as $date) {
                 $when = $this->agenda->dayTime($date['day'], $date['time']);
                 $over = $date['day'] < $today;
+                $start = strlen($html);
                 $html .= '<li' . ($date['cancelled'] ? ' class="is-cancelled"' : '') . '><div><strong>' . self::e($when) . '</strong>';
                 if ($date['note']) {
                     $html .= '<span>' . self::e($date['note']) . '</span>';
@@ -217,8 +256,13 @@ final class AgendaPublic
                     $html .= $this->button($this->booking($event, $when));
                 }
                 $html .= '</div></li>';
+                if ($over && $done > 3) {
+                    $folded .= substr($html, $start);
+                    $html = substr($html, 0, $start);
+                }
             }
-            $html .= '</ul></section>';
+            $html .= '</ul>' . ($folded === '' ? '' : '<details class="agenda-done"><summary>' . self::e(sprintf($this->t->text('agenda_done_dates'), $done))
+                . '</summary><ul class="agenda-dates">' . $folded . '</ul></details>') . '</section>';
         }
         if ($period && !$past) {
             if (!$preview && !empty($event['id'])) {
