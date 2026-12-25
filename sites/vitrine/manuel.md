@@ -312,7 +312,7 @@ Une mise à jour de P3 ne remplace jamais ce fichier à votre place : il peut co
 @@ portix-3-structure-et-fonctionnement | Guide du développeur | d-requete
 # P3 — Structure et fonctionnement
 = Ce que fait P3 entre un clic et une page, où se trouve chaque chose, et par où commencer.
-P3 est écrit en PHP, sans framework et sans Composer à installer. Les données tiennent dans un seul fichier SQLite. Cette page décrit P3 1.7.0.
+P3 est écrit en PHP, sans framework et sans Composer à installer. Les données tiennent dans un seul fichier SQLite. Cette page décrit P3 1.7.
 Vous voulez ajouter une fonction ? Lisez ceci, puis [Développer un module](developper-un-module.html). Vous voulez changer l’apparence ? Allez à [Créer un thème](creer-un-theme.html).
 ## Le trajet d’une page
 !img d-requete | Le trajet d’une page en cinq étapes : adresse, démarrage, choix du module, gabarit, page envoyée
@@ -392,7 +392,7 @@ Cette commande lance toute la suite de tests. Les mêmes tests tournent sur GitH
 @@ developper-un-module | Guide du développeur | d-faq-page
 # Développer un module
 = Construire pas à pas une fonction complète, ici une page de questions fréquentes, puis l’installer.
-Vous allez créer un module entier : une page publique, un écran pour les rédacteurs et une table dans la base. Son code a été installé et essayé avec P3 1.7.0. Copiez-le, puis transformez-le.
+Vous allez créer un module entier : une page publique, un écran pour les rédacteurs et une table dans la base. Son code a été installé et essayé avec P3 1.7. Copiez-le, puis transformez-le.
 !img d-faq-page | La page publique du module : le titre, une introduction et les questions, dont une ouverte
 Tout le code est aussi [sur GitHub](https://github.com/portix1/P3/tree/main/sites/vitrine/exemples/faq).
 ## Avant de coder
@@ -683,7 +683,7 @@ Si l’outil lit un dépôt, donnez-lui `https://github.com/portix1/P3`. Sinon, 
 ## 1. Cadrer, sans code
 Copiez ce texte et remplacez les lignes entre crochets :
 ```
-Nous développons un module pour P3, version [1.7.0].
+Nous développons un module pour P3, version [1.7.1].
 Lis d’abord docs/contrat-modules.md, puis sites/vitrine/exemples/faq/.
 
 Le module : [une liste de recettes, avec une photo et un temps de cuisson].

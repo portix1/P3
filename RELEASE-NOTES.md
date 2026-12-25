@@ -1,6 +1,6 @@
 # P3 1.7.1 — deux corrections et guides du développeur à jour
 
-**État** : codée et testée, pas encore publiée.
+**État** : publiée le 25 décembre 2026 (release `v1.7.1`, `3f6eb7a`). Le nouveau `.htaccess` a été posé sur p3.universguitare.be le même jour : les quatre adresses y répondent, l’erreur 500 a disparu.
 
 - **`robots.txt`, `sitemap.xml`, `feed.xml` et `llms.txt` en erreur 500** sur certains hébergements mutualisés (sous-domaines LWS), quand P3 est installé à la main : le fichier `.htaccess` trouve maintenant le dossier web du site au lieu d’utiliser une adresse relative. Les pages d’un site placé dans un sous-dossier sont corrigées aussi.
   **Site déjà installé** : une mise à jour ne remplace jamais le `.htaccess` de la racine, car il peut contenir des réglages de l’hébergeur. Si `robots.txt` répond par une erreur, remplacer ce fichier par celui de l’archive 1.7.1, en gardant ses propres lignes. Un site créé par l’installeur autonome n’est pas concerné.
