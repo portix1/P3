@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 28;
+    private const VERSION = 29;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -107,6 +107,8 @@ final class Migrator
                 case 27: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 // 28 (P3 1.7.2) : les pages, second type de contenu d'Articles.
                 case 28: $this->addArticleKind($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
+                // 29 (P3 1.7.4) : réponses repliables des pages.
+                case 29: $this->addArticleFolded($pdo); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -214,6 +216,14 @@ final class Migrator
         $columns = array_column($pdo->query('PRAGMA table_info(articles)')->fetchAll(PDO::FETCH_ASSOC), 'name');
         if ($columns !== [] && !in_array('kind', $columns, true)) {
             $pdo->exec('ALTER TABLE articles ADD COLUMN kind TEXT');
+        }
+    }
+
+    private function addArticleFolded(PDO $pdo): void
+    {
+        $columns = array_column($pdo->query('PRAGMA table_info(articles)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($columns !== [] && !in_array('folded', $columns, true)) {
+            $pdo->exec('ALTER TABLE articles ADD COLUMN folded NUMERIC');
         }
     }
 

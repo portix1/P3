@@ -57,7 +57,8 @@ if ($articleAction === 'preview') {
     header('Cache-Control: private, no-store, max-age=0');
     $categoryId = $preview['category_id'] === null ? null : (int) $preview['category_id'];
     $category = $categoryId === null ? null : $articleRepository->findCategory($categoryId);
-    $previewRendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$preview['body']), $translator->text('articles_table_scroll'), !empty($preview['toc_enabled']), $translator->text('articles_heading_toc'), 'articles-preview-' . (string)($argument[2] ?? '') . '.html');
+    $previewRendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$preview['body']), $translator->text('articles_table_scroll'), !empty($preview['toc_enabled']), $translator->text('articles_heading_toc'), 'articles-preview-' . (string)($argument[2] ?? '') . '.html', !empty($preview['folded']) && \PortixModule\Articles\ArticleRepository::isPage($preview));
+    $template->set('article_folded', !empty($preview['folded']) && \PortixModule\Articles\ArticleRepository::isPage($preview) ? '1' : '0');
     $previewRendered['body'] = \Portix\Media\ResponsiveImages::enhance($previewRendered['body'], dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''));
     $template->set('article_heading_toc', \Portix\View\Html::trusted($previewRendered['toc']));
     $template->set('article_cover_html', \Portix\View\Html::trusted(\PortixModule\Articles\ThemePictures::cover(
@@ -124,7 +125,8 @@ if ($articleAction === 'page') {
     if ($isPage) {
         $reading['related'] = [];
     }
-    $rendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$article['body']), $translator->text('articles_table_scroll'), $reading['toc_enabled'], $translator->text('articles_heading_toc'), (string)$article['slug'] . '.html');
+    $rendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$article['body']), $translator->text('articles_table_scroll'), $reading['toc_enabled'], $translator->text('articles_heading_toc'), (string)$article['slug'] . '.html', $isPage && !empty($article['folded']));
+    $template->set('article_folded', $isPage && !empty($article['folded']) ? '1' : '0');
     $rendered['body'] = \Portix\Media\ResponsiveImages::enhance($rendered['body'], dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''));
     $template->set('article_heading_toc', \Portix\View\Html::trusted($rendered['toc']));
     $template->set('article_cover_html', \Portix\View\Html::trusted(\PortixModule\Articles\ThemePictures::cover(

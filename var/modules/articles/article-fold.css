@@ -1,0 +1,6 @@
+.p3-fold { border-bottom: 1px solid rgba(127, 127, 127, .35); }
+.p3-fold > summary { cursor: pointer; padding: .2rem 0; }
+.p3-fold > summary > h2, .p3-fold > summary > h3, .p3-fold > summary > h4,
+.p3-fold > summary > h5, .p3-fold > summary > h6 { display: inline; }
+.p3-fold > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.p3-fold-answer { padding: 0 0 .8rem; }

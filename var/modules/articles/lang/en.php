@@ -154,6 +154,8 @@ $_LANG['articles_related_help'] = 'Select related articles and their order. Thes
 $_LANG['articles_related_invalid'] = 'Invalid relations: choose accessible articles, without duplicates or a link to this article.';
 $_LANG['articles_reading_settings'] = 'Reading options';
 $_LANG['articles_heading_toc'] = 'On this page';
+$_LANG['articles_folded_enable'] = 'Collapsible answers';
+$_LANG['articles_folded_help'] = 'Each main heading becomes a question that visitors open to read the answer.';
 $_LANG['articles_heading_toc_enable'] = 'Display an automatic table of contents from headings';
 
 $_LANG['articles_picker_search'] = 'Search articles';
