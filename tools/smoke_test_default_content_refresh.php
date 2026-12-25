@@ -91,8 +91,6 @@ try {
     $realHistory = json_decode((string) file_get_contents(dirname(__DIR__) . '/src/Installation/default-content-history.json'), true);
     foreach (['articles', 'news'] as $kind) {
         foreach ($realContent[$kind] as $item) {
-            // Guides nouveaux, absents de la dernière version publiée : à retirer d'ici à la suivante.
-            if (in_array($item['slug'], ['reference-d-un-module', 'creer-un-theme'], true)) { continue; }
             dcCheck(isset($realHistory[$kind][$item['slug']]) && $realHistory[$kind][$item['slug']] !== [], 'empreintes historiques de ' . $item['slug']);
         }
     }
