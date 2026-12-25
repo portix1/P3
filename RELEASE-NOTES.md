@@ -1,11 +1,10 @@
-# Vitrine P3 1.0.2 — en-tête réglable
+# Vitrine P3 1.0.2 — en-tête bleu partout
 
-Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : la couleur choisie pour l’en-tête ne s’appliquait qu’à l’accueil.
+Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : l’en-tête n’était bleu que sur l’accueil.
 
-- Nouveaux réglages « Fond de l’en-tête » et « Texte de l’en-tête » pour les autres pages, et « Fond des encadrés ».
-- L’onglet « Style général » de l’éditeur s’ouvre de nouveau avec ce thème.
+- L’en-tête prend la couleur principale sur toutes les pages, et son fond et son texte se règlent dans l’éditeur.
+- Nouveau réglage « Fond des encadrés » ; l’onglet « Style général » s’ouvre de nouveau avec ce thème.
 - Le pied de page reste lisible quand ses colonnes de liens sont remplies.
-- Sans réglage, l’affichage ne change pas (hors pied de page à colonnes, qui était illisible).
 
 # Thèmes Six Cordes réglables (liste officielle n° 11)
 

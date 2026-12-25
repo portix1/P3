@@ -47,16 +47,16 @@
       "head-bg": {
         "type": "color",
         "group": "colors",
-        "default": "#ffffff",
-        "label_fr": "Fond de l’en-tête, hors accueil",
-        "label_en": "Header background, except home"
+        "default": "#2442ee",
+        "label_fr": "Fond de l’en-tête",
+        "label_en": "Header background"
       },
       "head-ink": {
         "type": "color",
         "group": "colors",
-        "default": "#12122b",
-        "label_fr": "Texte de l’en-tête, hors accueil",
-        "label_en": "Header text, except home"
+        "default": "#ffffff",
+        "label_fr": "Texte de l’en-tête",
+        "label_en": "Header text"
       },
       "mark": {
         "type": "color",
@@ -198,7 +198,7 @@
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
     "preview.webp": "6c26d716e366e5285699b658b522a85a94e3aa6d3259025308c1693304715729",
-    "style.css": "84055c1b55abb7b77a37dfc2f69415d508add6b485c76e7365eac1f58c4c9fc9",
-    "style.min.css": "6cdbef01180d3124f864656c71e8336b6fe0b9e0937afb75405e2ebbae6df77e"
+    "style.css": "56902fe595021c08f778dd8ffd25a8b426066eab8fd86e4e23999773c6576c0a",
+    "style.min.css": "c4026009b4af79ffa9428068e9a94abd7ff7b37f74cf3bb46a5483c4273f212d"
   }
 }
