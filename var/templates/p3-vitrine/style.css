@@ -116,7 +116,7 @@ a:hover{text-decoration-thickness:.16em}
 
 /* Installer */
 .install,.calm,.parts,.manual,.news{padding:clamp(80px,10vw,150px) 0}
-.install h2,.try h2,.calm h2,.manual h2,.news h2,.story h2,.parts h2{font-size:clamp(2.4rem,5.6vw,5rem)}
+.install h2,.try h2,.calm h2,.manual h2,.news h2,.parts h2{font-size:clamp(2.4rem,5.6vw,5rem)}
 .steps{list-style:none;margin:clamp(36px,4vw,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);counter-reset:s}
 .steps li{counter-increment:s}
 .steps h3{font-size:1.7rem;margin:1.4rem 0 .5rem}
@@ -195,9 +195,6 @@ a:hover{text-decoration-thickness:.16em}
 .news-list p:last-child{margin:.5rem 0 0;color:var(--muted);font-size:1.05rem;line-height:1.5}
 
 body.theme-vitrine .site-footer:has(.portix-footer-menu){display:block!important;padding:clamp(56px,7vw,100px) 0 48px!important;margin:0!important;border:0!important;background:var(--ink)!important}
-.story{background:var(--manage);color:var(--ink);padding:clamp(64px,8vw,120px) 0}
-.story p{font:500 clamp(1.35rem,2.5vw,2.1rem)/1.35 var(--display);letter-spacing:-.01em;max-width:34em;margin:1.4rem 0 0}
-.story .link-strong{font-size:1.15rem;font-family:var(--text);letter-spacing:0}
 
 /* Pied de page */
 .site-footer{background:var(--ink);color:#fff;padding:clamp(56px,7vw,100px) 0 48px}

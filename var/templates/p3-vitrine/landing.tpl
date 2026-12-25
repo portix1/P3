@@ -198,11 +198,3 @@
         </ul>
     </div>
 </section>
-
-<section class="story" aria-labelledby="t-story">
-    <div class="wrap">
-        <h2 id="t-story">Fait à deux</h2>
-        <p>Marc décide, essaie et signe chaque version. Claude, l’IA d’Anthropic, écrit le code. P3 fait tourner Univers Guitare tous les jours, et le site que vous lisez depuis la nuit de Noël 2026.</p>
-        <p><a class="link-strong" href="https://github.com/portix1/P3" rel="noopener">Lire le code sur GitHub</a></p>
-    </div>
-</section>
