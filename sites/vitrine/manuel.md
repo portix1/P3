@@ -744,3 +744,80 @@ Pour chaque point : le fichier, la ligne, le risque, la correction.
 ```
 Terminez par les essais de la page [Développer un module](developper-un-module.html) : visiteur, rédacteur, clavier et téléphone. L’IA ne les fera pas à votre place.
 !advice Vous ne comprenez pas un passage du code ? Demandez à l’IA de l’expliquer avant de l’installer. Vous êtes responsable de ce qui tourne sur votre site.
+
+@@ pour-les-responsables | - | a-inviter
+# Choisir P3 pour votre organisation
+= Coût, autonomie, données, sécurité : ce qu’il faut savoir avant de décider.
+Vous dirigez un club, une association, un cabinet ou un commerce. Quelqu’un vous propose de faire votre site avec P3, et la décision vous revient. Voici les réponses aux questions que l’on pose avant de choisir, y compris ce que P3 ne fait pas.
+## Combien cela coûte
+Le logiciel est libre et gratuit. Il n’y a ni abonnement, ni version payante, ni fonction réservée. Il vous reste l’hébergement et le nom de domaine, à prendre où vous voulez.
+## Ce que vous mettez dedans
+Les articles, les actualités, les images et la recherche sont toujours là. Le reste s’ajoute selon votre activité, et se retire de la même façon.
+| Vous êtes | Vous ajoutez | Pour |
+| Un club sportif | Agenda, Contact, Partage | Annoncer les matchs avec la date et le lieu, signaler un report, faire circuler les résultats |
+| Une association | Agenda, Téléchargements, Contact | Donner les prochains rendez-vous, mettre à disposition les statuts et le bulletin d’inscription |
+| Un cabinet | Contact | Présenter l’équipe, les horaires et l’accès, prévenir d’une fermeture par une actualité |
+| Un commerce | Contact, Statistiques | Montrer ce que vous faites, savoir quelles pages sont lues |
+Un besoin change ? Une fonction désactivée disparaît du site et garde ses données. Un clic la fait revenir.
+## Qui s’en occupe
+Une personne administre. Les autres écrivent, chacune avec son propre compte.
+!img a-inviter | L’invitation : prénom, e-mail et choix entre trois rôles
+Vous choisissez qui publie seul et qui est relu avant publication. Personne n’a besoin de connaître la technique : les écrans sont en français et le [mode d’emploi](articles-categorie-mode-d-emploi.html) montre où cliquer.
+## Et si cette personne s’en va ?
+Le site reste chez vous. Il tient dans un dossier de votre hébergement, textes et images compris. Trois précautions suffisent pour ne dépendre de personne.
+1. Prenez l’hébergement et le nom de domaine **au nom de l’organisation**.
+2. Donnez le rôle d’administrateur à **deux personnes**.
+3. Au départ de quelqu’un, retirez son accès. Ses articles restent en ligne.
+## Où vont vos données
+Les textes, les comptes et les messages reçus restent sur votre hébergement. Les statistiques sont calculées sur place, sans cookie et sans garder l’adresse complète des visiteurs. Les boutons de partage ne contactent aucun réseau social avant un clic.
+!warning Le formulaire de contact n’est pas prévu pour des informations de santé. Un cabinet le signale sur sa page et garde son outil habituel pour les rendez-vous et les dossiers.
+## Ce qui vous protège des erreurs
+- Les réglages importants attendent un mot de passe avant de s’appliquer.
+- Un article supprimé se récupère dans la corbeille, et ses versions précédentes sont gardées.
+- P3 crée un point de retour avant sa propre mise à jour, et refuse un fichier qui n’est pas signé par ses auteurs.
+Prévoyez aussi une copie du site ailleurs, une fois par mois. [Entretenir le site](entretenir-le-site.html) explique comment.
+## Ce que P3 ne fait pas
+- Il ne vend pas en ligne et n’encaisse pas de paiement.
+- Il ne gère ni les cotisations, ni un fichier de membres.
+- Il ne prend pas de rendez-vous médicaux. L’agenda annonce des événements et renvoie vers votre billetterie ou votre formulaire pour réserver.
+- Il n’est pas vendu avec un contrat d’assistance. Vous avez le mode d’emploi, et une page publique pour [signaler un problème](https://github.com/portix1/P3/issues).
+Pour ces besoins, gardez l’outil que vous avez et placez un lien vers lui dans votre menu.
+## Se faire une idée
+Le plus simple est d’essayer. L’installation prend quelques minutes dans un dossier vide de votre hébergement. Si P3 ne convient pas, supprimez le dossier.
+[Installer P3, image par image](installer-p3.html), ou [posez votre question](contact.html).
+
+@@ pour-les-hebergeurs | - | a-install-1
+# Proposer P3 à vos clients
+= Un logiciel libre et léger, sans serveur de base de données, que vos clients installent et mettent à jour eux-mêmes.
+Vos clients demandent un site simple : un club, une association, un cabinet, un indépendant. P3 est fait pour eux. Voici ce qu’il demande à vos serveurs, et ce qu’il évite à votre assistance.
+## Ce que P3 demande au serveur
+| Point | Besoin |
+| PHP | 8.2 ou plus récent. Chaque version de P3 est testée de PHP 8.2 à 8.5 |
+| Extensions | pdo_sqlite, dom, gd avec WebP, iconv, fileinfo, mbstring, zip, session. openssl pour les mises à jour signées |
+| Serveur web | Apache, avec la réécriture d’adresses et les fichiers .htaccess. Un autre serveur demande des règles équivalentes |
+| Base de données | Aucune à créer. Un fichier SQLite dans le dossier du site |
+| Tâches planifiées | Aucune |
+| Commandes système | Aucune. Les fonctions PHP comme exec peuvent rester fermées |
+| Connexions sortantes | HTTPS vers GitHub, pour l’installation et les mises à jour. Sans elles, le site continue de fonctionner |
+| E-mails | La fonction mail de PHP |
+| Place | Environ 8 Mo, hors contenu du client |
+## Une installation qui se vérifie seule
+Le client dépose un seul fichier de 70 Ko dans un dossier vide et l’ouvre dans son navigateur.
+!img a-install-1 | L’installeur vérifie l’hébergement : tous les contrôles sont verts
+L’installeur contrôle PHP, les extensions et les droits d’écriture. Il refuse de continuer si les fichiers privés peuvent être lus depuis le web. Un contrôle rouge dit au client quoi changer, avant qu’il ne vous écrive.
+## Des sites qui restent à jour
+P3 annonce les nouvelles versions dès le tableau de bord. Le client met à jour d’un clic, puis de son mot de passe. L’archive doit porter la signature de P3, et un point de retour est créé avant de l’appliquer.
+Les fonctions et les thèmes se mettent à jour séparément, depuis une liste officielle signée elle aussi.
+## Ce qui protège vos serveurs
+- Les dossiers privés, la base et les réglages ne sont jamais servis par le web.
+- Seuls trois fichiers PHP connus peuvent être appelés directement. Toute autre adresse passe par P3.
+## Une licence sans surprise
+P3 est publié sous licence GPL 3.0 ou ultérieure. Vous pouvez le proposer, l’installer pour vos clients et l’adapter, sans redevance. Si vous distribuez une version modifiée, elle garde la même licence. Le [code source](https://github.com/portix1/P3) est public.
+## Trois façons de le proposer
+1. **Un lien dans votre aide.** Il mène à l’[installeur](https://github.com/portix1/P3-Installer/releases/latest/download/p3-installer.php), toujours à la dernière version.
+2. **Un service d’installation.** Vous déposez l’installeur, vous choisissez avec le client, puis vous l’invitez comme administrateur. L’installeur se ferme une heure après son dépôt.
+3. **Une entrée dans votre panneau.** L’installation se fait aujourd’hui dans le navigateur. Une installation en un clic depuis votre panneau reste à construire ensemble.
+## Ses limites
+P3 vise les petits et moyens sites. SQLite convient très bien à un site que l’on lit beaucoup et que l’on modifie peu. Ce n’est pas le bon choix pour une boutique ou un forum très actif.
+## Nous parler
+Une question technique, un essai sur vos serveurs ? [Écrivez-nous](contact.html?sujet=P3%20pour%20les%20h%C3%A9bergeurs).

@@ -168,6 +168,49 @@
     </div>
 </section>
 
+<section class="orgs" aria-labelledby="t-orgs">
+    <div class="wrap">
+        <h2 id="t-orgs">Un club, une association, un cabinet&nbsp;: à chacun son P3</h2>
+        <p class="lead">Même logiciel, même simplicité. Seules changent les fonctions que l’on allume.</p>
+        <div class="org-list">
+            <div class="org">
+                <h3>Un club sportif</h3>
+                <p>Les matchs de la saison avec leur date et leur lieu, et la mention «&nbsp;reporté&nbsp;» quand il pleut.</p>
+                <ul>
+                    <li class="is-on"><span>Contact</span><em>activé</em></li>
+                    <li class="is-on"><span>Agenda</span><em>activé</em></li>
+                    <li><span>Téléchargements</span><em>éteint</em></li>
+                    <li class="is-on"><span>Partage</span><em>activé</em></li>
+                    <li><span>Statistiques</span><em>éteint</em></li>
+                </ul>
+            </div>
+            <div class="org">
+                <h3>Une association</h3>
+                <p>Les prochains rendez-vous, les nouvelles du mois, et les statuts ou le bulletin d’inscription à télécharger.</p>
+                <ul>
+                    <li class="is-on"><span>Contact</span><em>activé</em></li>
+                    <li class="is-on"><span>Agenda</span><em>activé</em></li>
+                    <li class="is-on"><span>Téléchargements</span><em>activé</em></li>
+                    <li><span>Partage</span><em>éteint</em></li>
+                    <li class="is-on"><span>Statistiques</span><em>activé</em></li>
+                </ul>
+            </div>
+            <div class="org">
+                <h3>Un cabinet médical</h3>
+                <p>L’équipe, les horaires, l’accès, et une actualité pour annoncer les congés. Pas besoin de plus.</p>
+                <ul>
+                    <li class="is-on"><span>Contact</span><em>activé</em></li>
+                    <li><span>Agenda</span><em>éteint</em></li>
+                    <li><span>Téléchargements</span><em>éteint</em></li>
+                    <li><span>Partage</span><em>éteint</em></li>
+                    <li><span>Statistiques</span><em>éteint</em></li>
+                </ul>
+            </div>
+        </div>
+        <p class="org-more">C’est vous qui décidez&nbsp;? <a href="pour-les-responsables.html">Coût, autonomie, données : ce qu’il faut savoir avant de choisir</a></p>
+    </div>
+</section>
+
 <section class="manual" aria-labelledby="t-manual">
     <div class="wrap">
         <h2 id="t-manual">Un mode d’emploi qui montre du doigt</h2>

@@ -88,7 +88,7 @@ def read():
         slug, category, cover = (part.strip() for part in head.split('|'))
         title, summary = lines[0][2:], lines[1][2:]
         assert len(summary) <= 170, slug
-        articles.append(dict(slug=slug, category=category, title=title, summary=summary, cover=cover, body=render(lines[2:], images)))
+        articles.append(dict(slug=slug, category='' if category == '-' else category, title=title, summary=summary, cover=cover, body=render(lines[2:], images)))
     return articles, images
 
 def main(captures):

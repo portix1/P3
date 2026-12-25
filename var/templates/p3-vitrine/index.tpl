@@ -94,6 +94,8 @@
             <a href="nouveautes.html">Nouveautés</a>
             <a href="articles-categorie-rediger.html">Rédiger</a>
             <a href="articles-categorie-administrer.html">Administrer</a>
+            <a href="pour-les-responsables.html">Pour les responsables</a>
+            <a href="pour-les-hebergeurs.html">Pour les hébergeurs</a>
             <a href="contact.html">Contact</a>
             <a href="https://github.com/portix1/P3" rel="noopener">Code source</a>
             <a href="https://github.com/portix1/P3/issues" rel="noopener">Signaler un problème</a>

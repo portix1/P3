@@ -172,6 +172,22 @@ a:hover{text-decoration-thickness:.16em}
 .part-list li{padding:.7rem 0;border-top:1px solid var(--line);color:var(--muted)}
 .part-list strong{color:var(--ink)}
 
+/* À chacun son P3 : la même liste de fonctions, allumées ou éteintes */
+.orgs{background:#fff;padding:0 0 clamp(80px,10vw,150px)}
+.orgs h2{font-size:clamp(2rem,3.9vw,3.4rem);max-width:19em}
+.orgs .lead{max-width:56ch}
+.org-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,36px);margin-top:clamp(28px,3vw,48px)}
+.org{display:flex;flex-direction:column;background:var(--paper);border-radius:calc(var(--radius)*1.4);padding:clamp(22px,2.4vw,36px)}
+.org h3{font-size:1.7rem}
+.org p{margin:.7rem 0 1.6rem;color:var(--muted)}
+.org ul{list-style:none;margin:auto 0 0;padding:0}
+.org li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-top:1px solid var(--line);color:var(--muted)}
+.org em{font-style:normal;font-size:1rem;display:inline-flex;align-items:center;gap:.6rem}
+.org em::after{content:"";width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 50%,#fff 8px,transparent 8.6px) #8b8ca6}
+.org .is-on{color:var(--ink);font-weight:700}
+.org .is-on em::after{background:radial-gradient(circle at 28px 50%,#fff 8px,transparent 8.6px) var(--brand)}
+.org-more{margin:clamp(24px,2.6vw,40px) 0 0;font-size:1.2rem}
+
 /* Mode d'emploi */
 .manual-cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,2.4vw,36px);margin-top:clamp(36px,4vw,60px)}
 .manual-card{display:flex;flex-direction:column;color:#fff;text-decoration:none;border-radius:calc(var(--radius)*1.4);overflow:hidden;padding:clamp(24px,3vw,44px) clamp(24px,3vw,44px) 0}
@@ -330,8 +346,9 @@ body.theme-vitrine .site-footer:has(.portix-footer-menu){display:block!important
 .site-header-search{margin:0}.site-header .main-navigation .search-nav-form,.site-header .main-navigation .search-nav-form input[type=search]{width:100%}
 .hero-copy,.try-grid,.calm-grid,.parts-grid,.manual-cards{grid-template-columns:minmax(0,1fr)}
 .hero-copy{gap:22px}
-.steps,.news-list,.space-columns{grid-template-columns:minmax(0,1fr)}
+.steps,.news-list,.space-columns,.org-list{grid-template-columns:minmax(0,1fr)}
 .steps{gap:44px}
+.org li:not(.is-on){display:none}
 .habit-tabs{padding-right:0;flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*clamp(20px,4vw,56px));padding-inline:clamp(20px,4vw,56px);scrollbar-width:none}
 .habit-tabs button{flex:none}
 .habits .window img{aspect-ratio:4/3;object-position:0 0}

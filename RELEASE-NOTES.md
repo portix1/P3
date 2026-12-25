@@ -14,6 +14,14 @@
 - Un site créé en anglais ne reçoit toujours pas de guides.
 - Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
 
+# Vitrine P3 1.1.0 — pour les responsables et les hébergeurs
+
+Demande de Marc du 25 décembre 2026 : convaincre aussi la personne qui choisit pour un club, une association ou un cabinet, et les hébergeurs.
+
+- Accueil : une partie « à chacun son P3 » montre les mêmes fonctions, allumées ou éteintes selon l’activité.
+- Deux pages nouvelles, liées depuis le pied de page : « Choisir P3 pour votre organisation » et « Proposer P3 à vos clients ».
+- Aucun hébergeur n’est nommé sur le site.
+
 # Vitrine P3 1.0.3 — accueil sans « Fait à deux »
 
 Retour de Marc du 25 décembre 2026 : la partie « Fait à deux » est retirée de l’accueil. Le lien vers le code source reste dans le pied de page.
