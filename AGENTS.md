@@ -30,7 +30,7 @@ Cette organisation s’applique à toute création ou modification du moteur, d�
 
 Toute modification de navigation doit vérifier administrateur, rédacteur et visiteur, module actif et désactivé, ainsi que les refus d’accès direct GET/POST/API aux opérations structurelles pour le rédacteur. Exécuter tools/smoke_test_admin_navigation.php et les tests touchés.
 
-Actualiser UX-BACK-OFFICE.md et la documentation fonctionnelle concernée dans src/Installation/default-content.json lorsqu’un parcours change. Pour que les sites existants reçoivent ces guides, relancer `python3 tools/build_default_content_history.py` après la publication précédente et ajouter une étape de migration appelant `DefaultContentRefresher` (seuls les guides restés tels que livrés sont remplacés). Le guide de développement des modules doit conserver ces règles pour les nouveaux composants.
+Actualiser UX-BACK-OFFICE.md et la documentation fonctionnelle concernée dans src/Installation/default-content.json lorsqu’un parcours change. Pour que les sites existants reçoivent ces guides, relancer `python3 tools/build_default_content_history.py` après la publication précédente et ajouter une étape de migration appelant `DefaultContentRefresher` (seuls les guides restés tels que livrés sont remplacés). Le guide de développement des modules doit conserver ces règles pour les nouveaux composants. Les guides du développeur s’écrivent dans `sites/vitrine/manuel.md`, puis `python3 sites/vitrine/build.py --moteur` les recopie dans le contenu livré.
 
 Le code fait référence sur GitHub. Les décisions et l’état d’avancement sont reportés dans le référentiel Google Drive lorsque cet accès est disponible. Distinguer décision validée, code testé et validation visuelle par Marc.
 

@@ -6,6 +6,16 @@ Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : l’en-tête n’
 - Nouveau réglage « Fond des encadrés » ; l’onglet « Style général » s’ouvre de nouveau avec ce thème.
 - Le pied de page reste lisible quand ses colonnes de liens sont remplies.
 
+# Prochaine version — guides du développeur à jour
+
+**État** : codé et testé, pas encore publié.
+
+- Les trois guides « Guide du développeur » livrés avec P3 décrivaient les versions 0.7 et 0.8. Ils décrivent maintenant la 1.7 : structure et fonctionnement, développer un module (tutoriel complet avec un module essayé), avec l’aide d’une IA.
+- Deux guides nouveaux : **Référence d’un module** et **Créer un thème**.
+- Sites existants (schéma en version 27) : un guide resté tel que livré est remplacé ; un guide modifié par le site n’est pas touché. Les deux nouveaux sont ajoutés seulement si le site a gardé au moins un des trois anciens tel quel, et ils en reprennent l’état, publié ou brouillon.
+- Un site créé en anglais ne reçoit toujours pas de guides.
+- Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
+
 # Thèmes Six Cordes réglables (liste officielle n° 11)
 
 **État** : publiée le 24 décembre 2026 (thèmes fusionnés par la PR #135, `aaf77b9`). Les sept thèmes ont été installés depuis la liste en ligne sur un site d’essai.

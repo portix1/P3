@@ -12,7 +12,9 @@ use PDO;
  *
  * Un guide n'est remplacé que si son titre et son texte sont encore identiques à
  * ceux d'une version publiée de P3 (src/Installation/default-content-history.json) :
- * un guide modifié par le site, ou supprimé, n'est jamais touché.
+ * un guide modifié par le site, ou supprimé, n'est jamais touché. Un guide qu'aucune
+ * version publiée ne contenait est ajouté si le site a gardé tel quel un guide de la
+ * même catégorie ; il en reprend l'état (publié ou brouillon).
  */
 final class DefaultContentRefresher
 {
@@ -76,6 +78,7 @@ final class DefaultContentRefresher
                 ]);
                 $updated++;
             }
+            $updated += $this->addNewGuides($pdo, $content, $history, $now);
         }
 
         if ($this->hasColumns($pdo, 'news', ['slug', 'title', 'intro', 'body', 'updated_at'])) {
@@ -106,6 +109,61 @@ final class DefaultContentRefresher
         }
 
         return $updated;
+    }
+
+    /**
+     * @param array<string,mixed> $content
+     * @param array<string,mixed> $history
+     */
+    private function addNewGuides(PDO $pdo, array $content, array $history, string $now): int
+    {
+        if (!$this->hasColumns($pdo, 'articles', ['category_id', 'summary', 'status', 'position', 'created_by', 'published_at', 'created_at'])) {
+            return 0;
+        }
+        $guides = array_values(array_filter((array) ($content['articles'] ?? []), 'is_array'));
+        $find = $pdo->prepare('SELECT category_id, title, body, status, created_by FROM articles WHERE slug = :slug');
+        $insert = $pdo->prepare(
+            'INSERT INTO articles '
+            . '(category_id, title, slug, summary, body, status, position, created_by, published_at, created_at, updated_at) '
+            . "VALUES (:category_id, :title, :slug, '', :body, :status, :position, :created_by, :published_at, :now, :now) "
+            . 'ON CONFLICT(slug) DO NOTHING'
+        );
+        $added = 0;
+        foreach ($guides as $item) {
+            $slug = trim((string) ($item['slug'] ?? ''));
+            $category = (string) ($item['category_slug'] ?? '');
+            if ($slug === '' || $category === '' || ($history['articles'][$slug] ?? []) !== []) {
+                continue;
+            }
+            foreach ($guides as $sibling) {
+                $siblingSlug = trim((string) ($sibling['slug'] ?? ''));
+                if ($siblingSlug === $slug || (string) ($sibling['category_slug'] ?? '') !== $category
+                    || ($history['articles'][$siblingSlug] ?? []) === []) {
+                    continue;
+                }
+                $find->execute(['slug' => $siblingSlug]);
+                $row = $find->fetch(PDO::FETCH_ASSOC);
+                if ($row === false || self::fingerprint([(string) $row['title'], (string) $row['body']])
+                    !== self::fingerprint([(string) ($sibling['title'] ?? ''), (string) ($sibling['body'] ?? '')])) {
+                    continue;
+                }
+                $published = $row['status'] === 'published';
+                $insert->execute([
+                    'category_id' => $row['category_id'],
+                    'title' => trim((string) ($item['title'] ?? '')),
+                    'slug' => $slug,
+                    'body' => (string) ($item['body'] ?? ''),
+                    'status' => $published ? 'published' : 'draft',
+                    'position' => max(0, (int) ($item['position'] ?? 0)),
+                    'created_by' => (string) $row['created_by'],
+                    'published_at' => $published ? $now : null,
+                    'now' => $now,
+                ]);
+                $added += $insert->rowCount();
+                break;
+            }
+        }
+        return $added;
     }
 
     /** Même calcul que tools/build_default_content_history.py. @param list<string> $parts */
