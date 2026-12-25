@@ -35,7 +35,7 @@ Cadrage fait avec Opus le 25 décembre 2026 ([document](https://claude.ai/artifa
 
 | Composant | Version | Changement |
 | --- | --- | --- |
-| Moteur | 1.7.4 | Orientation, réduction dans le navigateur, visionneuse avec suivante et précédente, pages d'un module dans le sélecteur, menus, FAQ, migration 29 |
+| Moteur | 1.7.4 | Orientation, réduction dans le navigateur, pages d'un module dans le sélecteur, menus, FAQ, migration 29 |
 | Articles (socle) | 1.6.12 | Case « Réponses repliables » |
 | Accueil (socle) | 1.3.4 | Images de la galerie acceptées dans la zone d'un module |
 | Médiathèque (socle) | 0.1.7 | Réduction dans le navigateur avant l'envoi |
@@ -45,10 +45,10 @@ Deux corrections déjà promises « au prochain moteur » (ROADMAP) sont incluse
 
 ## 4. Images : moteur
 
-- **Orientation.** `PortixImageStorage` applique l'orientation (valeurs 1 à 8) avant la réduction. Lecture par `exif_read_data()` si l'extension existe, sinon par une petite lecture de l'en-tête JPEG. Une indication absente ou invalide ne change rien. Les images déjà envoyées ne sont pas modifiées.
+- **Orientation.** `PortixImageStorage` applique l'orientation (valeurs 1 à 8) avant la réduction. Lecture par une petite analyse de l'en-tête JPEG, sans dépendre de l'extension `exif`. Une indication absente ou invalide ne change rien. Les images déjà envoyées ne sont pas modifiées.
 - **Réduction dans le navigateur.** Un seul fichier commun, `var/admin/image-prepare.js`, employé par le champ image, l'éditeur, la Médiathèque et la Galerie. Au-delà de 2 560 pixels ou de 6 Mio, l'image est redessinée droite et réduite avant l'envoi. Si le navigateur ne sait pas la lire, le fichier part tel quel et le serveur répond comme aujourd'hui.
 - Les limites et contrôles du serveur ne changent pas : le navigateur aide, il ne protège pas.
-- **Visionneuse.** `image-zoom.js` accepte un groupe (`data-p3-gallery`) : précédent, suivant, flèches, glissement au doigt, « 3 sur 24 », légende. Elle ne charge que l'image affichée et ses deux voisines. Dans les articles, rien ne change. Le réglage « Agrandir les images » ne concerne que les articles : la galerie garde sa visionneuse s'il est décoché.
+- **Visionneuse.** Elle vit dans le module Galerie (`assets/viewer.js`) et ne touche pas à `image-zoom.js` : précédent, suivant, flèches, glissement au doigt, « 3 sur 24 », légende. Elle ne charge que l'image affichée et ses deux voisines. Dans les articles, rien ne change. Le réglage « Agrandir les images » ne concerne que les articles.
 
 ## 5. Données de la galerie
 
@@ -149,7 +149,7 @@ Aucun test de charge chez l'hébergeur, ni essai sur le PC de Marc. Avant de com
 
 ## 13. Ordre de réalisation
 
-1. Moteur : orientation, réduction, visionneuse, corrections de l'éditeur de thème.
+1. Moteur : orientation, réduction, corrections de l'éditeur de thème.
 2. FAQ : colonne, migration, case, affichage.
 3. Galerie : tables, droits, envoi, photothèque.
 4. Éditeur d'album et aperçu, puis pages publiques.

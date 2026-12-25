@@ -20,7 +20,7 @@
     async function api(operation, fields, file) {
         var data = new FormData(); data.set('csrf_token', csrf || ''); data.set('operation', operation);
         Object.keys(fields || {}).forEach(function (key) { data.set(key, fields[key]); });
-        if (file) { data.set('file', file, file.name); }
+        if (file) { var prepared = window.p3PrepareImage ? await window.p3PrepareImage(file) : file; data.set('file', prepared, prepared.name); }
         var response = await fetch(new URL('Admin-media-api.html', document.baseURI), {method:'POST',body:data,credentials:'same-origin',headers:{Accept:'application/json'}});
         var payload = await response.json();
         if (!response.ok || !payload.ok) { throw new Error(payload.error || 'Opération impossible.'); }

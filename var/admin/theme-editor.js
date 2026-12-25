@@ -409,7 +409,7 @@
         if (tab === 'style') {
             content.push(el('h2', {}, T('Style général', 'General style')),
                 el('div', { class: 'te-palettes' }, PALETTES.map((p) => button(
-                    [el('span', { class: 'te-swatch', 'aria-hidden': 'true' }, ...(p[1] ? [p[1], p[7], p[4]] : [current('head-bg'), current('brand'), current('soft')]).map((c) => { const i = el('i'); i.style.background = c; return i; })), p[0]],
+                    [el('span', { class: 'te-swatch', 'aria-hidden': 'true' }, ...(p[1] ? [p[1], p[7], p[4]] : ['head-bg', 'brand', 'soft'].filter((k) => k in schema.settings).map((k) => schema.settings[k].default)).map((c) => { const i = el('i'); i.style.background = c; return i; })), p[0]],
                     { onclick: () => {
                         change((v) => {
                             if (!p[1]) { Object.keys(paletteValues(PALETTES[1])).forEach((k) => delete v.settings[k]); return; }

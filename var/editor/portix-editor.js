@@ -297,26 +297,32 @@
         }
     }
 
+    function prepareImage(file) {
+        return window.p3PrepareImage ? window.p3PrepareImage(file) : Promise.resolve(file);
+    }
+
     function uploadImage(file, wrapper) {
-        validateImage(file);
         var form = wrapper.closest('form');
         var token = form ? form.querySelector('input[name="csrf_token"]') : null;
         if (!form || !token) {
             return Promise.reject(new Error(message('editor-incomplete-form', 'Incomplete security form.')));
         }
 
-        var data = new FormData();
-        data.append('csrf_token', token.value);
-        data.append('image', file, file.name || 'image');
         setFormBusy(form, true);
         showStatus(wrapper, message('editor-uploading-image', 'Uploading image…'));
 
         var uploadUrl = wrapper.getAttribute('data-upload-url') || 'Admin-news-upload-image.html';
-        return fetch(uploadUrl, {
-            method: 'POST',
-            body: data,
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json' }
+        return prepareImage(file).then(function (prepared) {
+            validateImage(prepared);
+            var data = new FormData();
+            data.append('csrf_token', token.value);
+            data.append('image', prepared, prepared.name || 'image');
+            return fetch(uploadUrl, {
+                method: 'POST',
+                body: data,
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' }
+            });
         }).then(function (response) {
             return response.json().catch(function () {
                 throw new Error(message('editor-invalid-response', 'Invalid server response.'));
@@ -446,7 +452,7 @@
             if (!token) { throw new Error('Jeton de sécurité absent. Rechargez la page.'); }
             var data = new FormData();data.set('csrf_token',token.value);data.set('operation',operation);
             Object.keys(fields || {}).forEach(function(key){data.set(key,fields[key]);});
-            if(file){data.set('file',file,file.name);}
+            if(file){var prepared=await prepareImage(file);data.set('file',prepared,prepared.name);}
             var response=await fetch(new URL('Admin-media-api.html',document.baseURI),{method:'POST',body:data,credentials:'same-origin',headers:{Accept:'application/json'}});
             var payload=await response.json();
             if(!response.ok || !payload.ok){throw new Error(payload.error || 'Médiathèque indisponible.');}
