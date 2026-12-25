@@ -1,6 +1,6 @@
 # Actualités d’autres sites 1.0.0 — les nouvelles des sites que vous suivez
 
-**État** : codée le 25 décembre 2026, attend la validation de Marc. Rien n’est publié.
+**État** : publiée le 25 décembre 2026 (PR #151, `c0fc804` ; liste officielle n° 12). Reste à constater avec un vrai site suivi.
 
 - Donnez l’adresse d’un site : P3 trouve ses actualités, vous les montre, puis les affiche dans une page et, si vous voulez, sur l’accueil. Titre, date, début du texte et lien vers l’original.
 - La liste se met à jour seule, au plus une fois par heure, quand quelqu’un visite la page ou l’accueil. Si l’autre site est en panne, les dernières nouvelles lues restent.
