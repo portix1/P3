@@ -25,6 +25,12 @@ Le menu et le tableau de bord utilisent un inventaire commun. Les fonctions sont
 
 Les fonctions d’un module désactivé ne sont pas ajoutées au menu. Les composants installés restent consultables dans Gestion des modules. Pour une extension tierce inconnue de l’inventaire, le classement utilise son accès déclaré. Les actions éditoriales autorisées aux rédacteurs figurent dans Rédaction ; les opérations courantes dans Administration et les interventions durables dans Configuration. Le rôle Rédacteur ne confère aucun droit de modifier la structure du site.
 
+## Pages, Aide et site de départ (1.7.2)
+
+- **Rédaction → Pages** : second type de contenu d’Articles, avec modèles. Ni auteur, ni date, ni catégorie. Publier avec des passages à compléter demande un bouton de confirmation. « Ajouter au menu » sur une page publiée.
+- **Aide** (Rédaction) : les guides de P3 ; retirer ceux restés intacts demande le mot de passe.
+- **Site de départ** (`Admin-starter.html`, administrateur, site neuf seulement) : choix de l’activité, aperçu, création avec mot de passe ; « Plus tard » laisse une ligne dans « À faire ».
+
 ## Formulaires et parcours
 
 Les cases à cocher sont placées à gauche de leur libellé. Les libellés longs restent lisibles sur plusieurs lignes.

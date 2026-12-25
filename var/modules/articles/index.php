@@ -138,23 +138,6 @@ if ($articleAction === 'page') {
         'category_slug' => (string) ($article['category_slug'] ?? ''),
         'body' => \Portix\View\Html::trusted($rendered['body']),
     ] + ($isPage ? ['byline_visible' => '0'] : $articleBylineRow($article)));
-    if ($isPage) {
-        $pageMetadata->define(
-            (string) $article['title'],
-            (string) (($article['summary'] ?? '') ?: $article['body']),
-            (string) $article['slug'] . '.html',
-            'website',
-            null,
-            (string) ($article['updated_at'] ?? ''),
-            '',
-            (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])),
-            'Article',
-            '',
-            (string) ($article['share_media'] ?? '')
-        );
-        $template->set('articles_has_navigation', '0');
-        return;
-    }
     $trail = $article['category_id'] === null
         ? []
         : $articleRepository->categoryTrail((int) $article['category_id']);
@@ -164,20 +147,25 @@ if ($articleAction === 'page') {
             'articles-categorie-' . (string) $category['slug'] . '.html'
         );
     }
+    // Une page (1.7.2) se présente comme une page du site : ni date, ni auteur, ni rubrique.
     $pageMetadata->define(
         (string) $article['title'],
         (string) (($article['summary'] ?? '') ?: $article['body']),
         (string) $article['slug'] . '.html',
-        'article',
-        (string) ($article['published_at'] ?? ''),
-        \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
-        (string) ($article['author_name'] ?? ''),
+        $isPage ? 'website' : 'article',
+        $isPage ? null : (string) ($article['published_at'] ?? ''),
+        $isPage ? (string) ($article['updated_at'] ?? '') : \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
+        $isPage ? '' : (string) ($article['author_name'] ?? ''),
         (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])
             ?: ($article['category_id'] === null ? '' : $articleRepository->categoryShareImage((int) $article['category_id']))),
-        'TechArticle',
+        $isPage ? 'Article' : 'TechArticle',
         '',
         (string) ($article['share_media'] ?? '')
     );
+    if ($isPage) {
+        $template->set('articles_has_navigation', '0');
+        return;
+    }
 
     $series = $articleRepository->editorial()->publicSeries((int) $article['id']);
     if ($series !== null) {
