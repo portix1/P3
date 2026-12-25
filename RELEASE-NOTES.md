@@ -1,6 +1,6 @@
 # P3 1.7.2 — des pages et un site de départ
 
-**État** : codée, à valider ; ni fusionnée ni publiée.
+**État** : publiée le 25 décembre 2026 (release `v1.7.2`, `118e04b`).
 
 - **De vraies pages**, sans auteur, date ni catégorie, avec des modèles (équipe, horaires, tarifs, questions fréquentes, mentions légales, vie privée). Les passages à compléter sont signalés avant publication. Un article peut être transformé en page. Menu et pied de page les proposent ; un lien vers une page non publiée reste caché.
 - **Un site de départ** : à la première connexion d’un site neuf, P3 demande ce que vous voulez présenter et prépare pages en brouillon, menu, pied de page et accueil. Les installations neuves ne reçoivent plus les guides ni les actualités d’exemple.
