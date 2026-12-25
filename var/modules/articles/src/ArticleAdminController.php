@@ -196,7 +196,7 @@ final class ArticleAdminController
 
     private function usePageLabels(\Portix\View\Template $template): void
     {
-        foreach (['articles_admin_title', 'articles_admin_introduction', 'articles_admin_summary', 'articles_admin_total', 'articles_new',
+        foreach (['articles_admin_title', 'articles_admin_introduction', 'articles_admin_summary', 'articles_admin_total', 'articles_admin_published_total', 'articles_new',
             'articles_filter_heading', 'articles_filter_status', 'articles_filter_placeholder', 'articles_filter_result_label',
             'articles_filter_no_matches_label', 'articles_page_navigation', 'articles_page_items', 'articles_delete_title',
             'articles_delete_description', 'articles_delete_confirm', 'articles_review_pending_edit_notice', 'articles_form_help',

@@ -308,3 +308,4 @@ $_LANG['articles_to_article_help'] = 'The content joins the article list, withou
 $_LANG['articles_flash_to_page'] = 'This content is now a page. The previous version is kept in the version history.';
 $_LANG['articles_flash_to_article'] = 'This content is now an article.';
 $_LANG['articles_page_add_menu'] = 'Add to menu';
+$_LANG['articles_admin_published_total_page'] = 'Published:';

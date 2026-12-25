@@ -18,7 +18,7 @@ final class NumberedSeriesBatch
     public static function plan(PDO $pdo): array
     {
         $groups=[];
-        foreach($pdo->query('SELECT id,title FROM articles ORDER BY id')->fetchAll() as $article){
+        foreach($pdo->query('SELECT * FROM articles ORDER BY id')->fetchAll() as $article){if(($article['kind']??'')==='page')continue;
             if(!preg_match('/^(.+?)\s+[—–-]\s*(?:partie|part)\s+([1-9][0-9]*)\s*(?:[—–-]\s*.*)?$/iu',(string)$article['title'],$match))continue;
             $title=trim($match[1]);$key=self::key($title);$part=(int)$match[2];
             if(!isset($groups[$key]))$groups[$key]=['title'=>$title,'parts'=>[],'duplicate'=>false];
