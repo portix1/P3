@@ -116,7 +116,9 @@ try {
             'csrf_token' => $token[1], 'pseudo' => 'admin', 'pass' => 'test-install-password',
         ]);
         installRouteCheck($authenticated[0] === 302, 'Administrator can log in.');
-        foreach (['Admin.html', 'Admin-writing.html', 'Admin-management.html'] as $route) {
+        $welcome = $request('/Admin.html');
+        installRouteCheck($welcome[0] === 303 && str_contains($welcome[2], 'Admin-starter.html'), 'A new site first offers its starter content.');
+        foreach (['Admin.html', 'Admin-starter.html', 'Admin-writing.html', 'Admin-management.html'] as $route) {
             installRouteCheck($request('/' . $route)[0] === 200, 'Administrator can open ' . $route);
         }
         // P3 1.5.0 : toute la Configuration se consulte librement ; seuls les envois demandent le mot de passe.

@@ -116,6 +116,8 @@ final class SiteInstaller
                 'mail_sender_name' => $input['title'],
                 'mail_sender_email' => '',
                 'debug' => false,
+                // 1.7.2 : ni guides ni actualités d'exemple ; le site de départ est proposé à la première connexion.
+                'starter' => 'pending',
             ]);
             $done = true;
 
@@ -261,11 +263,7 @@ final class SiteInstaller
                 $entries[] = [$prefix, $url];
             }
         }
-        $seeder = $input['language'] === 'fr'
-            ? new DefaultContentSeeder()
-            : new DefaultContentSeeder(__DIR__ . '/default-content.' . $input['language'] . '.json');
-
-        $application->database()->transaction(function (PDO $pdo) use ($repositories, $input, $menu, $entries, $seeder): void {
+        $application->database()->transaction(function () use ($repositories, $input, $menu, $entries): void {
             $pseudo = $input['admin_pseudo'];
             $repositories->users()->create(
                 $pseudo,
@@ -279,7 +277,6 @@ final class SiteInstaller
             foreach ($entries as [$key, $url]) {
                 $repositories->menu()->create($menu[$key][0], $menu[$key][1], $url);
             }
-            $seeder->seed($pdo, $pseudo, gmdate('Y-m-d H:i:s'));
         });
     }
 

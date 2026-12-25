@@ -341,7 +341,7 @@ if ($route === 'Admin' && $adminRoute !== '') {
         $adminAreaClass = $isAdmin ? 'admin-area-config' : 'admin-area-content';
     } elseif ($adminRoute === 'news' || $adminRoute === 'help') {
         $adminAreaClass = 'admin-area-content';
-    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'assistant'], true)) {
+    } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'assistant', 'starter'], true)) {
         $adminAreaClass = 'admin-area-config';
     } else {
         $adminAreaModule = $repositories->modules()->findByPrefix($adminRoute);
@@ -545,6 +545,19 @@ if ($confirmationDenied !== '') {
             }
             $template->set('home_has_more_tasks', count($homeTasks) > 7 ? '1' : '0');
             $todo = 0;
+            // 1.7.2 : un site neuf propose d'abord son contenu de départ, une fois par session.
+            $starterPending = $isAdmin && ($CONFIG['starter'] ?? '') === 'pending';
+            if ($starterPending && empty($_SESSION['p3_starter_seen'])) {
+                $_SESSION['p3_starter_seen'] = true;
+                header('Location: Admin-starter.html', true, 303);
+                exit;
+            }
+            $template->set('home_starter_visible', $starterPending ? '1' : '0');
+            if ($starterPending) {
+                $todo++;
+            }
+            $template->set('home_pages_visible', '0');
+            $template->set('home_pages_message', '');
             // La bande « État du site » montre les mises à jour ; l'encart « À faire » ne les répète pas.
             $template->set('home_status_visible', $isAdmin ? '1' : '0');
             if ($isAdmin) {
@@ -565,6 +578,16 @@ if ($confirmationDenied !== '') {
                 require_once dirname(__DIR__) . '/var/modules/articles/src/ArticleRepository.php';
                 $articleRepository = new \PortixModule\Articles\ArticleRepository($database->connection());
                 if ($isAdmin) {
+                    require_once dirname(__DIR__) . '/var/modules/articles/src/PageTemplates.php';
+                    $incompletePages = 0;
+                    foreach ($articleRepository->draftPageBodies() as $body) {
+                        $incompletePages += \PortixModule\Articles\PageTemplates::placeholders($body) === [] ? 0 : 1;
+                    }
+                    if ($incompletePages > 0) {
+                        $todo++;
+                        $template->set('home_pages_visible', '1');
+                        $template->set('home_pages_message', sprintf($translator->text($incompletePages === 1 ? 'home_todo_page_one' : 'home_todo_page_many'), $incompletePages));
+                    }
                     $pendingReview = $articleRepository->countPendingReview();
                     if ($pendingReview > 0) {
                         $todo++;
@@ -803,6 +826,10 @@ if ($confirmationDenied !== '') {
             // Le mode intervention n'existe plus (1.5.0) : les anciens liens et signets reviennent au tableau de bord.
             header('Location: Admin.html', true, 303);
             exit;
+
+        case 'starter':
+            include './includes/starter.php';
+            break;
 
         case 'help':
             if (!$isAdmin && !$isRedactor) {
@@ -1064,6 +1091,13 @@ if ($isAdmin && $route === 'Admin') {
     $template->set('pending_banner_text', $pendingTotal > 0 ? sprintf($translator->text($pendingTotal === 1 ? 'tasks_banner_one' : 'tasks_banner_many'), $pendingTotal) : '');
     $template->set('pending_banner_link', $translator->text('tasks_banner_link'));
     $template->set('pending_banner_here', $p3RouteTasks > 0 ? sprintf($translator->text($p3RouteTasks === 1 ? 'tasks_banner_here_one' : 'tasks_banner_here_many'), $p3RouteTasks) : '');
+}
+
+// 1.7.2 : tant que le site de départ n'est pas créé, l'accueil public dit que le site se prépare.
+if ($route !== 'Admin' && ($CONFIG['starter'] ?? '') === 'pending' && $request->isFrontPage() && (int) http_response_code() < 400) {
+    $template->set('preparing_title', (string) $CONFIG['title']);
+    $template->set('preparing_message', $translator->text('site_preparing'));
+    $template->setSlot('main', './var/admin/templates/site-preparing.tpl');
 }
 
 include './includes/lang.php';

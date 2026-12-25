@@ -1,0 +1,159 @@
+{
+ "activities": [
+  {
+   "id": "club",
+   "name": "Sports club",
+   "pages": [
+    {
+     "title": "The club",
+     "body": "<p>[To complete: the club in two sentences: its sport, its town, its spirit]</p><h2>Our story</h2><p>[To complete: when and how the club started]</p><h2>The committee</h2><p>[To complete: who runs the club]</p>"
+    },
+    {
+     "template": "team",
+     "title": "Teams"
+    },
+    {
+     "template": "hours",
+     "title": "Training and access"
+    },
+    {
+     "template": "rates"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "agenda",
+    "contact",
+    "share"
+   ]
+  },
+  {
+   "id": "association",
+   "name": "Association",
+   "pages": [
+    {
+     "title": "Who we are",
+     "body": "<p>[To complete: the association in two sentences: its purpose and its audience]</p><h2>Our story</h2><p>[To complete: when and why it was founded]</p><h2>The team</h2><p>[To complete: the people who run it]</p>"
+    },
+    {
+     "title": "What we do",
+     "body": "<p>[To complete: what you offer, in a few lines]</p><h2>First activity</h2><p>[To complete: when, where and for whom]</p><h2>Second activity</h2><p>[To complete: when, where and for whom]</p>"
+    },
+    {
+     "title": "Join us",
+     "body": "<p>[To complete: who can take part]</p><h2>How to join</h2><p>[To complete: the steps]</p><h2>Membership fee</h2><p>[To complete: amount and what it includes]</p>"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "agenda",
+    "dwl",
+    "contact"
+   ]
+  },
+  {
+   "id": "practice",
+   "name": "Practice",
+   "pages": [
+    {
+     "template": "team",
+     "title": "The team"
+    },
+    {
+     "template": "hours"
+    },
+    {
+     "template": "rates"
+    },
+    {
+     "title": "Emergencies",
+     "body": "<p>[To complete: the instruction in one sentence: who to call]</p><h2>Outside opening hours</h2><p>[To complete: on-call numbers]</p>"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "contact"
+   ]
+  },
+  {
+   "id": "shop",
+   "name": "Shop or craft business",
+   "pages": [
+    {
+     "title": "What we do",
+     "body": "<p>[To complete: your trade in two sentences]</p><h2>Our products and services</h2><p>[To complete: the list, in a few lines]</p><h2>Our know-how</h2><p>[To complete: what sets you apart]</p>"
+    },
+    {
+     "template": "hours"
+    },
+    {
+     "template": "faq"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "contact",
+    "insights"
+   ]
+  },
+  {
+   "id": "blog",
+   "name": "Blog",
+   "pages": [
+    {
+     "title": "About",
+     "body": "<p>[To complete: who writes here and what it is about]</p><h2>Contact me</h2><p>[To complete: how to reach you]</p>"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "share",
+    "contact"
+   ]
+  },
+  {
+   "id": "other",
+   "name": "Other, or empty site",
+   "pages": [],
+   "legal": [],
+   "functions": [
+    "contact"
+   ]
+  }
+ ]
+}

@@ -30,6 +30,8 @@ final class TaskDescriber
         $routeTail = static fn (string $prefix): string => str_starts_with($route, $prefix) ? rawurldecode(substr($route, strlen($prefix))) : '';
 
         switch ($action) {
+            case 'starter.apply':
+                return $text('tasks_d_starter_apply');
             case 'help.remove_guides':
                 return $text('tasks_d_help_remove_guides');
             case 'user.delete':

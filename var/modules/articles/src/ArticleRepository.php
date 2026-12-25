@@ -31,6 +31,12 @@ final class ArticleRepository
         return new ArticleAutosaveStore($this->pdo);
     }
 
+    /** @return list<string> texte des pages encore en brouillon */
+    public function draftPageBodies(): array
+    {
+        return $this->pdo->query("SELECT body FROM articles WHERE kind = 'page' AND status = 'draft'")->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
     /** @return array<string,true> adresses que le menu principal propose déjà */
     public function menuUrls(): array
     {

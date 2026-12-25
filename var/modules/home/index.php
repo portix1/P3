@@ -42,6 +42,13 @@ $homeCss=(string)file_get_contents(__DIR__.'/assets/public.css').Renderer::phone
 $template->set('home_style_html',\Portix\View\Html::trusted('<style>'.$homeCss.'</style>'));
 $template->set('home_empty',$translator->text('home_empty'));
 $homeSections=$homeRepository->selection($homeSettings,time());
+// 1.3.3 : le bouton vers une page pas encore publiée reste caché.
+if (method_exists(\Portix\Navigation\PageCatalog::class,'unpublishedPages')) {
+    $homeHidden=\Portix\Navigation\PageCatalog::unpublishedPages($database->connection());
+    foreach ($homeSections as $i=>$homeSection) {
+        if (isset($homeHidden[strtolower((string) ($homeSection['button_url'] ?? ''))])) { $homeSections[$i]['button_url']=''; }
+    }
+}
 [$homeHtml,$homeSlots]=Renderer::render($homeSections,$homeRoot,[
     'home_latest'=>$translator->text('home_latest'), 'home_all'=>$translator->text('home_all'), 'home_series_start'=>$translator->text('home_series_start'), 'home_disclosure'=>$translator->text('home_disclosure'),
 ],$homeRepository->categories(),

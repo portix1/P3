@@ -108,7 +108,8 @@ try {
     siteCheck(siteInstall($root, siteRequest()) === '', 'Installation succeeds.');
     $pdo = sitePdo($root);
     siteCheck(siteColumn($pdo, 'SELECT url FROM menu_items ORDER BY position') === ['accueil.html', 'contact.html', 'dwl.html'], 'Full menu.');
-    siteCheck((int) $pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn() === 10, 'French guides are seeded.');
+    siteCheck((int) $pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn() === 0, 'A new site has no sample content.');
+    siteCheck(json_decode((string) file_get_contents($root . '/var/sys/config.json'), true)['starter'] === 'pending', 'The starter site is proposed.');
     siteCheck(siteInstall($root, siteRequest()) === 'install_already_configured', 'A configured site is refused.');
     unlink($root . '/var/sys/config.json');
     siteCheck(siteInstall($root, siteRequest()) === 'install_existing_site', 'A lost configuration never reopens installation.');
@@ -147,7 +148,7 @@ try {
     $pdo = sitePdo($root);
     siteCheck(siteColumn($pdo, 'SELECT name FROM menu_items ORDER BY position') === ['Home', 'Contact', 'Downloads'], 'English menu.');
     siteCheck((int) $pdo->query('SELECT COUNT(*) FROM articles')->fetchColumn() === 0, 'No French guide on an English site.');
-    siteCheck(siteColumn($pdo, 'SELECT slug FROM news') === ['welcome'], 'English welcome news.');
+    siteCheck(siteColumn($pdo, 'SELECT slug FROM news') === [], 'No sample news.');
     siteCheck(is_file($root . '/var/templates/valve/index.tpl') && is_dir($root . '/var/modules/download'), 'Packages are in place.');
 
     // Input checks.

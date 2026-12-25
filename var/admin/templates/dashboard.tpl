@@ -11,6 +11,18 @@
 {% if home_todo_visible == "1" %}
 <section class="home-todo" aria-labelledby="home-todo-heading">
 <h2 id="home-todo-heading">{{ home_todo }}</h2>
+{% if home_starter_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_todo_starter }}</p>
+<p><a href="Admin-starter.html">{{ home_todo_starter_action }}</a></p>
+</div>
+{% endif %}
+{% if home_pages_visible == "1" %}
+<div class="dashboard-review-notice">
+<p>{{ home_pages_message }}</p>
+<p><a href="Admin-articles-pages.html">{{ home_todo_page_action }}</a></p>
+</div>
+{% endif %}
 {% if dashboard_review_visible == "1" %}
 <div class="dashboard-review-notice">
 <p>{{ dashboard_review_message }}</p>

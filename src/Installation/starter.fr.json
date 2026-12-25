@@ -1,0 +1,159 @@
+{
+ "activities": [
+  {
+   "id": "club",
+   "name": "Club sportif",
+   "pages": [
+    {
+     "title": "Le club",
+     "body": "<p>[À compléter : le club en deux phrases : son sport, sa ville, son esprit]</p><h2>Notre histoire</h2><p>[À compléter : quand et comment le club est né]</p><h2>Le comité</h2><p>[À compléter : qui fait tourner le club]</p>"
+    },
+    {
+     "template": "team",
+     "title": "Équipes"
+    },
+    {
+     "template": "hours",
+     "title": "Entraînements et accès"
+    },
+    {
+     "template": "rates"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "agenda",
+    "contact",
+    "share"
+   ]
+  },
+  {
+   "id": "association",
+   "name": "Association",
+   "pages": [
+    {
+     "title": "Qui sommes-nous",
+     "body": "<p>[À compléter : l’association en deux phrases : son but et son public]</p><h2>Notre histoire</h2><p>[À compléter : quand et pourquoi elle a été créée]</p><h2>L’équipe</h2><p>[À compléter : les personnes qui l’animent]</p>"
+    },
+    {
+     "title": "Nos activités",
+     "body": "<p>[À compléter : ce que vous proposez, en quelques lignes]</p><h2>Première activité</h2><p>[À compléter : quand, où et pour qui]</p><h2>Deuxième activité</h2><p>[À compléter : quand, où et pour qui]</p>"
+    },
+    {
+     "title": "Nous rejoindre",
+     "body": "<p>[À compléter : qui peut participer]</p><h2>Comment faire</h2><p>[À compléter : les démarches, pas à pas]</p><h2>Cotisation</h2><p>[À compléter : montant et ce qu’elle comprend]</p>"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "agenda",
+    "dwl",
+    "contact"
+   ]
+  },
+  {
+   "id": "practice",
+   "name": "Cabinet",
+   "pages": [
+    {
+     "template": "team",
+     "title": "L’équipe"
+    },
+    {
+     "template": "hours"
+    },
+    {
+     "template": "rates"
+    },
+    {
+     "title": "Urgences",
+     "body": "<p>[À compléter : la consigne en une phrase : qui appeler]</p><h2>En dehors des heures d’ouverture</h2><p>[À compléter : numéros de garde]</p>"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "contact"
+   ]
+  },
+  {
+   "id": "shop",
+   "name": "Commerce ou artisan",
+   "pages": [
+    {
+     "title": "Ce que nous faisons",
+     "body": "<p>[À compléter : votre métier en deux phrases]</p><h2>Nos produits et services</h2><p>[À compléter : la liste, en quelques lignes]</p><h2>Notre savoir-faire</h2><p>[À compléter : ce qui vous distingue]</p>"
+    },
+    {
+     "template": "hours"
+    },
+    {
+     "template": "faq"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "contact",
+    "insights"
+   ]
+  },
+  {
+   "id": "blog",
+   "name": "Blog",
+   "pages": [
+    {
+     "title": "À propos",
+     "body": "<p>[À compléter : qui écrit ici et de quoi il est question]</p><h2>Me contacter</h2><p>[À compléter : comment vous écrire]</p>"
+    }
+   ],
+   "legal": [
+    {
+     "template": "legal"
+    },
+    {
+     "template": "privacy"
+    }
+   ],
+   "functions": [
+    "share",
+    "contact"
+   ]
+  },
+  {
+   "id": "other",
+   "name": "Autre, ou site vide",
+   "pages": [],
+   "legal": [],
+   "functions": [
+    "contact"
+   ]
+  }
+ ]
+}
