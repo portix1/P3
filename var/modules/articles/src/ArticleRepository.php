@@ -11,6 +11,15 @@ require_once __DIR__ . '/EditorialRepository.php';
 
 final class ArticleRepository
 {
+    /** Les pages (1.7.2) n'entrent dans aucune liste d'articles. Toute autre valeur vaut « article ». */
+    public const NOT_PAGE = "COALESCE(kind, 'article') <> 'page'";
+
+    /** @param array<string,mixed> $article */
+    public static function isPage(array $article): bool
+    {
+        return ($article['kind'] ?? '') === 'page';
+    }
+
     public function __construct(private readonly PDO $pdo)
     {
     }
@@ -116,6 +125,7 @@ final class ArticleRepository
         return $this->pdo->query(
             'SELECT article.*, category.name AS category_name FROM articles article '
             . 'LEFT JOIN article_categories category ON category.id = article.category_id '
+            . 'WHERE ' . self::NOT_PAGE . ' '
             . 'ORDER BY article.category_id, article.position, article.title COLLATE NOCASE, article.id'
         )->fetchAll();
     }
@@ -126,7 +136,8 @@ final class ArticleRepository
         return $this->pdo->query(
             'SELECT article.id, article.title, article.category_id, article.status, article.created_by, '
             . 'category.name AS category_name FROM articles article '
-            . 'LEFT JOIN article_categories category ON category.id = article.category_id'
+            . 'LEFT JOIN article_categories category ON category.id = article.category_id '
+            . 'WHERE ' . self::NOT_PAGE
         )->fetchAll();
     }
 
@@ -348,8 +359,15 @@ final class ArticleRepository
         string $authorName = '',
         string $featuredImage = '',
         string $summary = '',
-        string $shareMedia = ''
+        string $shareMedia = '',
+        string $kind = 'article'
     ): int {
+        $kind = $kind === 'page' ? 'page' : 'article';
+        if ($kind === 'page') {
+            // Une page n'a ni rubrique ni auteur affiché.
+            $categoryId = null;
+            $authorName = '';
+        }
         $this->assertCategory($categoryId);
         $createdId = $this->transaction(function () use (
             $categoryId,
@@ -363,14 +381,15 @@ final class ArticleRepository
             $authorName,
             $featuredImage,
             $summary,
-            $shareMedia
+            $shareMedia,
+            $kind
         ): int {
             $statement = $this->pdo->prepare(
                 'INSERT INTO articles '
                 . '(category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, share_media, '
-                . 'published_at, created_at, updated_at) '
+                . 'published_at, created_at, updated_at, kind) '
                 . 'VALUES (:category_id, :title, :slug, :summary, :body, :status, :position, :created_by, :author_name, :featured_image, :share_media, '
-                . ':published_at, :created_at, :updated_at)'
+                . ':published_at, :created_at, :updated_at, :kind)'
             );
             $statement->execute([
                 'category_id' => $categoryId,
@@ -387,6 +406,7 @@ final class ArticleRepository
                 'published_at' => $publishedAt,
                 'created_at' => $now,
                 'updated_at' => $now,
+                'kind' => $kind,
             ]);
             return (int) $this->pdo->lastInsertId();
         });
@@ -410,11 +430,15 @@ final class ArticleRepository
         ?string $summary = null,
         ?string $shareMedia = null
     ): void {
-        $this->assertCategory($categoryId);
         $existing = $this->find($id);
         if ($existing === null) {
             throw new RuntimeException('articles_not_found');
         }
+        if (self::isPage($existing)) {
+            $categoryId = null;
+            $authorName = '';
+        }
+        $this->assertCategory($categoryId);
         $position = (int) $existing['position'];
         $oldCategoryId = $existing['category_id'] === null ? null : (int) $existing['category_id'];
         if ($oldCategoryId !== $categoryId) {
@@ -870,7 +894,7 @@ final class ArticleRepository
             $join = $includeBodies ? 'LEFT JOIN article_categories category ON category.id = article.category_id ' : '';
             $statement = $this->pdo->query(
                 'SELECT ' . $columns . ' FROM articles article ' . $join
-                . "WHERE article.status = 'published' "
+                . "WHERE article.status = 'published' AND " . self::NOT_PAGE . ' '
                 . 'ORDER BY article.position, article.title COLLATE NOCASE, article.id'
             );
             foreach ($statement as $article) {
