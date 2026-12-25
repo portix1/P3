@@ -190,6 +190,8 @@ Un bandeau vous le rappelle en haut de chaque page. Continuez tranquillement : u
 Ouvrez le récapitulatif. Il montre l’ancienne valeur et la nouvelle. Retirez une ligne si vous changez d’avis, ou abandonnez tout.
 !img a-valider | La fenêtre demande une seule fois le mot de passe pour toutes les tâches
 Cliquez sur **Valider les tâches** et tapez votre mot de passe. Tout s’applique, dans l’ordre où vous l’avez demandé.
+## Lire le résultat
+Chaque ligne indique ensuite **Effectuée** ou **Non effectuée**, avec la raison. Une tâche refusée n’arrête pas les suivantes et ne change rien au site. Corrigez, par exemple en choisissant le bon fichier, puis recommencez cette seule tâche.
 !note Écrire et publier un article ne passe pas par cette liste. Elle concerne les réglages, là où une erreur se verrait sur tout le site.
 
 @@ composer-l-accueil | Administrer | a-composer
@@ -300,6 +302,12 @@ Avant un grand changement, créez un point de retour. P3 garde une copie du site
 P3 vous prévient quand une nouvelle version existe, pour lui, pour une fonction ou pour un thème. Cliquez, puis validez avec votre mot de passe. Chaque fichier est contrôlé avant d’être installé.
 ## Garder une copie ailleurs
 Une fois par mois, téléchargez tous les fichiers du site par FTP, dossier **database** compris. C’est votre assurance si l’hébergeur a un problème.
+## Si robots.txt ou sitemap.xml répond par une erreur
+Ouvrez `robots.txt` et `sitemap.xml` à la suite de l’adresse de votre site. Les moteurs de recherche les lisent. Une erreur 500 vient souvent du fichier `.htaccess` d’un site installé à la main avant P3 1.7.1.
+1. Téléchargez par FTP le fichier `.htaccess` placé à la racine du site, et gardez-en une copie.
+2. Remplacez-le par celui de [la dernière archive de P3](https://github.com/portix1/P3/releases/latest).
+3. Remettez au début les lignes ajoutées par votre hébergeur, s’il y en avait.
+Une mise à jour de P3 ne remplace jamais ce fichier à votre place : il peut contenir des réglages de l’hébergeur.
 
 @@ portix-3-structure-et-fonctionnement | Guide du développeur | d-requete
 # P3 — Structure et fonctionnement
