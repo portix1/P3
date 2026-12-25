@@ -28,7 +28,8 @@ $message = (string) ($_SESSION['contact_flash'] ?? '');
 unset($_SESSION['contact_flash']);
 // Expiration happens on authenticated administration access, without cron.
 $repositories->contact()->purgeTrash((int) $settings['trash_retention_days']);
-$contactExpired = $repositories->contact()->expireInactive((int) $settings['retention_days']);
+// Ouvrir les réglages ne déclenche rien : la durée peut être changée avant le premier passage.
+$contactExpired = $view === 'settings' ? 0 : $repositories->contact()->expireInactive((int) $settings['retention_days']);
 if ($contactExpired > 0) {
     (new EventLogger($database->connection()))->audit($user->pseudo(), 'contact.expired', 'contact', ['count' => $contactExpired, 'days' => (int) $settings['retention_days']], $requestId);
     $message = sprintf($translator->text($contactExpired === 1 ? 'contact_expired_one' : 'contact_expired_many'), $contactExpired, (int) $settings['trash_retention_days']);

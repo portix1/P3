@@ -15,7 +15,7 @@
 
 ## À savoir pour ce passage
 
-- **Des messages disparaissent sur les sites existants.** À la première ouverture de « Lire les messages », toute conversation **lue** sans activité depuis **365 jours** (boîte de réception, archives et clôturées) passe dans la corbeille. Elle reste récupérable **30 jours**, puis elle est effacée pour de bon à une ouverture suivante. Les conversations non lues restent. La durée se règle dans « Régler le formulaire de contact » ; 0 garde tout. Pour ne rien voir partir, changez la durée avant d’ouvrir les messages.
+- **Des messages disparaissent sur les sites existants.** À la première ouverture de « Lire les messages », toute conversation **lue** sans activité depuis **365 jours** (boîte de réception, archives et clôturées) passe dans la corbeille. Elle reste récupérable **30 jours**, puis elle est effacée pour de bon à une ouverture suivante. Les conversations non lues restent. La durée se règle dans « Régler le formulaire de contact » ; 0 garde tout. Pour une autre durée, réglez-la et validez la tâche avant d’ouvrir les messages : la page des réglages, elle, ne déclenche rien.
 - Aucune migration de schéma. Contact 1.2.0 demande P3 1.7.3.
 
 # Actualités d’autres sites 1.0.0 — les nouvelles des sites que vous suivez
