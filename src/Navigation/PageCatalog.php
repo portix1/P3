@@ -25,6 +25,7 @@ final class PageCatalog
         'dwl' => ['dwl.html', 'pp_fn_dwl'],
         'home' => ['home.html', 'pp_fn_composed'],
         'agenda' => ['agenda.html', 'pp_fn_agenda'],
+        'flux' => ['flux.html', 'pp_fn_flux'],
     ];
 
     /**

@@ -1,0 +1,11 @@
+id; numeric; notnull; ; ; ; primary; ;
+name; text; notnull; ; ; ; ; ;
+site_url; text; null; ; ; ; ; ;
+feed_url; text; notnull; ; unique; index; ; ;
+etag; text; null; ; ; ; ; ;
+modified; text; null; ; ; ; ; ;
+next_check; numeric; notnull; 0; ; ; ; ;
+last_success; numeric; notnull; 0; ; ; ; ;
+failures; numeric; notnull; 0; ; ; ; ;
+last_error; text; null; ; ; ; ; ;
+created_at; date; notnull; ; ; ; ; ;

@@ -30,6 +30,7 @@
   "a-inviter": "L’invitation : prénom, e-mail et choix entre trois rôles",
   "a-relire": "Un article en attente de relecture : accepter et publier, ou renvoyer pour correction",
   "a-fonctions": "La liste des fonctions : ouvrir une fiche, aller à ses réglages",
+  "a-flux": "L’écran des sites suivis : ajouter une adresse, relire, retirer",
   "a-messages": "Les messages reçus : ouvrir une conversation, retrouver les archives",
   "a-sante": "Santé du site : version, fonctions actives, mises à jour et points à vérifier",
   "a-retour": "Le bouton Créer un point de retour",
@@ -176,6 +177,14 @@
    "summary": "Contact, agenda, statistiques : prendre ce qui sert, laisser le reste.",
    "cover": "a-fonctions",
    "body": "<p>P3 démarre léger. Le reste s’ajoute quand vous en avez besoin, dans <strong>Configuration</strong>, puis <strong>Gérer les fonctions</strong>.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@a-fonctions@@\" alt=\"La liste des fonctions : ouvrir une fiche, aller à ses réglages\" /></figure>\n<ol>\n<li><strong>Ouvrir</strong> déplie la fiche : activer, désactiver ou retirer.</li>\n<li><strong>Régler cette fonction</strong> mène à ses réglages.</li>\n</ol>\n<p>Plus bas, <strong>Fonctions disponibles</strong> montre celles que vous n’avez pas encore. Un bouton les installe.</p>\n<h2>Désactiver ou retirer ?</h2>\n<ul>\n<li><strong>Désactiver</strong> cache la fonction et garde tout. Un clic la fait revenir.</li>\n<li><strong>Désinstaller</strong> l’enlève. P3 vous demande alors s’il doit garder ses données.</li>\n</ul>\n<div class=\"portix-callout portix-callout-advice\"><p>Dans le doute, désactivez.</p></div>"
+  },
+  {
+   "slug": "suivre-un-autre-site",
+   "category": "Administrer",
+   "title": "Afficher les actualités d’un autre site",
+   "summary": "Votre fédération, un fournisseur, un journal : leurs derniers titres chez vous.",
+   "cover": "a-flux",
+   "body": "<p>Un club de pétanque peut montrer les nouvelles de sa fédération, un atelier celles d’un salon. P3 va les lire et les tient à jour.</p>\n<p>Il faut la fonction <strong>Actualités d’autres sites</strong> : <a href=\"ajouter-des-fonctions.html\">ajoutez-la</a> si vous ne la voyez pas.</p>\n<h2>Ajouter un site</h2>\n<figure class=\"portix-image-figure\"><img src=\"@@a-flux@@\" alt=\"L’écran des sites suivis : ajouter une adresse, relire, retirer\" /></figure>\n<ol>\n<li>Dans <strong>Rédaction</strong>, ouvrez <strong>Afficher les actualités d’autres sites</strong>.</li>\n<li>Tapez l’adresse du site, puis <strong>Chercher ses actualités</strong>.</li>\n<li>P3 montre les derniers titres. Vérifiez le nom, puis <strong>Afficher ces actualités</strong>.</li>\n</ol>\n<div class=\"portix-callout portix-callout-note\"><p>Certains sites n’offrent pas leurs actualités sous une forme que P3 peut lire. Facebook et Instagram non plus. P3 vous le dit.</p></div>\n<h2>Choisir où les montrer</h2>\n<ul>\n<li><strong>Sur l’accueil</strong> : ajoutez une zone dans <a href=\"composer-l-accueil.html\">Composer l’accueil</a>.</li>\n<li><strong>Dans le menu</strong> : ajoutez un lien vers la page <code>flux.html</code>.</li>\n</ul>\n<h2>Ce que voit le visiteur</h2>\n<p>Le titre, la date et le début du texte. Un clic ouvre l’article sur son site d’origine. Les images ne sont jamais reprises.</p>\n<p>La liste se renouvelle au plus une fois par heure, quand quelqu’un visite votre site. Si l’autre site est en panne, les dernières nouvelles restent.</p>"
   },
   {
    "slug": "messages-et-visites",

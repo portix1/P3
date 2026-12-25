@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modules>
+    <Name>Actualités d'autres sites</Name>
+    <Prefix>flux</Prefix>
+    <Version>1.0.0</Version>
+    <Type>module</Type>
+    <Priority>9</Priority>
+    <DefLang>fr</DefLang>
+    <Path>flux</Path>
+    <Enabled>1</Enabled>
+    <AdminAccess>admin</AdminAccess>
+    <SchemaFormat>desc-csv</SchemaFormat>
+    <MinimumP3>1.6.4</MinimumP3>
+    <HomeSection>home-section.php</HomeSection>
+    <AdminNavigation>
+        <Item area="writing" action="" role="admin" icon="newspaper" label="flux_admin" />
+    </AdminNavigation>
+</modules>
