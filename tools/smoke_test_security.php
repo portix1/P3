@@ -61,7 +61,7 @@ try {
     }
 
     // Régression : une directive commentée ou un faux saut de ligne ne peut pas être validé.
-    $phpRule = 'RewriteRule ^.*\.(?:phar|phtml|php[0-9]?)$ index.php [L,QSA,NC]';
+    $phpRule = 'RewriteRule ^.*\.(?:phar|phtml|php[0-9]?)$ %{ENV:P3_BASE}index.php [L,QSA,NC]';
     $commentedRule = str_replace($phpRule, '# ' . $phpRule, $apacheRules);
     if (\Portix\Diagnostics\ServerProtectionRules::inspect($commentedRule, $iisRules)['apache']) {
         throw new RuntimeException('Une règle PHP commentée est acceptée par le test.');

@@ -60,13 +60,17 @@ final class ServerProtectionRules
             if (@preg_match('~' . str_replace('~', '\~', $pattern) . '~i', $path) !== 1) {
                 continue;
             }
+            // Une règle qui prépare seulement une variable (P3_BASE) ne décide de rien.
+            if ($target === '-' && array_filter($flags, static fn (string $flag): bool => !str_starts_with($flag, 'E=')) === []) {
+                continue;
+            }
             if ($target === '-' && in_array('F', $flags, true) && in_array('L', $flags, true)) {
                 return 'deny';
             }
             if ($target === '-' && in_array('L', $flags, true)) {
                 return 'allow';
             }
-            if ($target === 'index.php' && in_array('L', $flags, true) && in_array('QSA', $flags, true)) {
+            if (in_array($target, ['index.php', '%{ENV:P3_BASE}index.php'], true) && in_array('L', $flags, true) && in_array('QSA', $flags, true)) {
                 return 'rewrite';
             }
             return 'other';

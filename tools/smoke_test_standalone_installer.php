@@ -540,6 +540,30 @@ try {
         foreach (['/var/sys/config.json', '/src/Core/Application.php', '/database/'] as $private) {
             standCheck($browser->request($private)[0] === 403, 'Private on that host: ' . $private);
         }
+
+        // 1.7.1: the delivered .htaccess alone, copied by hand, on both kinds of host, at the root and in a folder.
+        foreach ([false, true] as $aliased) {
+            $manual = $temporary . '/manual-' . ($aliased ? 'aliased' : 'plain');
+            mkdir($manual . '/blog/src', 0777, true);
+            mkdir($manual . '/src');
+            foreach (['', '/blog'] as $folder) {
+                copy($source . '/.htaccess', $manual . $folder . '/.htaccess');
+                file_put_contents($manual . $folder . '/index.php', "<?php echo 'p3" . $folder . " ' . \$_SERVER['REQUEST_URI'];");
+                file_put_contents($manual . $folder . '/robots.txt', 'old file');
+                file_put_contents($manual . $folder . '/src/secret.txt', 'secret');
+            }
+            [$process, $address] = standApache($manual, true, '', $aliased);
+            $servers[] = $process;
+            $browser = new StandBrowser('http://' . $address);
+            foreach (['', '/blog'] as $folder) {
+                foreach (['robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'login.html', 'unknown.php', 'search.html?q=a%20b'] as $path) {
+                    $answer = $browser->request($folder . '/' . $path);
+                    standCheck($answer[0] === 200 && $answer[1] === 'p3' . $folder . ' ' . $folder . '/' . $path,
+                        'Manual copy, ' . ($aliased ? 'shared host' : 'plain host') . ': ' . $folder . '/' . $path . ' gives ' . $answer[0]);
+                }
+                standCheck($browser->request($folder . '/src/secret.txt')[0] === 403, 'Manual copy stays protected: ' . $folder);
+            }
+        }
     }
 
     echo "Installeur autonome : parcours, refus, reprise et hors ligne : OK\n";

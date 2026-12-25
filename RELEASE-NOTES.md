@@ -1,6 +1,12 @@
-# Prochaine version — guides du développeur à jour
+# P3 1.7.1 — deux corrections et guides du développeur à jour
 
-**État** : codé et testé, pas encore publié.
+**État** : codée et testée, pas encore publiée.
+
+- **`robots.txt`, `sitemap.xml`, `feed.xml` et `llms.txt` en erreur 500** sur certains hébergements mutualisés (sous-domaines LWS), quand P3 est installé à la main : le fichier `.htaccess` trouve maintenant le dossier web du site au lieu d’utiliser une adresse relative. Les pages d’un site placé dans un sous-dossier sont corrigées aussi.
+  **Site déjà installé** : une mise à jour ne remplace jamais le `.htaccess` de la racine, car il peut contenir des réglages de l’hébergeur. Si `robots.txt` répond par une erreur, remplacer ce fichier par celui de l’archive 1.7.1, en gardant ses propres lignes. Un site créé par l’installeur autonome n’est pas concerné.
+- **Une tâche refusée n’est plus annoncée « Effectuée »** : quand la page refuse la tâche (ZIP de thème ou de fonction refusé, confirmation fausse…), la liste affiche « Non effectuée » et la raison.
+
+## Guides du développeur
 
 - Les trois guides « Guide du développeur » livrés avec P3 décrivaient les versions 0.7 et 0.8. Ils décrivent maintenant la 1.7 : structure et fonctionnement, développer un module (tutoriel complet avec un module essayé), avec l’aide d’une IA.
 - Deux guides nouveaux : **Référence d’un module** et **Créer un thème**.

@@ -13,6 +13,16 @@ final class Translator
     /** @param array<string, string> $texts */
     public static function override(array $texts): void { self::$overrides = $texts; }
 
+    /**
+     * 1.7.1 : une page qui refuse un envoi traduit l'erreur pour l'afficher. La file des tâches s'en sert
+     * pour ne pas annoncer « Effectuée » quand la page a répondu normalement en montrant un refus.
+     */
+    private static bool $errorShown = false;
+
+    public static function resetError(): void { self::$errorShown = false; }
+
+    public static function errorShown(): bool { return self::$errorShown; }
+
     /** @param array<string, mixed> $messages */
     public function __construct(private readonly array $messages)
     {
@@ -26,6 +36,7 @@ final class Translator
 
     public function exception(Throwable $error): string
     {
+        self::$errorShown = true;
         $message = $error->getMessage();
         if (str_starts_with($message, 'confirmation_wait:')) {
             return $this->text('login_wait_prefix') . (int) substr($message, 18) . $this->text('login_wait_suffix');

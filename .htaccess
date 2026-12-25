@@ -8,18 +8,24 @@ RewriteRule ^(?:bootstrap|src|includes|database|sessions|tmp|tools|download|patc
 RewriteRule ^var/(?:sys|private)(?:/|$) - [F,L,NC]
 RewriteRule ^var/modules/[^/]+/(?:database|tests)(?:/|$) - [F,L,NC]
 
+# Le dossier web du site ("/", "/blog/"…), déduit de l'adresse demandée. Certains hébergements
+# mutualisés (sous-domaines LWS) ne savent pas suivre une cible relative : ils répondaient par une
+# erreur 500. Si le dossier n'est pas reconnu, la variable reste vide et la cible reste relative.
+RewriteCond %{REQUEST_URI}::$1 ^(/(?:.*/)?)(.*)::\2$
+RewriteRule ^(.*)$ - [E=P3_BASE:%1]
+
 # Seuls les contrôleurs PHP publics connus sont exécutables.
 RewriteRule ^(?:index|install)\.php$ - [L]
 RewriteRule ^var/modules/download/download\.php$ - [L]
 
 # Toute autre URL PHP est envoyée au routeur P3 : elle produit une vraie 404 thémée.
 # Le fichier demandé n'est jamais exécuté.
-RewriteRule ^.*\.(?:phar|phtml|php[0-9]?)$ index.php [L,QSA,NC]
+RewriteRule ^.*\.(?:phar|phtml|php[0-9]?)$ %{ENV:P3_BASE}index.php [L,QSA,NC]
 
 
 # Ces deux réponses restent dynamiques même si un ancien fichier physique est
 # encore présent sur le serveur.
-RewriteRule ^(?:sitemap\.xml|robots\.txt|agents\.txt|agents\.json|llms\.txt|sitemap\.txt|feed\.xml|atom\.xml|feed\.json)$ index.php [L,QSA,NC]
+RewriteRule ^(?:sitemap\.xml|robots\.txt|agents\.txt|agents\.json|llms\.txt|sitemap\.txt|feed\.xml|atom\.xml|feed\.json)$ %{ENV:P3_BASE}index.php [L,QSA,NC]
 
 # À la racine d’un domaine, utiliser un chemin URL absolu pour le routeur.
 # Sur certains hébergements mutualisés, la cible relative échoue sur les sous-domaines.
@@ -33,7 +39,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 
 # Portix lit l'URL publique originale dans REQUEST_URI : PATH_INFO est inutile.
-RewriteRule ^[A-Za-z0-9_%~-]+(?:-[A-Za-z0-9_.%~-]+)*\.html$ index.php [L,QSA,NC]
+RewriteRule ^[A-Za-z0-9_%~-]+(?:-[A-Za-z0-9_.%~-]+)*\.html$ %{ENV:P3_BASE}index.php [L,QSA,NC]
 </IfModule>
 
 # Les URL des CSS et scripts portent une version calculée par Portix. Elles

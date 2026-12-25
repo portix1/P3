@@ -564,6 +564,7 @@ Leurs textes vont dans `lang/settings.fr.php`. Tous les attributs, et la classe 
 | Lire la base | `$database->connection()` |
 | Plusieurs écritures d’un bloc | `$database->transaction(...)` |
 | Afficher un texte traduit | `$translator->text('cle')` |
+| Afficher une erreur | `$translator->exception($error)` ; la file des tâches sait alors que l’envoi est refusé |
 | Titre, description, adresse officielle | `$pageMetadata->define(...)` |
 | Cacher une page aux moteurs de recherche | `$pageMetadata->noIndexNoFollow()` |
 | Vérifier un formulaire | `PortixSecurity::requirePostWithCsrf()` |
