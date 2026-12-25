@@ -28,6 +28,10 @@
 - Un site créé en anglais ne reçoit toujours pas de guides.
 - Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
 
+# Vitrine P3 1.1.1 — les pages et le site de départ
+
+Thème du site <https://p3.universguitare.be>. L’accueil annonce les nouveautés de P3 1.7.2 : les pages parmi ce qui est toujours là, « Écrire des pages » dans l’espace Rédaction, et le site de départ après l’installation.
+
 # Vitrine P3 1.1.0 — pour les responsables et les hébergeurs
 
 Demande de Marc du 25 décembre 2026 : convaincre aussi la personne qui choisit pour un club, une association ou un cabinet, et les hébergeurs.
