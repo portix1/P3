@@ -75,6 +75,10 @@ jobs:
         run: php tools/smoke_test_agenda.php
       - name: Follow news feeds in an isolated installation
         run: php tools/smoke_test_flux.php
+      - name: Effacement des vieux messages de contact
+        run: php tools/smoke_test_contact_expiry.php
+      - name: Repère du site dans le back-office
+        run: php tools/smoke_test_site_mark.php
       - name: Drive the stand-alone installer with the keyboard, computer and phone
         env:
           P3_BROWSER: '1'

@@ -112,6 +112,25 @@ final class AgendaAdminView
             . '<button type="button" class="button button-quiet" data-agenda-remove hidden>' . $this->x('agenda_remove_date') . '</button></div>';
     }
 
+    /** 1.1.0 : ajoute d'un coup les séances qui reviennent ; chacune reste modifiable et retirable. Sans script, rien ne s'affiche. */
+    private function repeat(): string
+    {
+        $options = '';
+        foreach (['week', 'fortnight', 'month_weekday', 'month_last', 'month_day'] as $every) {
+            $options .= '<option value="' . $every . '" data-label="' . $this->x('agenda_repeat_' . $every) . '">' . $this->x('agenda_repeat_' . $every) . '</option>';
+        }
+        $ranks = implode('|', array_map(fn (int $n): string => $this->t->text('agenda_rank_' . $n), [1, 2, 3, 4]));
+
+        return '<details class="agenda-repeat" data-agenda-repeat hidden data-ranks="' . self::e($ranks) . '"'
+            . ' data-none="' . $this->x('agenda_repeat_missing') . '" data-added="' . $this->x('agenda_repeat_added') . '"'
+            . ' data-nothing="' . $this->x('agenda_repeat_nothing') . '" data-full="' . $this->x('agenda_repeat_full') . '">'
+            . '<summary>' . $this->x('agenda_repeat') . '</summary><p class="field-help">' . $this->x('agenda_repeat_help') . '</p>'
+            . '<label><span>' . $this->x('agenda_repeat_every') . '</span><select data-repeat-every>' . $options . '</select></label>'
+            . '<label><span>' . $this->x('agenda_repeat_until') . '</span><input type="date" data-repeat-until></label>'
+            . '<button type="button" class="button button-quiet" data-repeat-apply>' . $this->x('agenda_repeat_apply') . '</button>'
+            . '<p role="status" data-repeat-status></p></details>';
+    }
+
     public function form(array $form, ?array $event, array $categories, array $places, string $message, bool $error): string
     {
         $new = $event === null;
@@ -142,7 +161,8 @@ final class AgendaAdminView
             $html .= $this->dateRow((string) $key, $date);
         }
         $html .= '</div><template data-agenda-template>' . $this->dateRow('__key__', []) . '</template>'
-            . '<button type="button" class="button button-quiet" data-agenda-add hidden>' . $this->x('agenda_add_date') . '</button></fieldset>';
+            . '<button type="button" class="button button-quiet" data-agenda-add hidden>' . $this->x('agenda_add_date') . '</button>'
+            . $this->repeat() . '</fieldset>';
 
         $html .= '<fieldset><legend>' . $this->x('agenda_field_image') . '</legend>'
             . '<label><span>' . $this->x('agenda_field_image') . '</span><input type="text" name="image" value="' . self::e($form['image']) . '" maxlength="500" placeholder="var/uploads/images/image.webp" data-p3-image-field></label>'

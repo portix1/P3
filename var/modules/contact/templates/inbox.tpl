@@ -1,6 +1,7 @@
 <header class="page-heading"><p class="eyebrow">{{ contact }}</p><h1>{{ contact_inbox }}</h1><p>{{ contact_inbox_help }}</p></header>
 {% include "var/modules/contact/templates/nav.tpl" %}
 {% if contact_admin_message %}<p class="status-message" role="status">{{ contact_admin_message }}</p>{% endif %}
+<p class="field-help">{{ contact_expiry_notice }}{% if contact_can_configure == "1" %} <a href="Admin-contact-settings.html">{{ contact_expiry_change }}</a>{% endif %}</p>
 <nav class="module-tabs contact-folders" aria-label="{{ contact_folders }}">
 {% for contactfolder in contactfolder %}<a class="{{ contactfolder.current }}" href="Admin-contact.html?folder={{ contactfolder.key }}">{{ contactfolder.label }}</a>{% endfor %}
 </nav>

@@ -2,7 +2,7 @@
 <modules>
     <Name>Agenda</Name>
     <Prefix>agenda</Prefix>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Type>module</Type>
     <Priority>8</Priority>
     <DefLang>fr</DefLang>

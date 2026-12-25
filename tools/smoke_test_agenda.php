@@ -90,6 +90,17 @@ try {
     $all=PortixModule\Agenda\AgendaIcs::build(['uid'=>'p','title'=>'Expo','day'=>'2031-12-31','end_day'=>'2032-01-02','location'=>'','description'=>'','url'=>'x']);
     $check(str_contains($all,'DTSTART;VALUE=DATE:20311231') && str_contains($all,'DTEND;VALUE=DATE:20320103'), 'Période en journées entières');
 
+    // Rendez-vous réguliers : une ligne par mois dans la liste dès quatre séances à venir.
+    foreach (['Agenda','AgendaPermissions','AgendaPublic'] as $class) { require_once $source.'/var/modules/agenda/src/'.$class.'.php'; }
+    $visitor=new ReflectionClass(PortixModule\Agenda\AgendaPublic::class);
+    $seance=static fn(int $id,string $day,array $extra=[]): array => $extra+['id'=>$id,'day'=>$day,'time'=>'19:00','title'=>'T','cancelled'=>0,'sold_out'=>0,'postponed_from'=>null];
+    $collapse=$visitor->getMethod('collapse');
+    $weekly=[$seance(1,'2031-03-04'),$seance(1,'2031-03-11',['cancelled'=>1]),$seance(1,'2031-03-18'),$seance(1,'2031-03-25'),$seance(1,'2031-04-01'),$seance(1,'2031-04-08')];
+    $shown=$collapse->invoke($visitor->newInstanceWithoutConstructor(),$weekly);
+    $check(array_column($shown,'day')===['2031-03-04','2031-03-11','2031-04-01'] && $shown[0]['more']===2 && $shown[2]['more']===1, 'Séances régulières regroupées, annulation gardée visible');
+    $weekend=[$seance(2,'2031-03-07'),$seance(2,'2031-03-08'),$seance(2,'2031-03-09')];
+    $check(count($collapse->invoke($visitor->newInstanceWithoutConstructor(),$weekend))===3, 'Trois soirées restent trois lignes');
+
     // Administration.
     $csrf=static function(string $path) use($request,&$auth,$check): string {
         $page=$request($path,'GET','',$auth);

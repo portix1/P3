@@ -71,6 +71,10 @@ return [
     'setting_seo_publisher_name_help' => 'Optional. Leave empty to use the site name.',
     'setting_seo_publisher_name_teaching' => "This is the name of whoever publishes the site, as given to search engines. It may differ from the site name: the site “Lea’s Blog” is published by “Lea Dupont”, the site “Park Stables” by “Park Stables Ltd”.\n\nIf in doubt, leave empty: the site name will be used.",
 
+    'setting_site_icon_label' => "Site icon in the administration",
+    'setting_site_icon_question' => "Which image helps you recognise this site?",
+    'setting_site_icon_help' => "Optional. A small square image, shown at the top of the administration and on the browser tab.",
+    'setting_site_icon_teaching' => "If you look after several sites, this image keeps you from mixing them up: it appears at the top of the administration and on the browser tab.\n\nWithout one, P3 uses the site favicon.ico file if there is one, otherwise the initial of the site on a colour.\n\nIt changes nothing on the public site.",
     'setting_seo_publisher_logo_label' => 'Publisher logo',
     'setting_seo_publisher_logo_question' => 'What is your logo?',
     'setting_seo_publisher_logo_help' => 'Optional. An image of the site: upload it or choose it in the media library.',

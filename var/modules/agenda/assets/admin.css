@@ -18,3 +18,6 @@
 .agenda-choices label{border:1px solid #b6bfcc;border-radius:.4rem;padding:.45rem .7rem}
 .agenda-date{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;padding:.6rem 0;border-top:1px solid #d5dbe4}
 .agenda-inline{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.agenda-repeat{border-top:1px solid #d5dbe4;padding-top:.6rem}
+.agenda-repeat summary{cursor:pointer;font-weight:600}
+.agenda-repeat[open]{display:flex;flex-direction:column;gap:.6rem;align-items:flex-start}

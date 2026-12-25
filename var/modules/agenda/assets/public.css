@@ -22,3 +22,4 @@
 .agenda-notice{border:1px solid currentColor;border-radius:.4rem;padding:.6rem .9rem;font-weight:600}
 .agenda-search{margin-bottom:1rem}
 @media(max-width:640px){.agenda-hero{grid-template-columns:1fr}.agenda-thumb{flex-basis:5rem;width:5rem;height:4rem!important}}
+.agenda-done summary{cursor:pointer;padding:.6rem 0}

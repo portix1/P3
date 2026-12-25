@@ -5,6 +5,19 @@
 - « Afficher les actualités d’autres sites » passe du menu Rédaction au menu Administration : choisir les sites suivis relève de la gestion du site, pas de l’écriture. L’adresse, les sites déjà ajoutés et la page publique ne changent pas.
 - Fonctionne dès P3 1.6.4 ; aucune nouvelle version de P3 n’est nécessaire.
 
+# P3 1.7.3 — reconnaître son site, rendez-vous réguliers, vieux messages effacés
+
+**État** : en attente de la validation de Marc, non publiée.
+
+- **Reconnaître son site** : le back-office affiche le nom du site en grand, avec sa couleur et son icône, aussi sur l’onglet du navigateur. L’icône se choisit dans « Identité du site » ; sans elle, P3 reprend `favicon.ico`, sinon l’initiale du site.
+- **Des rendez-vous qui reviennent** (Agenda 1.1.0) : chaque semaine, toutes les deux semaines ou chaque mois, les séances s’ajoutent d’un coup.
+- **Les vieux messages de contact s’effacent** (Contact 1.2.0) : voir ci-dessous.
+
+## À savoir pour ce passage
+
+- **Des messages disparaissent sur les sites existants.** À la première ouverture de « Lire les messages », toute conversation **lue** sans activité depuis **365 jours** (boîte de réception, archives et clôturées) passe dans la corbeille. Elle reste récupérable **30 jours**, puis elle est effacée pour de bon à une ouverture suivante. Les conversations non lues restent. La durée se règle dans « Régler le formulaire de contact » ; 0 garde tout. Pour une autre durée, réglez-la et validez la tâche avant d’ouvrir les messages : la page des réglages, elle, ne déclenche rien.
+- Aucune migration de schéma. Contact 1.2.0 demande P3 1.7.3.
+
 # Actualités d’autres sites 1.0.0 — les nouvelles des sites que vous suivez
 
 **État** : publiée le 25 décembre 2026 (PR #151, `c0fc804` ; liste officielle n° 12). Constaté par Marc avec un vrai site suivi le même jour.

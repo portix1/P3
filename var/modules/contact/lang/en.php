@@ -97,3 +97,19 @@ $_LANG = array_merge($_LANG, [
 $_LANG['contact_status_progress'] = 'In progress';
 
 $_LANG = array_merge($_LANG, ['contact_continue' => 'Continue this conversation', 'contact_thread_unavailable' => 'This conversation link is unavailable.', 'contact_thread_private' => 'This link is private => do not share it.', 'contact_your_message' => 'Your message']);
+
+// 1.2.0 : effacement des conversations sans activité.
+$_LANG = array_merge($_LANG, [
+    'contact_expired_one' => '%d inactive conversation was moved to the trash. It will be erased in %d days.',
+    'contact_expired_many' => '%d inactive conversations were moved to the trash. They will be erased in %d days.',
+    'contact_expiry_notice' => 'A conversation with no activity for %d days is moved to the trash, then erased %d days later. Unread conversations are kept.',
+    'contact_expiry_off' => 'Conversations are kept with no time limit.',
+    'contact_expiry_change' => 'Change the delay',
+    'contact_expiry_label' => 'Erase conversations with no activity for (days)',
+    'contact_expiry_help' => '365 days by default, 0 to keep everything. The conversation goes to the trash first. Unread conversations are kept.',
+]);
+
+$_LANG = array_merge($_LANG, [
+    'contact_retention_help' => '30 days by default. Expired trash is removed on the next Contact administration access.',
+    'contact_purge_help' => 'Items in the trash are erased automatically. You can also empty the trash yourself.',
+]);

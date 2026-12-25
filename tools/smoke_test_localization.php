@@ -129,7 +129,7 @@ try {
         'meta_has_description', 'meta_has_image', 'meta_image', 'meta_has_json_ld', 'meta_json_ld', 'meta_has_social_extra', 'meta_social_extra', 'meta_og_type', 'meta_robots',
         'contact_admin_message', 'contact_can_configure', 'contact_conversation_subject',
         'contact_error', 'contact_id', 'contact_inbox_current', 'contact_is_open',
-        'contact_notification_email', 'contact_recipient_name', 'contact_retention_days',
+        'contact_notification_email', 'contact_recipient_name', 'contact_retention_days', 'contact_expiry_days',
         'contact_thread_subject', 'contact_thread_token', 'contact_thread_error', 'contact_thread_notice', 'contact_conversation_live', 'contact_settings_current', 'contact_folder', 'contact_is_trash', 'contact_can_reply',
         'contact_visitor_email', 'contact_visitor_name',
         'downloads_categories_current', 'downloads_category_description',

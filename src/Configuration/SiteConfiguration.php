@@ -21,6 +21,7 @@ final class SiteConfiguration
         'seo_default_author' => '',
         'seo_publisher_name' => '',
         'seo_publisher_logo' => '',
+        'site_icon' => '',
         'seo_default_image' => '',
         'seo_x_account' => '',
         'seo_indexnow' => false,

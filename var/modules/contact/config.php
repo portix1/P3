@@ -28,6 +28,12 @@ $message = (string) ($_SESSION['contact_flash'] ?? '');
 unset($_SESSION['contact_flash']);
 // Expiration happens on authenticated administration access, without cron.
 $repositories->contact()->purgeTrash((int) $settings['trash_retention_days']);
+// Ouvrir les réglages ne déclenche rien : la durée peut être changée avant le premier passage.
+$contactExpired = $view === 'settings' ? 0 : $repositories->contact()->expireInactive((int) $settings['retention_days']);
+if ($contactExpired > 0) {
+    (new EventLogger($database->connection()))->audit($user->pseudo(), 'contact.expired', 'contact', ['count' => $contactExpired, 'days' => (int) $settings['retention_days']], $requestId);
+    $message = sprintf($translator->text($contactExpired === 1 ? 'contact_expired_one' : 'contact_expired_many'), $contactExpired, (int) $settings['trash_retention_days']);
+}
 $logger = new EventLogger($database->connection());
 $contactSettingsPage = \Portix\Configuration\SettingsPage::open('contact_messages', $user->pseudo(), dirname(__DIR__, 3), $modules, $configuration,
     $database->connection(), $repositories->modules(), $CONFIG, $_LANG ?? []);
@@ -136,6 +142,7 @@ if ($view === 'settings') {
     $template->set('contact_recipient_name', (string) $contactShown['recipient_name']);
     $template->set('contact_notification_email', (string) $contactShown['notification_email']);
     $template->set('contact_retention_days', (string) $contactShown['trash_retention_days']);
+    $template->set('contact_expiry_days', (string) $contactShown['retention_days']);
     return;
 }
 
@@ -173,6 +180,9 @@ if ($view === 'view' && isset($argument[3]) && ctype_digit((string) $argument[3]
 $template->setSlot('main', 'var/modules/contact/templates/inbox.tpl');
 $template->set('contact_folder', $folder);
 $template->set('contact_is_trash', $folder === 'trash' ? '1' : '0');
+$template->set('contact_expiry_notice', (int) $settings['retention_days'] > 0
+    ? sprintf($translator->text('contact_expiry_notice'), (int) $settings['retention_days'], (int) $settings['trash_retention_days'])
+    : $translator->text('contact_expiry_off'));
 foreach (['inbox', 'archives', 'closed', 'trash', 'all'] as $tab) {
     $template->addRow('contactfolder', ['key' => $tab, 'label' => $translator->text('contact_folder_' . $tab), 'current' => $folder === $tab ? 'is-current' : '']);
 }

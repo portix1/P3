@@ -93,9 +93,11 @@ a:hover { text-decoration-thickness: 2px; }
     font-size: 1.35rem;
     font-weight: 800;
 }
-.admin-brand-mark sup { font-size: .55em; }
-.admin-brand span:last-child { display: grid; }
-.admin-brand strong { font-size: 1.08rem; }
+.admin-brand-mark.is-image { box-sizing: border-box; padding: 4px; object-fit: contain; background: #fff; }
+.admin-brand-mark { flex: none; }
+.admin-brand { min-width: 0; }
+.admin-brand-text { display: grid; min-width: 0; }
+.admin-brand strong { max-width: 22rem; overflow: hidden; font-size: 1.15rem; text-overflow: ellipsis; white-space: nowrap; }
 .admin-brand small { color: #bdc9dc; }
 
 .topbar-actions { display: flex; align-items: center; gap: .6rem; }
@@ -862,7 +864,8 @@ input[type="submit"]:hover,
 
 @media (max-width: 480px) {
     .admin-topbar { gap: .5rem; padding-inline: .75rem; }
-    .admin-brand > span:last-child { display: none; }
+    .admin-brand small { display: none; }
+    .admin-brand strong { max-width: 62vw; font-size: 1rem; }
     .topbar-actions { gap: .35rem; }
     .topbar-actions button { padding-inline: .65rem; }
     .admin-content { padding: .85rem; }
@@ -1139,7 +1142,8 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 @media (max-width: 600px) {
     .admin-topbar { position: static; min-height: 0; gap: .45rem; padding: .5rem .75rem; }
     .admin-brand-mark { width: 36px; height: 36px; border-radius: 9px; font-size: 1.05rem; }
-    .admin-brand > span:last-child { display: none; }
+    .admin-brand small { display: none; }
+    .admin-brand strong { max-width: 62vw; font-size: 1rem; }
     .topbar-actions { gap: .35rem; }
     .topbar-actions .button, .topbar-actions button { min-height: 36px; padding: .3rem .6rem; font-size: .85rem; }
     .ux-area-shortcuts { gap: .35rem; flex-wrap: wrap; }
@@ -1217,3 +1221,20 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .article-summary-suggestion q { display: block; margin: .25rem 0 .5rem; color: var(--muted); }
 /* 1.5.9 : case à cocher d’un réglage, libellé et explication sous la case (ils se serraient en colonnes). */
 .setting-field > label:has(> input[type="checkbox"]) { display: flex; flex-direction: column; align-items: flex-start; }
+/* 1.7.3 : couleur propre à chaque site (Support\SiteMark). */
+.admin-topbar.site-mark-0 { border-bottom: 4px solid #b91c1c; }
+.site-mark-0 span.admin-brand-mark { background: #b91c1c; }
+.admin-topbar.site-mark-1 { border-bottom: 4px solid #c2410c; }
+.site-mark-1 span.admin-brand-mark { background: #c2410c; }
+.admin-topbar.site-mark-2 { border-bottom: 4px solid #a16207; }
+.site-mark-2 span.admin-brand-mark { background: #a16207; }
+.admin-topbar.site-mark-3 { border-bottom: 4px solid #15803d; }
+.site-mark-3 span.admin-brand-mark { background: #15803d; }
+.admin-topbar.site-mark-4 { border-bottom: 4px solid #0f766e; }
+.site-mark-4 span.admin-brand-mark { background: #0f766e; }
+.admin-topbar.site-mark-5 { border-bottom: 4px solid #0369a1; }
+.site-mark-5 span.admin-brand-mark { background: #0369a1; }
+.admin-topbar.site-mark-6 { border-bottom: 4px solid #6d28d9; }
+.site-mark-6 span.admin-brand-mark { background: #6d28d9; }
+.admin-topbar.site-mark-7 { border-bottom: 4px solid #be185d; }
+.site-mark-7 span.admin-brand-mark { background: #be185d; }
