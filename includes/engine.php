@@ -339,7 +339,7 @@ $adminAreaClass = 'admin-area-dashboard';
 if ($route === 'Admin' && $adminRoute !== '') {
     if ($adminRoute === 'trash') {
         $adminAreaClass = $isAdmin ? 'admin-area-config' : 'admin-area-content';
-    } elseif ($adminRoute === 'news') {
+    } elseif ($adminRoute === 'news' || $adminRoute === 'help') {
         $adminAreaClass = 'admin-area-content';
     } elseif (in_array($adminRoute, ['config', 'users', 'modmgr', 'diagnostics', 'assistant'], true)) {
         $adminAreaClass = 'admin-area-config';
@@ -803,6 +803,18 @@ if ($confirmationDenied !== '') {
             // Le mode intervention n'existe plus (1.5.0) : les anciens liens et signets reviennent au tableau de bord.
             header('Location: Admin.html', true, 303);
             exit;
+
+        case 'help':
+            if (!$isAdmin && !$isRedactor) {
+                http_response_code(403);
+                $template->setSlot('main', './var/admin/templates/access-denied.tpl');
+                break;
+            }
+            $template->set('help_language_note', (string) $CONFIG['lang'] === 'fr' ? '' : $translator->text('help_language_note'));
+            (new \Portix\Controller\Admin\HelpAdminController(
+                $database->connection(), $repositories->contentSafety(), $translator
+            ))->handle($template, $argument, $user);
+            break;
 
         case 'diagnostics':
             if (!$isAdmin) {

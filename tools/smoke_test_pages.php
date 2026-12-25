@@ -191,6 +191,27 @@ try {
     $labels = array_column($catalog['groups'], 'label');
     $check(array_search('pp_group_pages', $labels, true) < array_search('pp_group_articles', $labels, true), 'sélecteur : les pages avant les articles');
 
+
+    // Aide : les guides, hors du site public, et leur retrait tant qu'ils sont intacts.
+    (new Portix\Installation\DefaultContentSeeder())->seed($pdo, 'admin', gmdate('Y-m-d H:i:s'));
+    [$code, $html] = $get('/Admin-help.html');
+    $check($code === 200 && str_contains($html, 'Admin-help-administration-de-portix-3.html') && str_contains($html, 'Retirer les guides'), 'aide de l’administrateur');
+    [$code, $html] = $get('/Admin-help-installation.html');
+    $check($code === 200 && str_contains($html, 'Installation de P3'), 'lecture d’un guide');
+    $check($get('/Admin-help-creer-un-theme.html')[0] === 404, 'pas de guide développeur dans l’aide');
+    [$code, $html] = $get('/Admin-help.html', $publisher);
+    $check($code === 200 && str_contains($html, 'guide-du-redacteur') && !str_contains($html, 'Admin-help-installation') && !str_contains($html, 'remove_guides'), 'aide du rédacteur');
+    $check($get('/Admin-help-installation.html', $publisher)[0] === 404, 'guide d’administration refusé au rédacteur');
+    $pdo->exec("UPDATE articles SET body = body || '<p>Notre ajout</p>' WHERE slug = 'installation'");
+    $csrf = $token($get('/Admin-help.html')[1]);
+    [$code] = $post('/Admin-help.html', ['csrf_token' => $csrf, 'help_action' => 'remove_guides'], $publisher);
+    $check($articles->findPublishedBySlug('presentation') !== null, 'le rédacteur ne retire rien');
+    [$code] = $post('/Admin-help.html', ['csrf_token' => $csrf, 'help_action' => 'remove_guides']);
+    $check($code === 303 && $articles->findPublishedBySlug('presentation') === null && $articles->findPublishedBySlug('installation') !== null, 'seuls les guides intacts partent');
+    $check((int) $pdo->query("SELECT COUNT(*) FROM content_trash WHERE content_type = 'news'")->fetchColumn() === 2, 'les actualités d’origine aussi, à la corbeille');
+    $check((int) $pdo->query("SELECT is_visible FROM article_categories WHERE slug = 'guide-du-developpeur'")->fetchColumn() === 0
+        && (int) $pdo->query("SELECT is_visible FROM article_categories WHERE slug = 'mode-d-emploi'")->fetchColumn() === 1, 'seule la catégorie vidée est masquée');
+
     echo "Pages : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n" . ($site === null ? '' : $site->log()));

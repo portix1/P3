@@ -33,6 +33,8 @@ final class AdminNavigation
                 'management_name' => $managementName,
             ];
         };
+        // 1.7.2 : le mode d'emploi se lit dans le back-office.
+        $add('writing', 'nav_help', 'Admin-help.html', 'file-text');
         if ($isAdmin) {
             $add('management', 'ux_accounts', 'Admin-users.html', 'users');
             $add('configuration', 'ux_identity', 'Admin-config.html', 'settings', 'Admin-config');
@@ -327,6 +329,7 @@ final class AdminNavigation
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
                 'Admin-trash.html' => ['', 'nav_trash', 40],
                 'Admin-agenda.html' => ['', 'nav_agenda', 25],
+                'Admin-help.html' => ['', 'nav_help', 90],
             ],
             'management' => [
                 'Admin-users.html' => ['people', 'nav_manage_people', 10],
