@@ -6,8 +6,8 @@ namespace PortixModule\Nouveautes;
 /** Lit les nouvelles publiques des dépôts de P3 et les garde en mémoire dans var/sys/nouveautes.json. */
 final class GithubNews
 {
-    private const TTL = 3600;
-    private const RETRY = 900;
+    private const TTL = 900;
+    private const MANUAL_DELAY = 60;
     private const LIMIT = 60;
 
     public function __construct(private readonly string $moduleDirectory)
@@ -46,7 +46,7 @@ final class GithubNews
         return $this->items(1, 'p3')[0]['version'] ?? '';
     }
 
-    /** Programme une vérification après l'envoi de la page, au plus une fois par heure pour tout le site. */
+    /** Programme une vérification après l'envoi de la page, au plus une fois par quart d'heure pour tout le site. */
     public function refreshLater(): void
     {
         if (PHP_SAPI === 'cli' || $this->state()['next'] > time()) {
@@ -70,19 +70,25 @@ final class GithubNews
         });
     }
 
-    public function refresh(): bool
+    /**
+     * Interroge GitHub si le délai est passé. Le bouton « Actualiser » n'attend qu'une minute depuis la dernière demande.
+     * Renvoie « fresh », « recent » (rien demandé) ou « failed ».
+     */
+    public function refresh(bool $manual = false): string
     {
         $state = $this->state();
-        if ($state['next'] > time()) {
-            return false;
+        $now = time();
+        if ($manual ? $state['checked'] > $now - self::MANUAL_DELAY : $state['next'] > $now) {
+            return 'recent';
         }
+        $slot = ['next' => $now + self::TTL, 'checked' => $now];
         // Réserve le créneau avant l'appel : les visites simultanées n'interrogent pas GitHub à leur tour.
-        \PortixSettings::write('nouveautes', ['next' => time() + self::RETRY, 'items' => $state['items']], $this->root());
+        \PortixSettings::write('nouveautes', $slot + ['items' => $state['items']], $this->root());
         $engine = self::get('https://api.github.com/repos/portix1/P3/releases?per_page=30', 2_000_000);
         $installer = self::get('https://api.github.com/repos/portix1/P3-Installer/releases?per_page=10', 1_000_000);
         $catalogue = self::get('https://raw.githubusercontent.com/portix1/P3-Extensions/main/catalogue.json', 8_000_000);
         if ($engine === null && $installer === null && $catalogue === null) {
-            return false;
+            return 'failed';
         }
         $kept = static fn (array $kinds): array => array_values(array_filter(
             $state['items'], static fn (array $item): bool => in_array($item['kind'], $kinds, true)
@@ -95,17 +101,17 @@ final class GithubNews
         usort($items, static fn (array $a, array $b): int => [$b['date'], $b['version']] <=> [$a['date'], $a['version']]);
         $items = array_slice(self::valid($items), 0, self::LIMIT);
         if ($items === []) {
-            return false;
+            return 'failed';
         }
-        \PortixSettings::write('nouveautes', ['next' => time() + self::TTL, 'items' => $items], $this->root());
-        return true;
+        \PortixSettings::write('nouveautes', $slot + ['items' => $items], $this->root());
+        return $engine === null || $installer === null || $catalogue === null ? 'failed' : 'fresh';
     }
 
-    /** @return array{next:int,items:list<array<string,string>>} */
+    /** @return array{next:int,checked:int,items:list<array<string,string>>} */
     private function state(): array
     {
-        $state = \PortixSettings::read('nouveautes', ['next' => 0, 'items' => []], $this->root());
-        return ['next' => (int) $state['next'], 'items' => self::valid(is_array($state['items']) ? $state['items'] : [])];
+        $state = \PortixSettings::read('nouveautes', ['next' => 0, 'checked' => 0, 'items' => []], $this->root());
+        return ['next' => (int) $state['next'], 'checked' => (int) ($state['checked'] ?? 0), 'items' => self::valid(is_array($state['items']) ? $state['items'] : [])];
     }
 
     /** Chemin absolu : après l'envoi de la page, PHP peut avoir changé de dossier courant. */

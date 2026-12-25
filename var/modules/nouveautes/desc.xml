@@ -2,7 +2,7 @@
 <modules>
     <Name>Nouvelles de GitHub</Name>
     <Prefix>nouveautes</Prefix>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Type>module</Type>
     <Priority>9</Priority>
     <DefLang>fr</DefLang>

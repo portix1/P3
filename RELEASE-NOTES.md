@@ -28,6 +28,13 @@
 - Un site créé en anglais ne reçoit toujours pas de guides.
 - Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
 
+# Nouvelles de GitHub 1.1.0 — bouton « Actualiser »
+
+Fonction propre au site <https://p3.universguitare.be>, absente de l’archive de P3.
+
+- La page des nouveautés interroge GitHub au plus une fois par quart d’heure, au lieu d’une fois par heure.
+- Un administrateur connecté y trouve un bouton « Actualiser », au plus une fois par minute pour tout le site. Les visiteurs ne le voient pas.
+
 # Vitrine P3 1.1.1 — les pages et le site de départ
 
 Thème du site <https://p3.universguitare.be>. L’accueil annonce les nouveautés de P3 1.7.2 : les pages parmi ce qui est toujours là, « Écrire des pages » dans l’espace Rédaction, et le site de départ après l’installation.
