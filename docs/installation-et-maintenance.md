@@ -28,7 +28,7 @@ Les dossiers `database/`, `sessions/`, `tmp/`, `var/sys/` et `var/private/` doiv
 
 P3 peut être installé à la racine d’un domaine ou dans un sous-dossier. Le bouton **Ouvrir P3** utilise une adresse relative à l’installation. L’ancienne adresse `accueil.html` redirige vers cette même racine.
 
-Sous Apache, le fichier `.htaccess` distribué utilise `/index.php` pour les pages HTML à la racine d’un domaine et `index.php` dans un sous-dossier. Vérifiez l’accueil, `login.html`, puis `Admin.html` après connexion. Vérifiez également le chargement des feuilles de style et d’un article. Les paramètres de recherche doivent parvenir au routeur.
+Sous Apache, le fichier `.htaccess` distribué déduit de l’adresse le dossier web du site, puis renvoie vers son `index.php`, à la racine d’un domaine comme dans un sous-dossier (1.7.1 ; avant, `robots.txt` et `sitemap.xml` pouvaient répondre par une erreur 500 sur un sous-domaine mutualisé). Vérifiez l’accueil, `robots.txt`, `sitemap.xml`, `login.html`, puis `Admin.html` après connexion. Vérifiez également le chargement des feuilles de style et d’un article. Les paramètres de recherche doivent parvenir au routeur.
 
 Un serveur IIS ou nginx doit fournir le même routage vers le point d’entrée de l’installation et conserver l’adresse demandée et ses paramètres. Le fichier `.htaccess` concerne Apache. Une installation locale Windows ou macOS doit être vérifiée avec le serveur Web réellement utilisé.
 

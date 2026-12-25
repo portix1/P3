@@ -1,3 +1,19 @@
+# P3 1.7.1 — deux corrections et guides du développeur à jour
+
+**État** : codée et testée, pas encore publiée.
+
+- **`robots.txt`, `sitemap.xml`, `feed.xml` et `llms.txt` en erreur 500** sur certains hébergements mutualisés (sous-domaines LWS), quand P3 est installé à la main : le fichier `.htaccess` trouve maintenant le dossier web du site au lieu d’utiliser une adresse relative. Les pages d’un site placé dans un sous-dossier sont corrigées aussi.
+  **Site déjà installé** : une mise à jour ne remplace jamais le `.htaccess` de la racine, car il peut contenir des réglages de l’hébergeur. Si `robots.txt` répond par une erreur, remplacer ce fichier par celui de l’archive 1.7.1, en gardant ses propres lignes. Un site créé par l’installeur autonome n’est pas concerné.
+- **Une tâche refusée n’est plus annoncée « Effectuée »** : quand la page refuse la tâche (ZIP de thème ou de fonction refusé, confirmation fausse…), la liste affiche « Non effectuée » et la raison.
+
+## Guides du développeur
+
+- Les trois guides « Guide du développeur » livrés avec P3 décrivaient les versions 0.7 et 0.8. Ils décrivent maintenant la 1.7 : structure et fonctionnement, développer un module (tutoriel complet avec un module essayé), avec l’aide d’une IA.
+- Deux guides nouveaux : **Référence d’un module** et **Créer un thème**.
+- Sites existants (schéma en version 27) : un guide resté tel que livré est remplacé ; un guide modifié par le site n’est pas touché. Les deux nouveaux sont ajoutés seulement si le site a gardé au moins un des trois anciens tel quel, et ils en reprennent l’état, publié ou brouillon.
+- Un site créé en anglais ne reçoit toujours pas de guides.
+- Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
+
 # Vitrine P3 1.0.2 — en-tête bleu partout
 
 Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : l’en-tête n’était bleu que sur l’accueil.
@@ -5,16 +21,6 @@ Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : l’en-tête n’
 - L’en-tête prend la couleur principale sur toutes les pages, et son fond et son texte se règlent dans l’éditeur.
 - Nouveau réglage « Fond des encadrés » ; l’onglet « Style général » s’ouvre de nouveau avec ce thème.
 - Le pied de page reste lisible quand ses colonnes de liens sont remplies.
-
-# Prochaine version — guides du développeur à jour
-
-**État** : codé et testé, pas encore publié.
-
-- Les trois guides « Guide du développeur » livrés avec P3 décrivaient les versions 0.7 et 0.8. Ils décrivent maintenant la 1.7 : structure et fonctionnement, développer un module (tutoriel complet avec un module essayé), avec l’aide d’une IA.
-- Deux guides nouveaux : **Référence d’un module** et **Créer un thème**.
-- Sites existants (schéma en version 27) : un guide resté tel que livré est remplacé ; un guide modifié par le site n’est pas touché. Les deux nouveaux sont ajoutés seulement si le site a gardé au moins un des trois anciens tel quel, et ils en reprennent l’état, publié ou brouillon.
-- Un site créé en anglais ne reçoit toujours pas de guides.
-- Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
 
 # Thèmes Six Cordes réglables (liste officielle n° 11)
 

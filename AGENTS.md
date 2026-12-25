@@ -34,6 +34,8 @@ Actualiser UX-BACK-OFFICE.md et la documentation fonctionnelle concernée dans s
 
 Le code fait référence sur GitHub. Les décisions et l’état d’avancement sont reportés dans le référentiel Google Drive lorsque cet accès est disponible. Distinguer décision validée, code testé et validation visuelle par Marc.
 
+**Site de P3 toujours à jour** (Marc, 25 décembre 2026) : chaque modification, chaque version et chaque publication de thème, de fonction ou de liste se termine par la mise à jour de <https://p3.universguitare.be>. Dans la même intervention : corriger le mode d’emploi et les pages pour développeurs dans `sites/vitrine/manuel.md` (captures comprises si un écran change), puis, à la publication, les mettre en ligne avec `sites/vitrine/deploy.js` et vérifier la page `nouveautes.html`. Celle-ci lit seule les versions publiées sur GitHub ; soigner donc le titre et le début des notes de version, écrits pour tous les publics. Ne pas décrire en ligne une fonction qui n’est pas encore publiée. Un travail n’est pas terminé tant que le site ne le montre pas.
+
 ## Publication des articles selon le rédacteur
 
 L’administrateur fixe individuellement le niveau de confiance de chaque rédacteur. Deux options sont présentées en français : « Relecture obligatoire » (par défaut) et « Publication directe ». La seconde active ensemble les permissions internes `publish` et `edit_published`, afin que le rédacteur puisse aussi corriger un article qu’il a publié. La première les désactive ensemble.

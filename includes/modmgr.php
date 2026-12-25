@@ -202,6 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = sprintf($translator->text('modules_rolled_back'), $restored);
         }
     } catch (ModuleConformityError $error) {
+        http_response_code(422);
         $message = $translator->text('conformity_refused_title') . ' '
             . implode(' ', array_map(
                 static fn (array $finding): string => ModuleConformity::message($finding, $translator),

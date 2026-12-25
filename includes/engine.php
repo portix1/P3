@@ -213,6 +213,7 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
             $_POST = $p3TaskReplay['post'] + ['csrf_token' => PortixSecurity::csrfToken()];
             $_FILES = $p3TaskReplay['files'];
             PortixSecurity::beginReplay();
+            \Portix\Support\Translator::resetError();
             (new \Portix\Observability\EventLogger($database->connection()))->audit($user->pseudo(), 'task.applied',
                 $p3TaskReplay['route'], ['action' => $p3TaskReplay['action'], 'description' => $p3TaskReplay['description']], $requestId);
             // La page qui rejoue la tâche peut rediriger (fin de requête) : la réponse reste un compte rendu JSON.
@@ -230,7 +231,8 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
                     $message = (string) $_SESSION['themes_flash'];
                     unset($_SESSION['themes_flash']);
                 }
-                $p3TaskAnswer((int) http_response_code() < 400 || in_array(true, array_map(static fn (string $h): bool => stripos($h, 'Location:') === 0, headers_list()), true), $message);
+                $p3TaskAnswer(!\Portix\Support\Translator::errorShown() && ((int) http_response_code() < 400
+                    || in_array(true, array_map(static fn (string $h): bool => stripos($h, 'Location:') === 0, headers_list()), true)), $message);
             });
         } catch (Throwable $p3TaskError) {
             $p3TaskAnswer(false, $translator->exception($p3TaskError));
@@ -1027,7 +1029,7 @@ if ($p3TaskReplay !== null && !$p3ReplayState['answered']) {
             }
         }
     }
-    $p3TaskAnswer($confirmationDenied === '' && (int) http_response_code() < 400, $p3ReplayMessage);
+    $p3TaskAnswer($confirmationDenied === '' && !\Portix\Support\Translator::errorShown() && (int) http_response_code() < 400, $p3ReplayMessage);
     exit;
 }
 

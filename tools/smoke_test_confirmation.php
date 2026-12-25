@@ -436,6 +436,25 @@ try {
     $check($queuedResponse($post('/Admin-config-modules.html', $enable, $auth)) && !$dwlOn(), 'après la validation, le geste suivant repasse par la file');
     $pdo->exec('DELETE FROM pending_tasks');
 
+    // 1.7.1 : une page qui refuse la tâche en affichant son erreur (réponse 200) n'est plus annoncée « Effectuée ».
+    $badZip = $fixture . '/refuse.zip';
+    $archive = new ZipArchive();
+    $archive->open($badZip, ZipArchive::CREATE);
+    $archive->addFromString('mauvais-theme/theme.json', '{}');
+    $archive->addFromString('mauvais-theme/script.php', '<?php echo 1;');
+    $archive->close();
+    foreach ([['Admin-config-themes', ['themes_action' => 'analyse'], 'theme_archive'], ['Admin-config-modules', ['module_action' => 'upload'], 'userfile'],
+        ['Admin-config-modules', ['module_action' => 'purge', 'prefix' => 'dwl', 'confirmation' => 'faux'], '']] as [$refusedRoute, $refusedFields, $refusedFile]) {
+        $refusedId = (new Portix\Configuration\PendingTasks($pdo, $fixture))->capture('alice', $refusedRoute, $refusedRoute . '.html', 'config.post', 'Refus attendu', $refusedFields,
+            $refusedFile === '' ? [] : [$refusedFile => ['name' => 'refuse.zip', 'type' => 'application/zip', 'tmp_name' => $badZip, 'error' => UPLOAD_ERR_OK, 'size' => filesize($badZip)]]);
+        [, $refusedJson] = $confirm('settings.apply', $good, $auth);
+        $post('/Admin-config-pending.html', ['pending_action' => 'apply', 'p3_confirm' => (string) $refusedJson['token']], $auth);
+        [$code, $json] = $replayOne($refusedRoute . '.html', $refusedId, $auth);
+        $check($code === 422 && ($json['ok'] ?? true) === false && trim((string) ($json['message'] ?? '')) !== '',
+            'tâche refusée par sa page : annoncée non effectuée, avec la raison (' . $refusedRoute . ' : ' . json_encode($json, JSON_UNESCAPED_UNICODE) . ')');
+    }
+    $pdo->exec('DELETE FROM pending_tasks');
+
     // Fichier envoyé : gardé à part, rendu à la page au rejeu comme s'il venait du navigateur.
     $tasksStore = new Portix\Configuration\PendingTasks($pdo, $fixture);
     $upload = tempnam(sys_get_temp_dir(), 'p3t');
