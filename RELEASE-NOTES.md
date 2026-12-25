@@ -141,9 +141,9 @@ Demande de Marc du 24 décembre 2026. Toute la famille Six Cordes peut maintenan
 - Trois nouveaux thèmes de catalogue : **Orange** (chaud), **Scène** (sombre) et **Surf** (bleu), avec un accueil composé et les pages de rubrique illustrées.
 - La grande image et les cartes de rubriques de l’accueil demandent Accueil 1.3.0.
 
-# Thème Carnet 0.1.1 — beau aussi sans photos
+# Thème Carnet 0.1.1 — beau aussi sans photos (liste n° 5)
 
-**État au 23 décembre 2026** : proposé, **non publié**. Motifs dessinés à la place des images manquantes et bandeau d’accueil par défaut. Aucun changement de module, de schéma ni de contenu.
+**État au 23 décembre 2026** : **publié** dans la liste officielle n° 5. Motifs dessinés à la place des images manquantes et bandeau d’accueil par défaut. Aucun changement de module, de schéma ni de contenu.
 
 # Thème Six Cordes UX Clair (évolution) 0.1.18
 
@@ -152,9 +152,9 @@ Demande de Marc du 24 décembre 2026. Toute la famille Six Cordes peut maintenan
 - Pages de rubrique illustrées, barre de menu brun sombre, accueil aéré sur ordinateur, nom du compte lisible dans l’en-tête.
 - **Articles 1.6.10** : les images des listes d’articles ne se chargent qu’à l’approche de l’écran.
 
-# Modules et thèmes en préparation — thème « Carnet »
+# Modules et thèmes — thème « Carnet » (liste n° 4)
 
-**État au 23 décembre 2026** : codé, **non publié** ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.
+**État au 23 décembre 2026** : **publié** dans la liste officielle n° 4 ([détail](docs/theme-carnet.md)). Le moteur reste en 1.6.2.
 
 - Nouveau thème **Carnet** 0.1.0 (catalogue), pour un site d’articles.
 - **Accueil 1.3.0** : grande image d’entrée, cartes de rubriques, série d’articles.
