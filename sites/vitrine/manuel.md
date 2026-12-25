@@ -787,7 +787,7 @@ Si l’outil lit un dépôt, donnez-lui `https://github.com/portix1/P3`. Sinon, 
 ## 1. Cadrer, sans code
 Copiez ce texte et remplacez les lignes entre crochets :
 ```
-Nous développons un module pour P3, version [1.7.2].
+Nous développons un module pour P3, version [1.7.3].
 Lis d’abord docs/contrat-modules.md, puis sites/vitrine/exemples/faq/.
 
 Le module : [une liste de recettes, avec une photo et un temps de cuisson].
