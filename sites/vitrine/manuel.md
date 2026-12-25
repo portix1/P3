@@ -300,3 +300,434 @@ Avant un grand changement, créez un point de retour. P3 garde une copie du site
 P3 vous prévient quand une nouvelle version existe, pour lui, pour une fonction ou pour un thème. Cliquez, puis validez avec votre mot de passe. Chaque fichier est contrôlé avant d’être installé.
 ## Garder une copie ailleurs
 Une fois par mois, téléchargez tous les fichiers du site par FTP, dossier **database** compris. C’est votre assurance si l’hébergeur a un problème.
+
+@@ portix-3-structure-et-fonctionnement | Guide du développeur | d-requete
+# P3 — Structure et fonctionnement
+= Ce que fait P3 entre un clic et une page, où se trouve chaque chose, et par où commencer.
+P3 est écrit en PHP, sans framework et sans Composer à installer. Les données tiennent dans un seul fichier SQLite. Cette page décrit P3 1.7.0.
+Vous voulez ajouter une fonction ? Lisez ceci, puis [Développer un module](developper-un-module.html). Vous voulez changer l’apparence ? Allez à [Créer un thème](creer-un-theme.html).
+## Le trajet d’une page
+!img d-requete | Le trajet d’une page en cinq étapes : adresse, démarrage, choix du module, gabarit, page envoyée
+1. **L’adresse.** Toutes les pages passent par `index.php`. Le serveur y envoie les adresses en `.html`.
+2. **Le démarrage.** `Portix\Core\Bootstrap` vérifie PHP, lit les réglages, ouvre la session si elle est utile et prépare la base.
+3. **Le choix du module.** `Portix\Core\Application` applique les migrations, puis cherche à qui appartient l’adresse. `agenda.html` appartient au module dont le préfixe est `agenda`.
+4. **Le contenu.** Le module lit ses données et remplit des variables. Les autres modules ajoutent ensuite leurs contributions, comme les boutons de partage.
+5. **La page.** Le thème met tout en forme et P3 envoie le résultat.
+## Comment P3 lit une adresse
+P3 coupe l’adresse aux tirets quand elle commence par le préfixe d’un module actif. Le résultat arrive dans la variable `$argument`.
+| Adresse | Ce que reçoit le module |
+| `faq.html` | `['faq']` |
+| `faq-livraison.html` | `['faq', 'livraison']` |
+| `Admin-faq.html` | `['Admin', 'faq']`, traité par `config.php` |
+Un article ou une actualité déjà publiés à cette adresse passent avant un module facultatif. Sans correspondance, P3 affiche la page 404 du thème.
+## Où se trouve chaque chose
+| Dossier | Contenu |
+| `src/` | Les classes du moteur, espace de noms `Portix\`, chargées automatiquement |
+| `includes/` | Le contrôleur `engine.php`, les écrans de configuration, la sécurité, le nettoyage du HTML |
+| `var/modules/` | Un dossier par module |
+| `var/templates/` | Un dossier par thème |
+| `var/admin/` | Les écrans et les styles du back-office |
+| `var/lang/` | Les textes du moteur, en français et en anglais |
+| `var/uploads/` | Les images et les fichiers du site |
+| `var/sys/`, `var/private/` | Réglages et sauvegardes, jamais accessibles depuis le web |
+| `database/`, `sessions/` | La base SQLite et les sessions, jamais accessibles depuis le web |
+| `tools/` | Les outils et les tests |
+!warning Ne modifiez ni `src/`, ni `includes/`, ni le module d’un autre. Une mise à jour effacerait vos changements. Un module et un thème suffisent presque toujours.
+## Moteur, modules et thèmes
+Le **moteur** s’occupe des adresses, des comptes, de la sécurité, de la base et des mises à jour. Neuf modules l’accompagnent toujours : espace personnel, articles, actualités, médiathèque, menu, pied de page, accueil, recherche et protection des contenus.
+Les autres **modules** sont facultatifs : agenda, contact, statistiques, partage, produits recommandés, téléchargements. Dans l’interface, on les appelle « fonctions ».
+Un **thème** décide de l’apparence et ne contient pas de PHP.
+Depuis la version 1.6.0, le moteur, les modules et les thèmes se mettent à jour séparément.
+## Les données
+- Une seule base SQLite, lue avec PDO, clés étrangères actives.
+- Chaque table a un propriétaire, le moteur ou un module. P3 refuse qu’un module prenne la table d’un autre.
+- Les petits réglages d’un module vont dans `var/sys/<nom>.json`, avec `PortixSettings::read()` et `PortixSettings::write()`.
+- Le moteur met son propre schéma à jour au premier passage qui suit une nouvelle version.
+## Les gabarits
+Un gabarit `.tpl` est du HTML avec quelques repères :
+```
+{{ titre }}
+{% if vide == "1" %}<p>Rien à afficher.</p>{% endif %}
+{% for ligne in lignes %}<li>{{ ligne.nom }}</li>{% endfor %}
+{% slot main %}
+{% include "./morceau.tpl" %}
+```
+Deux règles évitent la plupart des surprises :
+- **Tout texte est échappé.** Un `<script>` tapé par quelqu’un s’affiche comme du texte. Pour afficher du HTML, nettoyez-le avec `PortixHtmlSanitizer::clean()`, puis passez-le à `Portix\View\Html::trusted()`.
+- **Une variable affichée doit exister.** Une variable oubliée provoque une erreur, visible tout de suite.
+## Les droits et les validations
+Trois publics : visiteur, rédacteur, administrateur. Le back-office a trois espaces.
+| Espace | Pour quoi | Qui |
+| Rédaction | Écrire et publier | Rédacteurs et administrateurs |
+| Administration | Gérer le site au quotidien | Administrateurs |
+| Configuration | Régler le site | Administrateurs |
+Un envoi depuis la Configuration n’agit pas aussitôt. Il attend dans la liste des tâches, puis s’applique quand l’administrateur la valide avec son mot de passe. Votre module en profite sans rien faire. Les détails sont dans la [référence d’un module](reference-d-un-module.html).
+## Travailler sur votre ordinateur
+Il faut PHP 8.2 ou plus récent, avec `pdo_sqlite`, `mbstring`, `dom`, `gd` (avec WebP), `fileinfo` et `zip`. Git est nécessaire.
+```
+git clone https://github.com/portix1/P3.git
+cd P3
+```
+Créez ce fichier `routeur.php` à la racine. Il remplace, sur votre ordinateur, les règles du serveur web :
+!code routeur.php
+Lancez ensuite P3, puis ouvrez `http://localhost:8080` pour l’installer :
+```
+php -S localhost:8080 routeur.php
+```
+!warning Ce serveur sert à essayer. Ne le mettez jamais en ligne et ne déposez pas `routeur.php` sur un hébergement.
+## Vérifier avant de proposer un changement
+```
+php tools/validate_release.php
+```
+Cette commande lance toute la suite de tests. Les mêmes tests tournent sur GitHub, de PHP 8.2 à 8.5. Un défaut à signaler ou une idée ? Ouvrez une [issue sur GitHub](https://github.com/portix1/P3/issues).
+
+@@ developper-un-module | Guide du développeur | d-faq-page
+# Développer un module
+= Construire pas à pas une fonction complète, ici une page de questions fréquentes, puis l’installer.
+Vous allez créer un module entier : une page publique, un écran pour les rédacteurs et une table dans la base. Son code a été installé et essayé avec P3 1.7.0. Copiez-le, puis transformez-le.
+!img d-faq-page | La page publique du module : le titre, une introduction et les questions, dont une ouverte
+Tout le code est aussi [sur GitHub](https://github.com/portix1/P3/tree/main/sites/vitrine/exemples/faq).
+## Avant de coder
+Répondez à quatre questions. Notre exemple :
+- **Que voit le visiteur ?** Une page, `faq.html`.
+- **Qui écrit ?** Les rédacteurs. Seul un administrateur supprime.
+- **Que faut-il garder ?** Une question, une réponse, un ordre.
+- **Quel préfixe ?** `faq`. Il commence toutes les adresses du module et ne doit pas déjà servir.
+## 1. Le dossier
+Tout tient dans `var/modules/faq/`, sur un P3 installé [sur votre ordinateur](portix-3-structure-et-fonctionnement.html).
+```
+faq/
+  desc.xml              la carte d’identité
+  MODULE-VERSION        le numéro de version
+  README.md             à quoi sert le module
+  index.php             la page publique
+  config.php            l’écran du back-office
+  sitemap.php           les adresses pour les moteurs de recherche
+  database/faq_items/desc.csv
+  lang/fr.php  lang/en.php
+  src/FaqRepository.php
+  templates/page.tpl  templates/admin.tpl
+```
+## 2. La carte d’identité : desc.xml
+!code faq/desc.xml
+- `Prefix` donne les adresses `faq.html` et `Admin-faq.html`. `Path` est le nom exact du dossier.
+- `AdminAccess` vaut `editor` : les rédacteurs peuvent ouvrir l’écran. Sans lui, seul un administrateur y entre.
+- `AdminNavigation` ajoute le lien dans l’espace Rédaction. `label` est un texte de `lang/fr.php`.
+Écrivez `1.0.0` dans `MODULE-VERSION` : les deux numéros doivent être identiques.
+## 3. La table : desc.csv
+Un dossier par table, une ligne par colonne. P3 crée la table à l’installation.
+!code faq/database/faq_items/desc.csv
+Les colonnes, dans l’ordre : nom, type, vide permis ou non, valeur par défaut, unique, index, clé primaire, référence, règle de suppression.
+!advice Commencez le nom de vos tables par votre préfixe. Vous éviterez tout conflit avec un autre module.
+## 4. Les requêtes : src/FaqRepository.php
+Une seule classe parle à la base. Chaque valeur passe par une requête préparée.
+!code faq/src/FaqRepository.php
+P3 ne charge pas tout seul les classes d’un module : `require_once` s’en occupe dans les fichiers suivants.
+## 5. La page publique : index.php
+P3 a déjà tout préparé : `$database`, `$template`, `$translator`, `$pageMetadata`, `$argument`, `$user`, `$CONFIG`.
+!code faq/index.php
+Son gabarit, `templates/page.tpl` :
+!code faq/templates/page.tpl
+## 6. L’écran des rédacteurs : config.php
+!img d-faq-admin | L’écran Questions fréquentes : le formulaire en haut, les questions déjà écrites en dessous
+!code faq/config.php
+Quatre protections à garder dans tous vos modules :
+1. `requirePostWithCsrf()` refuse un envoi qui ne vient pas de votre formulaire.
+2. `requireRole($user, 'admin')` contrôle le droit **sur le serveur**. Cacher le bouton ne suffit pas.
+3. Chaque valeur reçue est coupée, bornée et vérifiée.
+4. Après l’envoi, une redirection évite d’enregistrer deux fois si l’on recharge la page.
+Son gabarit, `templates/admin.tpl` :
+!code faq/templates/admin.tpl
+## 7. Les textes : lang/fr.php
+!code faq/lang/fr.php
+Faites le même fichier en anglais dans `lang/en.php`, avec les mêmes noms à gauche.
+## 8. Le plan du site : sitemap.php
+!code faq/sitemap.php
+## 9. Contrôler
+```
+php tools/check_module.php var/modules/faq
+```
+La réponse doit être « Résultat : conforme ». Sinon, chaque ligne nomme le fichier et ce qui ne va pas. P3 fait le même contrôle à l’installation et refuse un module fautif sans rien toucher.
+## 10. Installer
+1. Compressez le dossier `faq` en ZIP. L’archive doit contenir un seul dossier, `faq`.
+2. Ouvrez **Configuration**, puis **Gérer les fonctions**. Envoyez le ZIP.
+3. Validez la tâche en attente avec votre mot de passe.
+P3 prévient que le fichier ne vient pas de la liste officielle. C’est normal : vous en êtes l’auteur.
+!note Vous modifiez votre module ? Augmentez `Version` et `MODULE-VERSION`, refaites le ZIP et envoyez-le. Les données restent. Une version plus ancienne que celle installée est refusée.
+## 11. Essayer comme quelqu’un d’autre
+- En visiteur : la page s’affiche, `Admin-faq.html` est refusé.
+- En rédacteur : écrire fonctionne, supprimer est impossible.
+- Tapez `<b>essai</b>` dans une question : les signes s’affichent, rien ne passe en gras.
+- Désactivez le module : sa page disparaît. Réactivez-le : les questions reviennent.
+- Parcourez l’écran au clavier, puis sur un téléphone.
+Pour aller plus loin, une zone d’accueil, la recherche ou des réglages : ouvrez la [référence d’un module](reference-d-un-module.html).
+
+@@ reference-d-un-module | Guide du développeur | d-points
+# Référence d’un module
+= Tout ce qu’un module peut déclarer dans desc.xml, les endroits où il peut s’afficher et les règles.
+À garder sous la main pendant que vous codez. Pour débuter, suivez d’abord [Développer un module](developper-un-module.html).
+## desc.xml : l’identité
+| Balise | Rôle |
+| `Name` | Le nom affiché |
+| `Prefix` | Le début des adresses : lettres, chiffres et `_` |
+| `Path` | Le nom exact du dossier |
+| `Type` | `module` a une page à lui, `plugin` agit sur toutes les pages |
+| `Version` | Trois nombres, par exemple `1.0.0`, identiques à `MODULE-VERSION` |
+| `MinimumP3` | La plus ancienne version de P3 acceptée |
+| `ExtensionContract` | `1` aujourd’hui |
+| `Enabled` | `1` : actif dès l’installation |
+| `Priority` | L’ordre de chargement, du plus petit au plus grand |
+| `DefLang` | La langue de secours, `fr` si elle est absente |
+| `AdminAccess` | `none`, `editor` ou `admin`. Absent : `admin` |
+## desc.xml : les données
+| Balise | Rôle |
+| `SchemaFormat` | `desc-csv` si le module a un dossier `database/` |
+| `OwnedTables` | Les tables que votre code crée lui-même, séparées par des virgules |
+| `Settings` | Vos fichiers de réglages dans `var/sys/`, en plus de celui qui porte votre préfixe |
+## desc.xml : les contributions
+Chaque balise donne le nom d’un fichier PHP, à la racine du module.
+| Balise | Ce que le fichier apporte | Depuis |
+| `PublicPageHook` | Un ajout sur les pages publiques | 1.0.3 |
+| `PublicNavigation` | Des liens dans le menu du site | 1.0.0 |
+| `PublicRouteResolver` | Des adresses courtes, sans préfixe | 1.0.0 |
+| `PublicSitemap` | Des adresses dans le plan du site | 1.0.0 |
+| `ArticleEditorSection` | Une section dans le formulaire d’un article | 1.5.1 |
+| `HomeSection` | Une zone dans « Composer l’accueil » | 1.6.4 |
+| `SearchSource` | Des contenus dans la recherche du site | 1.6.5 |
+Les trois dernières renvoient un objet. Son interface, commentée, est dans [src/Module](https://github.com/portix1/P3/tree/main/src/Module). Le module [Agenda](https://github.com/portix1/P3/tree/main/var/modules/agenda) montre une zone d’accueil et une source de recherche.
+`SessionlessPostActions` liste les actions publiques en POST qui n’ont pas besoin de session.
+## Où s’afficher sur une page
+!img d-points | Les emplacements d’une page : actions du titre, avant le contenu, après le contenu, après l’article et pied de page
+| Emplacement | Où |
+| `heading_actions` | À côté du titre d’un article ou d’une actualité |
+| `content_before` | Avant le texte |
+| `content_after` | Après le texte |
+| `after_main` | Sous le contenu, dans la moitié des thèmes seulement |
+| `footer` | Dans le pied de page, dans tous les thèmes |
+Un `PublicPageHook` minimal, qui ajoute une phrase sous chaque article :
+```
+<?php
+declare(strict_types=1);
+
+if ($route !== 'articles' || ($argument[1] ?? '') !== 'page'
+    || http_response_code() >= 400
+    || str_contains($pageMetadata->robots(), 'noindex')) {
+    return;
+}
+$template->set('merci_texte', $translator->text('merci_texte'));
+$template->addSlot('content_after', $moduleDirectory . '/templates/merci.tpl');
+```
+Utilisez `addSlot()`, qui ajoute à la suite des autres modules. `setSlot()` les remplacerait. Le test de `noindex` évite d’apparaître sur un aperçu ou un brouillon. Si votre fichier échoue, l’erreur est notée dans le journal et la page s’affiche sans lui.
+Un modèle complet est dans [tools/fixtures/modules/exemple](https://github.com/portix1/P3/tree/main/tools/fixtures/modules/exemple).
+## Les tables : desc.csv
+| Position | Valeurs |
+| 1. Nom | Minuscules, chiffres et `_` |
+| 2. Type | `numeric`, `bool`, `date` ou `text` |
+| 3. Vide permis | `notnull` ou `null` |
+| 4. Valeur par défaut | Libre, ou rien |
+| 5. Unique | `unique` ou rien |
+| 6. Index | `index` ou rien |
+| 7. Clé primaire | `primary` ou rien, une seule par table |
+| 8. Référence | `table.colonne`, dans le même module |
+| 9. Suppression | `restrict`, `cascade` ou `setnull` |
+Une mise à jour ajoute les nouvelles tables et les nouvelles colonnes. Elle ne supprime et ne renomme rien. Pensez aussi au retour en arrière : l’ancienne version de votre module doit supporter une colonne ajoutée depuis.
+## Le back-office
+```
+<AdminNavigation>
+    <Item area="writing" action="" role="editor" icon="list" label="faq_admin" />
+    <Item area="configuration" action="settings" role="admin" icon="settings" label="faq_settings" />
+</AdminNavigation>
+```
+- `area` : `writing` (Rédaction), `management` (Administration) ou `configuration`. Choisissez selon ce que fait l’écran.
+- `action` : la fin de l’adresse. `settings` ouvre `Admin-faq-settings.html`, et `config.php` reçoit `$argument[2]`.
+- `role` : `editor` n’est accepté que dans `writing`.
+- `icon` : un nom de `var/admin/icons.js`. `label` : un texte de vos fichiers `lang/`.
+## Les réglages et la validation
+Un envoi vers un écran de Configuration entre dans la liste des tâches en attente. P3 rejoue votre formulaire quand l’administrateur valide avec son mot de passe. Vous n’avez rien à coder.
+Pour que vos réglages figurent aussi dans l’assistant « Me guider », déclarez-les :
+```
+<SettingsPanels>
+    <Panel id="general" kind="settings" file="faq" page="Admin-faq-settings.html"
+           icon="settings" draft="faq_action=settings">
+        <Setting name="intro" type="textarea" maxlength="500" />
+        <Setting name="open_first" type="toggle" default="1" />
+    </Panel>
+</SettingsPanels>
+```
+Leurs textes vont dans `lang/settings.fr.php`. Tous les attributs, et la classe `SettingsPage` qui met en attente et relit vos valeurs, sont décrits dans les contrats [1.2](https://github.com/portix1/P3/blob/main/docs/contrat-extension-1-2.md) et [1.3](https://github.com/portix1/P3/blob/main/docs/contrat-extension-1-3.md).
+## Les outils du moteur
+| Besoin | À utiliser |
+| Lire la base | `$database->connection()` |
+| Plusieurs écritures d’un bloc | `$database->transaction(...)` |
+| Afficher un texte traduit | `$translator->text('cle')` |
+| Titre, description, adresse officielle | `$pageMetadata->define(...)` |
+| Cacher une page aux moteurs de recherche | `$pageMetadata->noIndexNoFollow()` |
+| Vérifier un formulaire | `PortixSecurity::requirePostWithCsrf()` |
+| Vérifier un rôle | `PortixSecurity::requireRole($user, 'admin')` |
+| Nettoyer du HTML | `PortixHtmlSanitizer::clean($html)` |
+| Message après une redirection | `Portix\Support\Flash::set($texte)` |
+| Petits réglages | `PortixSettings::read()` et `write()` |
+Pour `PortixHtmlSanitizer`, ajoutez `require_once './includes/class/html_sanitizer.class.php';`.
+## Ce qui est refusé à l’installation
+- Un `desc.xml` incomplet, ou un fichier déclaré mais absent.
+- Une erreur de syntaxe PHP.
+- Une table ou un réglage qui appartient au moteur ou à un autre module.
+- Un lien symbolique, un fichier exécutable, un script `.sh` ou `.bat`, un fichier `AUTH`.
+- Plus de 1 000 fichiers.
+D’autres points donnent un simple avertissement : `README.md` absent, appel à un service extérieur, écriture dans la table d’un autre.
+!warning Ce contrôle aide, il ne garantit rien. Un module s’exécute avec tous les droits du site. N’installez que du code dont vous connaissez l’auteur.
+## Installer, désactiver, supprimer
+| Action | Fichiers | Données |
+| Mettre à jour | Remplacés, l’ancienne version est gardée | Gardées |
+| Désactiver | Inchangés | Gardées |
+| Désinstaller | Supprimés | Gardées |
+| Supprimer les données | Inchangés | Supprimées, après confirmation |
+Le texte qui fait foi est le [contrat des modules](https://github.com/portix1/P3/blob/main/docs/contrat-modules.md).
+
+@@ creer-un-theme | Guide du développeur | a-themes
+# Créer un thème
+= Partir d’un thème existant, le transformer, le contrôler, puis l’installer sans risque.
+Vous voulez seulement d’autres couleurs, d’autres polices ou un logo ? Ne codez pas : [personnalisez un thème](changer-de-theme.html) depuis le site. Cette page s’adresse à qui veut dessiner autre chose.
+!img a-themes | La galerie des thèmes du back-office, où votre thème apparaîtra
+## Ce que contient un thème
+| Fichier | Rôle |
+| `index.tpl` | La page entière : en-tête, menu, contenu, pied de page |
+| `menu.tpl` | Un menu de côté |
+| `not-found.tpl` | La page « introuvable » |
+| `style.css` | Vos styles, à modifier |
+| `style.min.css` | Les styles servis aux visiteurs, fabriqués par un outil |
+| `theme.json` | L’identité et la liste des fichiers |
+Ces six fichiers sont obligatoires. Vous pouvez ajouter des images, des polices, du JavaScript et un aperçu. Le PHP est refusé.
+## 1. Copier un thème simple
+Sur un P3 [installé sur votre ordinateur](portix-3-structure-et-fonctionnement.html), copiez `var/templates/modern` en `var/templates/mon-theme`. Le nom du dossier : minuscules, chiffres et tirets.
+Changez ensuite deux choses :
+1. Dans `index.tpl`, remplacez `var/templates/modern/` par `var/templates/mon-theme/`.
+2. Dans `theme.json`, changez `name` et mettez `version` à `1.0.0`.
+## 2. Dessiner
+Travaillez dans `style.css`, puis dans `index.tpl` si la disposition change. Gardez ces repères, P3 les vérifie :
+- `{% slot main %}` dans un élément `id="main-content"` : le contenu.
+- `{% for navigation in navigation %}` : le menu du site.
+- `{{ ui_skip_content }}` : le lien qui mène droit au contenu, utile au clavier.
+- `{{ document_title }}`, `{{ meta_robots }}`, `{{ base_url }}`, `{{ language_code }}`, `{{ title }}` : l’en-tête de la page.
+- `var/editor/portix-ui.js?v={{ asset_version }}` : le script commun, qui ouvre le menu.
+- Gardez aussi les emplacements `header`, `breadcrumb` et `footer` : des modules s’y affichent.
+!warning Aucune feuille de style venue d’un autre site. Placez polices et images dans votre dossier. Vos visiteurs ne seront pas suivis, et le site s’affichera même si l’autre est en panne.
+## 3. Préparer les fichiers
+`theme.json` contient l’empreinte de chaque fichier. Elle permet à P3 de voir qu’un fichier a changé. Ce petit script refait les styles et les empreintes. Enregistrez-le à la racine sous le nom `preparer-theme.php` :
+!code preparer-theme.php
+Puis lancez, après chaque série de changements :
+```
+php preparer-theme.php mon-theme
+php tools/validate_theme.php mon-theme
+```
+La seconde commande doit répondre `[OK] mon-theme`. Sinon, elle nomme ce qui manque.
+## 4. Installer et essayer
+1. Compressez le dossier `mon-theme` en ZIP, un seul dossier à l’intérieur.
+2. Dans **Configuration**, ouvrez **Changer de thème** et envoyez le ZIP. Validez la tâche.
+3. Cliquez sur **Essayer sur mon site**. Vous seul voyez le nouveau thème.
+4. Tout va bien ? Cliquez sur **Utiliser ce thème**, puis validez.
+Un ZIP de thème pèse 12 Mo au plus. Seuls les fichiers inscrits dans `theme.json` sont acceptés.
+## 5. Le rendre personnalisable
+Depuis P3 1.7.0, un thème peut offrir ses propres réglages dans l’éditeur. Ajoutez un bloc `editor` à `theme.json` :
+```
+"p3_min": "1.7.0",
+"editor": {
+  "schema": 1,
+  "settings": {
+    "accent": {
+      "type": "color", "group": "colors", "default": "#2442ee",
+      "label_fr": "Couleur principale", "label_en": "Main colour"
+    }
+  },
+  "texts": {}, "zones": [], "contrast": []
+}
+```
+Dans `style.css`, lisez la valeur avec la couleur d’origine en secours :
+```
+a { color: var(--p3-accent, #2442ee); }
+```
+Les types possibles : `color`, `choice`, `range`, `toggle`, `font` et `image`. Tout est décrit dans [Rendre un thème réglable](https://github.com/portix1/P3/blob/main/docs/theme-editeur.md).
+## Avant de le partager
+- Un article long, une liste d’articles, la page de contact, la page 404 et la recherche.
+- Un écran de téléphone de 320 pixels de large, sans défilement de côté.
+- Tout le site au clavier : on voit toujours où l’on se trouve.
+- Un contraste d’au moins 4,5 entre le texte et le fond.
+- Un site sans aucune photo : le thème doit rester beau.
+
+@@ developper-un-module-avec-l-aide-d-une-ia | Guide du développeur | d-ia
+# Développer un module avec l’aide d’une IA
+= Donner les bonnes sources, avancer par étapes et vérifier : la méthode et les textes à copier.
+Une IA écrit vite. Sans les règles de P3, elle invente des commandes qui n’existent pas. Donnez-lui les sources, puis vérifiez avec les outils de P3.
+!img d-ia | La méthode en quatre temps : cadrer, écrire, essayer, relire
+## Les sources à lui donner
+Si l’outil lit un dépôt, donnez-lui `https://github.com/portix1/P3`. Sinon, joignez ces fichiers :
+- `docs/contrat-modules.md`, puis `docs/contrat-extension-1-2.md`, `docs/contrat-extension-1-3.md` et `docs/contrat-extension-1-4.md` : les règles.
+- `sites/vitrine/exemples/faq/` : un petit module complet et essayé.
+- `var/modules/agenda/` : un module plus riche, avec accueil, recherche et réglages.
+- `src/Module/ModuleManifest.php` et `src/View/Template.php` : ce que P3 accepte vraiment.
+- `AGENTS.md` : la façon de travailler dans le projet.
+!warning Ne lui donnez jamais un mot de passe, la base d’un vrai site ou le dossier `var/sys/`. Travaillez sur une copie, avec des contenus inventés.
+## 1. Cadrer, sans code
+Copiez ce texte et remplacez les lignes entre crochets :
+```
+Nous développons un module pour P3, version [1.7.0].
+Lis d’abord docs/contrat-modules.md, puis sites/vitrine/exemples/faq/.
+
+Le module : [une liste de recettes, avec une photo et un temps de cuisson].
+Le visiteur voit : [la liste, puis une page par recette].
+Le rédacteur peut : [ajouter et modifier].
+L’administrateur peut aussi : [supprimer].
+
+N’écris pas encore de code. Propose :
+1. le préfixe et les adresses ;
+2. les tables et leurs colonnes, au format desc.csv ;
+3. la liste des fichiers ;
+4. qui a le droit de faire quoi ;
+5. ce que nous devrons essayer.
+
+Si une information manque dans les sources, dis-le. N’invente aucune fonction de P3.
+```
+Lisez la réponse. Corriger un plan prend une minute, corriger vingt fichiers prend une soirée.
+## 2. Écrire par petites étapes
+Une étape à la fois : la carte d’identité et la table, puis la page publique, puis le back-office. Installez entre chaque.
+```
+Écris seulement l’étape [1 : desc.xml, desc.csv, MODULE-VERSION, README.md].
+
+Règles à respecter :
+- tout reste dans var/modules/[prefixe]/, aucun fichier de P3 n’est modifié ;
+- PHP 8.2, SQLite avec PDO, requêtes préparées ;
+- toute écriture passe par POST et PortixSecurity::requirePostWithCsrf() ;
+- les droits sont contrôlés sur le serveur avec PortixSecurity::requireRole() ;
+- toute variable affichée par un gabarit est définie ;
+- Html::trusted() seulement après PortixHtmlSanitizer::clean() ;
+- textes dans lang/fr.php et lang/en.php ;
+- champs avec étiquette, boutons nommés, usage possible au clavier ;
+- aucun appel à un service extérieur.
+```
+## 3. Essayer, et rapporter l’erreur exacte
+```
+php tools/check_module.php var/modules/[prefixe]
+```
+Ensuite, installez le module et utilisez-le. En cas d’erreur, copiez le message entier, sans le résumer :
+```
+Voici la commande, le message complet et ce que je faisais.
+Explique d’abord la cause en t’appuyant sur le code. Propose ensuite la plus petite correction.
+```
+| Message | Cause habituelle |
+| `Undefined template variable` | Le gabarit affiche une variable que le PHP n’a pas définie |
+| `Invalid template file` | Le chemin du `.tpl` est faux, ou le fichier est absent |
+| `Unsupported template directive` | L’IA a écrit du Twig ; P3 ne connaît que `if`, `else`, `for`, `slot` et `include` |
+| « Jeton de formulaire invalide » | Le champ `csrf_token` manque dans le formulaire |
+## 4. Relire
+Ouvrez une nouvelle conversation, avec le module et les mêmes sources. Un regard neuf voit mieux.
+```
+Relis ce module sans rien ajouter. Cherche seulement :
+- une fonction de P3 qui n’existe pas dans les sources ;
+- une écriture sans contrôle du jeton ou du rôle ;
+- une valeur affichée sans échappement ;
+- un texte écrit en dur au lieu de lang/ ;
+- un fichier touché hors du module.
+Pour chaque point : le fichier, la ligne, le risque, la correction.
+```
+Terminez par les essais de la page [Développer un module](developper-un-module.html) : visiteur, rédacteur, clavier et téléphone. L’IA ne les fera pas à votre place.
+!advice Vous ne comprenez pas un passage du code ? Demandez à l’IA de l’expliquer avant de l’installer. Vous êtes responsable de ce qui tourne sur votre site.
