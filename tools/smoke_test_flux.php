@@ -124,6 +124,8 @@ try {
     $post=static fn(string $path,array $data,?array $headers=null) => $request($path,'POST',http_build_query($data),$headers ?? $auth);
     $screen=$request('/Admin-flux.html','GET','',$auth);
     $check($screen[0]===200 && preg_match('/name="csrf_token" value="([^"]+)"/',$screen[1],$m)===1 && str_contains($screen[1],'Afficher les actualités d’autres sites') && preg_match('/>[^<]*flux_[a-z]/',$screen[1])!==1, 'Écran d’administration');
+    // 1.0.1 : la fonction est dans Administration, pas dans Rédaction (remarque de Marc du 25 décembre 2026).
+    $check(str_contains($request('/Admin-management.html','GET','',$auth)[1],'Admin-flux.html') && !str_contains($request('/Admin-writing.html','GET','',$auth)[1],'Admin-flux.html'), 'Fonction rangée dans Administration');
     $token=$m[1];
     $act=static fn(string $action,array $data=[],?array $headers=null) => $post('/Admin-flux.html',['csrf_token'=>$token,'flux_action'=>$action]+$data,$headers);
     $check($request('/flux.html')[0]===404, 'Pas de page sans site suivi');
