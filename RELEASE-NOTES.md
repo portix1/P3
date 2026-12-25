@@ -14,6 +14,14 @@
 - Un site créé en anglais ne reçoit toujours pas de guides.
 - Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
 
+# Vitrine P3 1.0.2 — en-tête bleu partout
+
+Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : l’en-tête n’était bleu que sur l’accueil.
+
+- L’en-tête prend la couleur principale sur toutes les pages, et son fond et son texte se règlent dans l’éditeur.
+- Nouveau réglage « Fond des encadrés » ; l’onglet « Style général » s’ouvre de nouveau avec ce thème.
+- Le pied de page reste lisible quand ses colonnes de liens sont remplies.
+
 # Thèmes Six Cordes réglables (liste officielle n° 11)
 
 **État** : publiée le 24 décembre 2026 (thèmes fusionnés par la PR #135, `aaf77b9`). Les sept thèmes ont été installés depuis la liste en ligne sur un site d’essai.
