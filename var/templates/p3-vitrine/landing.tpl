@@ -38,7 +38,7 @@
         <div class="space space-write">
             <h3>Rédaction</h3>
             <p>Pour écrire et illustrer.</p>
-            <ul><li>Écrire un article</li><li>Écrire une actualité</li><li>Annoncer un événement</li><li>Ranger les images</li></ul>
+            <ul><li>Écrire un article</li><li>Écrire une actualité</li><li>Écrire des pages</li><li>Annoncer un événement</li><li>Ranger les images</li></ul>
             <a href="articles-categorie-rediger.html">Le guide pour rédiger</a>
         </div>
         <div class="space space-manage">
@@ -74,7 +74,7 @@
             <li>
                 <div class="step-visual"><img src="var/templates/p3-vitrine/assets/install-fini.webp" width="900" height="720" loading="lazy" alt="L’installeur annonce que le site est installé" /></div>
                 <h3>Entrez</h3>
-                <p>Le site est créé, l’installeur s’efface. Vous pouvez écrire votre premier article.</p>
+                <p>L’installeur s’efface. P3 vous demande ce que vous voulez présenter, puis <a href="site-de-depart.html">prépare vos pages</a>, votre menu et votre accueil.</p>
             </li>
         </ol>
         <div class="install-foot">
@@ -147,6 +147,7 @@
             <ul class="part-list">
                 <li><strong>Articles</strong> en catégories et en séries</li>
                 <li><strong>Actualités</strong> avec leur flux RSS</li>
+                <li><strong>Pages</strong> pour l’équipe, les horaires, les tarifs</li>
                 <li><strong>Accueil</strong> à composer par zones</li>
                 <li><strong>Menu et pied de page</strong></li>
                 <li><strong>Images et fichiers</strong></li>
