@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 26;
+    private const VERSION = 27;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -103,6 +103,8 @@ final class Migrator
                 // 25 (P3 1.6.5) : l'agenda dans le guide d'administration.
                 case 25: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
                 case 26: $this->createThemeVersionsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 26 (P3 1.7.0) : versions personnelles des thèmes et leur mode d’emploi
+                // 27 : guides du développeur réécrits, deux guides ajoutés.
+                case 27: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
             }
             $this->recordVersion($pdo, $next);
         }

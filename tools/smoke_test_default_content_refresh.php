@@ -63,11 +63,36 @@ try {
     dcCheck((string) $pdo->query("SELECT intro FROM news WHERE slug = 'bienvenue'")->fetchColumn() === '<p>Nouveau</p>', 'actualité livrée mise à jour');
     dcCheck($refresher->refresh($pdo, '2026-12-12 12:00:00') === 0, 'deuxième passage sans effet');
 
+    // Un guide nouveau rejoint sa catégorie, une seule fois, si un guide voisin est resté tel que livré.
+    $pdo->exec("INSERT INTO articles (category_id, title, slug, summary, body, status, position, created_by, created_at, updated_at) VALUES (7, 'Module', 'module', '', '<p>Ancien.</p>', 'draft', 0, 'admin', '2026-01-01', '2026-01-01'), (8, 'Autre', 'autre', '', '<p>Texte du site.</p>', 'published', 0, 'admin', '2026-01-01', '2026-01-01')");
+    file_put_contents($dir . '/content.json', json_encode(['articles' => [
+        ['category_slug' => 'dev', 'slug' => 'module', 'title' => 'Module', 'body' => '<p>Nouveau.</p>'],
+        ['category_slug' => 'dev', 'slug' => 'theme', 'title' => 'Thème', 'body' => '<p>Thème.</p>', 'position' => 1],
+        ['category_slug' => 'libre', 'slug' => 'autre', 'title' => 'Autre', 'body' => '<p>Nouveau.</p>'],
+        ['category_slug' => 'libre', 'slug' => 'non-ajoute', 'title' => 'Non', 'body' => '<p>Non.</p>'],
+    ]], JSON_UNESCAPED_UNICODE));
+    $newHistory = ['articles' => [
+        'module' => [DefaultContentRefresher::fingerprint(['Module', '<p>Ancien.</p>'])],
+        'autre' => [DefaultContentRefresher::fingerprint(['Autre', '<p>Ancien.</p>'])],
+    ]];
+    file_put_contents($dir . '/history.json', json_encode($newHistory, JSON_UNESCAPED_UNICODE));
+    dcCheck($refresher->refresh($pdo, '2026-12-25 12:00:00') === 2, 'guide voisin mis à jour et guide nouveau ajouté');
+    $new = $pdo->query("SELECT category_id, status, published_at FROM articles WHERE slug = 'theme'")->fetch(PDO::FETCH_ASSOC);
+    dcCheck($new !== false && (int) $new['category_id'] === 7 && $new['status'] === 'draft' && $new['published_at'] === null, 'le guide nouveau reprend la catégorie et l’état de son voisin');
+    dcCheck($body('non-ajoute') === '' && $body('autre') === '<p>Texte du site.</p>', 'aucun ajout quand le site a réécrit ses guides');
+    dcCheck($refresher->refresh($pdo, '2026-12-26 12:00:00') === 0, 'ajout fait une seule fois');
+    $pdo->exec("DELETE FROM articles WHERE slug = 'theme'");
+    $newHistory['articles']['theme'] = [DefaultContentRefresher::fingerprint(['Thème', '<p>Thème.</p>'])];
+    file_put_contents($dir . '/history.json', json_encode($newHistory, JSON_UNESCAPED_UNICODE));
+    dcCheck($refresher->refresh($pdo, '2026-12-27 12:00:00') === 0, 'guide publié puis supprimé par le site : non recréé');
+
     // Les fichiers livrés : chaque guide actuel a ses empreintes historiques.
     $realContent = json_decode((string) file_get_contents(dirname(__DIR__) . '/src/Installation/default-content.json'), true);
     $realHistory = json_decode((string) file_get_contents(dirname(__DIR__) . '/src/Installation/default-content-history.json'), true);
     foreach (['articles', 'news'] as $kind) {
         foreach ($realContent[$kind] as $item) {
+            // Guides nouveaux, absents de la dernière version publiée : à retirer d'ici à la suivante.
+            if (in_array($item['slug'], ['reference-d-un-module', 'creer-un-theme'], true)) { continue; }
             dcCheck(isset($realHistory[$kind][$item['slug']]) && $realHistory[$kind][$item['slug']] !== [], 'empreintes historiques de ' . $item['slug']);
         }
     }
@@ -80,7 +105,7 @@ try {
     $oldPdo->exec('DELETE FROM schema_migrations WHERE version = 16');
     $oldPdo->exec('PRAGMA user_version = 15');
     (new Migrator($old))->migrate();
-    dcCheck((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 26, 'migration 21 appliquée');
+    dcCheck((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 27, 'dernière migration appliquée');
 
     echo 'Guides intégrés : OK — mise à jour des guides restés tels que livrés, guides modifiés conservés.' . PHP_EOL;
     $status = 0;

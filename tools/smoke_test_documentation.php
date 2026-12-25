@@ -39,8 +39,8 @@ try {
     if (count($categories) !== 3) {
         throw new RuntimeException('Le contenu initial doit distribuer 3 catégories.');
     }
-    if (count($articles) !== 8) {
-        throw new RuntimeException('Le contenu initial doit distribuer 8 articles.');
+    if (count($articles) !== 10) {
+        throw new RuntimeException('Le contenu initial doit distribuer 10 articles.');
     }
     if (count($news) !== 2) {
         throw new RuntimeException('Le contenu initial doit distribuer 2 actualités.');
@@ -49,7 +49,7 @@ try {
     documentationRequires($articles, 'administration-de-portix-3', ['Composer la page d’accueil', 'home.html', 'Résultats de l’accueil', 'hasard pur']);
     documentationRequires($articles, 'guide-du-redacteur-portix-3', ['Demander la publication', 'sortir de l’éditeur']);
 
-    documentationRequires($articles, 'developper-un-module', ['MinimumP3', 'AdminNavigation', 'SessionlessPostActions', '0.8.4']);
+    documentationRequires($articles, 'reference-d-un-module', ['MinimumP3', 'AdminNavigation', 'SessionlessPostActions', 'SettingsPanels', 'PublicPageHook', 'HomeSection', 'SearchSource', 'desc.csv', 'structure du site']);
     documentationRequires($articles, 'presentation', [
         '<h2>P3</h2>',
         'PHP 8.2',
@@ -105,24 +105,18 @@ try {
     ]);
 
     documentationRequires($articles, 'portix-3-structure-et-fonctionnement', [
-        'Versions de modules',
-        'Affiliation 1.1.2',
-        'Nettoyage des tests SQLite',
-        'News 1.0.1',
-        'Search 1.0.3',
-        'Contrat formel de thème',
-        'Manifeste et paquet de thème',
-        'theme.json',
-        'ThemePackageManager',
-        'validate_theme.php --all',
+        'src/', 'var/modules/', 'var/templates/', 'php -S', 'routeur.php', 'validate_release.php', 'mot de passe',
     ]);
 
     documentationRequires($articles, 'developper-un-module', [
-        'Déclarer la version du module',
         '&lt;Version&gt;1.0.0&lt;/Version&gt;',
         'MODULE-VERSION',
-        'Templates stricts',
+        'requirePostWithCsrf',
+        'requireRole',
+        'check_module.php',
     ]);
+
+    documentationRequires($articles, 'creer-un-theme', ['theme.json', 'validate_theme.php', 'Essayer sur mon site', 'main-content']);
 
     documentationRequires($articles, 'diagnostics-de-portix-3', [
         'Configuration → Entretenir le site → Voir la santé du site',
@@ -133,11 +127,30 @@ try {
     ]);
 
     documentationRequires($articles, 'developper-un-module-avec-l-aide-d-une-ia', [
-        'Travailler depuis une baseline connue',
-        'Vérifier les fichiers générés',
-        'smoke_test_documentation.php',
-        'CI PHP 8.2–8.5',
+        'docs/contrat-modules.md', 'requirePostWithCsrf', 'check_module.php', 'Relire',
     ]);
+
+    // Un fichier du dépôt ou une page cités par un guide pour développeurs doivent exister.
+    foreach (['portix-3-structure-et-fonctionnement', 'developper-un-module', 'reference-d-un-module', 'creer-un-theme', 'developper-un-module-avec-l-aide-d-une-ia'] as $slug) {
+        preg_match_all('~href="([a-z0-9-]+)\\.html"~', $articles[$slug], $pages);
+        foreach ($pages[1] as $page) {
+            if (!isset($articles[$page])) {
+                throw new RuntimeException('Guide ' . $slug . ' : page absente, ' . $page);
+            }
+        }
+        preg_match_all('~<code>((?:docs|src|var/modules|var/admin|tools)/[a-zA-Z0-9_./-]+)</code>|/(?:blob|tree)/main/((?:docs|src|var|tools)/[a-zA-Z0-9_./-]+)~', $articles[$slug], $files);
+        foreach (array_filter(array_merge($files[1], $files[2])) as $file) {
+            if (!str_starts_with($file, 'var/modules/faq') && !file_exists($root . '/' . $file)) {
+                throw new RuntimeException('Guide ' . $slug . ' : fichier absent, ' . $file);
+            }
+        }
+        preg_match_all('~php (tools/[a-z_]+\\.php)~', $articles[$slug], $commands);
+        foreach ($commands[1] as $command) {
+            if (!is_file($root . '/' . $command)) {
+                throw new RuntimeException('Guide ' . $slug . ' : commande absente, ' . $command);
+            }
+        }
+    }
 
     echo "Documentation en BDD / contenu initial : OK\n";
 } catch (Throwable $error) {

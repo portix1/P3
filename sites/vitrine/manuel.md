@@ -542,6 +542,10 @@ Une mise à jour ajoute les nouvelles tables et les nouvelles colonnes. Elle ne 
 - `action` : la fin de l’adresse. `settings` ouvre `Admin-faq-settings.html`, et `config.php` reçoit `$argument[2]`.
 - `role` : `editor` n’est accepté que dans `writing`.
 - `icon` : un nom de `var/admin/icons.js`. `label` : un texte de vos fichiers `lang/`.
+Trois règles pour que votre écran ressemble au reste :
+- Nommez l’action avec des mots courants : « Enregistrer le brouillon », pas « Soumettre ». Dites la même chose à tous les publics.
+- Ne fabriquez pas de menu à part. P3 affiche le vôtre au bon endroit, selon les droits de chacun.
+- Un rédacteur ne modifie jamais la structure du site : menus, catégories, accueil, fonctions ou thèmes. Refusez-le sur le serveur, même si l’adresse est tapée à la main.
 ## Les réglages et la validation
 Un envoi vers un écran de Configuration entre dans la liste des tâches en attente. P3 rejoue votre formulaire quand l’administrateur valide avec son mot de passe. Vous n’avez rien à coder.
 Pour que vos réglages figurent aussi dans l’assistant « Me guider », déclarez-les :

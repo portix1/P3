@@ -1,4 +1,9 @@
-"""Transforme manuel.md et les captures en contenu prêt à envoyer : content.json et images/*.webp."""
+"""Transforme manuel.md en contenu prêt à envoyer.
+
+python3 sites/vitrine/build.py <dossier de captures PNG> : content.json et images/*.webp, pour le site vitrine.
+python3 sites/vitrine/build.py --moteur : les pages pour développeurs livrées avec P3, dans
+src/Installation/default-content.json (sans images ; lancer ensuite les tests et prévoir une migration).
+"""
 import html, json, re, sys
 from pathlib import Path
 from PIL import Image
@@ -76,7 +81,7 @@ def render(lines, images):
     close()
     return '\n'.join(out)
 
-def main(captures):
+def read():
     articles, images = [], {}
     for block in re.split(r'^@@ ', (HERE / 'manuel.md').read_text('utf-8'), flags=re.M)[1:]:
         head, *lines = block.rstrip().split('\n')
@@ -84,6 +89,10 @@ def main(captures):
         title, summary = lines[0][2:], lines[1][2:]
         assert len(summary) <= 170, slug
         articles.append(dict(slug=slug, category=category, title=title, summary=summary, cover=cover, body=render(lines[2:], images)))
+    return articles, images
+
+def main(captures):
+    articles, images = read()
     (HERE / 'images').mkdir(exist_ok=True)
     for name in images:
         picture = Image.open(captures / f'{name}.png').convert('RGB')
@@ -94,5 +103,29 @@ def main(captures):
     (HERE / 'content.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', 'utf-8')
     print(len(articles), 'articles', len(images), 'images')
 
+def engine():
+    path = HERE.parent.parent / 'src/Installation/default-content.json'
+    raw = path.read_text('utf-8')
+    data = json.loads(raw)
+    delivered = {item['slug'] for item in data['articles']}
+    category = 'guide-du-developpeur'
+    guides = [item for item in read()[0] if item['category'] == 'Guide du développeur']
+    known = delivered | {item['slug'] for item in guides}
+    # Le site vitrine a une page par sujet ; P3 livre un seul guide d'administration.
+    elsewhere = {'changer-de-theme': 'administration-de-portix-3'}
+    result = []
+    for position, item in enumerate(guides):
+        body = re.sub(r'<figure class="portix-image-figure">.*?</figure>\n?', '', item['body'])
+        for old, new in elsewhere.items():
+            body = body.replace(f'href="{old}.html"', f'href="{new}.html"')
+        missing = [slug for slug in re.findall(r'href="([a-z0-9-]+)\.html"', body) if slug not in known]
+        assert '@@' not in body and not missing, (item['slug'], missing)
+        result.append(dict(category_slug=category, title=item['title'], slug=item['slug'], body=body, position=position))
+    first = next(index for index, item in enumerate(data['articles']) if item['category_slug'] == category)
+    others = [item for item in data['articles'] if item['category_slug'] != category]
+    data['articles'] = others[:first] + result + others[first:]
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + ('\n' if raw.endswith('\n') else ''), 'utf-8')
+    print(len(result), 'pages pour développeurs dans', path.name)
+
 if __name__ == '__main__':
-    main(Path(sys.argv[1]))
+    engine() if sys.argv[1] == '--moteur' else main(Path(sys.argv[1]))

@@ -176,7 +176,7 @@ try {
     $check($get('/contact.html')[0] === 200, 'table absente');
 
     // 8. Base ancienne : la migration 26 recrée la table.
-    $db->connection()->exec('DELETE FROM schema_migrations WHERE version = 26');
+    $db->connection()->exec('DELETE FROM schema_migrations WHERE version >= 26');
     $db->connection()->exec("INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (25, '2026-12-01 00:00:00')");
     (new Portix\Infrastructure\Migrator($db))->migrate();
     $check((int) $db->connection()->query("SELECT COUNT(*) FROM sqlite_master WHERE name = 'theme_versions'")->fetchColumn() === 1, 'migration 26');
