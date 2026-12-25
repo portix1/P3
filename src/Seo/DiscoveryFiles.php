@@ -103,7 +103,7 @@ final class DiscoveryFiles
         $description = self::text((string) ($settings['site_description'] ?? ''));
         if ($description === '') { $description = self::text((string) ($settings['seo_home_description'] ?? '')); }
         if ($name === 'llms.txt') { return $this->llms($title, $description, $base, $urls, $records, $menu); }
-        $items = array_values(array_filter($records, static fn(array $r): bool => $r['kind'] !== 'category'));
+        $items = array_values(array_filter($records, static fn(array $r): bool => $r['kind'] !== 'category' && $r['kind'] !== 'page'));
         usort($items, static fn(array $a, array $b): int => strcmp($b['updated'], $a['updated']) ?: strcmp($a['url'], $b['url']));
         $items = array_slice($items, 0, 50);
         return match ($name) {
@@ -121,6 +121,9 @@ final class DiscoveryFiles
             $isEnabled = isset($enabled[$table]);
             // Even an obsolete menu link must not add an unpublished or disabled article.
             $columns = $table === 'articles' ? 'title,slug,status,summary,updated_at,published_at,category_id' : 'title,slug,status,intro AS summary,updated_at,published_at';
+            if ($table === 'articles' && in_array('kind', array_column($this->pdo->query('PRAGMA table_info(articles)')->fetchAll(PDO::FETCH_ASSOC), 'name'), true)) {
+                $columns .= ',kind';
+            }
             foreach ($this->pdo->query('SELECT ' . $columns . ' FROM ' . $table)->fetchAll(PDO::FETCH_ASSOC) as $row) {
                 $path = (string) $row['slug'] . '.html';
                 $url = $homeTarget === strtolower((string) $row['slug']) ? $home : $base . '/' . $path;
@@ -128,7 +131,7 @@ final class DiscoveryFiles
                 if (!isset($urls[$url])) { continue; }
                 $updated = self::date((string) ($row['updated_at'] ?? '')) ?: self::date((string) ($row['published_at'] ?? ''));
                 $records[$url] = [
-                    'kind' => $table, 'url' => $url, 'title' => self::text((string) $row['title']),
+                    'kind' => ($row['kind'] ?? '') === 'page' ? 'page' : $table, 'url' => $url, 'title' => self::text((string) $row['title']),
                     'summary' => self::excerpt((string) $row['summary']), 'updated' => $updated,
                     'published' => self::date((string) ($row['published_at'] ?? '')),
                 ];
@@ -151,7 +154,7 @@ final class DiscoveryFiles
         $out .= self::link('Plan du site XML', $base . '/sitemap.xml') . "\n";
         $out .= self::link('Flux RSS', $base . '/feed.xml') . "\n";
         $known = [$base . '/' => true];
-        foreach (['category' => 'Rubriques', 'articles' => 'Articles', 'news' => 'Actualités'] as $kind => $heading) {
+        foreach (['page' => 'Pages', 'category' => 'Rubriques', 'articles' => 'Articles', 'news' => 'Actualités'] as $kind => $heading) {
             $section = '';
             foreach ($records as $url => $record) {
                 if ($record['kind'] !== $kind) { continue; }

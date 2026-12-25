@@ -37,10 +37,11 @@ final class ReadingTocBatch
             $query = $pdo->prepare('SELECT setting_value FROM article_settings WHERE setting_key=?');
             $query->execute([self::MARKER]);
             if ($query->fetchColumn() !== false) { return null; }
-            $rows = $pdo->query('SELECT a.id,a.body,o.toc_enabled FROM articles a LEFT JOIN article_reading_options o ON o.article_id=a.id WHERE COALESCE(o.toc_enabled,0)=0 ORDER BY a.id')->fetchAll();
+            $rows = $pdo->query('SELECT a.*,o.toc_enabled FROM articles a LEFT JOIN article_reading_options o ON o.article_id=a.id WHERE COALESCE(o.toc_enabled,0)=0 ORDER BY a.id')->fetchAll();
             $changes = [];
             foreach ($rows as $row) {
-                if (self::headingCount((string)$row['body']) > 3) {
+                // Les pages (1.7.2) ne sont pas des articles existants à reprendre.
+                if (($row['kind'] ?? '') !== 'page' && self::headingCount((string)$row['body']) > 3) {
                     $changes[] = ['article_id'=>(int)$row['id'], 'previous'=>$row['toc_enabled'] === null ? null : (int)$row['toc_enabled']];
                 }
             }

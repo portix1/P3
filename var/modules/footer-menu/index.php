@@ -11,9 +11,14 @@ try {
 
     $footerColumns = [];
     $hasLinks = false;
+    // 1.7.2 : le lien vers une page pas encore publiée reste caché.
+    $hiddenPages = \Portix\Navigation\PageCatalog::unpublishedPages($database->connection());
     foreach ($footerRepository->publicColumns() as $column) {
         $links = [];
         foreach ($footerRepository->publicLinksForColumn((int) $column['id']) as $link) {
+            if (isset($hiddenPages[strtolower(ltrim((string) $link['url'], '/'))])) {
+                continue;
+            }
             $links[] = [
                 'label' => (string) $link['label'],
                 'url' => (string) $link['url'],

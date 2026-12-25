@@ -1,6 +1,15 @@
 <?php
 $showAccessibilityPage = ($argument[0] ?? '') === 'menu' && ($argument[1] ?? '') === 'waa';
 $preferredSiteUrl = \Portix\Seo\PublicUrl::resolve((string) ($CONFIG['site_url'] ?? ''), $request);
+$hiddenPages = \Portix\Navigation\PageCatalog::unpublishedPages($database->connection());
+// Sur une page (1.7.2), seule l'entrée qui mène à cette page est marquée.
+$currentPage = '';
+if (($argument[0] ?? '') === 'articles' && ($argument[1] ?? '') === 'page') {
+    $currentPage = strtolower(implode('-', array_slice($argument, 2)));
+    $isPage = $database->connection()->prepare("SELECT 1 FROM articles WHERE slug = ? AND kind = 'page'");
+    $isPage->execute([$currentPage]);
+    if ($isPage->fetchColumn() === false) { $currentPage = ''; }
+}
 foreach ($repositories->menu()->allOrdered() as $res) {
     $menuName = (string) $res['name'];
     $menuLink = \Portix\Seo\PublicUrl::canonicalizeInternal(
@@ -8,6 +17,9 @@ foreach ($repositories->menu()->allOrdered() as $res) {
         $preferredSiteUrl
     );
     $menuDescription = (string) $res['description'];
+    if (isset($hiddenPages[strtolower(ltrim((string) $menuLink, '/'))])) {
+        continue;
+    }
     if ($showAccessibilityPage) {
         $template->addRow('menusimple', [
             'name' => $menuName,
@@ -28,7 +40,9 @@ foreach ($repositories->menu()->allOrdered() as $res) {
     } else {
         $menuRoute = preg_split('/-/', $menuFullRoute, 2);
         $menuRouteName = isset($menuRoute[0]) ? (string) $menuRoute[0] : '';
-        $menuCurrent = strcasecmp($menuRouteName, $route) === 0 ? 'is-current' : '';
+        $menuCurrent = $currentPage !== ''
+            ? (strcasecmp($menuFullRoute, $currentPage) === 0 ? 'is-current' : '')
+            : (strcasecmp($menuRouteName, $route) === 0 ? 'is-current' : '');
     }
     $template->addRow('navigation', [
         'name' => $menuName,

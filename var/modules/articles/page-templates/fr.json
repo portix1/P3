@@ -1,0 +1,46 @@
+{
+ "templates": [
+  {
+   "id": "team",
+   "name": "Équipe",
+   "description": "Les personnes et leur rôle.",
+   "title": "L’équipe",
+   "body": "<p>[À compléter : une phrase de présentation de l’équipe]</p><h2>[À compléter : prénom et nom]</h2><p>[À compléter : rôle]</p><p>[À compléter : quelques mots sur la personne, et une photo si vous en avez une]</p><h2>[À compléter : prénom et nom]</h2><p>[À compléter : rôle]</p>"
+  },
+  {
+   "id": "hours",
+   "name": "Horaires et accès",
+   "description": "Quand venir et comment vous trouver.",
+   "title": "Horaires et accès",
+   "body": "<h2>Horaires</h2><ul><li>Lundi : [À compléter : heures ou « fermé »]</li><li>Mardi : [À compléter : heures]</li><li>Mercredi : [À compléter : heures]</li><li>Jeudi : [À compléter : heures]</li><li>Vendredi : [À compléter : heures]</li><li>Week-end : [À compléter : heures ou « fermé »]</li></ul><h2>Adresse</h2><p>[À compléter : rue et numéro, code postal, localité]</p><h2>Venir nous voir</h2><p>[À compléter : parking, transports en commun, accès aux personnes à mobilité réduite]</p><h2>Nous joindre</h2><p>[À compléter : téléphone et adresse e-mail]</p>"
+  },
+  {
+   "id": "rates",
+   "name": "Tarifs",
+   "description": "Vos prix, et ce qu’ils comprennent.",
+   "title": "Tarifs",
+   "body": "<p>[À compléter : à qui s’adressent ces tarifs et à partir de quand ils sont valables]</p><ul><li>[À compléter : prestation ou formule] : [À compléter : prix]</li><li>[À compléter : prestation ou formule] : [À compléter : prix]</li></ul><h2>Paiement</h2><p>[À compléter : moyens de paiement acceptés et conditions]</p>"
+  },
+  {
+   "id": "faq",
+   "name": "Questions fréquentes",
+   "description": "Les réponses qu’on vous demande souvent.",
+   "title": "Questions fréquentes",
+   "body": "<h2>[À compléter : première question]</h2><p>[À compléter : réponse]</p><h2>[À compléter : deuxième question]</h2><p>[À compléter : réponse]</p><h2>[À compléter : troisième question]</h2><p>[À compléter : réponse]</p>"
+  },
+  {
+   "id": "legal",
+   "name": "Mentions légales",
+   "description": "Qui publie le site et qui l’héberge.",
+   "title": "Mentions légales",
+   "body": "<h2>Éditeur du site</h2><p>[À compléter : nom de l’organisation ou de la personne, forme juridique le cas échéant]</p><p>[À compléter : adresse du siège]</p><p>[À compléter : adresse e-mail et téléphone]</p><p>[À compléter : numéro d’entreprise ou d’identification, s’il y en a un]</p><p>Responsable de la publication : [À compléter : prénom et nom]</p><h2>Hébergement</h2><p>[À compléter : nom, adresse et contact de l’hébergeur]</p><h2>Propriété intellectuelle</h2><p>Les textes et les images de ce site ne peuvent pas être repris sans autorisation, sauf mention contraire.</p>"
+  },
+  {
+   "id": "privacy",
+   "name": "Vie privée",
+   "description": "Les données que le site conserve.",
+   "title": "Vie privée",
+   "body": "<h2>Responsable</h2><p>[À compléter : nom et adresse de la personne ou de l’organisation responsable du site]</p><h2>Messages envoyés par le formulaire de contact</h2><p>Si ce site propose un formulaire de contact, votre nom, votre adresse e-mail, le sujet et le message sont enregistrés sur le site pour pouvoir vous répondre. Ils y restent jusqu’à leur suppression. [À compléter : combien de temps vous les gardez, et qui les lit]</p><h2>Statistiques de visite</h2><p>Si la mesure des visites est activée, le site compte les pages consultées. Il calcule pour la journée une empreinte à partir d’une adresse IP tronquée et du navigateur, sans enregistrer l’adresse complète et sans déposer de cookie de suivi.</p><h2>Cookie</h2><p>Le site utilise un cookie technique de session, nécessaire aux formulaires et à la connexion. Il ne sert pas à suivre les visiteurs.</p><h2>Journaux techniques</h2><p>L’hébergeur conserve des journaux d’accès, et le site limite les abus à partir d’une empreinte de l’adresse IP. [À compléter : durée de conservation chez votre hébergeur]</p><h2>Vos droits</h2><p>Vous pouvez demander à consulter, corriger ou supprimer vos données en écrivant à [À compléter : adresse e-mail].</p>"
+  }
+ ]
+}

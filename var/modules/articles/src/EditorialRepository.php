@@ -49,6 +49,7 @@ final class EditorialRepository
             foreach($articleIds as $articleId){
                 if(!is_int($articleId)||$articleId<1)throw new RuntimeException('articles_invalid_id');
                 $q=$this->pdo->prepare('SELECT id FROM articles WHERE id=?');$q->execute([$articleId]);if(!$q->fetchColumn())throw new RuntimeException('articles_not_found');
+                if($this->isPage($articleId))throw new RuntimeException('articles_series_invalid');
                 $q=$this->pdo->prepare('SELECT series_id FROM article_series_parts WHERE article_id=?');$q->execute([$articleId]);$owner=$q->fetchColumn();
                 if($owner!==false && (int)$owner!==$id)throw new RuntimeException('articles_series_conflict');
             }
@@ -65,6 +66,12 @@ final class EditorialRepository
         $q=$this->pdo->prepare('DELETE FROM article_series WHERE id=?');$q->execute([$id]);
     }
     /** One bounded query; options are absent until the author opts in. */
+    private function isPage(int $articleId): bool
+    {
+        $q=$this->pdo->prepare('SELECT * FROM articles WHERE id=?');$q->execute([$articleId]);
+        return (($q->fetch(PDO::FETCH_ASSOC)?:[])['kind']??'')==='page';
+    }
+
     public function reading(int $articleId, bool $publishedOnly=false): array
     {
         $empty=['toc_enabled'=>false,'related'=>[]];
@@ -82,9 +89,12 @@ final class EditorialRepository
         if(count($relatedIds)!==count(array_unique($relatedIds))||in_array($articleId,$relatedIds,true))throw new RuntimeException('articles_related_invalid');
         $ownsTransaction=!$this->pdo->inTransaction();if($ownsTransaction)$this->pdo->beginTransaction();
         try{
+            // Une page (1.7.2) n'a pas d'articles liés et ne peut pas en être un.
+            if($relatedIds!==[]&&$this->isPage($articleId))$relatedIds=[];
             foreach($relatedIds as $id){
                 if(!is_int($id)||$id<1)throw new RuntimeException('articles_invalid_id');
                 $q=$this->pdo->prepare('SELECT 1 FROM articles WHERE id=?');$q->execute([$id]);if(!$q->fetchColumn())throw new RuntimeException('articles_not_found');
+                if($this->isPage($id))throw new RuntimeException('articles_related_invalid');
             }
             $q=$this->pdo->prepare('INSERT INTO article_reading_options(article_id,toc_enabled) VALUES(?,?) ON CONFLICT(article_id) DO UPDATE SET toc_enabled=excluded.toc_enabled');$q->execute([$articleId,$tocEnabled?1:0]);
             $q=$this->pdo->prepare('DELETE FROM article_relations WHERE article_id=?');$q->execute([$articleId]);

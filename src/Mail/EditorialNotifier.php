@@ -109,7 +109,11 @@ final class EditorialNotifier
 
     private function editPath(string $type, int $id): string
     {
-        return ($type === 'news' ? 'Admin-news-edit-' : 'Admin-articles-edit-') . $id . '.html';
+        return match ($type) {
+            'news' => 'Admin-news-edit-',
+            'page' => 'Admin-articles-pages-edit-',
+            default => 'Admin-articles-edit-',
+        } . $id . '.html';
     }
 
     private function name(string $pseudo): string

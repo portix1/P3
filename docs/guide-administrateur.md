@@ -116,6 +116,10 @@ Dans Configuration › Référencement et partages, le champ **Compte X du site*
 
 Dans Administration, ouvrir **Organiser les articles**. Cette page-menu donne accès aux catégories, aux séries et à l’ordre des articles. Le menu latéral conserve une seule entrée pour ces fonctions ; le fil d’Ariane permet de revenir à leur page-menu. Les anciennes adresses restent utilisables. La rédaction et la relecture restent accessibles depuis Rédaction selon les droits existants.
 
+## Site de départ et pages (1.7.2)
+
+Un site neuf propose à la première connexion des pages en brouillon, un menu, un pied de page et un accueil selon l’activité ; « Plus tard » et « Je construis mon site moi-même » restent possibles. Les pages se gèrent dans Rédaction → Pages. Les guides de P3 sont dans **Aide** ; l’administrateur peut retirer du site ceux restés tels que livrés.
+
 ## Gérer les modules
 
 **Configuration → Régler les services → Gérer les fonctions** liste les fonctions installées, avec pour chacune ce qu’elle apporte et ce que change sa désactivation. Les termes « fonction » et « module » désignent la même chose.

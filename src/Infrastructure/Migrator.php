@@ -9,7 +9,7 @@ use RuntimeException;
 
 final class Migrator
 {
-    private const VERSION = 27;
+    private const VERSION = 28;
 
     public function __construct(private readonly Database $database, private readonly ?string $root = null)
     {
@@ -105,6 +105,8 @@ final class Migrator
                 case 26: $this->createThemeVersionsSchema($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break; // 26 (P3 1.7.0) : versions personnelles des thèmes et leur mode d’emploi
                 // 27 : guides du développeur réécrits, deux guides ajoutés.
                 case 27: (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
+                // 28 (P3 1.7.2) : les pages, second type de contenu d'Articles.
+                case 28: $this->addArticleKind($pdo); (new \Portix\Installation\DefaultContentRefresher())->refresh($pdo, gmdate('Y-m-d H:i:s')); break;
             }
             $this->recordVersion($pdo, $next);
         }
@@ -207,6 +209,14 @@ final class Migrator
      * applied when the module is installed but never on an existing site. Saving an article with
      * "signal the update" ticked then failed with "no such column: content_updated_at".
      */
+    private function addArticleKind(PDO $pdo): void
+    {
+        $columns = array_column($pdo->query('PRAGMA table_info(articles)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        if ($columns !== [] && !in_array('kind', $columns, true)) {
+            $pdo->exec('ALTER TABLE articles ADD COLUMN kind TEXT');
+        }
+    }
+
     private function addArticleContentUpdatedAt(PDO $pdo): void
     {
         if (!$this->tableExists($pdo, 'articles')) { return; }

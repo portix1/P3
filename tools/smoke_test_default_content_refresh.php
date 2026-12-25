@@ -103,7 +103,7 @@ try {
     $oldPdo->exec('DELETE FROM schema_migrations WHERE version = 16');
     $oldPdo->exec('PRAGMA user_version = 15');
     (new Migrator($old))->migrate();
-    dcCheck((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 27, 'dernière migration appliquée');
+    dcCheck((int) $oldPdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn() === 28, 'dernière migration appliquée');
 
     echo 'Guides intégrés : OK — mise à jour des guides restés tels que livrés, guides modifiés conservés.' . PHP_EOL;
     $status = 0;

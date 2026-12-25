@@ -63,6 +63,7 @@
                         </label>
 
                         {% if link.missing %}<p class="field-error" role="alert">{{ link.missing }}</p>{% endif %}
+                        {% if link.waiting %}<p class="field-help">{{ link.waiting }}</p>{% endif %}
 
                         <div class="footer-link-options">
                             <label class="footer-check">

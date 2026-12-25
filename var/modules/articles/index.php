@@ -67,7 +67,7 @@ if ($articleAction === 'preview') {
         'category' => (string) ($category['name'] ?? ''),
         'category_slug' => (string) ($category['slug'] ?? ''),
         'body' => \Portix\View\Html::trusted($previewRendered['body']),
-    ] + $articleBylineRow($preview));
+    ] + (\PortixModule\Articles\ArticleRepository::isPage($preview) ? ['byline_visible' => '0'] : $articleBylineRow($preview)));
     $template->set('articles_has_navigation', '0');
     $template->set('content_preview', '1');
     $pageMetadata->define(
@@ -87,11 +87,17 @@ if ($articleAction === 'preview') {
     return;
 }
 
-$breadcrumbTrail->add($translator->text('articles_title'), 'articles.html');
+// Une page (1.7.2) n'est pas un article : son fil d'Ariane ne passe pas par « Articles ».
+$requestedPage = $articleAction === 'page'
+    ? $articleRepository->findPublishedBySlug(implode('-', array_slice($argument, 2)))
+    : null;
+$isPage = $requestedPage !== null && \PortixModule\Articles\ArticleRepository::isPage($requestedPage);
+if (!$isPage) {
+    $breadcrumbTrail->add($translator->text('articles_title'), 'articles.html');
+}
 
 if ($articleAction === 'page') {
-    $slug = implode('-', array_slice($argument, 2));
-    $article = $articleRepository->findPublishedBySlug($slug);
+    $article = $requestedPage;
     if ($article === null) {
         http_response_code(404);
         $pageMetadata->noIndex();
@@ -115,6 +121,9 @@ if ($articleAction === 'page') {
         ]);
     }
     $reading = $articleRepository->editorial()->reading((int)$article['id'], true);
+    if ($isPage) {
+        $reading['related'] = [];
+    }
     $rendered = \PortixModule\Articles\ReadingView::document(PortixHtmlSanitizer::clean((string)$article['body']), $translator->text('articles_table_scroll'), $reading['toc_enabled'], $translator->text('articles_heading_toc'), (string)$article['slug'] . '.html');
     $rendered['body'] = \Portix\Media\ResponsiveImages::enhance($rendered['body'], dirname(__DIR__, 3), (string) ($CONFIG['template'] ?? ''));
     $template->set('article_heading_toc', \Portix\View\Html::trusted($rendered['toc']));
@@ -128,7 +137,7 @@ if ($articleAction === 'page') {
         'category' => (string) ($article['category_name'] ?? ''),
         'category_slug' => (string) ($article['category_slug'] ?? ''),
         'body' => \Portix\View\Html::trusted($rendered['body']),
-    ] + $articleBylineRow($article));
+    ] + ($isPage ? ['byline_visible' => '0'] : $articleBylineRow($article)));
     $trail = $article['category_id'] === null
         ? []
         : $articleRepository->categoryTrail((int) $article['category_id']);
@@ -138,20 +147,25 @@ if ($articleAction === 'page') {
             'articles-categorie-' . (string) $category['slug'] . '.html'
         );
     }
+    // Une page (1.7.2) se présente comme une page du site : ni date, ni auteur, ni rubrique.
     $pageMetadata->define(
         (string) $article['title'],
         (string) (($article['summary'] ?? '') ?: $article['body']),
         (string) $article['slug'] . '.html',
-        'article',
-        (string) ($article['published_at'] ?? ''),
-        \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
-        (string) ($article['author_name'] ?? ''),
+        $isPage ? 'website' : 'article',
+        $isPage ? null : (string) ($article['published_at'] ?? ''),
+        $isPage ? (string) ($article['updated_at'] ?? '') : \PortixModule\Articles\ArticleByline::modifiedForReaders($article),
+        $isPage ? '' : (string) ($article['author_name'] ?? ''),
         (string) (($article['featured_image'] ?? '') ?: \Portix\Seo\PageMetadata::firstImageFromHtml((string) $article['body'])
             ?: ($article['category_id'] === null ? '' : $articleRepository->categoryShareImage((int) $article['category_id']))),
-        'TechArticle',
+        $isPage ? 'Article' : 'TechArticle',
         '',
         (string) ($article['share_media'] ?? '')
     );
+    if ($isPage) {
+        $template->set('articles_has_navigation', '0');
+        return;
+    }
 
     $series = $articleRepository->editorial()->publicSeries((int) $article['id']);
     if ($series !== null) {

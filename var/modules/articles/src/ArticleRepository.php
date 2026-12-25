@@ -11,6 +11,15 @@ require_once __DIR__ . '/EditorialRepository.php';
 
 final class ArticleRepository
 {
+    /** Les pages (1.7.2) n'entrent dans aucune liste d'articles. Toute autre valeur vaut « article ». */
+    public const NOT_PAGE = "COALESCE(kind, 'article') <> 'page'";
+
+    /** @param array<string,mixed> $article */
+    public static function isPage(array $article): bool
+    {
+        return ($article['kind'] ?? '') === 'page';
+    }
+
     public function __construct(private readonly PDO $pdo)
     {
     }
@@ -20,6 +29,23 @@ final class ArticleRepository
     {
         require_once __DIR__ . '/ArticleAutosaveStore.php';
         return new ArticleAutosaveStore($this->pdo);
+    }
+
+    /** @return list<string> texte des pages encore en brouillon */
+    public function draftPageBodies(): array
+    {
+        return $this->pdo->query("SELECT body FROM articles WHERE kind = 'page' AND status = 'draft'")->fetchAll(\PDO::FETCH_COLUMN);
+    }
+
+    /** @return array<string,true> adresses que le menu principal propose déjà */
+    public function menuUrls(): array
+    {
+        $available = $this->pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'menu_items'")->fetchColumn();
+        $urls = [];
+        foreach ($available === false ? [] : $this->pdo->query('SELECT url FROM menu_items')->fetchAll(\PDO::FETCH_COLUMN) as $url) {
+            $urls[strtolower((string) $url)] = true;
+        }
+        return $urls;
     }
 
     public function countAll(): int
@@ -104,7 +130,7 @@ final class ArticleRepository
     {
         return $this->pdo->query(
             'SELECT article.id, article.title, article.slug, article.category_id, article.status, '
-            . 'article.created_by, article.updated_at, article.review_note, category.name AS category_name FROM articles article '
+            . 'article.created_by, article.updated_at, article.review_note, article.kind, category.name AS category_name FROM articles article '
             . 'LEFT JOIN article_categories category ON category.id = article.category_id '
             . 'ORDER BY article.updated_at DESC, article.id DESC'
         )->fetchAll();
@@ -116,6 +142,7 @@ final class ArticleRepository
         return $this->pdo->query(
             'SELECT article.*, category.name AS category_name FROM articles article '
             . 'LEFT JOIN article_categories category ON category.id = article.category_id '
+            . 'WHERE ' . self::NOT_PAGE . ' '
             . 'ORDER BY article.category_id, article.position, article.title COLLATE NOCASE, article.id'
         )->fetchAll();
     }
@@ -126,7 +153,8 @@ final class ArticleRepository
         return $this->pdo->query(
             'SELECT article.id, article.title, article.category_id, article.status, article.created_by, '
             . 'category.name AS category_name FROM articles article '
-            . 'LEFT JOIN article_categories category ON category.id = article.category_id'
+            . 'LEFT JOIN article_categories category ON category.id = article.category_id '
+            . 'WHERE ' . self::NOT_PAGE
         )->fetchAll();
     }
 
@@ -348,8 +376,15 @@ final class ArticleRepository
         string $authorName = '',
         string $featuredImage = '',
         string $summary = '',
-        string $shareMedia = ''
+        string $shareMedia = '',
+        string $kind = 'article'
     ): int {
+        $kind = $kind === 'page' ? 'page' : 'article';
+        if ($kind === 'page') {
+            // Une page n'a ni rubrique ni auteur affiché.
+            $categoryId = null;
+            $authorName = '';
+        }
         $this->assertCategory($categoryId);
         $createdId = $this->transaction(function () use (
             $categoryId,
@@ -363,14 +398,15 @@ final class ArticleRepository
             $authorName,
             $featuredImage,
             $summary,
-            $shareMedia
+            $shareMedia,
+            $kind
         ): int {
             $statement = $this->pdo->prepare(
                 'INSERT INTO articles '
                 . '(category_id, title, slug, summary, body, status, position, created_by, author_name, featured_image, share_media, '
-                . 'published_at, created_at, updated_at) '
+                . 'published_at, created_at, updated_at, kind) '
                 . 'VALUES (:category_id, :title, :slug, :summary, :body, :status, :position, :created_by, :author_name, :featured_image, :share_media, '
-                . ':published_at, :created_at, :updated_at)'
+                . ':published_at, :created_at, :updated_at, :kind)'
             );
             $statement->execute([
                 'category_id' => $categoryId,
@@ -387,6 +423,7 @@ final class ArticleRepository
                 'published_at' => $publishedAt,
                 'created_at' => $now,
                 'updated_at' => $now,
+                'kind' => $kind,
             ]);
             return (int) $this->pdo->lastInsertId();
         });
@@ -410,11 +447,15 @@ final class ArticleRepository
         ?string $summary = null,
         ?string $shareMedia = null
     ): void {
-        $this->assertCategory($categoryId);
         $existing = $this->find($id);
         if ($existing === null) {
             throw new RuntimeException('articles_not_found');
         }
+        if (self::isPage($existing)) {
+            $categoryId = null;
+            $authorName = '';
+        }
+        $this->assertCategory($categoryId);
         $position = (int) $existing['position'];
         $oldCategoryId = $existing['category_id'] === null ? null : (int) $existing['category_id'];
         if ($oldCategoryId !== $categoryId) {
@@ -442,6 +483,38 @@ final class ArticleRepository
             'updated_at' => $updatedAt,
         ]);
         $this->announceChange($existing, $status, $slug);
+    }
+
+    /**
+     * « En faire une page » ou « En faire un article » : l'adresse ne change pas. Une page quitte sa
+     * rubrique, sa série et les listes « Pour prolonger la lecture ».
+     */
+    public function convertKind(int $id, string $kind, string $now): void
+    {
+        $existing = $this->find($id);
+        if ($existing === null) {
+            throw new RuntimeException('articles_not_found');
+        }
+        $toPage = $kind === 'page';
+        if ($toPage === self::isPage($existing)) {
+            return;
+        }
+        $this->transaction(function () use ($id, $toPage, $now): void {
+            if ($toPage) {
+                foreach (['article_relations' => ['article_id', 'target_id'], 'article_series_parts' => ['article_id']] as $table => $columns) {
+                    if (!$this->editorial()->available($table)) { continue; }
+                    foreach ($columns as $column) {
+                        $this->pdo->prepare('DELETE FROM ' . $table . ' WHERE ' . $column . ' = ?')->execute([$id]);
+                    }
+                }
+                $this->pdo->prepare("UPDATE articles SET kind = 'page', category_id = NULL, author_name = '', updated_at = ? WHERE id = ?")
+                    ->execute([$now, $id]);
+            } else {
+                $this->pdo->prepare("UPDATE articles SET kind = 'article', position = ?, updated_at = ? WHERE id = ?")
+                    ->execute([$this->nextMixedPosition(null), $now, $id]);
+            }
+        });
+        $this->announceChange($existing, (string) $existing['status'], (string) $existing['slug']);
     }
 
     public function deleteArticle(int $id): void
@@ -870,7 +943,7 @@ final class ArticleRepository
             $join = $includeBodies ? 'LEFT JOIN article_categories category ON category.id = article.category_id ' : '';
             $statement = $this->pdo->query(
                 'SELECT ' . $columns . ' FROM articles article ' . $join
-                . "WHERE article.status = 'published' "
+                . "WHERE article.status = 'published' AND " . self::NOT_PAGE . ' '
                 . 'ORDER BY article.position, article.title COLLATE NOCASE, article.id'
             );
             foreach ($statement as $article) {

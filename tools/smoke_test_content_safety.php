@@ -31,7 +31,7 @@ try{
  $category=$fill('article_categories',['name'=>'Atelier','slug'=>'atelier','position'=>1,'is_visible'=>1]);
  $id=$fill('articles',['category_id'=>$category,'title'=>'Complet','slug'=>'complet','summary'=>'Résumé','body'=>'<p>Corps</p>','status'=>'published','position'=>3,
   'created_by'=>'marc','author_name'=>'Marc','featured_image'=>'var/uploads/une.jpg','share_media'=>'var/uploads/media/son.mp3','published_at'=>'2026-11-01 08:00:00',
-  'created_at'=>'2026-10-01 08:00:00','updated_at'=>'2026-12-01 08:00:00','review_note'=>'À revoir','content_updated_at'=>'2026-11-15 08:00:00','publish_at'=>'2099-01-01 08:00:00']);
+  'created_at'=>'2026-10-01 08:00:00','updated_at'=>'2026-12-01 08:00:00','review_note'=>'À revoir','content_updated_at'=>'2026-11-15 08:00:00','publish_at'=>'2099-01-01 08:00:00','kind'=>'page']);
  $before=$articles->find($id);
  foreach($columns('articles') as $column) $check(($before[$column]??null)!==null,'colonne articles non remplie par le test : '.$column);
  $trashAndRestore=static function(string $type,int $id,array $row,callable $delete) use($repo): void {

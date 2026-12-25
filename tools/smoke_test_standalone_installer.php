@@ -308,7 +308,8 @@ try {
     $logIn = static function (StandBrowser $browser): bool {
         preg_match('/name="csrf_token" value="([^"]+)"/', $browser->request('/login.html')[1], $token);
         return $browser->request('/login.html', ['csrf_token' => $token[1] ?? '', 'pseudo' => 'admin', 'pass' => 'essai-installation-12'])[0] === 302
-            && $browser->request('/Admin.html')[0] === 200;
+            // Un site neuf propose d'abord son site de départ (303), puis ouvre le tableau de bord.
+            && in_array($browser->request('/Admin.html')[0], [200, 303], true) && $browser->request('/Admin.html')[0] === 200;
     };
 
     // Full path in French, at the root of a domain, with one feature and another theme.
@@ -335,7 +336,7 @@ try {
     standCheck(is_file("$root/.htaccess") && is_file("$root/install.php"), 'P3 rules and installer are in place.');
     standCheck(is_dir("$root/var/modules/contact") && !is_dir("$root/var/modules/share") && is_dir("$root/var/templates/valve")
         && !is_dir("$root/var/templates/modern"), 'Only the chosen feature and theme.');
-    standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'Home, sign-in and administration work.');
+    standCheck($browser->request('/')[0] === 200 && $logIn($browser), 'Home, sign-in and administration work. ' . $browser->request('/')[0] . ' ' . $browser->request('/Admin.html')[0] . substr(implode('', array_filter(explode("\n", (string) @file_get_contents($root . '/server.log')), static fn ($l) => !str_contains($l, '[200]'))), -900) . substr((string) shell_exec('cat ' . escapeshellarg($root) . '/var/private/*.log ' . escapeshellarg($root) . '/tmp/*.log 2>&1; ls -R ' . escapeshellarg($root . '/var/private')), -1500));
 
     // The site created above takes the next version: what was not chosen does not come back.
     if (getenv('P3_APACHE') !== '1') {

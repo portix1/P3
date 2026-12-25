@@ -1,4 +1,7 @@
 <style>
+.site-footer:has(.portix-footer-menu), .portix-footer-menu {
+    box-sizing: border-box;
+}
 .content-card:has(> .site-footer .portix-footer-menu) {
     padding-bottom: 0 !important;
 }
@@ -90,7 +93,7 @@
         grid-template-columns: 1fr;
     }
     .site-footer:has(.portix-footer-menu) > span {
-        width: 100%;
+        width: calc(100% - 2rem);
         margin: .35rem 1rem 0;
     }
     .site-footer:has(.portix-footer-menu) > span:last-of-type {

@@ -14,7 +14,7 @@ require_once './includes/class/html_sanitizer.class.php';
 if ($user->isAdmin()) {
     try {
         $tocBatch = \PortixModule\Articles\ReadingTocBatch::applyOnce($database, dirname(__DIR__, 3));
-        if ($tocBatch !== null) {
+        if ($tocBatch !== null && $tocBatch['enabled'] > 0) {
             $template->addRow('tocbatchnotice', ['message'=>sprintf($translator->text('articles_toc_batch_done'), $tocBatch['enabled'])]);
         }
     } catch (\Throwable $error) {
@@ -26,7 +26,7 @@ if ($user->isAdmin()) {
 if ($user->isAdmin()) {
     try {
         $seriesBatch = \PortixModule\Articles\NumberedSeriesBatch::applyOnce($database, dirname(__DIR__, 3));
-        if ($seriesBatch !== null) {
+        if ($seriesBatch !== null && $seriesBatch['created'] + $seriesBatch['skipped'] > 0) {
             $template->addRow('tocbatchnotice', ['message'=>sprintf($translator->text('articles_series_batch_done'), $seriesBatch['created'], $seriesBatch['linked'], $seriesBatch['skipped'])]);
         }
     } catch (\Throwable $error) {

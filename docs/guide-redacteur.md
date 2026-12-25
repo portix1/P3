@@ -2,6 +2,10 @@
 
 Si vous avez reçu une invitation par e-mail, ouvrez le lien (valable 7 jours, une seule fois) : choisissez votre identifiant et votre mot de passe, saisi deux fois, puis votre compte est créé et vous êtes connecté. Ensuite, ouvrez `login.html` sur votre site et connectez-vous avec votre identifiant ou votre adresse e-mail. L’accueil vous demande **« Que voulez-vous faire ? »** : écrire un article, écrire une actualité, ajouter des images ou des fichiers, voir vos articles. Vos articles renvoyés pour correction et vos brouillons apparaissent en tête. Les outils proposés dépendent des droits de votre compte et des modules activés.
 
+## Écrire une page
+
+Une page présente quelque chose de durable (équipe, horaires, tarifs). **Rédaction → Pages**, choisir un modèle, remplacer chaque « [À compléter : …] », puis publier comme un article. Une page n’a ni auteur, ni date, ni catégorie.
+
 ## Préparer un article
 
 1. Ouvrez **Articles → Nouvel article** et renseignez le **Titre**.
