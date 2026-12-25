@@ -8,14 +8,14 @@
 <section class="news-admin-summary" aria-label="{{ articles_admin_summary }}">
     <p>{{ articles_admin_total }} <strong>{{ articles_total }}</strong></p>
     <p>{{ articles_admin_published_total }} <strong>{{ articles_published }}</strong></p>
-    <p><strong>{{ review_pending_count }}</strong> {{ articles_admin_pending_total }}{% if articles_review_admin_shortcut == "1" %} <a href="Admin-articles.html?state=pending" class="article-review-shortcut">{{ articles_review_view_pending }}</a>{% endif %}</p>
+    <p><strong>{{ review_pending_count }}</strong> {{ articles_admin_pending_total }}{% if articles_review_admin_shortcut == "1" %} <a href="{{ articles_list_url }}?state=pending" class="article-review-shortcut">{{ articles_review_view_pending }}</a>{% endif %}</p>
     <div class="news-admin-actions">
         {% if articles_can_create == "1" %}<a class="button" href="{{ articles_new_url }}">{{ articles_new }}</a>{% endif %}
     </div>
 </section>
 
 <section class="admin-section article-list-filters" aria-label="{{ articles_filter_heading }}">
-    <form method="get" action="Admin-articles.html" class="article-filter-form">
+    <form method="get" action="{{ articles_list_url }}" class="article-filter-form">
         <label for="articles-filter-query">{{ articles_filter_search }}
             <input id="articles-filter-query" type="search" name="q" value="{{ articles_filter_query }}" maxlength="120" placeholder="{{ articles_filter_placeholder }}" />
         </label>
@@ -28,7 +28,7 @@
             </select>
         </label>
         <button type="submit">{{ articles_filter_apply }}</button>
-        {% if articles_filter_active == "1" %}<a class="button button-quiet" href="Admin-articles.html">{{ articles_filter_clear }}</a>{% endif %}
+        {% if articles_filter_active == "1" %}<a class="button button-quiet" href="{{ articles_list_url }}">{{ articles_filter_clear }}</a>{% endif %}
     </form>
     <p class="field-help" role="status">{{ articles_filter_result_label }} <strong>{{ articles_filter_count }}</strong></p>
 </section>
@@ -41,7 +41,7 @@
     <article class="news-admin-row {{ articlerow.row_class }}">
         <div>
             <h2>{{ articlerow.title }}</h2>
-            <p>{{ articlerow.category }} · <code>{{ articlerow.slug }}.html</code></p>
+            <p>{% if articles_is_page != "1" %}{{ articlerow.category }} · {% endif %}<code>{{ articlerow.slug }}.html</code></p>
             <p class="news-internal-meta">{{ articles_last_update }} {{ articlerow.date }}</p>
         </div>
         <div><span class="{{ articlerow.status_class }}">{{ articlerow.status }}</span>{% if articlerow.review_note %}<p class="review-note">{{ articles_review_returned }} : {{ articlerow.review_note }}</p>{% endif %}</div>

@@ -154,6 +154,7 @@ try {
         'insights_period_90_selected', 'insights_period_365_selected',
         'contact_subject_value', 'contact_message_value', 'agenda_html',
         'insights_robots_checked', 'insights_has_robots',
+        'articles_list_url', 'articles_is_page', 'articles_legal_warning', 'articles_incomplete', 'articles_incomplete_status', 'articles_convert_url', 'articles_convert_version',
         'articles_display_show_author_checked', 'articles_display_show_published_checked', 'articles_display_show_updated_checked', 'articles_signal_update_visible',
     );
     $templateDirectories = array(

@@ -22,6 +22,7 @@ final class TrashAdminController
 {
     private const BACK = [
         'articles' => 'Admin-articles.html',
+        'pages' => 'Admin-articles-pages.html',
         'news' => 'Admin-news.html',
         'categories' => 'Admin-articles-categories.html',
         'series' => 'Admin-articles-series.html',
@@ -155,7 +156,8 @@ final class TrashAdminController
             $template->addRow('trashrow', [
                 'id' => (string) $row['id'],
                 'title' => (string) $row['title'],
-                'type' => $this->translator->text('safety_' . $type),
+                'type' => $this->translator->text($type === 'article' && ($this->safety->snapshotOf($row)['kind'] ?? '') === 'page'
+                    ? 'safety_page' : 'safety_' . $type),
                 'deleted' => sprintf($this->translator->text('trash_deleted_by'), HumanDate::format((string) $row['deleted_at'], $this->translator), (string) $row['deleted_by']),
                 'expires' => $expires,
                 'effect' => $this->translator->text($effect),

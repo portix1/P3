@@ -5,6 +5,7 @@
 </header>
 
 {% if articles_message %}<p class="status-message" role="status">{{ articles_message }}</p>{% endif %}
+{% if articles_legal_warning == "1" %}<p class="review-note-banner" role="note">{{ articles_page_legal_warning }}</p>{% endif %}
 {% if articles_versions_url %}<p><a href="{{ articles_versions_url }}">{{ versions_link }}</a></p>{% endif %}
 {% if review_is_pending == "1" %}<p class="review-banner" role="status">{{ articles_review_pending_edit_notice }}</p>{% endif %}
 {% if review_note_value %}<p class="review-note-banner">{{ articles_review_returned }} : {{ review_note_value }}</p>{% endif %}
@@ -26,13 +27,13 @@
     </label>
     {% if review_required == "1" %}<p class="field-help">{{ articles_review_next_step }}</p>{% endif %}
 
-    <label>{{ articles_field_category }}
+    {% if articles_is_page != "1" %}<label>{{ articles_field_category }}
         <select name="category_id">
             {% for categoryoption in categoryoption %}
             <option value="{{ categoryoption.id }}" {{ categoryoption.selected }}>{{ categoryoption.name }}</option>
             {% endfor %}
         </select>
-    </label>
+    </label>{% endif %}
 
     <label for="article-body">{{ articles_field_body }}</label>
     <p class="portix-editor-help" id="article-body-help">{{ articles_body_help }}</p>
@@ -66,7 +67,7 @@
         <legend>{{ articles_reading_settings }}</legend>
         <input type="hidden" name="reading_settings_present" value="1">
         <label><input type="checkbox" name="toc_enabled" value="1" {{ article_toc_checked }}>{{ articles_heading_toc_enable }}</label>
-        <details><summary>{{ articles_related }}</summary>
+        {% if articles_is_page != "1" %}<details><summary>{{ articles_related }}</summary>
             <p>{{ articles_related_help }}</p>
             <p class="article-picker-hint">{{ articles_picker_related_order }}</p>
             <div class="article-picker" data-article-picker>
@@ -86,6 +87,7 @@
             <button type="button" data-picker-more hidden>{{ articles_picker_more }}</button>
             </div>
         </details>
+        {% endif %}
     </fieldset>
     {{ articles_editor_sections }}
     <link rel="stylesheet" href="var/modules/articles/article-picker.css?v={{ articles_asset_version }}">
@@ -94,13 +96,14 @@
     <script src="var/modules/articles/summary-suggestion.js?v={{ articles_asset_version }}" defer></script>
 
     <div class="article-optional-metadata">
-        <h3>{{ articles_optional_metadata }}</h3>
-        <p class="field-help">{{ articles_optional_metadata_help }}</p>
+        {% if articles_is_page != "1" %}<h3>{{ articles_optional_metadata }}</h3>
+        <p class="field-help">{{ articles_optional_metadata_help }}</p>{% endif %}
     <div class="news-form-grid">
-        <label>{{ articles_field_author }}
+        {% if articles_is_page != "1" %}<label>{{ articles_field_author }}
             <input type="text" name="author_name" value="{{ articles_author_value }}" maxlength="160" />
             <small>{{ articles_field_author_help }}</small>
         </label>
+        {% endif %}
         <label class="form-grid-wide">{{ articles_field_share_media }}
             <input type="text" name="share_media" value="{{ articles_share_media_value }}" maxlength="500" placeholder="var/uploads/media/podcast.mp3" />
             <small>{{ articles_field_share_media_help }}</small>
@@ -121,6 +124,12 @@
         <input type="checkbox" name="signal_update" value="1" checked />
         <span><strong>{{ articles_signal_update }}</strong><small>{{ articles_signal_update_help }}</small></span>
     </label>{% endif %}
+    {% if articles_incomplete == "1" %}<div class="review-note-banner" id="page-incomplete" role="alert">
+        <p><strong>{{ articles_page_incomplete_intro }}</strong></p>
+        <ul>{% for placeholder in placeholder %}<li>{{ placeholder.text }}</li>{% endfor %}</ul>
+        <p><a class="button button-quiet" href="#article-body">{{ articles_page_keep_writing }}</a>
+        <button type="submit" name="status_anyway" value="{{ articles_incomplete_status }}">{{ articles_page_publish_anyway }}</button></p>
+    </div>{% endif %}
     <div class="form-actions news-form-actions">
         {% if articles_can_publish != "1" %}
         <button type="submit">{{ articles_save_draft }}</button>
@@ -147,3 +156,14 @@
         <a class="button button-quiet" href="{{ articles_return_url }}">{{ ui_cancel }}</a>
     </div>
 </form>
+{% if articles_convert_url %}
+<details class="field-optional article-convert">
+    <summary>{% if articles_is_page == "1" %}{{ articles_to_article }}{% endif %}{% if articles_is_page != "1" %}{{ articles_to_page }}{% endif %}</summary>
+    <p>{% if articles_is_page == "1" %}{{ articles_to_article_help }}{% endif %}{% if articles_is_page != "1" %}{{ articles_to_page_help }}{% endif %}</p>
+    <form method="post" action="{{ articles_convert_url }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="article_version" value="{{ articles_convert_version }}" />
+        <button type="submit" class="button button-quiet">{% if articles_is_page == "1" %}{{ articles_to_article }}{% endif %}{% if articles_is_page != "1" %}{{ articles_to_page }}{% endif %}</button>
+    </form>
+</details>
+{% endif %}

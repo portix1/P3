@@ -1127,6 +1127,7 @@ $_LANG['nav_trash_help'] = 'Articles, news, categories and series in the trash.'
 $_LANG['task_trash'] = 'Recover deleted content';
 $_LANG['task_trash_help'] = 'Get back what was moved to the trash.';
 $_LANG['safety_article'] = 'Article';
+$_LANG['safety_page'] = 'Page';
 $_LANG['safety_news'] = 'News item';
 $_LANG['safety_article_category'] = 'Category';
 $_LANG['safety_article_series'] = 'Series';
@@ -1338,3 +1339,9 @@ $_LANG['tasks_d_theme_publish'] = 'Publish your version of the “%s” theme (%
 $_LANG['tasks_d_theme_publish_use'] = 'Publish your version of the “%s” theme (%s) and use it on the site';
 $_LANG['tasks_d_theme_previous'] = 'Go back to the previous version of the “%s” theme';
 $_LANG['tasks_d_theme_origin'] = 'Go back to the original “%s” theme';
+
+// 1.7.2 : les pages.
+$_LANG['nav_manage_pages'] = 'Write pages';
+$_LANG['nav_manage_pages_help'] = 'Presentation, opening hours, prices, legal notice.';
+$_LANG['task_write_page'] = 'Write a page';
+$_LANG['task_write_page_help'] = 'Who you are, hours, prices…';

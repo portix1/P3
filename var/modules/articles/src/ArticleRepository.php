@@ -113,7 +113,7 @@ final class ArticleRepository
     {
         return $this->pdo->query(
             'SELECT article.id, article.title, article.slug, article.category_id, article.status, '
-            . 'article.created_by, article.updated_at, article.review_note, category.name AS category_name FROM articles article '
+            . 'article.created_by, article.updated_at, article.review_note, article.kind, category.name AS category_name FROM articles article '
             . 'LEFT JOIN article_categories category ON category.id = article.category_id '
             . 'ORDER BY article.updated_at DESC, article.id DESC'
         )->fetchAll();
@@ -466,6 +466,38 @@ final class ArticleRepository
             'updated_at' => $updatedAt,
         ]);
         $this->announceChange($existing, $status, $slug);
+    }
+
+    /**
+     * « En faire une page » ou « En faire un article » : l'adresse ne change pas. Une page quitte sa
+     * rubrique, sa série et les listes « Pour prolonger la lecture ».
+     */
+    public function convertKind(int $id, string $kind, string $now): void
+    {
+        $existing = $this->find($id);
+        if ($existing === null) {
+            throw new RuntimeException('articles_not_found');
+        }
+        $toPage = $kind === 'page';
+        if ($toPage === self::isPage($existing)) {
+            return;
+        }
+        $this->transaction(function () use ($id, $toPage, $now): void {
+            if ($toPage) {
+                foreach (['article_relations' => ['article_id', 'target_id'], 'article_series_parts' => ['article_id']] as $table => $columns) {
+                    if (!$this->editorial()->available($table)) { continue; }
+                    foreach ($columns as $column) {
+                        $this->pdo->prepare('DELETE FROM ' . $table . ' WHERE ' . $column . ' = ?')->execute([$id]);
+                    }
+                }
+                $this->pdo->prepare("UPDATE articles SET kind = 'page', category_id = NULL, author_name = '', updated_at = ? WHERE id = ?")
+                    ->execute([$now, $id]);
+            } else {
+                $this->pdo->prepare("UPDATE articles SET kind = 'article', position = ?, updated_at = ? WHERE id = ?")
+                    ->execute([$this->nextMixedPosition(null), $now, $id]);
+            }
+        });
+        $this->announceChange($existing, (string) $existing['status'], (string) $existing['slug']);
     }
 
     public function deleteArticle(int $id): void

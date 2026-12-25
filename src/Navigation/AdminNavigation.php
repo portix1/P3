@@ -9,7 +9,7 @@ use Throwable;
 
 final class AdminNavigation
 {
-    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = [], bool $redactorTrash = false): array
+    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = [], bool $redactorTrash = false, bool $redactorPages = false): array
     {
         $sections = ['writing' => [], 'management' => [], 'configuration' => []];
         if (!$isAdmin && !$isRedactor) {
@@ -115,6 +115,10 @@ final class AdminNavigation
             }
             // 1.5.9 : il ne reste de l'écran de la protection que la remise du site à une date antérieure.
             $add($section, $manifest['name'], 'Admin-' . $prefix . ($prefix === 'safety' ? '-rollback' : '') . '.html', $icon);
+            // 1.7.2 : les pages, pour qui peut créer un contenu sans catégorie.
+            if ($prefix === 'articles' && ($isAdmin || $redactorPages)) {
+                $add('writing', 'nav_manage_pages', 'Admin-articles-pages.html', 'file-text');
+            }
             if ($isAdmin && $prefix === 'articles') {
                 $add('management', 'ux_articles_categories', 'Admin-articles-categories.html', 'folder');
                 $add('management', 'ux_articles_series', 'Admin-articles-series.html', 'list');
@@ -318,6 +322,7 @@ final class AdminNavigation
         return [
             'writing' => [
                 'Admin-articles.html' => ['', 'nav_manage_articles', 10],
+                'Admin-articles-pages.html' => ['', 'nav_manage_pages', 15],
                 'Admin-news.html' => ['', 'nav_manage_news', 20],
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
                 'Admin-trash.html' => ['', 'nav_trash', 40],
@@ -385,6 +390,7 @@ final class AdminNavigation
             ['task_guide', 'Admin-assistant.html', 'list', 'Admin-assistant.html'],
             ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
+            ['task_write_page', 'Admin-articles-pages-new.html', 'file-text', 'Admin-articles-pages.html'],
             ['task_events', 'Admin-agenda.html', 'calendar', 'Admin-agenda.html'],
             ['task_compose_home', 'Admin-home.html', 'layout-dashboard', 'Admin-home.html'],
             ['task_edit_menu', 'Admin-menu.html', 'menu', 'Admin-menu.html'],
@@ -399,6 +405,7 @@ final class AdminNavigation
         ] : [
             ['task_write_article', 'Admin-articles-new.html', 'pencil', 'Admin-articles.html'],
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
+            ['task_write_page', 'Admin-articles-pages-new.html', 'file-text', 'Admin-articles-pages.html'],
             ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
             ['task_my_articles', 'Admin-articles.html', 'file-text', 'Admin-articles.html'],
             ['task_trash', 'Admin-trash.html', 'rotate-ccw', 'Admin-trash.html'],

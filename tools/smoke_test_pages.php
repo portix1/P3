@@ -18,6 +18,7 @@ $status = 0;
 try {
     $site = p3TestSite($source, 'pages');
     require_once $source . '/var/modules/articles/src/ArticleRepository.php';
+    require_once $source . '/var/modules/articles/src/ArticleReviewPolicy.php';
     $pdo = $site->db->connection();
 
     // Une base 1.7.1 : sans la colonne, avec un article déjà publié.
@@ -80,6 +81,87 @@ try {
     foreach (['/sitemap.xml', '/llms.txt'] as $path) {
         $check(!str_contains($site->request($path)[1], 'horaires'), $path . ' oublie le brouillon');
     }
+
+    // Écrans d'administration.
+    $admin = $site->login('admin');
+    require __DIR__ . '/fixtures/confirm_password.php';
+    $request = p3PasswordedRequest([$site, 'request'], 'test-home-password');
+    $get = static fn (string $path, ?array $as = null): array => $site->request($path, 'GET', '', $as ?? $admin);
+    $token = static function (string $html) use ($check): string {
+        $check(preg_match('/name="csrf_token" value="([^"]+)"/', $html, $found) === 1, 'jeton absent');
+        return $found[1];
+    };
+    $post = static fn (string $path, array $fields, ?array $as = null): array => $request($path, 'POST', http_build_query($fields), $as ?? $admin);
+
+    [$code, $html] = $get('/Admin-articles-pages.html');
+    $check($code === 200 && str_contains($html, 'Nouvelle page') && str_contains($html, 'horaires.html') && !str_contains($html, 'article-courant.html'), 'liste des pages');
+    $check(!str_contains($get('/Admin-articles.html')[1], 'horaires.html'), 'la liste des articles ignore les pages');
+    [$code, $html] = $get('/Admin-articles-pages-new.html');
+    $check($code === 200 && str_contains($html, '?template=team') && str_contains($html, '?template=privacy'), 'choix d’un modèle');
+    [$code, $html] = $get('/Admin-articles-pages-new.html?template=legal');
+    $check($code === 200 && str_contains($html, '[À compléter') && str_contains($html, 'pas un avis juridique') && !str_contains($html, 'name="category_id"')
+        && !str_contains($html, 'name="author_name"') && !str_contains($html, 'name="related[]"'), 'formulaire de page depuis un modèle');
+    $body = '<p>[À compléter : adresse]</p>';
+    $fields = ['csrf_token' => $token($html), 'title' => 'Mentions légales', 'content' => $body, 'status' => 'published'];
+    [$code, $html] = $post('/Admin-articles-pages-new.html', $fields);
+    $check($code === 200 && str_contains($html, 'Publier quand même') && str_contains($html, '[À compléter : adresse]'), 'publication retenue tant qu’il reste à compléter');
+    $check($articles->findPublishedBySlug('mentions-legales') === null, 'rien n’est publié');
+    $fields['status'] = 'draft';
+    $fields['status_anyway'] = 'published';
+    [$code] = $post('/Admin-articles-pages-new.html', $fields);
+    $legal = $articles->findPublishedBySlug('mentions-legales');
+    $check($code === 303 && $legal !== null && ArticleRepository::isPage($legal), '« Publier quand même » publie la page');
+    $legalId = (int) $legal['id'];
+
+    // Depuis la liste : un brouillon incomplet demande confirmation.
+    $articles->updateArticleStatus($legalId, 'draft', gmdate('Y-m-d H:i:s'));
+    $version = PortixModule\Articles\ArticleReviewPolicy::version($articles->find($legalId));
+    $csrf = $token($get('/Admin-articles-pages.html')[1]);
+    [$code, $html] = $post('/Admin-articles-status-' . $legalId . '.html', ['csrf_token' => $csrf, 'article_version' => $version, 'status' => 'published']);
+    $check($code === 200 && str_contains($html, 'name="publish_incomplete"') && $articles->find($legalId)['status'] === 'draft', 'confirmation depuis la liste');
+    [$code] = $post('/Admin-articles-status-' . $legalId . '.html', ['csrf_token' => $csrf, 'article_version' => $version, 'status' => 'published', 'publish_incomplete' => '1']);
+    $check($articles->find($legalId)['status'] === 'published', 'publication confirmée');
+
+    // Conversion dans les deux sens, adresse inchangée, version gardée.
+    [$code, $html] = $get('/Admin-articles-edit-' . $articleId . '.html');
+    $check($code === 200 && str_contains($html, 'En faire une page'), 'conversion proposée');
+    $version = PortixModule\Articles\ArticleReviewPolicy::version($articles->find($articleId));
+    [$code] = $post('/Admin-articles-convert-' . $articleId . '.html', ['csrf_token' => $token($html), 'article_version' => $version]);
+    $converted = $articles->find($articleId);
+    $check($code === 303 && ArticleRepository::isPage($converted) && $converted['category_id'] === null && $converted['slug'] === 'article-courant', 'article devenu page');
+    $check((int) $pdo->query("SELECT COUNT(*) FROM content_revisions WHERE content_type = 'article' AND content_id = " . $articleId)->fetchColumn() === 1, 'version gardée');
+    [$code] = $get('/Admin-articles-edit-' . $articleId . '.html');
+    $check($code === 302, 'l’ancienne adresse d’édition mène à l’écran des pages');
+    $version = PortixModule\Articles\ArticleReviewPolicy::version($converted);
+    $post('/Admin-articles-convert-' . $articleId . '.html', ['csrf_token' => $csrf, 'article_version' => $version]);
+    $check(!ArticleRepository::isPage($articles->find($articleId)), 'page redevenue article');
+
+    // Corbeille : la page revient page.
+    [$code, , $headers] = $post('/Admin-articles-delete-' . $legalId . '.html', ['csrf_token' => $csrf]);
+    $check($code === 302 && str_contains(implode("\n", $headers), 'Admin-articles-pages.html') && $articles->find($legalId) === null, 'page à la corbeille');
+    [$code, $html] = $get('/Admin-trash.html');
+    $check(preg_match('~Mentions légales.{0,400}?Page~su', $html) === 1, 'la corbeille dit « Page »');
+
+    // Aperçu : sans signature.
+    [$code, , $headers] = $post('/Admin-articles-pages-preview.html', ['csrf_token' => $csrf, 'title' => 'Aperçu', 'content' => '<p>Essai</p>']);
+    $check($code === 302 && preg_match('/Location: (articles-preview-[^\r\n]+)/', implode("\n", $headers), $found) === 1, 'aperçu de page');
+    [$code, $html] = $get('/' . $found[1]);
+    $check($code === 200 && !str_contains($html, 'article-byline"'), 'aperçu sans signature');
+
+    // Sauvegarde automatique : une page neuve n'écrase pas un article neuf.
+    $post('/Admin-articles-pages-autosave.html', ['csrf_token' => $csrf, 'title' => 'Page en cours', 'content' => '<p>a</p>', 'base_updated_at' => '']);
+    $check($articles->autosaves()->load('admin', 0) === null && $articles->autosaves()->load("admin\npage", 0) !== null, 'copies de récupération distinctes');
+
+    // Un rédacteur limité à une rubrique n'écrit pas de pages.
+    $site->repositories->users()->saveArticlePermissions('editor', ['create' => true, 'all_categories' => false, 'categories' => [$category]]);
+    $editor = $site->login('editor');
+    foreach (['/Admin-articles-pages.html', '/Admin-articles-pages-new.html', '/Admin-articles-pages-edit-' . $pageId . '.html'] as $path) {
+        $check($get($path, $editor)[0] === 403, 'refusé au rédacteur limité : ' . $path);
+    }
+    $site->repositories->users()->saveArticlePermissions('publisher', ['create' => true, 'publish' => true, 'edit_published' => true, 'all_categories' => true]);
+    $publisher = $site->login('publisher');
+    $check($get('/Admin-articles-pages.html', $publisher)[0] === 200 && str_contains($get('/Admin.html', $publisher)[1], 'Admin-articles-pages-new.html'), 'rédacteur autorisé');
+
     echo "Pages : OK\n";
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . "\n" . ($site === null ? '' : $site->log()));

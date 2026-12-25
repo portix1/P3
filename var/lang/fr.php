@@ -1127,6 +1127,7 @@ $_LANG['nav_trash_help'] = 'Articles, actualités, catégories et séries mis à
 $_LANG['task_trash'] = 'Récupérer un contenu supprimé';
 $_LANG['task_trash_help'] = 'Reprendre ce qui a été mis à la corbeille.';
 $_LANG['safety_article'] = 'Article';
+$_LANG['safety_page'] = 'Page';
 $_LANG['safety_news'] = 'Actualité';
 $_LANG['safety_article_category'] = 'Catégorie';
 $_LANG['safety_article_series'] = 'Série';
@@ -1338,3 +1339,9 @@ $_LANG['tasks_d_theme_publish'] = 'Publier votre version du thème « %s » (%s)
 $_LANG['tasks_d_theme_publish_use'] = 'Publier votre version du thème « %s » (%s) et l’utiliser sur le site';
 $_LANG['tasks_d_theme_previous'] = 'Revenir à la version précédente du thème « %s »';
 $_LANG['tasks_d_theme_origin'] = 'Revenir au thème « %s » d’origine';
+
+// 1.7.2 : les pages.
+$_LANG['nav_manage_pages'] = 'Écrire des pages';
+$_LANG['nav_manage_pages_help'] = 'Présentation, horaires, tarifs, mentions légales.';
+$_LANG['task_write_page'] = 'Écrire une page';
+$_LANG['task_write_page_help'] = 'Qui vous êtes, horaires, tarifs…';

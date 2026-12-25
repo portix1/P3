@@ -326,6 +326,8 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
 }
 // 1.5.9 : un rédacteur ne voit la corbeille que s'il peut supprimer ses articles.
 $p3RedactorTrash = $isRedactor && !$isAdmin && $user->articlePermissions()['delete_own'];
+// 1.7.2 : une page n'a pas de catégorie, seul un rédacteur autorisé partout peut en écrire.
+$p3RedactorPages = $isRedactor && !$isAdmin && $user->articlePermissions()['create'] && $user->articlePermissions()['all_categories'];
 $isAuthenticated = !($user instanceof \Portix\Domain\AnonymousUser);
 $template->set('is_authenticated', $isAuthenticated ? '1' : '0');
 $template->set('has_auxiliary_sidebar', ($template->rows('menu1') !== [] || $template->rows('menu2') !== []) ? '1' : '0');
@@ -424,7 +426,7 @@ foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
 }
 if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false
     );
     $draftPages = [];
     foreach (\Portix\Configuration\SettingsCatalog::modulePanels(dirname(__DIR__), $modules) as $draftPanel) {
@@ -535,7 +537,7 @@ if ($confirmationDenied !== '') {
         case '':
             // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
             $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
+                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false
             );
             $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
             foreach ($homeTasks as $index => $task) {
@@ -875,7 +877,7 @@ if ($confirmationDenied !== '') {
 
 if ($route === 'Admin') {
     $adminSections = $adminSectionsEarly ?? \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false
     );
     $configurationGroups = \Portix\Navigation\AdminNavigation::configurationGroups(
         $adminSections['configuration'], $argument

@@ -67,7 +67,7 @@ if ($articleAction === 'preview') {
         'category' => (string) ($category['name'] ?? ''),
         'category_slug' => (string) ($category['slug'] ?? ''),
         'body' => \Portix\View\Html::trusted($previewRendered['body']),
-    ] + $articleBylineRow($preview));
+    ] + (\PortixModule\Articles\ArticleRepository::isPage($preview) ? ['byline_visible' => '0'] : $articleBylineRow($preview)));
     $template->set('articles_has_navigation', '0');
     $template->set('content_preview', '1');
     $pageMetadata->define(

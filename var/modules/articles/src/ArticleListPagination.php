@@ -30,9 +30,9 @@ final class ArticleListPagination
     /**
      * Links to editor preserve the originating list without accepting a redirect URL.
      */
-    public static function editorUrl(?int $id, int $page, string $state, string $query): string
+    public static function editorUrl(?int $id, int $page, string $state, string $query, bool $pages = false): string
     {
-        $path = $id === null ? 'Admin-articles-new.html' : 'Admin-articles-edit-' . $id . '.html';
+        $path = ($pages ? 'Admin-articles-pages-' : 'Admin-articles-') . ($id === null ? 'new.html' : 'edit-' . $id . '.html');
         $parameters = ['from_page' => max(1, $page)];
         if (in_array($state, ['draft', 'pending', 'published'], true)) {
             $parameters['from_state'] = $state;
@@ -56,11 +56,11 @@ final class ArticleListPagination
         return ['page' => max(1, $page), 'state' => $state, 'query' => $query];
     }
 
-    public static function pageUrl(int $page, string $state, string $query): string
+    public static function pageUrl(int $page, string $state, string $query, bool $pages = false): string
     {
         $params = ['page' => $page];
         if ($state !== '') { $params['state'] = $state; }
         if ($query !== '') { $params['q'] = $query; }
-        return 'Admin-articles.html?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+        return ($pages ? 'Admin-articles-pages.html?' : 'Admin-articles.html?') . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
     }
 }
