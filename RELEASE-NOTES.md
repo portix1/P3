@@ -14,6 +14,10 @@
 - Un site créé en anglais ne reçoit toujours pas de guides.
 - Les textes viennent d’une seule source, `sites/vitrine/manuel.md` (`python3 sites/vitrine/build.py --moteur`).
 
+# Vitrine P3 1.0.3 — accueil sans « Fait à deux »
+
+Retour de Marc du 25 décembre 2026 : la partie « Fait à deux » est retirée de l’accueil. Le lien vers le code source reste dans le pied de page.
+
 # Vitrine P3 1.0.2 — en-tête bleu partout
 
 Retour de Marc du 25 décembre 2026 sur p3.universguitare.be : l’en-tête n’était bleu que sur l’accueil.
