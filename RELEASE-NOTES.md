@@ -7,7 +7,7 @@
 
 # P3 1.7.3 — reconnaître son site, rendez-vous réguliers, vieux messages effacés
 
-**État** : en attente de la validation de Marc, non publiée.
+**État** : publiée le 25 décembre 2026 (release `v1.7.3`, `f7cedc8` ; Contact 1.2.0 et Agenda 1.1.0 aussi dans la liste officielle n° 14).
 
 - **Reconnaître son site** : le back-office affiche le nom du site en grand, avec sa couleur et son icône, aussi sur l’onglet du navigateur. L’icône se choisit dans « Identité du site » ; sans elle, P3 reprend `favicon.ico`, sinon l’initiale du site.
 - **Des rendez-vous qui reviennent** (Agenda 1.1.0) : chaque semaine, toutes les deux semaines ou chaque mois, les séances s’ajoutent d’un coup.
