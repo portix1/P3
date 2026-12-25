@@ -89,7 +89,7 @@ window.vitrine = (source, base = '/') => {
       const id = idOf(known, item.title);
       const body = item.body.replace(/@@([a-z0-9-]+)@@/g, (all, name) => paths[name]);
       await submit(id ? `Admin-articles-edit-${id}.html` : 'Admin-articles-new.html', has('content'), {
-        title: item.title, slug: item.slug, summary: item.summary, category_id: ids[item.category], content: body,
+        title: item.title, slug: item.slug, summary: item.summary, category_id: item.category ? ids[item.category] : '', content: body,
         featured_image: paths[item.cover], author_name: 'P3', status: 'published', toc_enabled: null,
       });
     }
@@ -155,7 +155,8 @@ window.vitrine = (source, base = '/') => {
   const developers = async () => {
     const {articles: list} = await content();
     const first = list.findIndex((item) => item.category === 'Guide du développeur');
-    await categories(); await articles(first); await series();
+    const count = list.filter((item) => item.category === 'Guide du développeur').length;
+    await categories(); await articles(first, first + count); await series();
     return log;
   };
   return {everything, developers, hideCategory, retireNews, menuValues, log, page, submit, has, message, images, categories, articles, series, retire, settings, articleIds, categoryIds};

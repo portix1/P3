@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "p3-vitrine",
   "name": "Vitrine P3",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "kind": "theme",
   "contract": "1",
   "p3_min": "1.7.0",
@@ -193,12 +193,12 @@
     "assets/telephone.webp": "1a7d621267d89f0014a73b38b57b687a409143c5ca884fa81d6a2471b0d73fe4",
     "assets/valider.webp": "c1a4d0ae261e2ca048bcba3d0f934cc55c1929cb83d23bb0d44afc036cf9a131",
     "assets/vitrine.js": "d950bdca92bea6ac8a8612ed805e943f12e18568de11945121780c0d654c5151",
-    "index.tpl": "962c03ea97be6d3e2c7656a744be774033ed371b0f47542ab5b2fba1fd3bd9e3",
-    "landing.tpl": "84d90085449d3e67b89474e87162273f866984cc9d1c456429f119965e8ef496",
+    "index.tpl": "7058c77d24323ab95f5325f5997d267295bb57fd1df8fa71cd9e935c9bf54285",
+    "landing.tpl": "8908832a235aadea6012486cb6a34f869190acd70bf4f69988cd84b9bf21530c",
     "menu.tpl": "9696615551ec5b226114e2a805154c20c981302fe951822dfe38cd32db7c6a63",
     "not-found.tpl": "27506dbb1040e627ad6d3d1b5b6530a4d10570d7ca78d69caa9b0fa4b5ad5ac2",
     "preview.webp": "6c26d716e366e5285699b658b522a85a94e3aa6d3259025308c1693304715729",
-    "style.css": "92023d4f9d377334f2002d33a41ef5681171f1f9c339a6d8fe007dcf97a4bfb6",
-    "style.min.css": "c7c1cafe897fb94a1bf63e5676041917de7476671bada47b2296fbb2f5d47e8f"
+    "style.css": "2c48aedc5863566851017a027512f8307944c25d7bf05d0059ed47c046e0f4b0",
+    "style.min.css": "0cc1543cff2fcabf6e29d4aecb0d7ee8633445062eab79686b8ec706cefb8591"
   }
 }
