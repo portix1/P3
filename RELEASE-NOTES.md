@@ -1,3 +1,11 @@
+# Newsletter 1.0.1 — confirmation immédiate
+
+**État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.
+
+- L’e-mail de confirmation part dès l’inscription. S’il est refusé, **Abonnés** le dit et la personne peut redemander (un quart d’heure après un envoi réussi).
+- Les réglages et « Vérifier mes envois » sont dans **Configuration** ; les changements attendent la validation.
+- Écriture réservée aux administrateurs et aux rédacteurs en publication directe.
+
 # Newsletter 1.0.0 — écrire à ses abonnés
 
 **État** : publiée le 26 décembre 2026 (PR #162, `5b9dca0` ; liste officielle n° 16). Essai d'envoi réel à faire.
