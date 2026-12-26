@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Mode d'emploi de P3
+    url: https://p3.universguitare.be
+    about: La réponse à votre question s'y trouve peut-être déjà.
+  - name: Signaler une faille de sécurité, en privé
+    url: https://github.com/portix1/P3/security/advisories/new
+    about: Pour un défaut qui expose des données ou contourne des droits. Le message n'est pas public.

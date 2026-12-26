@@ -14,7 +14,7 @@ Un site déjà installé, même en 1.0.x, se met à jour en suivant le [guide de
 
 ## Signaler un problème
 
-Les signalements se font dans les [issues du dépôt](https://github.com/portix1/P3/issues) : version, navigateur, écran concerné, étapes, résultat attendu et obtenu (voir le [guide du bêta-testeur](docs/guide-beta-testeur.md)). Une issue est fermée, avec un commentaire qui nomme la version corrigée, dès que cette version est publiée ; les notes de version citent le numéro de l'issue.
+Les signalements se font dans les [issues du dépôt](https://github.com/portix1/P3/issues) : version, navigateur, écran concerné, étapes, résultat attendu et obtenu (voir le [guide du bêta-testeur](docs/guide-beta-testeur.md)). Une issue est fermée, avec un commentaire qui nomme la version corrigée, dès que cette version est publiée ; les notes de version citent le numéro de l'issue. Une faille de sécurité se signale [en privé](https://github.com/portix1/P3/security/advisories/new), jamais dans une issue publique.
 
 ## Documentation
 
