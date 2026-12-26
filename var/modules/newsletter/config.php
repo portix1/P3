@@ -13,7 +13,15 @@ use PortixModule\Newsletter\NewsletterMailer;
 use PortixModule\Newsletter\NewsletterPermissions;
 use PortixModule\Newsletter\NewsletterStore;
 
+// Les écrans d'écriture gardent l'adresse de la fonction (?screen=…) : c'est la seule que le moteur ouvre aux rédacteurs.
 $newsletterScreen = (string) ($argument[2] ?? '');
+if ($newsletterScreen === '' && in_array($_GET['screen'] ?? '', ['new', 'edit', 'preview', 'upload'], true)) {
+    $newsletterScreen = (string) $_GET['screen'];
+}
+$newsletterId = (int) ($_GET['id'] ?? 0);
+if ($newsletterScreen === 'settings' && (string) ($argument[3] ?? '') === 'check') {
+    $newsletterScreen = 'check';
+}
 $newsletterPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 if (!NewsletterPermissions::canWrite($user)
     || (in_array($newsletterScreen, ['subscribers', 'settings', 'check', 'tick'], true) && !NewsletterPermissions::canSend($user))) {
@@ -24,6 +32,10 @@ if (!NewsletterPermissions::canWrite($user)
 $newsletterRoot = dirname(__DIR__, 3);
 $newsletterView = new NewsletterAdminView($translator, PortixSecurity::csrfToken(), $user->isAdmin());
 $newsletterAction = (string) ($_POST['newsletter_action'] ?? '');
+// L'essai part d'une adresse hors Configuration : il ne change rien et n'attend donc pas de validation.
+if ($newsletterScreen === '' && $newsletterAction === 'testmail' && NewsletterPermissions::canSend($user)) {
+    $newsletterScreen = 'check';
+}
 $newsletterError = static function (Throwable $error) use ($translator): string {
     $key = $error->getMessage();
     if (str_starts_with($key, 'newsletter_error_')) {
@@ -46,7 +58,7 @@ $newsletterRedirect = static function (string $url): never {
 };
 
 // Image envoyée depuis l'éditeur.
-if ($newsletterScreen === 'upload' && (string) ($argument[3] ?? '') === 'image') {
+if ($newsletterScreen === 'upload') {
     header('Content-Type: application/json; charset=UTF-8');
     header('Cache-Control: no-store');
     try {
@@ -91,7 +103,7 @@ $newsletterStore->backup();
 
 // Lettre figée telle qu'elle partirait, pour l'aperçu en cadre isolé.
 if ($newsletterScreen === 'preview') {
-    $letter = $newsletterStore->letter((int) ($argument[3] ?? 0));
+    $letter = $newsletterStore->letter($newsletterId);
     if ($letter === null || !NewsletterPermissions::canEdit($user, $letter)) {
         http_response_code(404);
         exit;
@@ -165,7 +177,7 @@ if ($newsletterScreen === 'subscribers') {
         }
     }
     $search = mb_substr(trim(is_string($_GET['q'] ?? null) ? $_GET['q'] : ''), 0, 100);
-    $newsletterRender($newsletterView->page('subscribers', $newsletterView->subscribers($newsletterStore->subscribers($search, (int) ($_GET['p'] ?? 1)), $newsletterStore->counts(), $search),
+    $newsletterRender($newsletterView->page('subscribers', $newsletterView->subscribers($newsletterStore->subscribers($search, (int) ($_GET['p'] ?? 1)), $newsletterStore->counts(), $search, $newsletterStore->get('confirm_error')),
         $newsletterMessage, $newsletterFailed, $newsletterSender->blocker()));
     return;
 }
@@ -182,7 +194,7 @@ if ($newsletterScreen === 'settings') {
                 $newsletterStore->set('cron_key', bin2hex(random_bytes(32)));
                 Flash::set($translator->text('newsletter_cron_renewed'));
             } elseif ($newsletterAction === 'erase') {
-                PortixSecurity::checkPasswordLimited($user, (string) ($_POST['password'] ?? ''));
+                // Page de Configuration : le moteur a déjà demandé le mot de passe avant d'exécuter la tâche.
                 $newsletterStore->erase();
                 Flash::set($translator->text('newsletter_erased'));
                 $newsletterRedirect('Admin-newsletter.html');
@@ -226,7 +238,7 @@ if ($newsletterScreen === 'check') {
 if ($newsletterScreen === 'new' || $newsletterScreen === 'edit') {
     $letter = null;
     if ($newsletterScreen === 'edit') {
-        $letter = $newsletterStore->letter((int) ($argument[3] ?? 0));
+        $letter = $newsletterStore->letter($newsletterId);
         if ($letter === null || $letter['deleted_at'] !== null || !NewsletterPermissions::canEdit($user, $letter)) {
             http_response_code(404);
             $template->setSlot('main', './var/admin/templates/not-found.tpl');
@@ -279,7 +291,7 @@ if ($newsletterScreen === 'new' || $newsletterScreen === 'edit') {
                 } else {
                     $newsletterStore->{$newsletterAction}($id);
                 }
-                $newsletterRedirect('Admin-newsletter-edit-' . $id . '.html');
+                $newsletterRedirect('Admin-newsletter.html?screen=edit&id=' . $id);
             }
             if ($letter !== null && $letter['state'] !== 'draft') {
                 throw new RuntimeException('newsletter_error_locked');
@@ -294,7 +306,7 @@ if ($newsletterScreen === 'new' || $newsletterScreen === 'edit') {
             }
             $id = $newsletterStore->saveLetter($id, $form['subject'], $form['preheader'], $body, $user->pseudo());
             Flash::set($newsletterAction === 'test' ? $newsletterTest(trim($form['subject']), trim($form['preheader']), $body) : $translator->text('newsletter_saved'));
-            $newsletterRedirect('Admin-newsletter-edit-' . $id . '.html');
+            $newsletterRedirect('Admin-newsletter.html?screen=edit&id=' . $id);
         } catch (RuntimeException | InvalidArgumentException $error) {
             $newsletterMessage = $newsletterError($error);
             $newsletterFailed = true;
@@ -328,7 +340,7 @@ if ($newsletterPost) {
             throw new RuntimeException('newsletter_error_denied');
         }
         if ($newsletterAction === 'duplicate') {
-            $newsletterRedirect('Admin-newsletter-edit-' . $newsletterStore->duplicate((int) $letter['id'], $user->pseudo()) . '.html');
+            $newsletterRedirect('Admin-newsletter.html?screen=edit&id=' . $newsletterStore->duplicate((int) $letter['id'], $user->pseudo()));
         }
         if ($newsletterAction === 'delete') {
             $newsletterStore->deleteLetter((int) $letter['id']);

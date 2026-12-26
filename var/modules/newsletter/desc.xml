@@ -2,13 +2,17 @@
 <modules>
     <Name>Newsletter</Name>
     <Prefix>newsletter</Prefix>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Type>module</Type>
     <Priority>8</Priority>
     <DefLang>fr</DefLang>
     <Path>newsletter</Path>
     <Enabled>1</Enabled>
     <AdminAccess>editor</AdminAccess>
+    <AdminNavigation>
+        <Item area="writing" action="" role="editor" icon="mail" label="newsletter_admin" />
+        <Item area="configuration" action="settings" role="admin" icon="mail" label="newsletter_config" />
+    </AdminNavigation>
     <MinimumP3>1.7.4</MinimumP3>
     <PublicSitemap>sitemap.php</PublicSitemap>
     <HomeSection>home-section.php</HomeSection>

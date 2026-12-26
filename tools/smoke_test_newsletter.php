@@ -85,8 +85,8 @@ try {
     $check(str_contains($store->file(),'var/private/module-data/newsletter/'), 'Base à part');
 
     $id=$store->request(' Ana@Exemple.org ','accord','form');
-    $check($id!==null && $store->request('ana@exemple.org','accord','form')===null && $store->request('pas-une-adresse','x','form')===null, 'Demande unique et adresse valide');
-    $check($sender->run(5,100,'cron')===1 && count($mails)===1 && $mails[0]['to']==='ana@exemple.org', 'Confirmation envoyée');
+    $check($id!==null && $store->request('ana@exemple.org','accord','form')===$id && $store->request('pas-une-adresse','x','form')===null, 'Demande unique et adresse valide');
+    $check($sender->confirmNow($id) && count($mails)===1 && $mails[0]['to']==='ana@exemple.org', 'Confirmation envoyée');
     $text=quoted_printable_decode($mails[0]['body']);
     $check(preg_match('~newsletter-confirmer\.html\?c=([a-f0-9]{64})~',$text,$m)===1, 'Lien de confirmation');
     $check(!str_contains($mails[0]['headers'],'List-Unsubscribe') && str_contains($mails[0]['headers'],'Message-ID: <') && str_contains($mails[0]['headers'],'@exemple.test>'), 'En-têtes de confirmation');
@@ -97,6 +97,14 @@ try {
     $time+=8*86400;
     $check(!$store->confirm($old[1]), 'Jeton périmé refusé');
     $store->purge();$check($store->counts()['pending']===0, 'Demande non confirmée effacée après 7 jours');
+
+    // La confirmation part tout de suite, même plafonds atteints ; un refus est gardé, montré et retentable.
+    $store->saveSettings(1,1,false,'','');$accept=false;$late=$store->request('tard@exemple.org','accord','form');
+    $check(!$sender->confirmNow($late) && $store->get('confirm_error')==='newsletter_error_refused', 'Refus gardé');
+    $accept=true;$check($store->request('tard@exemple.org','accord','form')===$late && $sender->confirmNow($late) && $store->get('confirm_error')==='', 'Nouvel essai immédiat');
+    $check($store->request('tard@exemple.org','accord','form')===null, 'Pas de renvoi avant un quart d’heure');
+    $time+=901;$check($store->request('tard@exemple.org','accord','form')===$late, 'Renvoi après un quart d’heure');
+    $store->remove($late);$store->saveSettings(40,100,false,'','');
 
     // Envoi par lots : plafond horaire respecté, reprise plus tard, personne deux fois.
     $pdo=$store->pdo();
@@ -147,26 +155,33 @@ try {
     };
     $list=$request('/Admin-newsletter.html','GET','',$auth);$clean($list,'Lettres');
     $check(str_contains($list[1],'Écrire une lettre'), 'Écran des lettres');
-    foreach (['new','subscribers','settings','check'] as $screen) { $clean($request('/Admin-newsletter-'.$screen.'.html','GET','',$auth),'Écran '.$screen); }
+    foreach (['.html?screen=new','-subscribers.html','-settings.html','-settings-check.html'] as $screen) { $clean($request('/Admin-newsletter'.$screen,'GET','',$auth),'Écran '.$screen); }
     $settings=$request('/Admin-newsletter-settings.html','GET','',$auth);
     $token=$csrf('/Admin-newsletter-settings.html',$auth);
     $check(preg_match('~newsletter-tache\.html\?k=([a-f0-9]{64})~',$settings[1],$k)===1, 'Adresse secrète');
-    $check($post('/Admin-newsletter-settings.html',['csrf_token'=>$token,'newsletter_action'=>'settings','per_hour'=>50,'per_day'=>200,'footer'=>1,'consent'=>'','privacy'=>''],$auth)[0]===303, 'Réglages enregistrés');
-    $new=$post('/Admin-newsletter-new.html',['csrf_token'=>$token,'newsletter_action'=>'save','subject'=>'Première <lettre>','preheader'=>'p','body'=>'<p>Salut</p>'],$auth);
-    $check($new[0]===303 && preg_match('~Location: Admin-newsletter-edit-(\d+)\.html~',implode("\n",$new[2]),$l)===1, 'Brouillon '.$new[0].' '.substr(strip_tags($new[1]),0,400));
-    $edit=$request('/Admin-newsletter-edit-'.$l[1].'.html','GET','',$auth);$clean($edit,'Éditeur');
+    // Page de Configuration : le réglage attend la validation par mot de passe, puis s'applique.
+    $post('/Admin-newsletter-settings.html',['csrf_token'=>$token,'newsletter_action'=>'settings','per_hour'=>50,'per_day'=>200,'footer'=>1,'consent'=>'','privacy'=>''],$auth);
+    $pending=(int)$db->connection()->query("SELECT id FROM pending_tasks WHERE route='Admin-newsletter-settings'")->fetchColumn();
+    $check($pending>0 && !is_file($fixture.'/var/private/module-data/newsletter/pied'), 'Réglage mis en attente');
+    $check($post('/Admin-config-pending.html',['csrf_token'=>$token,'pending_action'=>'apply','p3_confirm_password'=>'test-home-password'],$auth)[0]===200, 'Validation');
+    $post('/Admin-newsletter-settings.html',['csrf_token'=>$token,'p3_task'=>$pending],$auth);
+    $check(is_file($fixture.'/var/private/module-data/newsletter/pied') && (new PortixModule\Newsletter\NewsletterStore($fixture))->settings()['per_hour']===50, 'Réglage appliqué');
+    $clean($post('/Admin-newsletter.html',['csrf_token'=>$token,'newsletter_action'=>'testmail'],$auth),'Essai immédiat');
+    $new=$post('/Admin-newsletter.html?screen=new',['csrf_token'=>$token,'newsletter_action'=>'save','subject'=>'Première <lettre>','preheader'=>'p','body'=>'<p>Salut</p>'],$auth);
+    $check($new[0]===303 && preg_match('~Location: Admin-newsletter\.html\?screen=edit&id=(\d+)~',implode("\n",$new[2]),$l)===1, 'Brouillon '.$new[0].' '.substr(strip_tags($new[1]),0,400));
+    $edit=$request('/Admin-newsletter.html?screen=edit&id='.$l[1],'GET','',$auth);$clean($edit,'Éditeur');
     $check(str_contains($edit[1],'Première &lt;lettre&gt;') && !str_contains($edit[1],'Première <lettre>'), 'Sujet échappé');
-    $preview=$request('/Admin-newsletter-preview-'.$l[1].'.html','GET','',$auth);
+    $preview=$request('/Admin-newsletter.html?screen=preview&id='.$l[1],'GET','',$auth);
     $check($preview[0]===200 && str_contains($preview[1],'Salut') && preg_match('/X-Frame-Options: SAMEORIGIN/i',implode("\n",$preview[2]))===1, 'Aperçu en cadre');
-    $sent=$post('/Admin-newsletter-edit-'.$l[1].'.html',['csrf_token'=>$token,'newsletter_action'=>'send','password'=>'faux','subject'=>'x','body'=>'x'],$auth);
+    $sent=$post('/Admin-newsletter.html?screen=edit&id='.$l[1],['csrf_token'=>$token,'newsletter_action'=>'send','password'=>'faux','subject'=>'x','body'=>'x'],$auth);
     $check($sent[0]===200 && str_contains($sent[1],'error-box'), 'Mauvais mot de passe refusé '.$sent[0]);
-    $check($post('/Admin-newsletter-edit-'.$l[1].'.html',['newsletter_action'=>'send','password'=>'test-home-password'],$auth)[0]!==303, 'Sans jeton : refusé');
+    $check($post('/Admin-newsletter.html?screen=edit&id='.$l[1],['newsletter_action'=>'send','password'=>'test-home-password'],$auth)[0]!==303, 'Sans jeton : refusé');
 
     // Public : inscription, pied de page, confirmation, départ, tâche.
     $page=$request('/newsletter.html');$clean($page,'Page publique');
     $check(str_contains($page[1],'newsletter-inscription.html') && str_contains($page[1],'name="website"'), 'Formulaire public');
     $home=$request('/contact.html');$clean($home,'Contact');
-    $check(str_contains($home[1],'newsletter-footer'), 'Formulaire au pied de page');
+    $check(str_contains($home[1],'newsletter-footer'), 'Formulaire au pied de page '.var_export(is_file($fixture.'/var/private/module-data/newsletter/pied'),true).' '.substr(preg_replace('/\s+/',' ',strip_tags(preg_replace('~<(style|script)[\s\S]*?</\1>~','',$home[1]))),0,900));
     $answer=$post('/newsletter-inscription.html',['email'=>'lea@exemple.org','website'=>'']);
     $clean($answer,'Inscription');
     $again=$post('/newsletter-inscription.html',['email'=>'lea@exemple.org','website'=>'']);
@@ -200,13 +215,13 @@ try {
     $check($refused[0]===403 && !str_contains($refused[1],'Connexion requise'), 'Rédacteur sans publication refusé '.$refused[0]);
     $publisher=$signIn("publisher");
     $clean($request('/Admin-newsletter.html','GET','',$publisher),'Rédacteur publiant');
-    $check($request('/Admin-newsletter-subscribers.html','GET','',$publisher)[0]===403 && $request('/Admin-newsletter-settings.html','GET','',$publisher)[0]===403, 'Abonnés et réglages réservés');
-    $ptoken=$csrf('/Admin-newsletter-new.html',$publisher);
-    $mine=$post('/Admin-newsletter-new.html',['csrf_token'=>$ptoken,'newsletter_action'=>'save','subject'=>'La mienne','preheader'=>'','body'=>'<p>a</p>'],$publisher);
-    $check($mine[0]===303 && preg_match('~edit-(\d+)\.html~',implode("\n",$mine[2]),$p)===1, 'Rédacteur écrit');
-    $denied=$post('/Admin-newsletter-edit-'.$p[1].'.html',['csrf_token'=>$ptoken,'newsletter_action'=>'send','password'=>'test-home-password'],$publisher);
+    $check(str_contains($request('/Admin-newsletter.html','GET','',$publisher)[1],'screen=new') && $request('/Admin-newsletter-subscribers.html','GET','',$publisher)[0]===403 && $request('/Admin-newsletter-settings.html','GET','',$publisher)[0]===403, 'Abonnés et réglages réservés');
+    $ptoken=$csrf('/Admin-newsletter.html?screen=new',$publisher);
+    $mine=$post('/Admin-newsletter.html?screen=new',['csrf_token'=>$ptoken,'newsletter_action'=>'save','subject'=>'La mienne','preheader'=>'','body'=>'<p>a</p>'],$publisher);
+    $check($mine[0]===303 && preg_match('~screen=edit&id=(\d+)~',implode("\n",$mine[2]),$p)===1, 'Rédacteur écrit');
+    $denied=$post('/Admin-newsletter.html?screen=edit&id='.$p[1],['csrf_token'=>$ptoken,'newsletter_action'=>'send','password'=>'test-home-password'],$publisher);
     $check($denied[0]!==303 && (new PortixModule\Newsletter\NewsletterStore($fixture))->letter((int)$p[1])['state']==='draft', 'Rédacteur n’envoie pas');
-    $good=$post('/Admin-newsletter-edit-'.$l[1].'.html',['csrf_token'=>$token,'newsletter_action'=>'send','password'=>'test-home-password'],$auth);
+    $good=$post('/Admin-newsletter.html?screen=edit&id='.$l[1],['csrf_token'=>$token,'newsletter_action'=>'send','password'=>'test-home-password'],$auth);
     $check($good[0]===200 && str_contains($good[1],'aucun abonné'), 'Envoi sans abonné refusé '.$good[0]);
 
     // La tâche planifiée en ligne de commande, telle que l'hébergeur la lance.

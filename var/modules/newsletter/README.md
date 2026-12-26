@@ -1,10 +1,10 @@
-# Newsletter 1.0.0
+# Newsletter 1.0.1
 
 Inscription confirmée par e-mail, désinscription en un clic, lettres mises en forme avec l'éditeur de P3 et envoi par
 lots, au rythme permis par l'hébergeur. Demande P3 1.7.4.
 
 ## Qui fait quoi
-- L'administrateur envoie, gère les abonnés et les réglages.
+- L'administrateur envoie, gère les abonnés, et règle la newsletter dans **Configuration**.
 - Un rédacteur en « Publication directe » écrit, modifie ses lettres et s'envoie des essais.
 
 ## Données
