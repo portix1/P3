@@ -1,5 +1,5 @@
 /* Galerie : hérite des couleurs et des polices du thème. */
-.p3-gallery, .p3-albums { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .8rem; }
+ul.p3-gallery.p3-gallery, ul.p3-albums.p3-albums { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .8rem; }
 .p3-gallery li, .p3-albums li { margin: 0; padding: 0; min-width: 0; }
 .p3-gallery li::before, .p3-albums li::before { content: none; }
 .p3-gallery.is-small { grid-template-columns: repeat(auto-fill, minmax(min(9rem, 45%), 1fr)); }
@@ -22,6 +22,7 @@
 .p3-gallery-pagination a { padding: .35rem .7rem; border: 1px solid; border-radius: .3rem; }
 .p3-gallery-pagination a[aria-current] { font-weight: 700; text-decoration: none; }
 
+.p3-gallery-attached { margin-top: 2rem; }
 .p3-viewer { border: 0; padding: 0; margin: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: #111; color: #fff; }
 .p3-viewer[open] { display: flex; flex-direction: column; }
 .p3-viewer::backdrop { background: rgba(0, 0, 0, .9); }

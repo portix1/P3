@@ -229,8 +229,8 @@ final class GalerieAdminView
     {
         return '<h1>' . $this->t('galerie_settings') . '</h1>' . $this->message($message, $error)
             . '<form method="post" action="Admin-galerie-settings.html">' . $this->hidden(['galerie_action' => 'settings'])
-            . '<label for="galerie-name">' . $this->t('setting_galerie_name_label') . '</label><input id="galerie-name" name="name" type="text" maxlength="60" value="'
-            . self::e($values['name']) . '"><small>' . $this->t('setting_galerie_name_help') . '</small>'
+            . '<label for="galerie-name">' . $this->t('galerie_name_label') . '</label><input id="galerie-name" name="name" type="text" maxlength="60" value="'
+            . self::e($values['name']) . '"><small>' . $this->t('galerie_name_help') . '</small>'
             . '<div class="galerie-actions"><button type="submit" class="button button-primary">' . $this->t('galerie_save') . '</button></div></form>';
     }
 }

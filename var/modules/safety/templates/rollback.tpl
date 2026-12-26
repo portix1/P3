@@ -3,6 +3,7 @@
 {% if safety_message %}<p class="status-message" role="status">{{ safety_message }}</p>{% endif %}
 <form method="post" action="Admin-safety-rollback.html"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="safety_action" value="create_point"><button type="submit">{{ safety_create_point }}</button></form>
 <p class="review-note-banner">{{ safety_restore_point_warning }}</p>
+{% if safety_gallery_note %}<p class="field-help">{{ safety_gallery_note }}</p>{% endif %}
 <section class="admin-section news-admin-list">
 {% for rollbackrow in rollbackrow %}
 <article class="news-admin-row trash-row">

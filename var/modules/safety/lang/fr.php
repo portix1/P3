@@ -40,6 +40,7 @@ $_LANG = array_merge($_LANG, [
     'safety_delete_point_warning' => 'Supprimer un point libère de la place. Le site actuel et les autres points sont conservés.',
     'safety_restore_point_warning' => 'Tout ce qui a été écrit ou reçu depuis la date choisie disparaîtra du site : articles, messages, comptes. L’état actuel est d’abord gardé comme point de retour.',
     'safety_point_restored' => 'Le site est revenu à la date choisie. Rechargez l’administration.',
+    'safety_gallery_note' => 'Les images de la galerie ne font pas partie des points de retour. Copiez aussi le dossier var/uploads/galerie par FTP.',
     'safety_rollback_help' => 'Chaque point de retour garde le site entier tel qu’il était ce jour-là. Créez-en un avant une opération importante.',
     'safety_point_label' => 'Le site du %s (P3 %s)',
 ]);

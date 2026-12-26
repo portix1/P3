@@ -155,4 +155,6 @@ $_LANG = array_merge($_LANG ?? [], [
     'galerie_home_help' => 'Les albums publiés les plus récents.',
     'galerie_home_more' => 'Tous les albums',
     'galerie_configuration' => 'Galerie',
+    'galerie_name_label' => 'Nom de la galerie',
+    'galerie_name_help' => 'Vide, la page des albums s’appelle « Galerie ».',
 ]);

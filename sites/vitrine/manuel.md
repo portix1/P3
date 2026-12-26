@@ -125,6 +125,37 @@ Un modèle contient des passages comme « [À compléter : …] ». Remplacez ch
 Une page publiée s’ajoute au menu avec **Ajouter au menu**, depuis la liste des pages. Tant qu’elle est en brouillon, son lien reste caché aux visiteurs.
 !advice Un ancien article ressemble plutôt à une page ? Vous pouvez le transformer en page depuis son formulaire.
 
+@@ publier-des-images | Rédiger | g-editeur
+# Publier des albums d’images
+= Réalisations, carte, équipe, captures : des albums avec un titre pour chaque image.
+La galerie est une fonction facultative. L’administrateur l’ajoute dans **Configuration**, puis **Gérer les fonctions**. Ensuite, dans Rédaction, ouvrez **Publier des images**.
+## Créer un album
+1. **Nouvel album** : donnez un titre et, si vous voulez, un texte.
+2. Ajoutez des images. Chacune a un titre, un texte et une date, tous facultatifs.
+3. Changez l’ordre en les faisant glisser ou avec les flèches. Choisissez la couverture.
+!img g-editeur | L’éditeur d’album : les images, leur titre, leur ordre et la couverture
+## Choisir l’affichage
+Partez d’un réglage tout prêt (Mosaïque, Images entières, Fiches), puis réglez le cadrage, la taille, les légendes et l’ordre. L’aperçu montre le résultat sur ordinateur et sur téléphone.
+## Le montrer
+- L’album publié apparaît sur la page **Galerie** du site, sauf si vous décochez cette case.
+- Il peut aussi s’afficher sous une page ou un article : ouvrez son formulaire, section **Albums**.
+- **Ajouter au menu** apparaît après la publication.
+!img g-album | Un album tel que le voient les visiteurs
+## La photothèque
+Les images de la galerie ont leur propre photothèque, séparée des images de vos articles. Une même image peut figurer dans plusieurs albums.
+!note Les images de la galerie ne sont pas reprises dans les points de retour. Gardez vos originaux.
+!advice Des personnes sont reconnaissables ? Vérifiez qu’elles sont d’accord, et pour un enfant, ses parents.
+
+@@ reponses-repliables | Rédiger | g-faq
+# Faire des questions fréquentes
+= Chaque question s’ouvre d’un clic : la page reste courte et claire.
+Créez une page avec le modèle **Questions fréquentes**, ou ouvrez une page existante.
+1. Écrivez chaque question en **grand titre**, puis sa réponse en dessous.
+2. Cochez **Réponses repliables** dans le formulaire de la page. Elle l’est déjà avec ce modèle.
+3. Publiez.
+!img g-faq | Trois questions, dont une ouverte
+Le texte placé avant le premier grand titre reste toujours visible.
+
 @@ corriger-un-article | Rédiger | r-versions
 # Corriger, retrouver, récupérer
 = Reprendre un texte en ligne, revenir en arrière et sortir un article de la corbeille.
@@ -606,7 +637,8 @@ Chaque balise donne le nom d’un fichier PHP, à la racine du module.
 | `ArticleEditorSection` | Une section dans le formulaire d’un article | 1.5.1 |
 | `HomeSection` | Une zone dans « Composer l’accueil » | 1.6.4 |
 | `SearchSource` | Des contenus dans la recherche du site | 1.6.5 |
-Les trois dernières renvoient un objet. Son interface, commentée, est dans [src/Module](https://github.com/portix1/P3/tree/main/src/Module). Le module [Agenda](https://github.com/portix1/P3/tree/main/var/modules/agenda) montre une zone d’accueil et une source de recherche.
+| `PublicPages` | Des pages dans le choix des pages du menu | 1.7.4 |
+`PublicPages` renvoie une fonction, [décrite dans le contrat 1.5](https://github.com/portix1/P3/blob/main/docs/contrat-extension-1-5.md). `ArticleEditorSection`, `HomeSection` et `SearchSource` renvoient un objet. Son interface, commentée, est dans [src/Module](https://github.com/portix1/P3/tree/main/src/Module). Le module [Agenda](https://github.com/portix1/P3/tree/main/var/modules/agenda) montre une zone d’accueil et une source de recherche.
 `SessionlessPostActions` liste les actions publiques en POST qui n’ont pas besoin de session.
 ## Où s’afficher sur une page
 !img d-points | Les emplacements d’une page : actions du titre, avant le contenu, après le contenu, après l’article et pied de page

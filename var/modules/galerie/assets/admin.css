@@ -31,3 +31,4 @@
     .galerie-item { grid-template-columns: auto 1fr; }
     .galerie-item > div { grid-column: 1 / -1; }
 }
+.galerie-filters input, .galerie-filters select { width: auto; max-width: 100%; margin: 0; }
