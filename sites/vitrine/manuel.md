@@ -156,6 +156,27 @@ Créez une page avec le modèle **Questions fréquentes**, ou ouvrez une page ex
 !img g-faq | Trois questions, dont une ouverte
 Le texte placé avant le premier grand titre reste toujours visible.
 
+@@ envoyer-une-newsletter | Rédiger | n-editeur
+# Envoyer une newsletter
+= Des visiteurs s’inscrivent, confirment leur adresse, et vous leur écrivez.
+La newsletter est une fonction facultative. L’administrateur l’ajoute dans **Configuration**, puis **Gérer les fonctions**. Elle demande une adresse d’expédition du nom de domaine du site, à régler dans **Configuration**, puis **E-mails**.
+## Recevoir des inscriptions
+La page **Newsletter** du site porte le formulaire, et une case des réglages l’affiche au bas de toutes les pages. Chaque personne reçoit un e-mail de confirmation et n’est inscrite qu’après avoir cliqué sur son bouton. Chaque lettre permet de se désinscrire en un clic.
+Vous avez déjà des adresses ? Collez-les dans **Abonnés** : chacune reçoit la même demande de confirmation.
+## Écrire et envoyer
+1. **Écrire une lettre** : un sujet, une phrase d’aperçu et le texte.
+2. **Ajouter depuis le site** place un article, une actualité ou un événement dans la lettre.
+3. **M’envoyer un essai** vous montre le message dans votre boîte.
+4. **Envoyer** demande votre mot de passe. Vous pouvez choisir une date.
+!img n-editeur | L’éditeur de lettre et son aperçu sur ordinateur et téléphone
+## Pourquoi l’envoi prend du temps
+Un hébergement mutualisé limite le nombre d’e-mails par heure et par jour. La newsletter envoie par petits lots en respectant vos réglages (40 par heure et 100 par jour au départ). Une **tâche planifiée** de l’hébergeur fait avancer l’envoi tout seul : **Réglages** donne la commande ou l’adresse secrète à recopier. Sans elle, laissez l’écran de suivi ouvert.
+!img n-reglages | Les limites d’envoi et la tâche planifiée
+## Arriver dans la boîte de réception
+**Vérifier mes envois** contrôle l’adresse d’expédition et ce que votre nom de domaine publie (SPF et DMARC).
+!note Aucun suivi des ouvertures ni des clics. L’adresse d’une personne désinscrite est effacée.
+!advice Demandez à votre hébergeur combien d’e-mails il autorise, et réglez la moitié.
+
 @@ corriger-un-article | Rédiger | r-versions
 # Corriger, retrouver, récupérer
 = Reprendre un texte en ligne, revenir en arrière et sortir un article de la corbeille.

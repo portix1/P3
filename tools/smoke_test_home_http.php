@@ -41,7 +41,7 @@ try {
     if (!$socket) { throw new RuntimeException($error); }
     $address=stream_socket_get_name($socket,false);fclose($socket);
     $base='http://'.$address;
-    $server=proc_open([PHP_BINARY,'-S',$address,'-t',$fixture,$fixture.'/router.php'],[['pipe','r'],['file',$fixture.'/server.log','a'],['file',$fixture.'/server.log','a']],$pipes,$fixture);
+    $server=proc_open([PHP_BINARY,'-d','opcache.enable=0','-S',$address,'-t',$fixture,$fixture.'/router.php'],[['pipe','r'],['file',$fixture.'/server.log','a'],['file',$fixture.'/server.log','a']],$pipes,$fixture);
     if (!is_resource($server)) { throw new RuntimeException('Test server unavailable'); }
     fclose($pipes[0]);
     $request=static function(string $path,string $method='GET',string $body='',array $headers=[])use($base):array {
@@ -433,7 +433,7 @@ try {
             proc_close($server);
         }
         $server = proc_open(
-            [PHP_BINARY,'-S',$address,'-t',$fixture,$fixture.'/router.php'],
+            [PHP_BINARY,'-d','opcache.enable=0','-S',$address,'-t',$fixture,$fixture.'/router.php'],
             [['pipe','r'],['file',$fixture.'/server.log','a'],['file',$fixture.'/server.log','a']],
             $browserPipes,$fixture
         );
@@ -562,7 +562,8 @@ try {
         $serverState = proc_get_status($server);
         fwrite(STDERR, 'Fixture PHP server running: '
             . (($serverState['running'] ?? false) ? 'yes' : 'no')
-            . ', exit code: ' . ($serverState['exitcode'] ?? 'unknown') . "\n");
+            . ', exit code: ' . ($serverState['exitcode'] ?? 'unknown')
+            . ', signal: ' . (($serverState['signaled'] ?? false) ? $serverState['termsig'] : 'none') . "\n");
     }
     if (is_file($fixture.'/server.log')) { fwrite(STDERR,substr((string)file_get_contents($fixture.'/server.log'),-2400)); }
     $status=1;

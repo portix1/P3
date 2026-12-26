@@ -1,0 +1,11 @@
+Options -Indexes
+
+# Seules les copies d'images écrites pour les e-mails sont publiques.
+<FilesMatch "^(?![a-f0-9]{32}\.(?:jpg|png)$).*$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_mime.c>
+    RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phtml .phar
+    RemoveType .php .php3 .php4 .php5 .php7 .php8 .phtml .phar
+</IfModule>
