@@ -1,4 +1,4 @@
-# Newsletter 1.0.1
+# Newsletter 1.0.2
 
 Inscription confirmée par e-mail, désinscription en un clic, lettres mises en forme avec l'éditeur de P3 et envoi par
 lots, au rythme permis par l'hébergeur. Demande P3 1.7.4.

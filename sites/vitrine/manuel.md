@@ -163,7 +163,7 @@ La newsletter est une fonction facultative. L’administrateur l’ajoute dans *
 Les limites d’envoi, le formulaire, la tâche planifiée et la vérification des envois se règlent dans **Configuration** (Configurer la newsletter) ; chaque changement attend votre validation. On écrit et on envoie dans **Rédaction**, réservée aux administrateurs et aux rédacteurs en **Publication directe** (seul l’administrateur envoie).
 ## Recevoir des inscriptions
 La page **Newsletter** du site porte le formulaire, et une case des réglages l’affiche au bas de toutes les pages. Chaque personne reçoit un e-mail de confirmation et n’est inscrite qu’après avoir cliqué sur son bouton. Chaque lettre permet de se désinscrire en un clic.
-Vous avez déjà des adresses ? Collez-les dans **Abonnés** : chacune reçoit la même demande de confirmation.
+Vous avez déjà des adresses ? Collez-les dans **Abonnés** : chacune reçoit tout de suite la même demande de confirmation, dans la limite des plafonds d’envoi.
 ## Écrire et envoyer
 1. **Écrire une lettre** : un sujet, une phrase d’aperçu et le texte.
 2. **Ajouter depuis le site** place un article, une actualité ou un événement dans la lettre.

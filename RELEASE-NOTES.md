@@ -1,3 +1,9 @@
+# Newsletter 1.0.2 — liste collée envoyée tout de suite
+
+**État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.
+
+- Les adresses ajoutées dans **Abonnés** reçoivent leur confirmation immédiatement (dans la limite des plafonds d’envoi) ; le message indique ce qui reste à envoyer.
+
 # Newsletter 1.0.1 — confirmation immédiate
 
 **État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.

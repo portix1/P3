@@ -163,12 +163,15 @@ if ($newsletterScreen === 'subscribers') {
                 }
                 $settings = $newsletterStore->settings();
                 $consent = NewsletterForm::consent($settings, $translator, $newsletterSender->message()->siteTitle());
-                $added = 0;
+                $ids = [];
                 foreach ($addresses as $address) {
-                    $added += $newsletterStore->request($address, $consent, 'list') === null ? 0 : 1;
+                    $id = $newsletterStore->request($address, $consent, 'list');
+                    if ($id !== null) {
+                        $ids[] = $id;
+                    }
                 }
-                $newsletterStore->refreshFlag();
-                Flash::set(sprintf($translator->text('newsletter_imported'), $added, count($addresses) - $added));
+                $sent = $newsletterSender->confirmList($ids, 20);
+                Flash::set(sprintf($translator->text('newsletter_imported'), $sent, count($ids) - $sent, count($addresses) - count($ids)));
             }
             $newsletterRedirect('Admin-newsletter-subscribers.html');
         } catch (RuntimeException $error) {

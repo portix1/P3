@@ -106,6 +106,14 @@ try {
     $time+=901;$check($store->request('tard@exemple.org','accord','form')===$late, 'Renvoi après un quart d’heure');
     $store->remove($late);$store->saveSettings(40,100,false,'','');
 
+    // Liste collée par l'administrateur : les confirmations partent tout de suite, dans la limite des plafonds.
+    $mails=[];$ids=[$store->request('liste1@exemple.org','x','list'),$store->request('liste2@exemple.org','x','list')];
+    $check($store->sentSince(3600)>=0 && $sender->confirmList($ids,5)===2 && count($mails)===2, 'Liste confirmée tout de suite');
+    foreach ($ids as $listed) { $store->remove($listed); }
+    $store->saveSettings(1,1,false,'','');$capped=$store->request('liste3@exemple.org','x','list');
+    $check($sender->confirmList([$capped],5)===0 && (int)$store->pdo()->query('SELECT confirm_due FROM subscribers WHERE id='.$capped)->fetchColumn()===1, 'Plafond respecté, reste en file');
+    $store->remove($capped);$store->saveSettings(40,100,false,'','');
+
     // Envoi par lots : plafond horaire respecté, reprise plus tard, personne deux fois.
     $pdo=$store->pdo();
     for ($i=1;$i<=9;$i++) { $store->request("a$i@exemple.org",'accord','form'); }
