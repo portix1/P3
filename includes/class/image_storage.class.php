@@ -71,23 +71,17 @@ final class PortixImageStorage
         }
 
         $image = self::resize($source, $width, $height, $mime);
-        if ($image !== $source) {
-            imagedestroy($source);
-        }
 
         $destinationDirectory = rtrim((string) $destinationDirectory, '/\\');
         if ($destinationDirectory === '') {
-            imagedestroy($image);
             throw new InvalidArgumentException('Dossier de stockage invalide.');
         }
         if (!is_dir($destinationDirectory)
             && !mkdir($destinationDirectory, 0775, true)
             && !is_dir($destinationDirectory)) {
-            imagedestroy($image);
             throw new RuntimeException('Impossible de créer le dossier des images.');
         }
         if (!is_writable($destinationDirectory)) {
-            imagedestroy($image);
             throw new RuntimeException('Le dossier des images n’est pas accessible en écriture.');
         }
 
@@ -113,8 +107,6 @@ final class PortixImageStorage
                 @unlink($temporaryPath);
             }
             throw $error;
-        } finally {
-            imagedestroy($image);
         }
 
         if (class_exists(\Portix\Media\MediaBridge::class)
@@ -261,7 +253,6 @@ final class PortixImageStorage
             if ($rotated === false) {
                 return $image;
             }
-            imagedestroy($image);
             $image = $rotated;
         }
         if ($orientation === 2 || $orientation === 5 || $orientation === 7) {
@@ -316,7 +307,6 @@ final class PortixImageStorage
             $width,
             $height
         )) {
-            imagedestroy($target);
             throw new RuntimeException('Impossible de redimensionner l’image.');
         }
         return $target;

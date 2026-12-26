@@ -133,33 +133,26 @@ final class MobileThemeAssets
                 if (!$small instanceof \GdImage) {
                     break;
                 }
+                if (!imagecopyresampled($small, $original, 0, 0, 0, 0,
+                        $width, $height, $sourceWidth, $sourceHeight)) {
+                    continue;
+                }
+                $tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
                 try {
-                    if (!imagecopyresampled($small, $original, 0, 0, 0, 0,
-                            $width, $height, $sourceWidth, $sourceHeight)) {
+                    if (!@imagewebp($small, $tmp, 76) || !is_file($tmp)
+                        || filesize($tmp) < 1 || !@rename($tmp, $file)) {
                         continue;
                     }
-                    $tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
-                    try {
-                        if (!@imagewebp($small, $tmp, 76) || !is_file($tmp)
-                            || filesize($tmp) < 1 || !@rename($tmp, $file)) {
-                            continue;
-                        }
-                        @chmod($file, 0644);
-                    } finally {
-                        if (is_file($tmp)) {
-                            @unlink($tmp);
-                        }
-                    }
+                    @chmod($file, 0644);
                 } finally {
-                    imagedestroy($small);
+                    if (is_file($tmp)) {
+                        @unlink($tmp);
+                    }
                 }
             }
             if (is_file($file) && !is_link($file) && filesize($file) > 0) {
                 $variants[$width] = 'var/uploads/images/responsive/' . $name;
             }
-        }
-        if ($original instanceof \GdImage) {
-            imagedestroy($original);
         }
         return count($variants) === 2 ? $variants : [];
     }

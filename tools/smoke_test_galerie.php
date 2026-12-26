@@ -197,7 +197,8 @@ try {
     $check(!is_dir($fixture.'/var/uploads/galerie'), 'Dossier effacé');
 
     $log=(string)file_get_contents($fixture.'/server.log');
-    $check(!preg_match('/PHP (Fatal|Warning|Notice|Deprecated)/',$log), 'Erreurs PHP : '.substr($log,-1500));
+    preg_match_all('/PHP (?:Fatal|Warning|Notice|Deprecated).*/',$log,$errors);
+    $check($errors[0]===[], 'Erreurs PHP : '.implode("\n",array_unique(preg_replace('/^.*?PHP /','PHP ',$errors[0]))));
     echo "Module Galerie : OK\n";
 
 } catch (Throwable $error) {

@@ -213,9 +213,6 @@ final class ResponsiveImages
                 $candidates[$width] = 'var/uploads/images/responsive/' . $name;
             }
         }
-        if ($original instanceof \GdImage) {
-            imagedestroy($original);
-        }
         return $candidates;
     }
 
@@ -237,31 +234,27 @@ final class ResponsiveImages
         if (!$image instanceof \GdImage) {
             return false;
         }
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        $transparent = imagecolorallocatealpha($image, 0, 0, 0, 127);
+        imagefill($image, 0, 0, $transparent);
+        if (!imagecopyresampled($image, $source, 0, 0, 0, 0, $width, $height, $sourceWidth, $sourceHeight)) {
+            return false;
+        }
+        $tmp = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
         try {
-            imagealphablending($image, false);
-            imagesavealpha($image, true);
-            $transparent = imagecolorallocatealpha($image, 0, 0, 0, 127);
-            imagefill($image, 0, 0, $transparent);
-            if (!imagecopyresampled($image, $source, 0, 0, 0, 0, $width, $height, $sourceWidth, $sourceHeight)) {
+            if (!@imagewebp($image, $tmp, 84) || !is_file($tmp) || filesize($tmp) < 1) {
                 return false;
             }
-            $tmp = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
-            try {
-                if (!@imagewebp($image, $tmp, 84) || !is_file($tmp) || filesize($tmp) < 1) {
-                    return false;
-                }
-                if (!@rename($tmp, $path)) {
-                    return false;
-                }
-                @chmod($path, 0644);
-                return true;
-            } finally {
-                if (is_file($tmp)) {
-                    @unlink($tmp);
-                }
+            if (!@rename($tmp, $path)) {
+                return false;
             }
+            @chmod($path, 0644);
+            return true;
         } finally {
-            imagedestroy($image);
+            if (is_file($tmp)) {
+                @unlink($tmp);
+            }
         }
     }
 
