@@ -209,6 +209,10 @@ try {
     $good=$post('/Admin-newsletter-edit-'.$l[1].'.html',['csrf_token'=>$token,'newsletter_action'=>'send','password'=>'test-home-password'],$auth);
     $check($good[0]===200 && str_contains($good[1],'aucun abonné'), 'Envoi sans abonné refusé '.$good[0]);
 
+    // La tâche planifiée en ligne de commande, telle que l'hébergeur la lance.
+    $output=[];exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($fixture.'/var/modules/newsletter/cron.php').' 2>&1',$output,$code);
+    $check($code===0 && str_starts_with(implode('',$output),'OK, '), 'Cron en ligne de commande : '.$code.' '.implode(' ',$output));
+
     // 3. Revenir à un point de retour ne réinscrit personne : la base de la newsletter n'y est pas.
     $public=new PortixModule\Newsletter\NewsletterStore($fixture);
     $public->pdo()->exec("INSERT INTO subscribers (email,state,unsubscribe_key,source,requested_at) VALUES ('retour@exemple.org','active','".str_repeat('c',64)."','form','2026-01-01 00:00:00')");
