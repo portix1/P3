@@ -4,7 +4,7 @@ Contenu de <https://p3.universguitare.be> : le mode d'emploi, ses captures annot
 
 | Fichier | Rôle |
 | --- | --- |
-| `manuel.md` | Le texte des vingt-cinq pages du guide et des deux pages « Pour les responsables » et « Pour les hébergeurs » (rubrique `-` : aucune), à modifier ici. L’hébergeur du site n’y est jamais nommé. |
+| `manuel.md` | Le texte des vingt-huit pages du guide et des deux pages « Pour les responsables » et « Pour les hébergeurs » (rubrique `-` : aucune), à modifier ici. L’hébergeur du site n’y est jamais nommé. |
 | `build.py` | Produit `content.json` et `images/` à partir du texte et d'un dossier de captures PNG. |
 | `exemples/` | Le module, le routeur et le script cités par les pages pour développeurs. `build.py` les recopie dans le texte. |
 | `build.py --moteur` | Recopie les pages pour développeurs, sans images, dans le contenu livré avec P3 (`src/Installation/default-content.json`). |
