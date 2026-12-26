@@ -1,0 +1,15 @@
+name: Proposer une idée
+description: Une amélioration, ou quelque chose qui vous manque dans P3.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Que voudriez-vous pouvoir faire ?
+      description: Décrivez le besoin avec un exemple concret, plutôt que la solution technique.
+    validations:
+      required: true
+  - type: textarea
+    id: aujourdhui
+    attributes:
+      label: Comment faites-vous aujourd'hui ?
