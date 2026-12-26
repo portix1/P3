@@ -1,0 +1,19 @@
+.newsletter-admin { min-width: 0; max-width: 56rem; }
+.newsletter-tabs { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: 1rem; }
+.newsletter-tabs a[aria-current="page"] { font-weight: 700; text-decoration: none; border-bottom: 3px solid currentColor; }
+.newsletter-letters { list-style: none; padding: 0; }
+.newsletter-letters li { border: 1px solid rgba(127, 127, 127, .35); border-radius: .5rem; padding: .75rem 1rem; margin-bottom: .75rem; overflow-wrap: anywhere; }
+.newsletter-letters h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.newsletter-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.newsletter-actions form { margin: 0; }
+.newsletter-admin label { display: block; font-weight: 600; }
+.newsletter-admin input:not([type="checkbox"]):not([type="hidden"]), .newsletter-admin textarea, .newsletter-admin select { max-width: 100%; box-sizing: border-box; }
+.newsletter-editor > p > input, .newsletter-admin textarea, .newsletter-search input { width: 100%; }
+.newsletter-admin small { display: block; font-weight: 400; }
+.newsletter-send { border: 2px solid rgba(127, 127, 127, .5); border-radius: .5rem; padding: 0 1rem; margin-top: 1.5rem; }
+.newsletter-preview { display: block; width: 600px; max-width: 100%; height: 640px; border: 1px solid rgba(127, 127, 127, .5); background: #fff; }
+.newsletter-table { overflow-x: auto; }
+.newsletter-table td, .newsletter-table th { text-align: left; padding: .35rem .6rem; overflow-wrap: anywhere; }
+.newsletter-admin code { overflow-wrap: anywhere; user-select: all; }
+.newsletter-tabs .portix-admin-icon { display: none; }
+#newsletter-privacy { width: 100%; }

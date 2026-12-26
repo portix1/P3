@@ -1,3 +1,13 @@
+# Newsletter 1.0.0 — écrire à ses abonnés
+
+**État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.
+
+- **Inscription confirmée par e-mail** (page `newsletter.html`, formulaire facultatif au bas des pages) et désinscription en un clic.
+- **Lettres** écrites avec l’éditeur de P3, avec insertion d’articles, d’actualités et d’événements, aperçu et essai à soi-même.
+- **Envoi par lots** dans les limites de l’hébergeur, par tâche planifiée facultative ou pendant que l’écran de suivi est ouvert.
+- Base de données séparée : un retour à une date antérieure ne réinscrit personne. Aucun suivi des ouvertures ni des clics.
+- Fonction facultative ; demande P3 1.7.4.
+
 # P3 1.7.4 et Galerie 1.0.0 — albums d’images et réponses repliables
 
 **État** : publiée le 26 décembre 2026 ([v1.7.4](https://github.com/portix1/P3/releases/tag/v1.7.4)) ; la Galerie est dans la liste officielle n° 15.

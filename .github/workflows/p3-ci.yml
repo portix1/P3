@@ -79,6 +79,8 @@ jobs:
         run: php tools/smoke_test_contact_expiry.php
       - name: Repère du site dans le back-office
         run: php tools/smoke_test_site_mark.php
+      - name: Newsletter, inscription et envois sans courrier réel
+        run: php tools/smoke_test_newsletter.php
       - name: Drive the stand-alone installer with the keyboard, computer and phone
         env:
           P3_BROWSER: '1'
