@@ -32,7 +32,7 @@ Cadrage fait avec Opus le 26 décembre 2026 ([document](https://claude.ai/artifa
 
 Un module facultatif, préfixe et dossier `newsletter`, `MinimumP3` 1.7.4, `AdminAccess` `editor`. **Aucun changement du moteur n'est nécessaire** : l'entrée de menu vient de `AdminNavigation` dans `desc.xml`. Un rédacteur soumis à relecture voit l'entrée mais reçoit une explication.
 
-Pour le prochain moteur, sans attendre : entrée dans `taskCatalog()`, filtre du menu comme pour la galerie, tâche « Écrire à vos abonnés », `newsletter.html` dans `PageCatalog::FUNCTIONS`. En attendant, `public-pages.php` propose la page au menu.
+Pour le prochain moteur, sans attendre : entrée dans `taskCatalog()`, filtre du menu comme pour la galerie, tâche « Écrire à vos abonnés », `newsletter.html` dans `PageCatalog::FUNCTIONS`. Aussi : un `Message-ID` au domaine du site dans `NativeMailTransport`, qui n'en envoie pas (essai de Marc du 26 décembre 2026 vers Gmail : SPF, DKIM et DMARC réussis, mais identifiant générique ajouté en route). En attendant, `public-pages.php` propose la page au menu.
 
 ## 4. Base séparée
 
