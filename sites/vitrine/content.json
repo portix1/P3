@@ -45,7 +45,9 @@
   "d-faq-page": "La page publique du module : le titre, une introduction et les questions, dont une ouverte",
   "d-faq-admin": "L’écran Questions fréquentes : le formulaire en haut, les questions déjà écrites en dessous",
   "d-points": "Les emplacements d’une page : actions du titre, avant le contenu, après le contenu, après l’article et pied de page",
-  "d-ia": "La méthode en quatre temps : cadrer, écrire, essayer, relire"
+  "d-ia": "La méthode en quatre temps : cadrer, écrire, essayer, relire",
+  "n-editeur": "L’éditeur de lettre et son aperçu sur ordinateur et téléphone",
+  "n-reglages": "Les limites d’envoi et la tâche planifiée"
  },
  "articles": [
   {
@@ -119,6 +121,14 @@
    "summary": "Chaque question s’ouvre d’un clic : la page reste courte et claire.",
    "cover": "g-faq",
    "body": "<p>Créez une page avec le modèle <strong>Questions fréquentes</strong>, ou ouvrez une page existante.</p>\n<ol>\n<li>Écrivez chaque question en <strong>grand titre</strong>, puis sa réponse en dessous.</li>\n<li>Cochez <strong>Réponses repliables</strong> dans le formulaire de la page. Elle l’est déjà avec ce modèle.</li>\n<li>Publiez.</li>\n</ol>\n<figure class=\"portix-image-figure\"><img src=\"@@g-faq@@\" alt=\"Trois questions, dont une ouverte\" /></figure>\n<p>Le texte placé avant le premier grand titre reste toujours visible.</p>"
+  },
+  {
+   "slug": "envoyer-une-newsletter",
+   "category": "Rédiger",
+   "title": "Envoyer une newsletter",
+   "summary": "Des visiteurs s’inscrivent, confirment leur adresse, et vous leur écrivez.",
+   "cover": "n-editeur",
+   "body": "<p>La newsletter est une fonction facultative. L’administrateur l’ajoute dans <strong>Configuration</strong>, puis <strong>Gérer les fonctions</strong>. Elle demande une adresse d’expédition du nom de domaine du site, à régler dans <strong>Configuration</strong>, puis <strong>E-mails</strong>.</p>\n<p>Les limites d’envoi, le formulaire, la tâche planifiée et la vérification des envois se règlent dans <strong>Configuration</strong> (Configurer la newsletter) ; chaque changement attend votre validation. On écrit et on envoie dans <strong>Rédaction</strong>, réservée aux administrateurs et aux rédacteurs en <strong>Publication directe</strong> (seul l’administrateur envoie).</p>\n<h2>Recevoir des inscriptions</h2>\n<p>La page <strong>Newsletter</strong> du site porte le formulaire, et une case des réglages l’affiche au bas de toutes les pages. Chaque personne reçoit un e-mail de confirmation et n’est inscrite qu’après avoir cliqué sur son bouton. Chaque lettre permet de se désinscrire en un clic.</p>\n<p>Vous avez déjà des adresses ? Collez-les dans <strong>Abonnés</strong> : chacune reçoit tout de suite la même demande de confirmation, dans la limite des plafonds d’envoi.</p>\n<h2>Écrire et envoyer</h2>\n<ol>\n<li><strong>Écrire une lettre</strong> : un sujet, une phrase d’aperçu et le texte.</li>\n<li><strong>Ajouter depuis le site</strong> place un article, une actualité ou un événement dans la lettre.</li>\n<li><strong>M’envoyer un essai</strong> vous montre le message dans votre boîte.</li>\n<li><strong>Envoyer</strong> demande votre mot de passe. Vous pouvez choisir une date.</li>\n</ol>\n<figure class=\"portix-image-figure\"><img src=\"@@n-editeur@@\" alt=\"L’éditeur de lettre et son aperçu sur ordinateur et téléphone\" /></figure>\n<h2>Pourquoi l’envoi prend du temps</h2>\n<p>Un hébergement mutualisé limite le nombre d’e-mails par heure et par jour. La newsletter envoie par petits lots en respectant vos réglages (40 par heure et 100 par jour au départ). Une <strong>tâche planifiée</strong> de l’hébergeur fait avancer l’envoi tout seul : <strong>Configurer la newsletter</strong> donne la commande ou l’adresse secrète à recopier. Sans elle, laissez l’écran de suivi ouvert.</p>\n<figure class=\"portix-image-figure\"><img src=\"@@n-reglages@@\" alt=\"Les limites d’envoi et la tâche planifiée\" /></figure>\n<h2>Arriver dans la boîte de réception</h2>\n<p>Dans <strong>Configurer la newsletter</strong>, <strong>Vérifier mes envois</strong> contrôle l’adresse d’expédition et ce que votre nom de domaine publie (SPF et DMARC).</p>\n<div class=\"portix-callout portix-callout-note\"><p>Aucun suivi des ouvertures ni des clics. L’adresse d’une personne désinscrite est effacée.</p></div>\n<div class=\"portix-callout portix-callout-advice\"><p>Demandez à votre hébergeur combien d’e-mails il autorise, et réglez la moitié.</p></div>"
   },
   {
    "slug": "corriger-un-article",
