@@ -70,7 +70,10 @@ jobs:
       - name: Validate home page in an isolated installation
         env:
           HOME_SCREENSHOT_DIR: home-browser-previews
-        run: php tools/smoke_test_home_http.php --browser
+          P3_DEBUG_GDB: '1'
+        run: |
+          which gdb || sudo apt-get install -y gdb
+          php tools/smoke_test_home_http.php --browser
       - name: Walk through the events module in an isolated installation
         run: php tools/smoke_test_agenda.php
       - name: Follow news feeds in an isolated installation
