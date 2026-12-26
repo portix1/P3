@@ -562,7 +562,8 @@ try {
         $serverState = proc_get_status($server);
         fwrite(STDERR, 'Fixture PHP server running: '
             . (($serverState['running'] ?? false) ? 'yes' : 'no')
-            . ', exit code: ' . ($serverState['exitcode'] ?? 'unknown') . "\n");
+            . ', exit code: ' . ($serverState['exitcode'] ?? 'unknown')
+            . ', signal: ' . (($serverState['signaled'] ?? false) ? $serverState['termsig'] : 'none') . "\n");
     }
     if (is_file($fixture.'/server.log')) { fwrite(STDERR,substr((string)file_get_contents($fixture.'/server.log'),-2400)); }
     $status=1;
