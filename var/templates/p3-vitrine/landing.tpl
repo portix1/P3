@@ -38,19 +38,19 @@
         <div class="space space-write">
             <h3>Rédaction</h3>
             <p>Pour écrire et illustrer.</p>
-            <ul><li>Écrire un article</li><li>Écrire une actualité</li><li>Écrire des pages</li><li>Annoncer un événement</li><li>Ranger les images</li></ul>
+            <ul><li>Écrire un article</li><li>Écrire une actualité</li><li>Écrire des pages</li><li>Annoncer un événement</li><li>Publier des albums d’images</li><li>Envoyer une newsletter</li></ul>
             <a href="articles-categorie-rediger.html">Le guide pour rédiger</a>
         </div>
         <div class="space space-manage">
             <h3>Administration</h3>
             <p>Pour faire vivre le site à plusieurs.</p>
-            <ul><li>Inviter quelqu’un</li><li>Lire les messages reçus</li><li>Classer en catégories</li><li>Voir les visites</li></ul>
+            <ul><li>Inviter quelqu’un</li><li>Lire les messages reçus</li><li>Classer en catégories</li><li>Suivre un autre site</li><li>Voir les visites</li></ul>
             <a href="articles-categorie-administrer.html">Le guide pour administrer</a>
         </div>
         <div class="space space-setup">
             <h3>Configuration</h3>
             <p>Pour ce qu’on règle une fois.</p>
-            <ul><li>Me guider pas à pas</li><li>Changer de thème</li><li>Modifier le menu</li><li>Mettre à jour</li></ul>
+            <ul><li>Me guider pas à pas</li><li>Choisir les fonctions</li><li>Personnaliser le thème</li><li>Modifier le menu</li><li>Mettre à jour</li></ul>
             <a href="articles-categorie-administrer.html">Les réglages expliqués</a>
         </div>
     </div>
@@ -128,7 +128,7 @@
                 <dt>Un texte supprimé se récupère</dt>
                 <dd>Corbeille, bouton Annuler et versions précédentes de chaque article.</dd>
                 <dt>On peut remonter le temps</dt>
-                <dd>Créez un point de retour avant de grands travaux et remettez le site entier à cette date.</dd>
+                <dd>Créez un point de retour avant de grands travaux et remettez les textes, leurs images et les réglages à cette date.</dd>
                 <dt>Les mises à jour sont signées</dt>
                 <dd>P3 refuse un fichier qui ne vient pas de ses auteurs.</dd>
                 <dt>Les visites se comptent sur place</dt>
@@ -148,6 +148,7 @@
                 <li><strong>Articles</strong> en catégories et en séries</li>
                 <li><strong>Actualités</strong> avec leur flux RSS</li>
                 <li><strong>Pages</strong> pour l’équipe, les horaires, les tarifs</li>
+                <li><strong>Questions fréquentes</strong> qui s’ouvrent d’un clic</li>
                 <li><strong>Accueil</strong> à composer par zones</li>
                 <li><strong>Menu et pied de page</strong></li>
                 <li><strong>Images et fichiers</strong></li>
@@ -159,52 +160,113 @@
             <h3>À ajouter d’un clic</h3>
             <ul class="part-list">
                 <li><strong>Contact</strong> et réponses depuis le site</li>
-                <li><strong>Agenda</strong> avec dates, lieux et réservation</li>
+                <li><strong>Agenda</strong> avec dates, lieux, réservation et séances répétées</li>
+                <li><strong>Galerie</strong> d’albums d’images avec légendes</li>
+                <li><strong>Newsletter</strong> avec inscription confirmée par e-mail</li>
+                <li><strong>Actualités d’autres sites</strong> affichées chez vous</li>
                 <li><strong>Statistiques</strong> de visite</li>
                 <li><strong>Partage</strong> vers les réseaux</li>
                 <li><strong>Téléchargements</strong></li>
                 <li><strong>Affiliation</strong> pour recommander des produits</li>
             </ul>
+            <p class="parts-more"><a href="ajouter-des-fonctions.html">Ajouter ou retirer une fonction</a></p>
         </div>
     </div>
 </section>
 
 <section class="orgs" aria-labelledby="t-orgs">
     <div class="wrap">
-        <h2 id="t-orgs">Un club, une association, un cabinet&nbsp;: à chacun son P3</h2>
+        <h2 id="t-orgs">Un club, un restaurant, un blog&nbsp;: à chacun son P3</h2>
         <p class="lead">Même logiciel, même simplicité. Seules changent les fonctions que l’on allume.</p>
         <div class="org-list">
             <div class="org">
                 <h3>Un club sportif</h3>
-                <p>Les matchs de la saison avec leur date et leur lieu, et la mention «&nbsp;reporté&nbsp;» quand il pleut.</p>
+                <p>Les matchs de la saison avec leur date et leur lieu, la mention «&nbsp;reporté&nbsp;» quand il pleut, et les nouvelles de la fédération.</p>
                 <ul>
                     <li class="is-on"><span>Contact</span><em>activé</em></li>
                     <li class="is-on"><span>Agenda</span><em>activé</em></li>
+                    <li class="is-on"><span>Galerie</span><em>activé</em></li>
+                    <li><span>Newsletter</span><em>éteint</em></li>
+                    <li class="is-on"><span>Actualités d’autres sites</span><em>activé</em></li>
                     <li><span>Téléchargements</span><em>éteint</em></li>
                     <li class="is-on"><span>Partage</span><em>activé</em></li>
                     <li><span>Statistiques</span><em>éteint</em></li>
+                    <li><span>Affiliation</span><em>éteint</em></li>
                 </ul>
             </div>
             <div class="org">
                 <h3>Une association</h3>
-                <p>Les prochains rendez-vous, les nouvelles du mois, et les statuts ou le bulletin d’inscription à télécharger.</p>
+                <p>Les prochains rendez-vous, une lettre aux personnes inscrites, et les statuts ou le bulletin d’inscription à télécharger.</p>
                 <ul>
                     <li class="is-on"><span>Contact</span><em>activé</em></li>
                     <li class="is-on"><span>Agenda</span><em>activé</em></li>
+                    <li><span>Galerie</span><em>éteint</em></li>
+                    <li class="is-on"><span>Newsletter</span><em>activé</em></li>
+                    <li><span>Actualités d’autres sites</span><em>éteint</em></li>
                     <li class="is-on"><span>Téléchargements</span><em>activé</em></li>
                     <li><span>Partage</span><em>éteint</em></li>
                     <li class="is-on"><span>Statistiques</span><em>activé</em></li>
+                    <li><span>Affiliation</span><em>éteint</em></li>
                 </ul>
             </div>
             <div class="org">
                 <h3>Un cabinet médical</h3>
-                <p>L’équipe, les horaires, l’accès, et une actualité pour annoncer les congés. Pas besoin de plus.</p>
+                <p>L’équipe, les horaires, l’accès, les questions fréquentes, et une actualité pour annoncer les congés. Pas besoin de plus.</p>
                 <ul>
                     <li class="is-on"><span>Contact</span><em>activé</em></li>
                     <li><span>Agenda</span><em>éteint</em></li>
+                    <li><span>Galerie</span><em>éteint</em></li>
+                    <li><span>Newsletter</span><em>éteint</em></li>
+                    <li><span>Actualités d’autres sites</span><em>éteint</em></li>
                     <li><span>Téléchargements</span><em>éteint</em></li>
                     <li><span>Partage</span><em>éteint</em></li>
                     <li><span>Statistiques</span><em>éteint</em></li>
+                    <li><span>Affiliation</span><em>éteint</em></li>
+                </ul>
+            </div>
+            <div class="org">
+                <h3>Un restaurant</h3>
+                <p>La carte et les horaires sur leurs pages, les plats en images, et les soirées à thème avec leur lien de réservation.</p>
+                <ul>
+                    <li class="is-on"><span>Contact</span><em>activé</em></li>
+                    <li class="is-on"><span>Agenda</span><em>activé</em></li>
+                    <li class="is-on"><span>Galerie</span><em>activé</em></li>
+                    <li><span>Newsletter</span><em>éteint</em></li>
+                    <li><span>Actualités d’autres sites</span><em>éteint</em></li>
+                    <li><span>Téléchargements</span><em>éteint</em></li>
+                    <li><span>Partage</span><em>éteint</em></li>
+                    <li class="is-on"><span>Statistiques</span><em>activé</em></li>
+                    <li><span>Affiliation</span><em>éteint</em></li>
+                </ul>
+            </div>
+            <div class="org">
+                <h3>Un artiste peintre</h3>
+                <p>Les toiles en albums, avec le titre et la technique sous chaque image, et les dates des prochaines expositions.</p>
+                <ul>
+                    <li class="is-on"><span>Contact</span><em>activé</em></li>
+                    <li class="is-on"><span>Agenda</span><em>activé</em></li>
+                    <li class="is-on"><span>Galerie</span><em>activé</em></li>
+                    <li class="is-on"><span>Newsletter</span><em>activé</em></li>
+                    <li><span>Actualités d’autres sites</span><em>éteint</em></li>
+                    <li><span>Téléchargements</span><em>éteint</em></li>
+                    <li class="is-on"><span>Partage</span><em>activé</em></li>
+                    <li><span>Statistiques</span><em>éteint</em></li>
+                    <li><span>Affiliation</span><em>éteint</em></li>
+                </ul>
+            </div>
+            <div class="org">
+                <h3>Un blogueur</h3>
+                <p>Des articles classés en catégories et en séries, publiés à la date choisie, et une lettre pour prévenir les lecteurs.</p>
+                <ul>
+                    <li class="is-on"><span>Contact</span><em>activé</em></li>
+                    <li><span>Agenda</span><em>éteint</em></li>
+                    <li><span>Galerie</span><em>éteint</em></li>
+                    <li class="is-on"><span>Newsletter</span><em>activé</em></li>
+                    <li><span>Actualités d’autres sites</span><em>éteint</em></li>
+                    <li><span>Téléchargements</span><em>éteint</em></li>
+                    <li class="is-on"><span>Partage</span><em>activé</em></li>
+                    <li class="is-on"><span>Statistiques</span><em>activé</em></li>
+                    <li class="is-on"><span>Affiliation</span><em>activé</em></li>
                 </ul>
             </div>
         </div>
