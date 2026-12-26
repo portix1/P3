@@ -40,6 +40,8 @@
             });
             var toc = controlsFor('toc_enabled')[0];
             if (toc) { toc.checked = data.toc_enabled === '1'; }
+            var folded = controlsFor('folded')[0];
+            if (folded && data.folded) { folded.checked = data.folded === '1'; }
             var related = Array.isArray(data.related) ? data.related.map(String) : [];
             controlsFor('related[]').forEach(function (node) {
                 node.checked = related.indexOf(node.value) !== -1;

@@ -117,6 +117,8 @@ $tests = [
     'smoke_test_sitemap.php',
     'smoke_test_seo.php',
     'smoke_test_social_tags.php',
+    'smoke_test_page_fold.php',
+    'smoke_test_galerie.php',
     'smoke_test_image_storage.php',
     'smoke_test_production_update.php',
     'smoke_test_core_updater.php',

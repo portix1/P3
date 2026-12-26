@@ -426,6 +426,8 @@ final class ArticleAdminController
         $reading = $id === null ? ['toc_enabled'=>false,'related'=>[]] : $this->articles->editorial()->reading($id);
         $tocEnabled = $reading['toc_enabled'];
         $relatedIds = array_map(static fn(array $a): int=>(int)$a['id'], $reading['related']);
+        // 1.7.4 : réponses repliables d'une page, cochées d'office avec le modèle « Questions fréquentes ».
+        $folded = !empty($existing['folded']) || ($pageTemplate['id'] ?? '') === 'faq';
         $eligible = null;
         $message = '';
 
@@ -522,6 +524,7 @@ final class ArticleAdminController
                 if($saveReading){
                     $eligible = $this->eligibleRelatedArticles($user, $id);
                     $tocEnabled=isset($_POST['toc_enabled']);
+                    $folded=$this->pageMode && isset($_POST['folded']);
                     $raw=$_POST['related']??[];$positions=$_POST['related_positions']??[];
                     if(!is_array($raw)||!is_array($positions))throw new RuntimeException('articles_related_invalid');
                     $submitted=[];
@@ -541,7 +544,7 @@ final class ArticleAdminController
                     }
                 }
                 $savedId = $id;
-                $this->articles->transaction(function () use (&$savedId,$id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds,$publishAt): void {
+                $this->articles->transaction(function () use (&$savedId,$id,$categoryId,$title,$slug,$body,$status,$user,$publishedAt,$now,$authorName,$featuredImage,$summary,$shareMedia,$existing,$saveReading,$tocEnabled,$relatedIds,$publishAt,$folded): void {
                 if ($id === null) {
                     $id = $savedId = $this->articles->createArticle(
                         $categoryId,
@@ -589,6 +592,7 @@ final class ArticleAdminController
                     $this->articles->markContentUpdated($id, $now);
                 }
                 if($saveReading)$this->articles->editorial()->saveReading($id,$tocEnabled,$relatedIds);
+                if($saveReading && $this->pageMode)$this->articles->setFolded($id,$folded);
                 foreach ($this->editorSections as $section) {
                     try {
                         $section->save($id, $_POST, $user);
@@ -691,6 +695,7 @@ final class ArticleAdminController
         $template->set('articles_slug_value', (string) $draft['slug']);
         $template->set('articles_body_value', (string) $draft['body']);
         $template->set('article_toc_checked', $tocEnabled ? 'checked' : '');
+        $template->set('article_folded_checked', $folded ? 'checked' : '');
         $categoryId = $draft['category_id'] === null ? null : (int)$draft['category_id'];
         $selectedPositions = array_flip($relatedIds);
         $eligible ??= $this->eligibleRelatedArticles($user, $id);
@@ -798,6 +803,7 @@ final class ArticleAdminController
             'category_id' => $categoryId,
             'body' => $body,
             'toc_enabled' => array_key_exists('reading_settings_present', $_POST) ? isset($_POST['toc_enabled']) : ($id === null ? false : $this->articles->editorial()->reading($id)['toc_enabled']),
+            'folded' => array_key_exists('reading_settings_present', $_POST) ? isset($_POST['folded']) : !empty($existing['folded']),
             'summary' => $summary,
             'author_name' => $authorName,
             'featured_image' => $featuredImage,
@@ -840,6 +846,7 @@ final class ArticleAdminController
                         'title' => (string) ($old['title'] ?? ''), 'slug' => (string) $article['slug'],
                         'category_id' => $categoryId, 'body' => \PortixHtmlSanitizer::clean((string) ($old['body'] ?? '')),
                         'toc_enabled' => $this->articles->editorial()->reading($id)['toc_enabled'],
+                        'folded' => !empty($article['folded']),
                         'summary' => (string) ($old['summary'] ?? ''), 'author_name' => (string) ($article['author_name'] ?? ''),
                         'featured_image' => (string) ($old['featured_image'] ?? ''), 'share_media' => (string) ($old['share_media'] ?? ''),
                         'created_by' => (string) $article['created_by'],
@@ -1215,6 +1222,7 @@ final class ArticleAdminController
             $fields[$key] = $value;
         }
         $fields['toc_enabled'] = isset($_POST['toc_enabled']) ? '1' : '0';
+        $fields['folded'] = isset($_POST['folded']) ? '1' : '0';
         $related = $_POST['related'] ?? [];
         $positions = $_POST['related_positions'] ?? [];
         if (!is_array($related) || !is_array($positions) || count($related) > 2000 || count($positions) > 2000) {

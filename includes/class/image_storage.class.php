@@ -63,24 +63,25 @@ final class PortixImageStorage
             throw new RuntimeException('Impossible de décoder l’image.');
         }
 
-        $image = self::resize($source, $width, $height, $mime);
-        if ($image !== $source) {
-            imagedestroy($source);
+        // Les téléphones enregistrent souvent l'image « couchée » avec une indication de rotation.
+        if ($mime === 'image/jpeg') {
+            $source = self::orient($source, self::jpegOrientation($temporaryFile));
+            $width = imagesx($source);
+            $height = imagesy($source);
         }
+
+        $image = self::resize($source, $width, $height, $mime);
 
         $destinationDirectory = rtrim((string) $destinationDirectory, '/\\');
         if ($destinationDirectory === '') {
-            imagedestroy($image);
             throw new InvalidArgumentException('Dossier de stockage invalide.');
         }
         if (!is_dir($destinationDirectory)
             && !mkdir($destinationDirectory, 0775, true)
             && !is_dir($destinationDirectory)) {
-            imagedestroy($image);
             throw new RuntimeException('Impossible de créer le dossier des images.');
         }
         if (!is_writable($destinationDirectory)) {
-            imagedestroy($image);
             throw new RuntimeException('Le dossier des images n’est pas accessible en écriture.');
         }
 
@@ -106,8 +107,6 @@ final class PortixImageStorage
                 @unlink($temporaryPath);
             }
             throw $error;
-        } finally {
-            imagedestroy($image);
         }
 
         if (class_exists(\Portix\Media\MediaBridge::class)
@@ -193,6 +192,77 @@ final class PortixImageStorage
         return $result !== '' ? $result : $html;
     }
 
+    /** Indication d'orientation EXIF (1 à 8) d'un JPEG ; 1 si absente ou illisible. Aucune extension requise. */
+    public static function jpegOrientation($file)
+    {
+        $data = @file_get_contents($file, false, null, 0, 262144);
+        if (!is_string($data) || substr($data, 0, 2) !== "\xFF\xD8") {
+            return 1;
+        }
+        $offset = 2;
+        $length = strlen($data);
+        while ($offset + 4 <= $length && $data[$offset] === "\xFF") {
+            $marker = ord($data[$offset + 1]);
+            if ($marker === 0xDA || $marker === 0xD9) {
+                break;
+            }
+            $size = (ord($data[$offset + 2]) << 8) | ord($data[$offset + 3]);
+            if ($size < 2) {
+                break;
+            }
+            if ($marker === 0xE1 && substr($data, $offset + 4, 6) === "Exif\0\0") {
+                return self::tiffOrientation(substr($data, $offset + 10, $size - 8));
+            }
+            $offset += 2 + $size;
+        }
+        return 1;
+    }
+
+    private static function tiffOrientation($tiff)
+    {
+        $order = substr($tiff, 0, 2);
+        if (($order !== 'II' && $order !== 'MM') || strlen($tiff) < 14) {
+            return 1;
+        }
+        $short = $order === 'II' ? 'v' : 'n';
+        $long = $order === 'II' ? 'V' : 'N';
+        $directory = unpack($long, substr($tiff, 4, 4))[1];
+        if ($directory < 8 || $directory + 2 > strlen($tiff)) {
+            return 1;
+        }
+        $count = unpack($short, substr($tiff, $directory, 2))[1];
+        for ($i = 0; $i < $count; $i++) {
+            $entry = $directory + 2 + $i * 12;
+            if ($entry + 12 > strlen($tiff)) {
+                break;
+            }
+            if (unpack($short, substr($tiff, $entry, 2))[1] === 0x0112) {
+                $value = unpack($short, substr($tiff, $entry + 8, 2))[1];
+                return $value >= 1 && $value <= 8 ? $value : 1;
+            }
+        }
+        return 1;
+    }
+
+    /** Redresse l'image selon l'indication EXIF. imagerotate() tourne dans le sens inverse des aiguilles. */
+    public static function orient($image, $orientation)
+    {
+        $angles = array(3 => 180, 5 => -90, 6 => -90, 7 => 90, 8 => 90);
+        if (isset($angles[$orientation])) {
+            $rotated = imagerotate($image, $angles[$orientation], 0);
+            if ($rotated === false) {
+                return $image;
+            }
+            $image = $rotated;
+        }
+        if ($orientation === 2 || $orientation === 5 || $orientation === 7) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        } elseif ($orientation === 4) {
+            imageflip($image, IMG_FLIP_VERTICAL);
+        }
+        return $image;
+    }
+
     private static function filenameSlug($value)
     {
         $value = trim(strip_tags((string) $value));
@@ -237,7 +307,6 @@ final class PortixImageStorage
             $width,
             $height
         )) {
-            imagedestroy($target);
             throw new RuntimeException('Impossible de redimensionner l’image.');
         }
         return $target;

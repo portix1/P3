@@ -28,7 +28,10 @@
         data.set('csrf_token', token);
         data.set('operation', operation);
         Object.keys(fields || {}).forEach((key) => data.set(key, fields[key]));
-        if (file) data.set('file', file, file.name);
+        if (file) {
+            const prepared = window.p3PrepareImage ? await window.p3PrepareImage(file) : file;
+            data.set('file', prepared, prepared.name);
+        }
         const response = await fetch(new URL('Admin-media-api.html', document.baseURI), {
             method: 'POST', body: data, credentials: 'same-origin', headers: { Accept: 'application/json' }
         });

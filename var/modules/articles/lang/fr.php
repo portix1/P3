@@ -165,6 +165,8 @@ $_LANG['articles_related_help'] = 'Sélectionner les articles associés et leur 
 $_LANG['articles_related_invalid'] = 'Relations invalides : choisir des articles accessibles, distincts de cet article et sans doublon.';
 $_LANG['articles_reading_settings'] = 'Options de lecture';
 $_LANG['articles_heading_toc'] = 'Sommaire de cet article';
+$_LANG['articles_folded_enable'] = 'Réponses repliables';
+$_LANG['articles_folded_help'] = 'Chaque grand titre devient une question que le visiteur ouvre pour lire la réponse.';
 $_LANG['articles_heading_toc_enable'] = 'Afficher un sommaire automatique à partir des intertitres';
 
 $_LANG['articles_picker_search'] = 'Rechercher un article';

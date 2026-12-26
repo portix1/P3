@@ -1,3 +1,18 @@
+# P3 1.7.4 et Galerie 1.0.0 — albums d’images et réponses repliables
+
+**État** : en préparation, pas publiée.
+
+- **Galerie** (fonction facultative) : des albums d’images avec titre et texte pour chacune, une photothèque séparée, une page « Galerie », des albums affichés sous une page ou un article, une visionneuse au clavier et au doigt, une zone « Derniers albums » sur l’accueil et la recherche.
+- **Réponses repliables** : une case sur les pages ; chaque grand titre devient une question que l’on ouvre. Cochée d’office avec le modèle « Questions fréquentes ».
+- **Images redressées** : une photo marquée « à tourner » ne s’affiche plus couchée, et une très grande image est réduite par le navigateur avant l’envoi.
+- **Éditeur de thème** : l’onglet « Style général » s’ouvre avec tous les thèmes et la palette « Origine » montre les couleurs d’origine.
+
+## À savoir pour ce passage
+
+- Schéma 29 (colonne `folded` des articles). Les pages existantes ne changent pas.
+- Les images de la galerie (`var/uploads/galerie`) ne sont pas copiées dans les points de retour : les copier par FTP.
+- Articles 1.6.12, Accueil 1.3.4, Médiathèque 0.1.7, Protection des contenus 1.0.4. Galerie 1.0.0 demande P3 1.7.4.
+
 # Actualités d’autres sites 1.0.1 — rangée dans Administration
 
 **État** : publiée le 25 décembre 2026 (choix de Marc, PR #153, `b089bb2` ; liste officielle n° 13).

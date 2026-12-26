@@ -485,6 +485,12 @@ final class ArticleRepository
         $this->announceChange($existing, $status, $slug);
     }
 
+    /** Réponses repliables (1.7.4) : lues pour une page seulement. */
+    public function setFolded(int $id, bool $folded): void
+    {
+        $this->pdo->prepare('UPDATE articles SET folded = ? WHERE id = ?')->execute([$folded ? 1 : 0, $id]);
+    }
+
     /**
      * « En faire une page » ou « En faire un article » : l'adresse ne change pas. Une page quitte sa
      * rubrique, sa série et les listes « Pour prolonger la lecture ».

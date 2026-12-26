@@ -53,6 +53,8 @@ if ($view==='settings') {
     $set=$safetyPage()->overlay($safety->settings()); $template->setSlot('main','var/modules/safety/templates/settings.tpl'); $template->set('safety_trash_days_value',(string)$set['trash_retention_days']); $template->set('safety_trash_never_checked',$set['trash_never_auto']?'checked':''); $template->set('safety_revision_limit_value',(string)$set['revision_limit']); return;
 }
 $template->setSlot('main','var/modules/safety/templates/rollback.tpl'); $rows=UpdateSafety::listRollbackPoints(dirname(__DIR__,3)); $template->set('safety_has_points',$rows?'1':'0');
+// 1.7.4 : les images de la galerie ne sont pas copiées dans les points de retour.
+$template->set('safety_gallery_note', is_dir(dirname(__DIR__,3).'/var/uploads/galerie') ? $translator->text('safety_gallery_note') : '');
 foreach($rows as $r) {
     $date=\Portix\Support\HumanDate::format((string)$r['date'],$translator);
     $template->addRow('rollbackrow',['name'=>$r['name'],'label'=>sprintf($translator->text('safety_point_label'),$date,(string)$r['version'])]);

@@ -67,6 +67,8 @@
         <legend>{{ articles_reading_settings }}</legend>
         <input type="hidden" name="reading_settings_present" value="1">
         <label><input type="checkbox" name="toc_enabled" value="1" {{ article_toc_checked }}>{{ articles_heading_toc_enable }}</label>
+        {% if articles_is_page == "1" %}<label><input type="checkbox" name="folded" value="1" {{ article_folded_checked }}>{{ articles_folded_enable }}</label>
+        <small>{{ articles_folded_help }}</small>{% endif %}
         {% if articles_is_page != "1" %}<details><summary>{{ articles_related }}</summary>
             <p>{{ articles_related_help }}</p>
             <p class="article-picker-hint">{{ articles_picker_related_order }}</p>

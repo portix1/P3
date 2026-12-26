@@ -197,3 +197,12 @@ Configuration › Présenter le site › Thèmes, bouton « Personnaliser » sur
 - Deux étapes : donner l'adresse d'un site, puis vérifier l'aperçu et le nom avant d'afficher. Aucun réglage. Chaque refus dit quoi faire ; « RSS » n'est cité que pour aider à chercher le bon lien.
 - Retirer un site est immédiat et peut être annulé. Une lecture en panne est signalée à côté du site, sans rien effacer.
 - « Composer l'accueil » propose la zone ; elle porte le nom du site suivi quand il est seul.
+
+## Galerie et réponses repliables — 1.7.4
+
+- Rédaction : « Publier des images » (albums) et « Photothèque ». Ouverts à l’administrateur et au rédacteur en publication directe ; absents pour les autres.
+- Configuration, « Régler les services » : « Régler la galerie » (nom public).
+- L’éditeur d’album tient sur une page : texte, images (envoi, ordre à la poignée ou par les boutons, rotation, couverture), réglages avec aperçu, emplacement, personnes, puis « Publier l’album » ou « Enregistrer le brouillon ». « Ajouter au menu » apparaît après publication.
+- Formulaire d’un article ou d’une page : section « Albums » ; sur une page, case « Réponses repliables ».
+- Protection des contenus : rappel que les images de la galerie ne sont pas dans les points de retour.
+

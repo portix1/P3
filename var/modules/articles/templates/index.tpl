@@ -9,6 +9,8 @@
 {% for showarticle in showarticle %}
 <link rel="stylesheet" href="var/modules/articles/reading-mobile-lot2.css?v=20261112b" media="screen">
 <link rel="stylesheet" href="var/modules/articles/article-byline.css?v=1.5.0">
+{% if article_folded == "1" %}<link rel="stylesheet" href="var/modules/articles/article-fold.css?v={{ articles_asset_version }}">
+<script src="var/modules/articles/article-fold.js?v={{ articles_asset_version }}" defer></script>{% endif %}
 <article class="news-detail article-reading">
     <header class="p3-article-edit-heading"><h1>{{ showarticle.title }}</h1>
         {% for articleeditlink in articleeditlink %}

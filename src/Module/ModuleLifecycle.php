@@ -104,6 +104,7 @@ final class ModuleLifecycle
             'installed' => $module !== null,
             'tables' => $tables,
             'settings' => $settings,
+            'uploads' => count($this->uploadedFiles($prefix)),
         ];
     }
 
@@ -193,8 +194,48 @@ final class ModuleLifecycle
                 throw new RuntimeException('modules_cleanup_failed');
             }
         }
+        $this->deleteUploads($prefix);
         $this->retired->forget($prefix);
         return ['backup' => $backup, 'tables' => $order, 'settings' => $plan['settings']];
+    }
+
+    /**
+     * Fichiers envoyés d'un module (contrat d'extension 1.5) : seulement ceux de var/uploads/<préfixe>,
+     * et seulement si le module y a laissé son marqueur « .p3-owner ».
+     *
+     * @return list<string>
+     */
+    private function uploadedFiles(string $prefix): array
+    {
+        $name = strtolower($prefix);
+        $directory = $this->root . '/var/uploads/' . $name;
+        if (preg_match('/^[a-z0-9_]{1,40}$/D', $name) !== 1 || in_array($name, ['images', 'media'], true)
+            || is_link($directory) || !is_file($directory . '/.p3-owner')
+            || trim((string) file_get_contents($directory . '/.p3-owner')) !== $name) {
+            return [];
+        }
+        $files = [];
+        foreach (scandir($directory) ?: [] as $entry) {
+            if ($entry !== '.' && $entry !== '..' && $entry !== '.p3-owner' && $entry !== '.htaccess' && is_file($directory . '/' . $entry)) {
+                $files[] = $directory . '/' . $entry;
+            }
+        }
+        return $files;
+    }
+
+    private function deleteUploads(string $prefix): void
+    {
+        $directory = $this->root . '/var/uploads/' . strtolower($prefix);
+        $files = $this->uploadedFiles($prefix);
+        if ($files === [] && !is_file($directory . '/.p3-owner')) {
+            return;
+        }
+        foreach ([...$files, $directory . '/.p3-owner', $directory . '/.htaccess'] as $file) {
+            if (is_file($file) && !unlink($file)) {
+                throw new RuntimeException('modules_cleanup_failed');
+            }
+        }
+        @rmdir($directory);
     }
 
     /** A module may lose its data only once it has stopped working: disabled or uninstalled. */

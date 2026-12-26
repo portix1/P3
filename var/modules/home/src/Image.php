@@ -8,6 +8,8 @@ final class Image
     public static function path(string $value): string
     {
         $value=trim($value);
+        // Images de la galerie (1.7.4) : déjà écrites en trois tailles par le module.
+        if (preg_match('~^var/uploads/galerie/[a-f0-9]{32}-(?:480|1200|2400)\.webp$~D',$value)===1) { return $value; }
         return preg_match('~^var/uploads/images/[a-zA-Z0-9_/-]+\.(?:webp|png|jpe?g)$~D',$value)===1
             && !str_contains($value,'..') ? $value : '';
     }
@@ -18,6 +20,10 @@ final class Image
         $limit = $size;
         $path=self::path($path);
         if ($path==='') { return ''; }
+        if (str_starts_with($path,'var/uploads/galerie/')) {
+            $sized=preg_replace('/-\d+\.webp$/', '-'.($limit<=480?480:($limit<=1200?1200:2400)).'.webp', $path);
+            return is_file($root.'/'.$sized) ? $sized : '';
+        }
         $base=realpath($root.'/var/uploads/images'); $file=realpath($root.'/'.$path);
         if ($base===false || $file===false || !str_starts_with($file,$base.DIRECTORY_SEPARATOR) || !is_file($file)) { return ''; }
         $size=filesize($file); $info=@getimagesize($file);

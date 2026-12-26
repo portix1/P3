@@ -1,0 +1,13 @@
+id; numeric; notnull; ; ; ; primary; ;
+file; text; notnull; ; unique; index; ; ;
+original_name; text; null; ; ; ; ; ;
+width; numeric; notnull; ; ; ; ; ;
+height; numeric; notnull; ; ; ; ; ;
+size_bytes; numeric; notnull; 0; ; ; ; ;
+title; text; null; ; ; ; ; ;
+text; text; null; ; ; ; ; ;
+alt; text; null; ; ; ; ; ;
+created_by; text; notnull; ; ; ; ; ;
+created_at; date; notnull; ; ; index; ; ;
+updated_at; date; notnull; ; ; ; ; ;
+deleted_at; date; null; ; ; index; ; ;

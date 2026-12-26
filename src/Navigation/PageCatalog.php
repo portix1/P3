@@ -26,14 +26,16 @@ final class PageCatalog
         'home' => ['home.html', 'pp_fn_composed'],
         'agenda' => ['agenda.html', 'pp_fn_agenda'],
         'flux' => ['flux.html', 'pp_fn_flux'],
+        'galerie' => ['galerie.html', 'pp_fn_galerie'],
     ];
 
     /**
      * @param callable(string): bool $moduleEnabled vrai si le module de ce préfixe est actif
      * @param callable(string): string $text traduction d'une clé
+     * @param list<array{label: string, items: list<array{label: string, url: string}>}> $moduleGroups pages déclarées par les modules (1.7.4)
      * @return array{labels: array<string, string>, groups: list<array{label: string, items: list<array{label: string, url: string}>, collapsed?: int}>}
      */
-    public static function build(PDO $pdo, callable $moduleEnabled, callable $text): array
+    public static function build(PDO $pdo, callable $moduleEnabled, callable $text, array $moduleGroups = []): array
     {
         $groups = [];
 
@@ -81,6 +83,8 @@ final class PageCatalog
                 // Tables absentes : le sélecteur propose seulement les fonctions.
             }
         }
+
+        array_push($groups, ...$moduleGroups);
 
         return [
             'labels' => [

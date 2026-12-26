@@ -40,6 +40,7 @@ $_LANG = array_merge($_LANG, [
     'safety_delete_point_warning' => 'Deleting a point frees disk space. The current site and the other points are kept.',
     'safety_restore_point_warning' => 'Everything written or received since the chosen date will disappear from the site: articles, messages, accounts. The current state is first kept as a return point.',
     'safety_point_restored' => 'The site is back to the chosen date. Reload the administration.',
+    'safety_gallery_note' => 'Gallery pictures are not part of return points. Also copy the var/uploads/galerie folder by FTP.',
     'safety_rollback_help' => 'Each return point keeps the whole site as it was that day. Create one before an important operation.',
     'safety_point_label' => 'The site on %s (P3 %s)',
 ]);
