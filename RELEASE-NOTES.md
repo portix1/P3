@@ -1,6 +1,6 @@
 # Newsletter 1.0.2 — liste collée envoyée tout de suite
 
-**État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.
+**État** : publiée le 26 décembre 2026 (PR #166, `531b877` ; liste officielle n° 18).
 
 - Les adresses ajoutées dans **Abonnés** reçoivent leur confirmation immédiatement (dans la limite des plafonds d’envoi) ; le message indique ce qui reste à envoyer.
 
