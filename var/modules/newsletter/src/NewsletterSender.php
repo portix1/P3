@@ -96,6 +96,38 @@ final class NewsletterSender
         return $sent;
     }
 
+    /**
+     * Adresses ajoutées par l'administrateur : les confirmations partent tout de suite, dans la limite des
+     * plafonds et de la durée ; le reste attend le prochain passage.
+     *
+     * @param list<int> $ids
+     * @return int confirmations parties
+     */
+    public function confirmList(array $ids, int $seconds): int
+    {
+        $deadline = microtime(true) + $seconds;
+        $query = $this->store->pdo()->prepare('SELECT * FROM subscribers WHERE id = ? AND state = \'pending\'');
+        $sent = 0;
+        if ($this->blocker() !== '') {
+            $this->store->set('confirm_error', $this->blocker());
+        } else {
+            foreach ($ids as $id) {
+                if (microtime(true) >= $deadline || $this->store->allowance() < 1) {
+                    break;
+                }
+                $query->execute([$id]);
+                $row = $query->fetch();
+                $query->closeCursor();
+                if ($row !== false && !$this->confirmation($row)) {
+                    break;
+                }
+                $sent += $row === false ? 0 : 1;
+            }
+        }
+        $this->store->refreshFlag();
+        return $sent;
+    }
+
     /** Les confirmations restées en attente (liste collée, ou envoi refusé à l'inscription). */
     private function confirmations(float $deadline, int $maximum): int
     {

@@ -1,6 +1,12 @@
-# Newsletter 1.0.1 — confirmation immédiate
+# Newsletter 1.0.2 — liste collée envoyée tout de suite
 
 **État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.
+
+- Les adresses ajoutées dans **Abonnés** reçoivent leur confirmation immédiatement (dans la limite des plafonds d’envoi) ; le message indique ce qui reste à envoyer.
+
+# Newsletter 1.0.1 — confirmation immédiate
+
+**État** : publiée le 26 décembre 2026 (PR #164, `f80e97e` ; liste officielle n° 17).
 
 - L’e-mail de confirmation part dès l’inscription. S’il est refusé, **Abonnés** le dit et la personne peut redemander (un quart d’heure après un envoi réussi).
 - Les réglages et « Vérifier mes envois » sont dans **Configuration** ; les changements attendent la validation.
