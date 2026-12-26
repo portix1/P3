@@ -41,7 +41,7 @@ try {
     if (!$socket) { throw new RuntimeException($error); }
     $address=stream_socket_get_name($socket,false);fclose($socket);
     $base='http://'.$address;
-    $server=proc_open([...(getenv('P3_DEBUG_GDB') ? ['gdb','-q','-batch','-ex','run','-ex','bt 25','-ex','kill','--args'] : []),PHP_BINARY,'-S',$address,'-t',$fixture,$fixture.'/router.php'],[['pipe','r'],['file',$fixture.'/server.log','a'],['file',$fixture.'/server.log','a']],$pipes,$fixture);
+    $server=proc_open([...(getenv('P3_DEBUG_GDB') ? ['gdb','-q','-batch','-ex','handle SIGPIPE nostop noprint pass','-ex','run','-ex','bt 25','-ex','kill','--args'] : []),PHP_BINARY,'-S',$address,'-t',$fixture,$fixture.'/router.php'],[['pipe','r'],['file',$fixture.'/server.log','a'],['file',$fixture.'/server.log','a']],$pipes,$fixture);
     if (!is_resource($server)) { throw new RuntimeException('Test server unavailable'); }
     fclose($pipes[0]);
     $request=static function(string $path,string $method='GET',string $body='',array $headers=[])use($base):array {
@@ -433,7 +433,7 @@ try {
             proc_close($server);
         }
         $server = proc_open(
-            [...(getenv('P3_DEBUG_GDB') ? ['gdb','-q','-batch','-ex','run','-ex','bt 25','-ex','kill','--args'] : []),PHP_BINARY,'-S',$address,'-t',$fixture,$fixture.'/router.php'],
+            [...(getenv('P3_DEBUG_GDB') ? ['gdb','-q','-batch','-ex','handle SIGPIPE nostop noprint pass','-ex','run','-ex','bt 25','-ex','kill','--args'] : []),PHP_BINARY,'-S',$address,'-t',$fixture,$fixture.'/router.php'],
             [['pipe','r'],['file',$fixture.'/server.log','a'],['file',$fixture.'/server.log','a']],
             $browserPipes,$fixture
         );
