@@ -89,7 +89,7 @@ try {
     };
     $picture=static function(int $w,int $h,string $type='jpeg'): string {
         $image=imagecreatetruecolor($w,$h);imagefill($image,0,0,imagecolorallocate($image,random_int(0,255),80,120));
-        ob_start();('image'.$type)($image);imagedestroy($image);return (string)ob_get_clean();
+        ob_start();('image'.$type)($image);return (string)ob_get_clean();
     };
 
     $list=$request('/Admin-galerie.html','GET','',$auth);

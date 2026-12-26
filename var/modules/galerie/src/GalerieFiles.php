@@ -68,11 +68,7 @@ final class GalerieFiles
         if ($mime === 'image/jpeg') {
             $image = \PortixImageStorage::orient($image, \PortixImageStorage::jpegOrientation($temporary));
         }
-        try {
-            return $this->write($image, $mime === 'image/png');
-        } finally {
-            imagedestroy($image);
-        }
+        return $this->write($image, $mime === 'image/png');
     }
 
     /** Tourne d'un quart de tour vers la droite, sous un nouveau nom. */
@@ -86,12 +82,7 @@ final class GalerieFiles
         if ($rotated === false) {
             throw new RuntimeException('galerie_error_upload');
         }
-        imagedestroy($source);
-        try {
-            return $this->write($rotated, false);
-        } finally {
-            imagedestroy($rotated);
-        }
+        return $this->write($rotated, false);
     }
 
     public function delete(string $file): void
@@ -152,9 +143,6 @@ final class GalerieFiles
                 }
                 if ($limit === 2400) {
                     $result = ['file' => $file, 'width' => imagesx($copy), 'height' => imagesy($copy)];
-                }
-                if ($copy !== $image) {
-                    imagedestroy($copy);
                 }
                 clearstatcache();
                 if (!$written || (int) @filesize($path) < 1) {
