@@ -1,6 +1,6 @@
 # Newsletter 1.0.0 — écrire à ses abonnés
 
-**État** : codée et contrôlée sur une copie jetable ; en attente de validation, non publiée.
+**État** : publiée le 26 décembre 2026 (PR #162, `5b9dca0` ; liste officielle n° 16). Essai d'envoi réel à faire.
 
 - **Inscription confirmée par e-mail** (page `newsletter.html`, formulaire facultatif au bas des pages) et désinscription en un clic.
 - **Lettres** écrites avec l’éditeur de P3, avec insertion d’articles, d’actualités et d’événements, aperçu et essai à soi-même.
