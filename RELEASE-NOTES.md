@@ -1,6 +1,6 @@
 # P3 1.7.4 et Galerie 1.0.0 — albums d’images et réponses repliables
 
-**État** : en préparation, pas publiée.
+**État** : publiée le 26 décembre 2026 ([v1.7.4](https://github.com/portix1/P3/releases/tag/v1.7.4)) ; la Galerie est dans la liste officielle n° 15.
 
 - **Galerie** (fonction facultative) : des albums d’images avec titre et texte pour chacune, une photothèque séparée, une page « Galerie », des albums affichés sous une page ou un article, une visionneuse au clavier et au doigt, une zone « Derniers albums » sur l’accueil et la recherche.
 - **Réponses repliables** : une case sur les pages ; chaque grand titre devient une question que l’on ouvre. Cochée d’office avec le modèle « Questions fréquentes ».
