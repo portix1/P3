@@ -371,6 +371,7 @@ final class AdminNavigation
                 'Admin-share.html' => ['services', 'nav_share', 33],
                 'Admin-agenda-settings.html' => ['services', 'nav_agenda_settings', 36],
                 'Admin-galerie-settings.html' => ['services', 'nav_gallery_settings', 37],
+                'Admin-newsletter-settings.html' => ['services', 'nav_newsletter_settings', 38],
                 'Admin-safety-rollback.html' => ['protection', 'nav_safety', 34],
                 'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],

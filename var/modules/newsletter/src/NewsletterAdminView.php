@@ -60,13 +60,14 @@ final class NewsletterAdminView
 
     public function page(string $tab, string $body, string $message = '', bool $failed = false, string $blocker = ''): string
     {
-        $tabs = ['' => 'newsletter_tab_letters'];
-        if ($this->admin) {
-            $tabs += ['subscribers' => 'newsletter_tab_subscribers', 'settings' => 'newsletter_tab_settings', 'check' => 'newsletter_tab_check'];
+        $config = in_array($tab, ['settings', 'check'], true);
+        $tabs = $config ? ['settings' => 'newsletter_tab_settings', 'check' => 'newsletter_tab_check'] : ['' => 'newsletter_tab_letters'];
+        if (!$config && $this->admin) {
+            $tabs += ['subscribers' => 'newsletter_tab_subscribers'];
         }
-        $html = '<div class="newsletter-admin"><h1>' . $this->x('newsletter_admin') . '</h1><nav class="newsletter-tabs">';
+        $html = '<div class="newsletter-admin"><h1>' . $this->x($config ? 'newsletter_config' : 'newsletter_admin') . '</h1><nav class="newsletter-tabs">';
         foreach ($tabs as $name => $label) {
-            $html .= '<a href="Admin-newsletter' . ($name === '' ? '' : '-' . $name) . '.html"' . ($name === $tab ? ' aria-current="page"' : '') . '>' . $this->x($label) . '</a>';
+            $html .= '<a href="Admin-newsletter' . ($name === '' ? '' : '-' . ($name === 'check' ? 'settings-check' : $name)) . '.html"' . ($name === $tab ? ' aria-current="page"' : '') . '>' . $this->x($label) . '</a>';
         }
         $html .= '</nav>';
         if ($message !== '') {
@@ -82,7 +83,7 @@ final class NewsletterAdminView
     public function letters(array $letters, array $deleted, array $counts, callable $canEdit): string
     {
         $html = '<p>' . $this->x('newsletter_count', $counts['active'], $counts['pending']) . '</p>'
-            . '<p><a class="button" href="Admin-newsletter-new.html">' . $this->x('newsletter_new') . '</a></p>';
+            . '<p><a class="button" href="Admin-newsletter.html?screen=new">' . $this->x('newsletter_new') . '</a></p>';
         if ($letters === []) {
             $html .= '<p>' . $this->x('newsletter_empty') . '</p>';
         }
@@ -96,7 +97,7 @@ final class NewsletterAdminView
             }
             $html .= '<div class="newsletter-actions">';
             if ($canEdit($letter)) {
-                $html .= '<a class="button" href="Admin-newsletter-edit-' . $id . '.html">' . $this->x($letter['state'] === 'draft' ? 'newsletter_edit' : 'newsletter_follow') . '</a>'
+                $html .= '<a class="button" href="Admin-newsletter.html?screen=edit&amp;id=' . $id . '">' . $this->x($letter['state'] === 'draft' ? 'newsletter_edit' : 'newsletter_follow') . '</a>'
                     . $this->button('Admin-newsletter.html', ['newsletter_action' => 'duplicate', 'id' => $id], 'newsletter_duplicate');
                 if (in_array($letter['state'], ['draft', 'sent', 'stopped'], true)) {
                     $html .= $this->button('Admin-newsletter.html', ['newsletter_action' => 'delete', 'id' => $id], 'newsletter_delete');
@@ -112,11 +113,11 @@ final class NewsletterAdminView
     public function editor(?array $letter, array $form, array $contents, bool $preview): string
     {
         $id = $letter === null ? 0 : (int) $letter['id'];
-        $url = $id ? 'Admin-newsletter-edit-' . $id . '.html' : 'Admin-newsletter-new.html';
-        $html = '<form method="post" action="' . $url . '" class="newsletter-editor" data-p3-confirm="none">' . $this->hidden([])
+        $url = 'Admin-newsletter.html?screen=' . ($id ? 'edit&id=' . $id : 'new');
+        $html = '<form method="post" action="' . self::e($url) . '" class="newsletter-editor" data-p3-confirm="none">' . $this->hidden([])
             . '<p><label for="newsletter-subject">' . $this->x('newsletter_subject') . '</label><input id="newsletter-subject" name="subject" maxlength="150" value="' . self::e($form['subject']) . '" required></p>'
             . '<p><label for="newsletter-preheader">' . $this->x('newsletter_preheader') . '</label><input id="newsletter-preheader" name="preheader" maxlength="150" value="' . self::e($form['preheader']) . '"><small>' . $this->x('newsletter_preheader_help') . '</small></p>'
-            . '<div class="portix-editor" data-portix-editor="1" data-editor-label="' . $this->x('newsletter_body') . '" data-upload-url="Admin-newsletter-upload-image.html">'
+            . '<div class="portix-editor" data-portix-editor="1" data-editor-label="' . $this->x('newsletter_body') . '" data-upload-url="Admin-newsletter.html?screen=upload">'
             . '<textarea class="portix-editor-source" name="body" rows="14">' . self::e($form['body']) . '</textarea><div class="portix-editor-surface"></div></div>';
         if ($contents !== []) {
             $html .= '<p class="newsletter-insert"><label for="newsletter-content">' . $this->x('newsletter_insert') . '</label><select id="newsletter-content" name="content">';
@@ -138,7 +139,7 @@ final class NewsletterAdminView
         if ($preview && $id) {
             $html .= '<h2>' . $this->x('newsletter_preview') . '</h2><p class="newsletter-actions"><button type="button" data-newsletter-width="600">' . $this->x('newsletter_desktop')
                 . '</button><button type="button" data-newsletter-width="360">' . $this->x('newsletter_phone') . '</button></p>'
-                . '<iframe class="newsletter-preview" title="' . $this->x('newsletter_preview') . '" src="Admin-newsletter-preview-' . $id . '.html" sandbox></iframe>';
+                . '<iframe class="newsletter-preview" title="' . $this->x('newsletter_preview') . '" src="Admin-newsletter.html?screen=preview&amp;id=' . $id . '" sandbox></iframe>';
         }
         return $html;
     }
@@ -148,7 +149,7 @@ final class NewsletterAdminView
     {
         return '<section class="newsletter-send"><h2>' . $this->x('newsletter_send_title') . '</h2><p>'
             . $this->x('newsletter_send_summary', $active, $this->duration($estimate), $subject, $sender) . '</p><p>' . $this->x('newsletter_send_saved') . '</p>'
-            . '<form method="post" action="Admin-newsletter-edit-' . $id . '.html" data-p3-confirm="none">' . $this->hidden(['newsletter_action' => 'send'])
+            . '<form method="post" action="Admin-newsletter.html?screen=edit&amp;id=' . $id . '" data-p3-confirm="none">' . $this->hidden(['newsletter_action' => 'send'])
             . '<p><label for="newsletter-at">' . $this->x('newsletter_send_at') . '</label><input type="datetime-local" id="newsletter-at" name="at"><small>' . $this->x('newsletter_send_at_help') . '</small></p>'
             . '<p><label for="newsletter-password">' . $this->x('newsletter_password') . '</label><input type="password" id="newsletter-password" name="password" autocomplete="current-password" required></p>'
             . '<p><button type="submit">' . $this->x('newsletter_send') . '</button></p></form></section>';
@@ -157,7 +158,7 @@ final class NewsletterAdminView
     public function follow(array $letter, int $waiting, int $estimate, string $engine, bool $canEdit): string
     {
         $id = (int) $letter['id'];
-        $url = 'Admin-newsletter-edit-' . $id . '.html';
+        $url = 'Admin-newsletter.html?screen=edit&id=' . $id;
         $html = '<h2>' . self::e((string) $letter['subject']) . '</h2><p><strong>' . $this->x('newsletter_state_' . $letter['state']) . '</strong></p>';
         if ($letter['state'] === 'scheduled') {
             $html .= '<p>' . $this->x('newsletter_scheduled_for') . ' ' . $this->date($letter['scheduled_at']) . '</p>';
@@ -196,18 +197,20 @@ final class NewsletterAdminView
             }
         }
         $html .= '<h2>' . $this->x('newsletter_preview') . '</h2><iframe class="newsletter-preview" title="' . $this->x('newsletter_preview')
-            . '" src="Admin-newsletter-preview-' . $id . '.html" sandbox></iframe><p><a href="Admin-newsletter.html">' . $this->x('newsletter_back') . '</a></p>';
+            . '" src="Admin-newsletter.html?screen=preview&amp;id=' . $id . '" sandbox></iframe><p><a href="Admin-newsletter.html">' . $this->x('newsletter_back') . '</a></p>';
         return $html;
     }
 
-    public function subscribers(array $list, array $counts, string $search): string
+    public function subscribers(array $list, array $counts, string $search, string $error = ''): string
     {
         $html = '<p>' . $this->x('newsletter_count', $counts['active'], $counts['pending']) . '</p>'
+            . ($error !== '' ? '<p class="error-box" role="alert">' . $this->x('newsletter_confirm_failed') . ' ' . $this->x($error) . '</p>' : '')
             . '<form method="get" action="Admin-newsletter-subscribers.html" class="newsletter-search"><label for="newsletter-q">' . $this->x('newsletter_search') . '</label>'
             . '<input id="newsletter-q" name="q" value="' . self::e($search) . '"><button type="submit">' . $this->x('newsletter_search_button') . '</button></form>'
             . '<div class="newsletter-table"><table><thead><tr><th>' . $this->x('newsletter_email') . '</th><th>' . $this->x('newsletter_status') . '</th><th>' . $this->x('newsletter_since') . '</th><th></th></tr></thead><tbody>';
         foreach ($list['rows'] as $row) {
-            $html .= '<tr><td>' . self::e((string) $row['email']) . '</td><td>' . $this->x('newsletter_subscriber_' . $row['state']) . '</td><td>'
+            $html .= '<tr><td>' . self::e((string) $row['email']) . '</td><td>' . $this->x('newsletter_subscriber_' . $row['state']) . ($row['state'] !== 'pending' ? ''
+                : '<small>' . ($row['confirm_sent_at'] === null ? $this->x('newsletter_confirm_waiting') : $this->x('newsletter_confirm_sent') . ' ' . $this->date($row['confirm_sent_at'])) . '</small>') . '</td><td>'
                 . $this->date($row['confirmed_at'] ?: $row['requested_at']) . '</td><td>' . $this->button('Admin-newsletter-subscribers.html', ['newsletter_action' => 'remove', 'id' => $row['id']], 'newsletter_remove') . '</td></tr>';
         }
         $html .= '</tbody></table></div>';
@@ -243,7 +246,6 @@ final class NewsletterAdminView
             . $this->button('Admin-newsletter-settings.html', ['newsletter_action' => 'newkey'], 'newsletter_cron_newkey')
             . '<h2>' . $this->x('newsletter_erase') . '</h2><p>' . $this->x('newsletter_erase_help') . '</p>'
             . '<form method="post" action="Admin-newsletter-settings.html" data-p3-confirm="none">' . $this->hidden(['newsletter_action' => 'erase'])
-            . '<p><label for="newsletter-erase">' . $this->x('newsletter_password') . '</label><input type="password" id="newsletter-erase" name="password" autocomplete="current-password" required></p>'
             . '<p><button type="submit">' . $this->x('newsletter_erase_button') . '</button></p></form>';
     }
 
@@ -256,6 +258,6 @@ final class NewsletterAdminView
             $html .= $line('SPF', $spf) . $line('DMARC', $dmarc);
         }
         return $html . '</ul><h2>DKIM</h2><p>' . $this->x('newsletter_check_dkim') . '</p>'
-            . $this->button('Admin-newsletter-check.html', ['newsletter_action' => 'testmail'], 'newsletter_test');
+            . $this->button('Admin-newsletter.html', ['newsletter_action' => 'testmail'], 'newsletter_test');
     }
 }

@@ -160,6 +160,7 @@ Le texte placé avant le premier grand titre reste toujours visible.
 # Envoyer une newsletter
 = Des visiteurs s’inscrivent, confirment leur adresse, et vous leur écrivez.
 La newsletter est une fonction facultative. L’administrateur l’ajoute dans **Configuration**, puis **Gérer les fonctions**. Elle demande une adresse d’expédition du nom de domaine du site, à régler dans **Configuration**, puis **E-mails**.
+Les limites d’envoi, le formulaire, la tâche planifiée et la vérification des envois se règlent dans **Configuration** (Configurer la newsletter) ; chaque changement attend votre validation. On écrit et on envoie dans **Rédaction**, réservée aux administrateurs et aux rédacteurs en **Publication directe** (seul l’administrateur envoie).
 ## Recevoir des inscriptions
 La page **Newsletter** du site porte le formulaire, et une case des réglages l’affiche au bas de toutes les pages. Chaque personne reçoit un e-mail de confirmation et n’est inscrite qu’après avoir cliqué sur son bouton. Chaque lettre permet de se désinscrire en un clic.
 Vous avez déjà des adresses ? Collez-les dans **Abonnés** : chacune reçoit la même demande de confirmation.
@@ -170,10 +171,10 @@ Vous avez déjà des adresses ? Collez-les dans **Abonnés** : chacune reçoit l
 4. **Envoyer** demande votre mot de passe. Vous pouvez choisir une date.
 !img n-editeur | L’éditeur de lettre et son aperçu sur ordinateur et téléphone
 ## Pourquoi l’envoi prend du temps
-Un hébergement mutualisé limite le nombre d’e-mails par heure et par jour. La newsletter envoie par petits lots en respectant vos réglages (40 par heure et 100 par jour au départ). Une **tâche planifiée** de l’hébergeur fait avancer l’envoi tout seul : **Réglages** donne la commande ou l’adresse secrète à recopier. Sans elle, laissez l’écran de suivi ouvert.
+Un hébergement mutualisé limite le nombre d’e-mails par heure et par jour. La newsletter envoie par petits lots en respectant vos réglages (40 par heure et 100 par jour au départ). Une **tâche planifiée** de l’hébergeur fait avancer l’envoi tout seul : **Configurer la newsletter** donne la commande ou l’adresse secrète à recopier. Sans elle, laissez l’écran de suivi ouvert.
 !img n-reglages | Les limites d’envoi et la tâche planifiée
 ## Arriver dans la boîte de réception
-**Vérifier mes envois** contrôle l’adresse d’expédition et ce que votre nom de domaine publie (SPF et DMARC).
+Dans **Configurer la newsletter**, **Vérifier mes envois** contrôle l’adresse d’expédition et ce que votre nom de domaine publie (SPF et DMARC).
 !note Aucun suivi des ouvertures ni des clics. L’adresse d’une personne désinscrite est effacée.
 !advice Demandez à votre hébergeur combien d’e-mails il autorise, et réglez la moitié.
 

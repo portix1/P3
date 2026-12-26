@@ -152,4 +152,8 @@ $_LANG = array_merge($_LANG ?? [], [
     'newsletter_check_dkim' => 'The DKIM signature cannot be read from DNS without its name. Send yourself a test to a Gmail address, open the message, then “Show original”: SPF, DKIM and DMARC must read PASS.',
     'newsletter_check_subject' => 'Sending test',
     'newsletter_check_body' => 'This is a test sent by your site\'s newsletter.',
+    'newsletter_config' => 'Configure the newsletter',
+    'newsletter_confirm_failed' => 'The last confirmation could not be sent.',
+    'newsletter_confirm_waiting' => 'Confirmation not sent yet',
+    'newsletter_confirm_sent' => 'Confirmation sent on',
 ]);

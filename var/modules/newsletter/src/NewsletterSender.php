@@ -52,29 +52,24 @@ final class NewsletterSender
     }
 
     /**
-     * @param string $trigger cron, adresse, relais, ecran ou formulaire
+     * @param string $trigger cron, adresse, relais ou ecran
      * @return int e-mails acceptés par le serveur
      */
-    public function run(int $seconds, int $maximum, string $trigger, ?int $only = null): int
+    public function run(int $seconds, int $maximum, string $trigger): int
     {
         $lock = fopen($this->store->directory() . '/envoi.lock', 'c');
         if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
             return 0;
         }
         try {
-            if ($only === null) {
-                $this->store->set('last_' . $trigger, $this->store->date());
-                $this->store->purge();
-            }
+            $this->store->set('last_' . $trigger, $this->store->date());
+            $this->store->purge();
             if ($this->blocker() !== '') {
                 return 0;
             }
             $deadline = microtime(true) + $seconds;
-            $sent = $this->confirmations($deadline, $maximum, $only);
-            if ($only === null) {
-                $sent += $this->letter($deadline, $maximum - $sent);
-            }
-            return $sent;
+            $sent = $this->confirmations($deadline, $maximum);
+            return $sent + $this->letter($deadline, $maximum - $sent);
         } finally {
             $this->store->refreshFlag();
             flock($lock, LOCK_UN);
@@ -82,30 +77,60 @@ final class NewsletterSender
         }
     }
 
-    private function confirmations(float $deadline, int $maximum, ?int $only): int
+    /**
+     * Envoie tout de suite la confirmation demandée par le formulaire : sans file, sans verrou et sans
+     * attendre les plafonds des lettres (le formulaire a ses propres limites).
+     */
+    public function confirmNow(int $id): bool
     {
-        $pdo = $this->store->pdo();
+        $blocker = $this->blocker();
+        if ($blocker !== '') {
+            $this->store->set('confirm_error', $blocker);
+            return false;
+        }
+        $query = $this->store->pdo()->prepare('SELECT * FROM subscribers WHERE id = ? AND state = \'pending\'');
+        $query->execute([$id]);
+        $row = $query->fetch();
+        $sent = $row !== false && $this->confirmation($row);
+        $this->store->refreshFlag();
+        return $sent;
+    }
+
+    /** Les confirmations restées en attente (liste collée, ou envoi refusé à l'inscription). */
+    private function confirmations(float $deadline, int $maximum): int
+    {
         $sent = 0;
-        $query = 'SELECT * FROM subscribers WHERE confirm_due = 1 AND state = \'pending\''
-            . ($only === null ? '' : ' AND id = ' . $only) . ' ORDER BY requested_at, id LIMIT ' . max(0, $maximum);
-        foreach ($pdo->query($query)->fetchAll() as $row) {
-            if (microtime(true) >= $deadline || $this->store->allowance() < 1) {
+        $query = 'SELECT * FROM subscribers WHERE confirm_due = 1 AND state = \'pending\' ORDER BY requested_at, id LIMIT ' . max(0, $maximum);
+        foreach ($this->store->pdo()->query($query)->fetchAll() as $row) {
+            if (microtime(true) >= $deadline || $this->store->allowance() < 1 || !$this->confirmation($row)) {
                 break;
             }
-            $token = bin2hex(random_bytes(32));
-            $pdo->prepare('UPDATE subscribers SET confirm_due = 0, confirm_hash = ?, confirm_sent_at = ? WHERE id = ?')
-                ->execute([hash('sha256', $token), $this->store->date(), $row['id']]);
-            $mail = $this->message->confirmation($this->message->siteUrl() . '/newsletter-confirmer.html?c=' . $token);
-            $this->store->logSend($row['source'] === 'list' ? 'confirm_list' : 'confirm_form');
-            if ($this->mailer->send((string) $row['email'], $this->subject(), $mail['html'], $mail['text'], $this->store->get('sender_name'), $this->store->get('sender_email'))) {
-                $sent++;
-            } else {
-                // Le serveur a refusé : la demande reste à envoyer, au plus tôt au prochain passage.
-                $pdo->prepare('UPDATE subscribers SET confirm_due = 1, confirm_sent_at = NULL WHERE id = ?')->execute([$row['id']]);
-                break;
-            }
+            $sent++;
         }
         return $sent;
+    }
+
+    /** @param array<string, mixed> $row */
+    private function confirmation(array $row): bool
+    {
+        $pdo = $this->store->pdo();
+        $token = bin2hex(random_bytes(32));
+        // La demande est prise avant l'envoi : deux passages simultanés n'écrivent pas deux fois.
+        $claim = $pdo->prepare('UPDATE subscribers SET confirm_due = 0, confirm_hash = ?, confirm_sent_at = ? WHERE id = ? AND confirm_due = 1');
+        $claim->execute([hash('sha256', $token), $this->store->date(), $row['id']]);
+        if ($claim->rowCount() !== 1) {
+            return false;
+        }
+        $mail = $this->message->confirmation($this->message->siteUrl() . '/newsletter-confirmer.html?c=' . $token);
+        $this->store->logSend($row['source'] === 'list' ? 'confirm_list' : 'confirm_form');
+        if ($this->mailer->send((string) $row['email'], $this->subject(), $mail['html'], $mail['text'], $this->store->get('sender_name'), $this->store->get('sender_email'))) {
+            $this->store->set('confirm_error', '');
+            return true;
+        }
+        // Le serveur a refusé : la demande reste à envoyer.
+        $pdo->prepare('UPDATE subscribers SET confirm_due = 1, confirm_sent_at = NULL WHERE id = ?')->execute([$row['id']]);
+        $this->store->set('confirm_error', 'newsletter_error_refused');
+        return false;
     }
 
     private string $confirmSubject = '';

@@ -15,6 +15,8 @@ final class NewsletterStore
 {
     public const DIRECTORY = 'var/private/module-data/newsletter';
     public const PENDING_DAYS = 7;
+    /** Délai avant qu'une personne puisse se faire renvoyer sa confirmation par le formulaire. */
+    private const RESEND_SECONDS = 900;
     private const SCHEMA = 1;
 
     private PDO $pdo;
@@ -201,8 +203,8 @@ final class NewsletterStore
                     ->execute([$email, bin2hex(random_bytes(32)), $source, $consent, $this->date()]);
                 return (int) $this->pdo->lastInsertId();
             }
-            if ($row['state'] !== 'pending' || (int) $row['confirm_due'] === 1
-                || ($row['confirm_sent_at'] !== null && strtotime($row['confirm_sent_at'] . ' UTC') > $this->now() - 86400)) {
+            // Une demande dont l'e-mail n'est pas parti se retente tout de suite.
+            if ($row['state'] !== 'pending' || ((int) $row['confirm_due'] === 1 && $source !== 'form') || ($row['confirm_sent_at'] !== null && strtotime($row['confirm_sent_at'] . ' UTC') > $this->now() - ($source === 'form' ? self::RESEND_SECONDS : 86400))) {
                 return null;
             }
             $this->pdo->prepare('UPDATE subscribers SET confirm_due = 1, source = ?, consent_text = ?, requested_at = ? WHERE id = ?')
@@ -293,7 +295,7 @@ final class NewsletterStore
         $count->execute($search === '' ? [] : ['search' => mb_strtolower($search)]);
         $pages = max(1, (int) ceil((int) $count->fetchColumn() / 50));
         $page = min($pages, max(1, $page));
-        $query = $this->pdo->prepare('SELECT id, email, state, source, requested_at, confirmed_at FROM subscribers' . $where . ' ORDER BY email LIMIT 50 OFFSET ' . (($page - 1) * 50));
+        $query = $this->pdo->prepare('SELECT id, email, state, source, requested_at, confirm_due, confirm_sent_at, confirmed_at FROM subscribers' . $where . ' ORDER BY email LIMIT 50 OFFSET ' . (($page - 1) * 50));
         $query->execute($search === '' ? [] : ['search' => mb_strtolower($search)]);
         return ['rows' => $query->fetchAll(), 'page' => $page, 'pages' => $pages];
     }

@@ -93,7 +93,7 @@ if ($newsletterAction === 'inscription') {
         }
         $id = $newsletterStore->request($email, $newsletterConsent, 'form');
         if ($id !== null) {
-            $newsletterSender->run(8, 1, 'formulaire', $id);
+            $newsletterSender->confirmNow($id);
         }
     }
     // Même réponse pour toute adresse : personne ne peut tester qui est abonné.
