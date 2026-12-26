@@ -370,7 +370,8 @@ if ($renderView === 'overview') {
         }
         $template->set('purge_name', $purgeView['name']);
         $template->set('purge_prefix', $renderPrefix);
-        $template->set('purge_has_data', ($purgeView['tables'] !== [] || $purgeView['settings'] !== []) ? '1' : '0');
+        $template->set('purge_has_data', ($purgeView['tables'] !== [] || $purgeView['settings'] !== [] || $purgeView['uploads'] > 0) ? '1' : '0');
+        $template->set('purge_uploads', $purgeView['uploads'] > 0 ? sprintf($translator->text('modules_data_uploads'), $purgeView['uploads']) : '');
         $template->set('purge_typed', $renderTyped);
         foreach ($purgeView['tables'] as $table) {
             $template->addRow('purge_table', array(

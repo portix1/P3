@@ -31,6 +31,7 @@
 {% endfor %}
 </ul>
 {% endif %}
+{% if purge_uploads %}<p>{{ purge_uploads }}</p>{% endif %}
 <form action="Admin-config-modules.html" method="post" class="inline-action">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
 <input type="hidden" name="module_action" value="purge" />

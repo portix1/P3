@@ -1,0 +1,20 @@
+id; numeric; notnull; ; ; ; primary; ;
+title; text; notnull; ; ; ; ; ;
+slug; text; notnull; ; unique; index; ; ;
+intro; text; null; ; ; ; ; ;
+day; text; null; ; ; ; ; ;
+cover_id; numeric; null; ; ; index; ; galerie_images.id; setnull
+crop; text; notnull; square; ; ; ; ;
+size; text; notnull; medium; ; ; ; ;
+captions; text; notnull; zoom; ; ; ; ;
+sort; text; notnull; manual; ; ; ; ;
+in_gallery; numeric; notnull; 1; ; ; ; ;
+people; numeric; notnull; 0; ; ; ; ;
+hidden; numeric; notnull; 0; ; ; ; ;
+position; numeric; notnull; 0; ; index; ; ;
+status; text; notnull; draft; ; index; ; ;
+created_by; text; notnull; ; ; ; ; ;
+created_at; date; notnull; ; ; ; ; ;
+updated_at; date; notnull; ; ; ; ; ;
+published_at; date; null; ; ; ; ; ;
+deleted_at; date; null; ; ; index; ; ;

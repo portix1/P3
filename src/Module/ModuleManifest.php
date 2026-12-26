@@ -158,6 +158,7 @@ final class ModuleManifest
             'article_editor_section' => $value('ArticleEditorSection'),
             'home_section' => $value('HomeSection'),
             'search_source' => $value('SearchSource'),
+            'public_pages' => $value('PublicPages'),
             'minimum_p3' => $value('MinimumP3'),
             'admin_navigation' => self::navigation($document),
             'sessionless_post_actions' => self::sessionlessActions($value('SessionlessPostActions')),
@@ -190,6 +191,8 @@ final class ModuleManifest
                 && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['home_section']) !== 1)
             || ($manifest['search_source'] !== ''
                 && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['search_source']) !== 1)
+            || ($manifest['public_pages'] !== ''
+                && preg_match('/^[A-Za-z0-9_-]+\.php$/', $manifest['public_pages']) !== 1)
             || preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,62}$/', $manifest['path']) !== 1
             || $manifest['path'] !== $expectedPath) {
             throw new RuntimeException('modules_manifest_invalid');

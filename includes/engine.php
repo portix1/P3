@@ -324,6 +324,8 @@ if ($isAdmin && $route === 'Admin' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 
         });
     }
 }
+// 1.7.4 : la galerie est ouverte au rédacteur en « Publication directe ».
+$p3RedactorPublishes = $isRedactor && !$isAdmin && $user->articlePermissions()['publish'];
 // 1.5.9 : un rédacteur ne voit la corbeille que s'il peut supprimer ses articles.
 $p3RedactorTrash = $isRedactor && !$isAdmin && $user->articlePermissions()['delete_own'];
 // 1.7.2 : une page n'a pas de catégorie, seul un rédacteur autorisé partout peut en écrire.
@@ -349,7 +351,8 @@ if ($route === 'Admin' && $adminRoute !== '') {
             $adminAreaAccess = $moduleAdminAccess($adminAreaModule);
             $adminSubRoute = (string) ($argument[2] ?? '');
             $isConfigurationSubRoute = ($adminRoute === 'articles' && $adminSubRoute === 'menu')
-                || ($adminRoute === 'contact' && $adminSubRoute === 'settings');
+                || ($adminRoute === 'contact' && $adminSubRoute === 'settings')
+                || ($adminRoute === 'galerie' && $adminSubRoute === 'settings');
             $adminAreaClass = !$isConfigurationSubRoute
                 && ($adminAreaAccess === 'editor' || $adminRoute === 'dwl')
                 ? 'admin-area-content'
@@ -415,7 +418,8 @@ if ($isAdmin && $route === 'Admin' && in_array((string) ($argument[1] ?? ''), ['
         $template->set('p3_page_catalog', \Portix\Navigation\PageCatalog::json(\Portix\Navigation\PageCatalog::build(
             $database->connection(),
             static fn (string $prefix): bool => isset($p3EnabledPrefixes[$prefix]),
-            static fn (string $key): string => $translator->text($key)
+            static fn (string $key): string => $translator->text($key),
+            \Portix\Module\PublicPages::groups(dirname(__DIR__), (array) $modules, $database->connection(), (string) $CONFIG['lang'])
         )));
     } catch (Throwable) {
         $template->set('p3_page_catalog', '');
@@ -433,7 +437,7 @@ foreach (['title', 'intro', 'password', 'ok', 'cancel'] as $confirmLabel) {
 }
 if ($isAdmin && $route === 'Admin' && $adminRoute !== '') {
     $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false, $p3RedactorPublishes ?? false
     );
     $draftPages = [];
     foreach (\Portix\Configuration\SettingsCatalog::modulePanels(dirname(__DIR__), $modules) as $draftPanel) {
@@ -544,7 +548,7 @@ if ($confirmationDenied !== '') {
         case '':
             // 1.4.3 (lot 2) : « Que voulez-vous faire ? », précédé de ce qui demande une action.
             $adminSectionsEarly = \Portix\Navigation\AdminNavigation::sections(
-                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false
+                dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false, $p3RedactorPublishes ?? false
             );
             $homeTasks = \Portix\Navigation\AdminNavigation::tasks($adminSectionsEarly, $isAdmin, $translator);
             foreach ($homeTasks as $index => $task) {
@@ -923,7 +927,7 @@ if ($confirmationDenied !== '') {
 
 if ($route === 'Admin') {
     $adminSections = $adminSectionsEarly ?? \Portix\Navigation\AdminNavigation::sections(
-        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false
+        dirname(__DIR__), $modules, $isAdmin, $isRedactor, $argument, $translator, (string) $CONFIG['lang'], $p3NavBadges, $p3RedactorTrash ?? false, $p3RedactorPages ?? false, $p3RedactorPublishes ?? false
     );
     $configurationGroups = \Portix\Navigation\AdminNavigation::configurationGroups(
         $adminSections['configuration'], $argument

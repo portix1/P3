@@ -9,7 +9,7 @@ use Throwable;
 
 final class AdminNavigation
 {
-    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = [], bool $redactorTrash = false, bool $redactorPages = false): array
+    public static function sections(string $root, array $modules, bool $isAdmin, bool $isRedactor, array $arguments, Translator $translator, string $language = 'fr', array $badges = [], bool $redactorTrash = false, bool $redactorPages = false, bool $redactorPublishes = false): array
     {
         $sections = ['writing' => [], 'management' => [], 'configuration' => []];
         if (!$isAdmin && !$isRedactor) {
@@ -53,9 +53,9 @@ final class AdminNavigation
             'footer' => ['configuration', 'panel-bottom'], 'dwl' => ['management', 'download'],
             'affiliation' => ['management', 'dollar-sign'], 'contact' => ['management', 'mail'],
             'insights' => ['management', 'chart-bar'], 'search' => ['management', 'search'],
-            'safety' => ['configuration', 'triangle-alert'],
+            'safety' => ['configuration', 'triangle-alert'], 'galerie' => ['writing', 'images'],
         ];
-        $settings = ['contact', 'affiliation', 'insights', 'safety'];
+        $settings = ['contact', 'affiliation', 'insights', 'safety', 'galerie'];
         // 1.5.9 : la corbeille est dans Administration (décision de Marc du 22 décembre 2026). Le rédacteur, qui
         // n'a pas cet espace, retrouve ses propres suppressions dans Rédaction. Elle suit « Protection des contenus ».
         foreach ($modules as $module) {
@@ -115,8 +115,15 @@ final class AdminNavigation
             if (!$isAdmin && $section !== 'writing') {
                 continue;
             }
+            // 1.7.4 : la galerie s'ouvre au rédacteur seulement s'il publie directement.
+            if ($prefix === 'galerie' && !$isAdmin && !$redactorPublishes) {
+                continue;
+            }
             // 1.5.9 : il ne reste de l'écran de la protection que la remise du site à une date antérieure.
             $add($section, $manifest['name'], 'Admin-' . $prefix . ($prefix === 'safety' ? '-rollback' : '') . '.html', $icon);
+            if ($prefix === 'galerie') {
+                $add('writing', 'nav_gallery_library', 'Admin-galerie-phototheque.html', 'images');
+            }
             // 1.7.2 : les pages, pour qui peut créer un contenu sans catégorie.
             if ($prefix === 'articles' && ($isAdmin || $redactorPages)) {
                 $add('writing', 'nav_manage_pages', 'Admin-articles-pages.html', 'file-text');
@@ -329,6 +336,8 @@ final class AdminNavigation
                 'Admin-media.html' => ['', 'nav_manage_media', 30],
                 'Admin-trash.html' => ['', 'nav_trash', 40],
                 'Admin-agenda.html' => ['', 'nav_agenda', 25],
+                'Admin-galerie.html' => ['', 'nav_gallery', 32],
+                'Admin-galerie-phototheque.html' => ['', 'nav_gallery_library', 33],
                 'Admin-help.html' => ['', 'nav_help', 90],
             ],
             'management' => [
@@ -361,6 +370,7 @@ final class AdminNavigation
                 'Admin-insights-settings.html' => ['services', 'nav_insights_settings', 32],
                 'Admin-share.html' => ['services', 'nav_share', 33],
                 'Admin-agenda-settings.html' => ['services', 'nav_agenda_settings', 36],
+                'Admin-galerie-settings.html' => ['services', 'nav_gallery_settings', 37],
                 'Admin-safety-rollback.html' => ['protection', 'nav_safety', 34],
                 'Admin-safety-settings.html' => ['protection', 'nav_safety_settings', 35],
                 'Admin-diagnostics.html' => ['upkeep', 'nav_health', 40],
@@ -396,6 +406,7 @@ final class AdminNavigation
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
             ['task_write_page', 'Admin-articles-pages-new.html', 'file-text', 'Admin-articles-pages.html'],
             ['task_events', 'Admin-agenda.html', 'calendar', 'Admin-agenda.html'],
+            ['task_gallery', 'Admin-galerie-new.html', 'images', 'Admin-galerie.html'],
             ['task_messages', 'Admin-contact.html', 'mail', 'Admin-contact.html'],
             ['task_edit_menu', 'Admin-menu.html', 'menu', 'Admin-menu.html'],
             ['task_compose_home', 'Admin-home.html', 'layout-dashboard', 'Admin-home.html'],
@@ -411,6 +422,7 @@ final class AdminNavigation
             ['task_write_news', 'Admin-news-new.html', 'newspaper', 'Admin-news.html'],
             ['task_write_page', 'Admin-articles-pages-new.html', 'file-text', 'Admin-articles-pages.html'],
             ['task_add_media', 'Admin-media.html', 'images', 'Admin-media.html'],
+            ['task_gallery', 'Admin-galerie-new.html', 'images', 'Admin-galerie.html'],
             ['task_my_articles', 'Admin-articles.html', 'file-text', 'Admin-articles.html'],
             ['task_trash', 'Admin-trash.html', 'rotate-ccw', 'Admin-trash.html'],
         ];

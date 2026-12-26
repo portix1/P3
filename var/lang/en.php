@@ -1411,3 +1411,15 @@ $_LANG['home_todo_page_one'] = '%s page to complete.';
 $_LANG['home_todo_page_many'] = '%s pages to complete.';
 $_LANG['home_todo_page_action'] = 'View pages';
 $_LANG['tasks_d_starter_apply'] = 'Create the starter site';
+
+// P3 1.7.4 : galerie.
+$_LANG['nav_gallery'] = 'Publish pictures';
+$_LANG['nav_gallery_help'] = 'Your albums: pictures and their captions.';
+$_LANG['nav_gallery_library'] = 'Picture library';
+$_LANG['nav_gallery_library_help'] = 'All the gallery pictures and their captions.';
+$_LANG['nav_gallery_settings'] = 'Set up the gallery';
+$_LANG['nav_gallery_settings_help'] = 'The name of the albums page.';
+$_LANG['task_gallery'] = 'Publish pictures';
+$_LANG['task_gallery_help'] = 'Create an album with captions.';
+$_LANG['pp_fn_galerie'] = 'Gallery';
+$_LANG['modules_data_uploads'] = 'The %d pictures uploaded to this feature will be erased too. The database copy does not contain them.';

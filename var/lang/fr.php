@@ -1411,3 +1411,15 @@ $_LANG['home_todo_page_one'] = '%s page à compléter.';
 $_LANG['home_todo_page_many'] = '%s pages à compléter.';
 $_LANG['home_todo_page_action'] = 'Voir les pages';
 $_LANG['tasks_d_starter_apply'] = 'Créer le site de départ';
+
+// P3 1.7.4 : galerie.
+$_LANG['nav_gallery'] = 'Publier des images';
+$_LANG['nav_gallery_help'] = 'Vos albums : des images et leurs légendes.';
+$_LANG['nav_gallery_library'] = 'Photothèque';
+$_LANG['nav_gallery_library_help'] = 'Toutes les images de la galerie et leurs légendes.';
+$_LANG['nav_gallery_settings'] = 'Régler la galerie';
+$_LANG['nav_gallery_settings_help'] = 'Le nom de la page des albums.';
+$_LANG['task_gallery'] = 'Publier des images';
+$_LANG['task_gallery_help'] = 'Créer un album avec des légendes.';
+$_LANG['pp_fn_galerie'] = 'Galerie';
+$_LANG['modules_data_uploads'] = 'Les %d images envoyées dans cette fonction seront aussi effacées. La copie de la base ne les contient pas.';

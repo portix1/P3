@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<modules>
+    <Name>Galerie</Name>
+    <Prefix>galerie</Prefix>
+    <Version>1.0.0</Version>
+    <Type>module</Type>
+    <Priority>8</Priority>
+    <DefLang>fr</DefLang>
+    <Path>galerie</Path>
+    <Enabled>1</Enabled>
+    <AdminAccess>editor</AdminAccess>
+    <SchemaFormat>desc-csv</SchemaFormat>
+    <MinimumP3>1.7.4</MinimumP3>
+    <PublicSitemap>sitemap.php</PublicSitemap>
+    <HomeSection>home-section.php</HomeSection>
+    <SearchSource>search-source.php</SearchSource>
+    <ArticleEditorSection>article-editor.php</ArticleEditorSection>
+    <PublicPageHook>hook.php</PublicPageHook>
+    <PublicPages>public-pages.php</PublicPages>
+    <SettingsPanels>
+        <Panel id="gallery" order="165" kind="settings" file="galerie" page="Admin-galerie-settings.html" icon="images" draft="galerie_action=settings">
+            <Setting name="name" type="text" maxlength="60" />
+        </Panel>
+    </SettingsPanels>
+</modules>
