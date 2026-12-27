@@ -1,6 +1,6 @@
 # Site vitrine de P3
 
-Contenu de <https://p3.universguitare.be> : le mode d'emploi, ses captures annotées, les deux paquets à installer et le script qui met tout en place. Rien de ce dossier n'entre dans l'archive de P3.
+Contenu de <https://p3cms.org> : le mode d'emploi, ses captures annotées, les deux paquets à installer et le script qui met tout en place. Rien de ce dossier n'entre dans l'archive de P3.
 
 | Fichier | Rôle |
 | --- | --- |

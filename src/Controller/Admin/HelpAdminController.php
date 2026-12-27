@@ -94,6 +94,6 @@ final class HelpAdminController
     {
         return (string) preg_replace_callback('/href="([a-z0-9-]+)\.html"/', static fn (array $link): string => isset($guides[$link[1]])
             ? 'href="Admin-help-' . $link[1] . '.html"'
-            : 'href="https://p3.universguitare.be/' . $link[1] . '.html"', $body);
+            : 'href="https://p3cms.org/' . $link[1] . '.html"', $body);
     }
 }

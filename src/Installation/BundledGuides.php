@@ -15,7 +15,7 @@ final class BundledGuides
     private const ADMIN = ['installation', 'administration-de-portix-3', 'guide-du-redacteur-portix-3', 'diagnostics-de-portix-3'];
     private const REDACTOR = ['guide-du-redacteur-portix-3'];
     /** Pages des développeurs : lues sur le site de P3. */
-    public const DEVELOPER_URL = 'https://p3.universguitare.be/articles-categorie-guide-du-developpeur.html';
+    public const DEVELOPER_URL = 'https://p3cms.org/articles-categorie-guide-du-developpeur.html';
 
     /** @return array<string,array{title:string,body:string}> guides visibles pour ce rôle, par adresse */
     public static function forRole(bool $isAdmin): array
