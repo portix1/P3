@@ -17,9 +17,11 @@
 <script src="var/admin/page-picker.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/confirm.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/pending-tasks.js?v={{ asset_version }}" defer></script>
+<script src="var/admin/switches.js?v={{ asset_version }}" defer></script>
 <script src="var/admin/icons.js?v={{ asset_version }}&amp;icons=4" defer></script>
 </head>
 <body class="{{ admin_area_class }}" data-p3-protected="{{ p3_protected }}" data-portix-media="{{ media_enabled }}" data-media-csrf="{{ csrf_token }}"
+    data-switch-unsaved="{{ switch_unsaved }}"
     data-image-field-upload="{{ image_field_upload }}"
     data-image-field-library="{{ image_field_library }}"
     data-image-field-clear="{{ image_field_clear }}"

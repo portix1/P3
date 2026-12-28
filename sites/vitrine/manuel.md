@@ -137,7 +137,7 @@ La galerie est une fonction facultative. L’administrateur l’ajoute dans **Co
 ## Choisir l’affichage
 Partez d’un réglage tout prêt (Mosaïque, Images entières, Fiches), puis réglez le cadrage, la taille, les légendes et l’ordre. L’aperçu montre le résultat sur ordinateur et sur téléphone.
 ## Le montrer
-- L’album publié apparaît sur la page **Galerie** du site, sauf si vous décochez cette case.
+- L’album publié apparaît sur la page **Galerie** du site, sauf si vous éteignez cet interrupteur.
 - Il peut aussi s’afficher sous une page ou un article : ouvrez son formulaire, section **Albums**.
 - **Ajouter au menu** apparaît après la publication.
 !img g-album | Un album tel que le voient les visiteurs
@@ -151,7 +151,7 @@ Les images de la galerie ont leur propre photothèque, séparée des images de v
 = Chaque question s’ouvre d’un clic : la page reste courte et claire.
 Créez une page avec le modèle **Questions fréquentes**, ou ouvrez une page existante.
 1. Écrivez chaque question en **grand titre**, puis sa réponse en dessous.
-2. Cochez **Réponses repliables** dans le formulaire de la page. Elle l’est déjà avec ce modèle.
+2. Allumez **Réponses repliables** dans le formulaire de la page. C’est déjà fait avec ce modèle.
 3. Publiez.
 !img g-faq | Trois questions, dont une ouverte
 Le texte placé avant le premier grand titre reste toujours visible.
@@ -162,7 +162,7 @@ Le texte placé avant le premier grand titre reste toujours visible.
 La newsletter est une fonction facultative. L’administrateur l’ajoute dans **Configuration**, puis **Gérer les fonctions**. Elle demande une adresse d’expédition du nom de domaine du site, à régler dans **Configuration**, puis **E-mails**.
 Les limites d’envoi, le formulaire, la tâche planifiée et la vérification des envois se règlent dans **Configuration** (Configurer la newsletter) ; chaque changement attend votre validation. On écrit et on envoie dans **Rédaction**, réservée aux administrateurs et aux rédacteurs en **Publication directe** (seul l’administrateur envoie).
 ## Recevoir des inscriptions
-La page **Newsletter** du site porte le formulaire, et une case des réglages l’affiche au bas de toutes les pages. Chaque personne reçoit un e-mail de confirmation et n’est inscrite qu’après avoir cliqué sur son bouton. Chaque lettre permet de se désinscrire en un clic.
+La page **Newsletter** du site porte le formulaire, et un interrupteur des réglages l’affiche au bas de toutes les pages. Chaque personne reçoit un e-mail de confirmation et n’est inscrite qu’après avoir cliqué sur son bouton. Chaque lettre permet de se désinscrire en un clic.
 Vous avez déjà des adresses ? Collez-les dans **Abonnés** : chacune reçoit tout de suite la même demande de confirmation, dans la limite des plafonds d’envoi.
 ## Écrire et envoyer
 1. **Écrire une lettre** : un sujet, une phrase d’aperçu et le texte.
@@ -188,7 +188,7 @@ Une coquille, une info qui change, un article effacé trop vite : tout se rattra
 2. Le filtre n’affiche que les brouillons, les textes en relecture ou les publiés.
 3. Une étiquette dit où en est chaque texte.
 ## Corriger un article en ligne
-Ouvrez-le, corrigez, enregistrez. La case **Signaler cette mise à jour aux lecteurs** affiche « Mis à jour le » sous le titre. Laissez-la cochée si le fond change. Décochez-la pour une faute de frappe.
+Ouvrez-le, corrigez, enregistrez. L’interrupteur **Signaler cette mise à jour aux lecteurs** affiche « Mis à jour le » sous le titre. Laissez-le allumé si le fond change. Éteignez-le pour une faute de frappe.
 ## Revenir à une version plus ancienne
 !img r-versions | Le lien Versions précédentes dans l’en-tête d’un article
 **Versions précédentes** garde chaque enregistrement. **Lire** montre l’ancien texte sans rien changer. **Restaurer cette version** le remet en place, et celui d’aujourd’hui reste dans la liste.
@@ -287,7 +287,7 @@ La page d’accueil est une pile de blocs. Vous choisissez lesquels, et dans que
 !img a-composer | L’organisation de l’accueil : ajouter une zone, déplacer, activer, enregistrer
 1. **Ajouter une zone** propose une grande image, des articles, des actualités, les rubriques ou un texte libre.
 2. Les flèches font monter ou descendre une zone.
-3. Décochez **Zone active** pour cacher une zone sans la perdre.
+3. Éteignez **Zone active** pour cacher une zone sans la perdre.
 4. Enregistrez l’organisation.
 ## Par où commencer
 1. Une **grande image**, avec une phrase et un bouton.
@@ -423,7 +423,7 @@ Ouvrez **Configuration**, **Régler le site**, puis **Régler le référencement
 !img a-referencement | L’écran du référencement : titre et description de l’accueil dans les moteurs de recherche
 1. **Le titre de l’accueil** dit ce que l’on trouve chez vous, et où. P3 ajoute le nom du site à la suite : inutile de le répéter.
 2. **La description** donne envie de cliquer. Une phrase concrète suffit.
-Plus bas, une **image de partage** sert aux pages qui n’en ont pas. Cochez **Prévenir les moteurs de recherche à chaque changement** pour signaler vos articles et vos actualités à Bing et à d’autres moteurs dès leur publication. Google n’utilise pas ce service.
+Plus bas, une **image de partage** sert aux pages qui n’en ont pas. Allumez **Prévenir les moteurs de recherche à chaque changement** pour signaler vos articles et vos actualités à Bing et à d’autres moteurs dès leur publication. Google n’utilise pas ce service.
 Vérifiez aussi l’**adresse publique du site** dans **Changer l’identité du site**. Ces réglages attendent ensuite votre [validation](valider-les-changements.html).
 ### Pour chaque article, en une minute
 !img a-description | Le formulaire d’un article : image principale et description pour Google

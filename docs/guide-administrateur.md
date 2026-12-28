@@ -106,7 +106,7 @@ Un fichier associé à une catégorie apparaît sur la page de cette catégorie.
 
 ## Auteur et dates sous le titre des articles
 
-Dans Configuration, ouvrir **Menu et affichage des articles**, rubrique **Auteur et dates sous le titre**. Trois cases règlent séparément l’affichage de l’auteur, de la date de publication et de la date de mise à jour. Si le champ Auteur d’un article est vide, P3 affiche l’auteur par défaut de Configuration › Référencement et partages, ou à défaut le nom du site. La date de mise à jour n’apparaît que si un rédacteur l’a signalée en enregistrant un article déjà publié ; les corrections ordinaires ne la changent pas si la case est décochée.
+Dans Configuration, ouvrir **Menu et affichage des articles**, rubrique **Auteur et dates sous le titre**. Trois interrupteurs règlent séparément l’affichage de l’auteur, de la date de publication et de la date de mise à jour. Si le champ Auteur d’un article est vide, P3 affiche l’auteur par défaut de Configuration › Référencement et partages, ou à défaut le nom du site. La date de mise à jour n’apparaît que si un rédacteur l’a signalée en enregistrant un article déjà publié ; les corrections ordinaires ne la changent pas si la case est décochée.
 
 ## Compte X du site
 

@@ -33,7 +33,7 @@ Les fonctions d’un module désactivé ne sont pas ajoutées au menu. Les compo
 
 ## Formulaires et parcours
 
-Les cases à cocher sont placées à gauche de leur libellé. Les libellés longs restent lisibles sur plusieurs lignes.
+Ce qui s’allume ou s’éteint (un réglage, une fonction, une option) est un interrupteur ; choisir dans une liste et confirmer une suppression restent des cases à cocher. `var/admin/style.css` fait la différence d’après le nom du champ (`nom[]`, `confirm…`, `required` : case), sans rien à déclarer dans un module ; `class="keep-checkbox"` garde la case. Un interrupteur modifié affiche « Pas encore enregistré » (`var/admin/switches.js`). Interrupteurs et cases sont placés à gauche de leur libellé. Les libellés longs restent lisibles sur plusieurs lignes.
 
 Les pages Identité, Référencement, Messagerie et Apparence enregistrent leurs propres champs. Les anciens liens Admin-config.html et Admin-config-themes.html restent valides. Les paramètres des modules possèdent leur entrée dans Configuration. La gestion des modules se trouve dans Configuration. Les alertes de mise à jour restent accessibles depuis le tableau de bord.
 

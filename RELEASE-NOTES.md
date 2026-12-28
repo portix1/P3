@@ -1,3 +1,15 @@
+# P3 1.7.5 — des interrupteurs dans l’administration
+
+**État** : en attente de validation, non publiée.
+
+- **Interrupteurs** : ce qui s’allume ou s’éteint (réglages, fonctions, options d’un article, d’un album ou d’une date) se présente comme un interrupteur, sur ordinateur et sur téléphone. Les cases à cocher restent pour choisir dans une liste et pour confirmer une suppression.
+- **Pas encore enregistré** : cette mention apparaît à côté d’un interrupteur que l’on vient de changer, jusqu’à l’enregistrement.
+
+## À savoir pour ce passage
+
+- Aucune donnée ne change. Les fonctions déjà installées reçoivent les interrupteurs sans mise à jour.
+- Articles 1.6.13 et Protection des contenus 1.0.5 : textes d’aide seulement.
+
 # Newsletter 1.0.2 — liste collée envoyée tout de suite
 
 **État** : publiée le 26 décembre 2026 (PR #166, `531b877` ; liste officielle n° 18).

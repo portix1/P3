@@ -8,7 +8,7 @@ return [
     'setting_articles_header_enabled_help' => "Each main category becomes a menu entry, with its subcategories.",
     'setting_articles_header_enabled_teaching' => "This is the simplest way for visitors to find your articles by topic. Categories follow the order you chose in category management.
 
-Untick it if your menu must stay very short, for example on a one-page site.",
+Switch it off if your menu must stay very short, for example on a one-page site.",
     'setting_articles_show_articles_label' => "Articles in submenus",
     'setting_articles_show_articles_question' => "Also list published articles under their category in the menu?",
     'setting_articles_show_articles_help' => "Drafts and articles without a category never appear there.",
