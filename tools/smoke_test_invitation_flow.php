@@ -161,6 +161,28 @@ try {
     $sheet = $request('/Admin-users-edit-bea.html', 'GET', '', $auth);
     $roleChange = $request('/Admin-users-role-bea.html', 'POST', http_build_query(['csrf_token' => $tokenOf($sheet[1]), 'role' => 'autonomous']), $auth);
     $check(in_array($roleChange[0], [302, 303], true) && Portix\Domain\UserRole::of($repos->users()->find('bea')) === 'autonomous', 'changement de rôle');
+
+    // Un lien ouvert en étant déjà connecté s’explique et propose de se déconnecter, au lieu de renvoyer à l’accueil.
+    $invite(['first_name' => 'Dan', 'email' => 'dan@example.test', 'role' => 'redactor']);
+    preg_match('~invitation\.html\?t=([A-Za-z0-9_-]{43})~', $request('/Admin-users-invited.html', 'GET', '', $auth)[1], $dan);
+    foreach (['reset-password.html?token=' . $mm[1], 'invitation.html?t=' . $dan[1]] as $privateLink) {
+        $pdo->exec('DELETE FROM rate_limits');
+        $signedIn = $request('/' . $privateLink, 'GET', '', $auth);
+        $check($signedIn[0] === 200 && str_contains($signedIn[1], 'Vous êtes connecté sous le nom') && str_contains($signedIn[1], 'Alice'), 'déjà connecté : explication (code ' . $signedIn[0] . ')');
+        $check(!str_contains($signedIn[1], 'name="pass1"'), 'déjà connecté : pas de formulaire de mot de passe');
+        $check(preg_match('~<input type="hidden" name="link_route" value="([^"]*)" />\s*<input type="hidden" name="link_token" value="([^"]*)" />~', $signedIn[1], $hidden) === 1, 'déjà connecté : bouton de déconnexion');
+        $out = $request('/disconnect.html', 'POST', http_build_query(['csrf_token' => $tokenOf($signedIn[1]), 'link_route' => $hidden[1], 'link_token' => $hidden[2]]), $auth);
+        $check($out[0] === 302 && in_array('Location: ' . $privateLink, $out[2], true), 'déconnexion puis retour au lien');
+        $check(str_contains($request('/' . $privateLink)[1], 'name="pass1"'), 'le lien reste utilisable après déconnexion');
+        $login = $request('/login.html');
+        $auth[1] = 'Cookie: ' . $cookieOf($login[2]);
+        $logged = $request('/login.html', 'POST', http_build_query(['pseudo' => 'alice', 'pass' => $good, 'csrf_token' => $tokenOf($login[1])]), $auth);
+        $auth[1] = 'Cookie: ' . ($cookieOf($logged[2]) ?: substr($auth[1], 8));
+    }
+    // Aucune autre destination n’est acceptée par la déconnexion.
+    $page = $request('/Admin.html', 'GET', '', $auth);
+    $out = $request('/disconnect.html', 'POST', http_build_query(['csrf_token' => $tokenOf($page[1]), 'link_route' => 'https://example.test/', 'link_token' => $mm[1]]), $auth);
+    $check($out[0] === 302 && in_array('Location: ./', $out[2], true), 'déconnexion : destination étrangère refusée');
 } catch (Throwable $error) {
     fwrite(STDERR, $error->getMessage() . PHP_EOL);
     if ($error instanceof Portix\Module\ModuleConformityError) { fwrite(STDERR, json_encode($error->findings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL); }

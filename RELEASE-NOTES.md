@@ -1,3 +1,10 @@
+# Prochaine version de P3 — liens de mot de passe et d’invitation
+
+**État** : en préparation, non publiée.
+
+- **Un lien de mot de passe ou d’invitation ouvert en étant déjà connecté** ne renvoie plus à l’accueil sans explication : P3 indique le nom du compte ouvert et propose de se déconnecter pour ouvrir le lien. Celui-ci n’est pas consommé.
+- Les liens de l’aide vers les pages pour développeurs mènent à <https://p3cms.org>, la nouvelle adresse du site de P3.
+
 # Newsletter 1.0.2 — liste collée envoyée tout de suite
 
 **État** : publiée le 26 décembre 2026 (PR #166, `531b877` ; liste officielle n° 18).
