@@ -41,7 +41,15 @@ if ($authRoute === 'disconnect') {
         );
     }
     session_destroy();
-    header('Location: ./');
+    // La personne déconnectée pour ouvrir son lien y revient ; aucune autre destination n'est acceptée.
+    $linkToken = (string) ($_POST['link_token'] ?? '');
+    header('Location: ' . match (true) {
+        ($_POST['link_route'] ?? '') === 'reset-password' && preg_match('/^[a-f0-9]{64}$/D', $linkToken) === 1
+            => 'reset-password.html?token=' . $linkToken,
+        ($_POST['link_route'] ?? '') === 'invitation' && preg_match('/^[A-Za-z0-9_-]{43}$/D', $linkToken) === 1
+            => 'invitation.html?t=' . $linkToken,
+        default => './',
+    });
     exit;
 }
 
@@ -135,9 +143,25 @@ if ($authenticated && $user !== null) {
     $template->setSlot('users', './var/modules/UserZone/templates/users.tpl');
 }
 
-if (in_array($authRoute, ['forgot-password', 'reset-password', 'invitation'], true) && $authenticated) {
+if ($authRoute === 'forgot-password' && $authenticated) {
     header('Location: ./');
     exit;
+}
+
+// Lien de mot de passe ou d'invitation ouvert en étant déjà connecté : l'expliquer, sans toucher au lien.
+if (in_array($authRoute, ['reset-password', 'invitation'], true) && $authenticated) {
+    $linkToken = $authRoute === 'invitation'
+        ? ($_POST['invitation_token'] ?? $_GET['t'] ?? '')
+        : ($_POST['reset_token'] ?? $_GET['token'] ?? '');
+    $template->set('link_route', $authRoute);
+    $template->set('link_token', is_string($linkToken) ? trim($linkToken) : '');
+    $template->setSlot('main', './var/modules/UserZone/templates/already-signed-in.tpl');
+    $pageMetadata->define(
+        $translator->text($authRoute === 'invitation' ? 'invitation_title' : 'password_reset_title'),
+        $translator->text('signed_in_link_intro'),
+        $authRoute . '.html'
+    );
+    $authRoute = '';
 }
 
 if ($authRoute === 'forgot-password') {
