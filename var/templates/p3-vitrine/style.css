@@ -171,6 +171,7 @@ a:hover{text-decoration-thickness:.16em}
 .part-list{list-style:none;margin:0;padding:0}
 .part-list li{padding:.7rem 0;border-top:1px solid var(--line);color:var(--muted)}
 .part-list strong{color:var(--ink)}
+.parts-more{margin:1.2rem 0 0;font-weight:700}
 
 /* À chacun son P3 : la même liste de fonctions, allumées ou éteintes */
 .orgs{background:#fff;padding:0 0 clamp(80px,10vw,150px)}
@@ -181,7 +182,7 @@ a:hover{text-decoration-thickness:.16em}
 .org h3{font-size:1.7rem}
 .org p{margin:.7rem 0 1.6rem;color:var(--muted)}
 .org ul{list-style:none;margin:auto 0 0;padding:0}
-.org li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-top:1px solid var(--line);color:var(--muted)}
+.org li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;line-height:1.25;border-top:1px solid var(--line);color:var(--muted)}
 .org em{font-style:normal;font-size:1rem;display:inline-flex;align-items:center;gap:.6rem}
 .org em::after{content:"";width:40px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 50%,#fff 8px,transparent 8.6px) #8b8ca6}
 .org .is-on{color:var(--ink);font-weight:700}
