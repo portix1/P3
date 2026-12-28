@@ -1238,3 +1238,36 @@ input, select, textarea, button, [id] { scroll-margin-top: 7rem; }
 .site-mark-6 span.admin-brand-mark { background: #6d28d9; }
 .admin-topbar.site-mark-7 { border-bottom: 4px solid #be185d; }
 .site-mark-7 span.admin-brand-mark { background: #be185d; }
+
+/* Interrupteurs : toute case qui allume ou éteint un réglage. Restent des cases à cocher : les choix dans une
+   liste (nom en « [] »), les confirmations et les cases obligatoires. Une fonction ajoutée en profite sans rien
+   changer ; class="keep-checkbox" garde la case. C'est toujours une vraie case (clavier, lecteurs d'écran, envoi). */
+input[type="checkbox"]:not([name$="[]"], [name^="confirm"], [required], [data-contact-all], .keep-checkbox) {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    width: 2.75rem;
+    height: 1.5rem;
+    min-width: 2.75rem;
+    min-height: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    background: radial-gradient(circle at .75rem 50%, #fff .5rem, transparent .55rem) #6b7a90;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: background-color .15s;
+}
+input[type="checkbox"]:not([name$="[]"], [name^="confirm"], [required], [data-contact-all], .keep-checkbox):checked {
+    background: radial-gradient(circle at 2rem 50%, #fff .5rem, transparent .55rem) var(--accent);
+}
+input[type="checkbox"]:not([name$="[]"], [name^="confirm"], [required], [data-contact-all], .keep-checkbox):focus-visible {
+    outline: 3px solid var(--accent-dark);
+    outline-offset: 2px;
+}
+input[type="checkbox"]:not([name$="[]"], [name^="confirm"], [required], [data-contact-all], .keep-checkbox):disabled { opacity: .5; cursor: not-allowed; }
+.switch-unsaved { display: inline-block; width: fit-content; padding: .1rem .5rem; border-radius: 6px; background: #fff3c4; color: #6b4e00; font-size: .85rem; font-weight: 600; }
+@media (forced-colors: active) {
+    input[type="checkbox"]:not([name$="[]"], [name^="confirm"], [required], [data-contact-all], .keep-checkbox) { appearance: auto; width: 1.5rem; min-width: 1.5rem; }
+}

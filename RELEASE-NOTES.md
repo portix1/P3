@@ -1,9 +1,16 @@
-# Prochaine version de P3 — liens de mot de passe et d’invitation
+# P3 1.7.5 — des interrupteurs dans l’administration
 
-**État** : en préparation, non publiée.
+**État** : fusionnée le 28 décembre 2026, en attente de signature.
 
+- **Interrupteurs** : ce qui s’allume ou s’éteint (réglages, fonctions, options d’un article, d’un album ou d’une date) se présente comme un interrupteur, sur ordinateur et sur téléphone. Les cases à cocher restent pour choisir dans une liste et pour confirmer une suppression.
+- **Pas encore enregistré** : cette mention apparaît à côté d’un interrupteur que l’on vient de changer, jusqu’à l’enregistrement.
 - **Un lien de mot de passe ou d’invitation ouvert en étant déjà connecté** ne renvoie plus à l’accueil sans explication : P3 indique le nom du compte ouvert et propose de se déconnecter pour ouvrir le lien. Celui-ci n’est pas consommé.
 - Les liens de l’aide vers les pages pour développeurs mènent à <https://p3cms.org>, la nouvelle adresse du site de P3.
+
+## À savoir pour ce passage
+
+- Aucune donnée ne change. Les fonctions déjà installées reçoivent les interrupteurs sans mise à jour.
+- Articles 1.6.13 et Protection des contenus 1.0.5 : textes d’aide seulement. Authentification interne 1.0.2.
 
 # Newsletter 1.0.2 — liste collée envoyée tout de suite
 

@@ -157,7 +157,7 @@ return [
     'assistant_password_help' => "Changing the site settings is a sensitive action: your password confirms it is really you. It is asked for this action only.",
     'assistant_password_missing' => "Type your password to confirm saving.",
     'assistant_module_question' => "“%s”: turn this feature on?",
-    'assistant_module_help' => "Unticking turns it off without erasing anything: its content and settings are kept.",
+    'assistant_module_help' => "Switching it off erases nothing: its content and settings are kept.",
     'assistant_invite_email_needed' => "Enter the email address of the person to invite.",
     'assistant_invitation_done' => "Invitation created for %s. Here is the link to pass on if the email does not arrive:",
     'assistant_health_result' => "%d check(s) passed out of %d.",

@@ -8,7 +8,7 @@ return [
     'setting_articles_header_enabled_help' => "Chaque catégorie principale devient une entrée du menu, avec ses sous-catégories.",
     'setting_articles_header_enabled_teaching' => "C’est le plus simple pour que vos visiteurs trouvent vos articles par thème. L’ordre des catégories suit celui que vous avez choisi dans la gestion des catégories.
 
-Décochez si votre menu doit rester très court, par exemple pour un site d’une seule page.",
+Éteignez si votre menu doit rester très court, par exemple pour un site d’une seule page.",
     'setting_articles_show_articles_label' => "Articles dans les sous-menus",
     'setting_articles_show_articles_question' => "Lister aussi les articles publiés sous leur catégorie, dans le menu ?",
     'setting_articles_show_articles_help' => "Les brouillons et les articles sans catégorie n’y apparaissent jamais.",

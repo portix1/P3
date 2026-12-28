@@ -254,6 +254,14 @@ try {
             && str_contains($adminCss, 'outline-color: #fff;'),
         'l’administration doit fournir un focus opaque et contrasté sur fonds clairs et sombres'
     );
+    $switchSelector = 'input[type="checkbox"]:not([name$="[]"], [name^="confirm"], [required], [data-contact-all], .keep-checkbox)';
+    accessibilityAssert(
+        substr_count($adminCss, $switchSelector) === 5
+            && str_contains($adminCss, $switchSelector . ':focus-visible')
+            && str_contains($adminCss, '@media (forced-colors: active)')
+            && str_contains((string) file_get_contents($root . '/var/admin/switches.js'), $switchSelector),
+        'un interrupteur garde son focus et redevient une case en contraste forcé ; listes et confirmations restent des cases'
+    );
     accessibilityAssert(
         str_contains($adminCss, '@media (max-width: 480px)')
             && str_contains($adminCss, 'min-height: 44px;')

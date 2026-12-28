@@ -10,7 +10,7 @@ return [
     'setting_safety_trash_never_label' => "Never empty the bin automatically",
     'setting_safety_trash_never_question' => "Do you want to empty the bin yourself, never automatically?",
     'setting_safety_trash_never_help' => "If ticked, the duration above is ignored: only an administrator deletes permanently.",
-    'setting_safety_trash_never_teaching' => "By default the bin empties itself after the chosen duration. Ticking this box prevents that: nothing is erased until an administrator decides.\n\nIt is safer, but the bin grows over time.\n\nIf in doubt, leave it unticked.",
+    'setting_safety_trash_never_teaching' => "By default the bin empties itself after the chosen duration. Switching this on prevents that: nothing is erased until an administrator decides.\n\nIt is safer, but the bin grows over time.\n\nIf in doubt, leave it unticked.",
     'setting_safety_revision_limit_label' => "Versions kept per item",
     'setting_safety_revision_limit_question' => "How many previous versions should be kept for each item?",
     'setting_safety_revision_limit_help' => "From 1 to 100 versions.",

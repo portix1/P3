@@ -29,7 +29,10 @@ body:has(#theme-editor) .admin-content { width: 100%; max-width: none; padding: 
 #theme-editor#theme-editor button.te-reset { min-height: 1.8rem; border: 0; background: none; color: var(--accent-dark); text-decoration: underline; font-weight: 400; padding: 0; }
 .te-field input[type="text"], .te-field select { width: 100%; min-height: 2.5rem; box-sizing: border-box; }
 .te-field input[type="color"] { width: 4rem; height: 2.5rem; padding: 2px; }
-.te-field input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+.te-field input[type="checkbox"] { appearance: none; width: 2.75rem; height: 1.5rem; margin: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle at .75rem 50%, #fff .5rem, transparent .55rem) #6b7a90; cursor: pointer; }
+.te-field input[type="checkbox"]:checked { background: radial-gradient(circle at 2rem 50%, #fff .5rem, transparent .55rem) var(--accent, #2563eb); }
+.te-field input[type="checkbox"]:focus-visible { outline: 3px solid var(--accent-dark, #1d4ed8); outline-offset: 2px; }
+@media (forced-colors: active) { .te-field input[type="checkbox"] { appearance: auto; width: 1.5rem; } }
 .te-range { display: flex; gap: .6rem; align-items: center; }
 .te-range input { flex: 1; min-width: 0; }
 .te-choice, .te-zones, .te-palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: .4rem; }
