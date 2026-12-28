@@ -1,0 +1,60 @@
+name: Signaler un problème
+description: Quelque chose ne fonctionne pas, ou s'affiche mal.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler ce problème. **Cette page est publique** : n'y mettez ni mot de passe, ni adresse e-mail, ni donnée privée.
+        Le défaut permet de voir des données privées ou de contourner des droits ? Utilisez plutôt le [signalement privé](https://github.com/portix1/P3/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Version de P3
+      description: Elle est indiquée dans « Santé du site ».
+      placeholder: 1.7.4
+    validations:
+      required: true
+  - type: input
+    id: ecran
+    attributes:
+      label: Page ou écran concerné
+      placeholder: Écrire un article
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Que faisiez-vous ?
+      description: Les étapes, dans l'ordre, pour que nous puissions refaire la même chose.
+      placeholder: |
+        1. J'ouvre un article
+        2. Je clique sur…
+    validations:
+      required: true
+  - type: textarea
+    id: resultat
+    attributes:
+      label: Que s'est-il passé, et qu'attendiez-vous ?
+      description: Recopiez le message d'erreur s'il y en a un. Vous pouvez glisser une capture d'écran ici.
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: Avec quel compte ?
+      options:
+        - Administrateur
+        - Rédacteur
+        - Visiteur, sans compte
+        - Je ne sais pas
+  - type: input
+    id: appareil
+    attributes:
+      label: Appareil et navigateur
+      placeholder: iPhone avec Safari, ordinateur Windows avec Firefox…
+  - type: input
+    id: hebergement
+    attributes:
+      label: Hébergeur et version de PHP
+      description: Si vous les connaissez.

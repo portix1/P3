@@ -26,4 +26,4 @@ Si une page semble lente, relevez son adresse, l’action précédente et le tem
 
 Dans les [issues du dépôt](https://github.com/portix1/P3/issues), indiquez la version, l’environnement, l’écran concerné, les étapes exactes, le résultat attendu et le résultat obtenu. Précisez si le problème se reproduit avec un compte administrateur ou rédacteur. Pour une anomalie d’affichage, joignez une capture et donnez la largeur de l’écran.
 
-Joignez un extrait de diagnostic si nécessaire, après en avoir retiré les données privées. Pour un défaut qui pourrait exposer des données ou contourner des droits, utilisez un canal privé convenu avec le mainteneur.
+Joignez un extrait de diagnostic si nécessaire, après en avoir retiré les données privées. Pour un défaut qui pourrait exposer des données ou contourner des droits, n’ouvrez pas d’issue : utilisez le [signalement privé](https://github.com/portix1/P3/security/advisories/new), que le public ne voit pas.
