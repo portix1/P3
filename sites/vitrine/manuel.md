@@ -910,12 +910,15 @@ Vous dirigez un club, une association, un cabinet ou un commerce. Quelqu’un vo
 ## Combien cela coûte
 Le logiciel est libre et gratuit. Il n’y a ni abonnement, ni version payante, ni fonction réservée. Il vous reste l’hébergement et le nom de domaine, à prendre où vous voulez.
 ## Ce que vous mettez dedans
-Les articles, les actualités, les images et la recherche sont toujours là. Le reste s’ajoute selon votre activité, et se retire de la même façon.
+Les articles, les actualités, les pages, les images et la recherche sont toujours là. Le reste s’ajoute selon votre activité, et se retire de la même façon.
 | Vous êtes | Vous ajoutez | Pour |
-| Un club sportif | Agenda, Contact, Partage | Annoncer les matchs avec la date et le lieu, signaler un report, faire circuler les résultats |
-| Une association | Agenda, Téléchargements, Contact | Donner les prochains rendez-vous, mettre à disposition les statuts et le bulletin d’inscription |
+| Un club sportif | Agenda, Contact, Galerie, Partage, Actualités d’autres sites | Annoncer les matchs avec la date et le lieu, signaler un report, montrer les photos, relayer les nouvelles de la fédération |
+| Une association | Agenda, Téléchargements, Contact, Newsletter, Statistiques | Donner les prochains rendez-vous, écrire aux personnes inscrites, mettre à disposition les statuts et le bulletin d’inscription |
 | Un cabinet | Contact | Présenter l’équipe, les horaires et l’accès, prévenir d’une fermeture par une actualité |
 | Un commerce | Contact, Statistiques | Montrer ce que vous faites, savoir quelles pages sont lues |
+| Un restaurant | Agenda, Contact, Galerie, Statistiques | Présenter la carte et les horaires, montrer les plats, annoncer une soirée à thème avec son lien de réservation |
+| Un artiste peintre | Agenda, Contact, Galerie, Newsletter, Partage | Montrer les toiles avec leur titre et leur technique, annoncer les expositions |
+| Un blogueur | Newsletter, Partage, Statistiques, Affiliation, Contact | Publier des articles en séries, prévenir les lecteurs, recommander des produits |
 Un besoin change ? Une fonction désactivée disparaît du site et garde ses données. Un clic la fait revenir.
 ## Qui s’en occupe
 Une personne administre. Les autres écrivent, chacune avec son propre compte.
