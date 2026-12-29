@@ -1,6 +1,6 @@
 # P3 1.7.5 — des interrupteurs dans l’administration
 
-**État** : fusionnée le 28 décembre 2026, en attente de signature.
+**État** : publiée le 29 décembre 2026 (PR #171 et #172, `6702d93`).
 
 - **Interrupteurs** : ce qui s’allume ou s’éteint (réglages, fonctions, options d’un article, d’un album ou d’une date) se présente comme un interrupteur, sur ordinateur et sur téléphone. Les cases à cocher restent pour choisir dans une liste et pour confirmer une suppression.
 - **Pas encore enregistré** : cette mention apparaît à côté d’un interrupteur que l’on vient de changer, jusqu’à l’enregistrement.
